@@ -1,0 +1,5 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch((process.env.CHROME?{executablePath:process.env.CHROME}:{}));const p=await b.newPage({viewport:{width:1100,height:900}});
+await p.goto('file://'+require('path').resolve(__dirname,'../index.html')+'');await p.waitForTimeout(600);await p.keyboard.press('Enter');await p.waitForTimeout(300);for(let i=0;i<8;i++){await p.keyboard.press('Enter');await p.waitForTimeout(50);}
+await p.evaluate(()=>{for(const ch of CHAPTERS){chs(ch.id).done=true;for(const bb of ch.beats)chs(ch.id).b[bb.id]=1;}const m=MAPS.p2c3gate;m.npcs=[];const ids=['ira','tclerk','porter','sguard','svend','dag','kai','child','lusenfolk','osa','herang','carter','bors','lscribe','sera_young','ruu','mossg'];ids.forEach((id,i)=>m.npcs.push({id,c:40+i*3,r:17}));__bs.loadMap('p2c3gate',null);const P=__bs.P;P.x=62*16;P.y=18*16-P.h;});
+await p.waitForTimeout(1200);await p.locator('.stage').screenshot({path:'/home/claude/borrowed-sun/ms/looks.png'});await b.close();})();

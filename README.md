@@ -1,0 +1,31 @@
+# 빌린 태양 (The Borrowed Sun)
+
+메이플스토리풍 2D 횡스크롤 RPG. 원작 소설 3부 36장(1부 「만기」 · 2부 「긴 밤」 · 3부 「공허」)을 따라 진행합니다.
+서버·DB 없이 HTML 파일 하나로 동작합니다.
+
+## 플레이
+`index.html`을 브라우저로 열면 됩니다. 진행 상황은 브라우저 localStorage에 저장됩니다.
+
+| 키 | 동작 |
+|---|---|
+| ←→ / ↑↓ | 이동 · ↑ 말 걸기/포털 · ↓ 발판 내려가기 |
+| Space / Shift | 점프 / 대시 |
+| Z | 기본 공격 · A S X C 스킬 칸 |
+| D / F / R / Q | 빛 청구 / 거두기 / 갚기 / 교대 |
+| 1 / 2 | HP 물약 / 빛병 |
+| I U O K J L | 인벤토리 · 장비 · 능력치 · 스킬 · 퀘스트 · 키 설정 |
+| N | 회상 (엔딩 후) |
+
+키는 게임 안의 키 설정(L)에서 바꿀 수 있습니다.
+
+## 구조
+- `src/*.js` — 소스. 파일 이름 순서가 곧 로드 순서입니다(`build.sh`의 목록).
+  - `p1~p4b` 기반·데이터·상태·로직·스킬, `p4c~p4g` 1부 1~8장(구 구조)
+  - `p4h_engine.js` 장 엔진(`chapter({...})`, 비트·맵·보스·보상 EXP 계산)
+  - `p4i_c09.js` ~ `p5j_p3c12.js` 1부 9장 ~ 3부 12장
+  - `p5k_post.js` 엔딩 크레딧 · 회상, `p5_world.js` `p6_hud.js` `p7_loop.js` 월드·HUD·루프
+- `build.sh` — `src/`를 이어 붙여 `index.html`의 `<script>` 안을 교체합니다.
+- `tools/` — Playwright 테스트 스크립트 (`npm i playwright` 필요, 크롬 경로는 `CHROME` 환경변수로 지정 가능)
+  - `node tools/mtestch.js $(pwd)/index.html <장id>` 한 장을 자동 진행
+  - `node tools/mbal.js` 장별 몬스터 레벨 · 목표 레벨 출력
+- `PLAN.md` — 개발 메모와 진행 기록

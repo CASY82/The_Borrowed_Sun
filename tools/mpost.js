@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch((process.env.CHROME?{executablePath:process.env.CHROME}:{}));const p=await b.newPage({viewport:{width:1100,height:900}});
+const errs=[];p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
+await p.goto('file://'+require('path').resolve(__dirname,'../index.html')+'');await p.waitForTimeout(500);
+const k=async(key,ms)=>{await p.keyboard.down(key);await p.waitForTimeout(ms||60);await p.keyboard.up(key);await p.waitForTimeout(40);};
+await k('Enter');await p.waitForTimeout(300);for(let i=0;i<10;i++)await k('Enter');
+await p.evaluate(()=>{for(const c of CHAPTERS){chs(c.id).started=true;for(const bb of c.beats)chs(c.id).b[bb.id]=1;}const last=CHAPTERS[CHAPTERS.length-1];for(const c of CHAPTERS)if(c!==last)chs(c.id).done=true;__bs.loadMap('p3c12lusen',null);finishChapter(last);});
+await p.waitForTimeout(2600);await p.locator('.stage').screenshot({path:'ms/post-end.png'});await k('Enter');await p.waitForTimeout(9000);
+console.log('state',await p.evaluate(()=>__bs.S.state));await p.locator('.stage').screenshot({path:'ms/post-cred.png'});
+await p.waitForTimeout(12000);await p.locator('.stage').screenshot({path:'ms/post-cred2.png'});await k('Enter');await p.waitForTimeout(400);
+await k('KeyN');await p.waitForTimeout(300);for(let i=0;i<3;i++)await k('ArrowDown');console.log('state',await p.evaluate(()=>__bs.S.state));await p.locator('.stage').screenshot({path:'ms/post-recall.png'});
+await k('Enter');await p.waitForTimeout(3800);console.log('state',await p.evaluate(()=>__bs.S.state+' '+(__bs.S.talk&&__bs.S.talk.who)));await p.locator('.stage').screenshot({path:'ms/post-replay.png'});
+console.log(errs.length?errs.join('\n'):'no page errors');await b.close();})();

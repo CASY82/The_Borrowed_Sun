@@ -1,0 +1,67 @@
+# 빌린 태양 메이플식 게임 — 진행 메모
+
+사용자 요청: 1부 9장부터 3부 12장까지 전부, 장마다 원고 순서대로 게임에 붙이기 (부분별로 게시).
+게시 대상: artifact slug a0e86f09-1c82-4197-b7e0-047011edb44d (publish_files, as index.html, path /home/claude/borrowed-sun/maple.html)
+빌드: bash /home/claude/borrowed-sun/build.sh  (m/*.js 를 maple.html <script> 에 이어붙임, build.sh 안의 파일 목록 순서)
+
+## 완료
+서장(루센) · 1부 4~8장 (p4c~p4g). 9장부터는 데이터 기반 엔진 p4h_engine.js + 장별 파일 p4i_cNN.js
+
+## 원고 Docs (Claude Docs project id → read ref project, 그다음 file id, 그다음 node id)
+1부 9 첫 장의 이름: Byy6jsKQM1a66VEgBu48N9
+1부 10 등불을 끄면: Km2jQmsK6Br9VUTCsxL84N
+1부 11 자매: AibN6beQbX1eD6vBv8wHZX
+1부 12 여덟 번째 조항: 84xjUGdaTCqvF7vmEemJMB
+2부 1: U86PGL5pgsk6RmyFmaSJfZ
+2부 2 속바다 항로: 2aEKxvx6UZjfjxNym5r1Di
+2부 3 빛의 시세: Fhp8jLb4wBAqZpn7oGJk3w
+2부 4 빛 농원: Ud486dPHrfijKfhVRAByJR
+2부 5 세라핀의 감옥: Wzx9vqB54DEfGZSfYzQtw4
+2부 6 검은 해안: UrKy5QgsTgc7VMmWuR1TL4
+2부 7 아무도 빌리지 않은 빚: 7ASaUFy4ctmyHTBHsGBBv7
+2부 8 한 사람의 빚: 4Zmn2h8kh3gcc2a7wDUZ6R
+2부 9 아래로 흐르는 빛: GrJne41js9NBCBuFXwXVZZ
+2부 10 녹스: YMP5ggDcjsSBPr6qYKvQre
+2부 11 연대보증: TF9XGfL6DZKqcNqZ8EJj9U
+2부 12 우리도 빌렸다: Pjn498BFqCWz2n3eTnwZFp
+3부 1 짧아지는 낮: YF41azuQRU13qyiaSQdWhZ
+3부 2 북쪽 항로: VJht6DjALWua3Jqqzj2PRx
+3부 3 마지막 등: 1caED4PApzgYB3qFdxCusM
+3부 4 얼음 아래의 불: WU55upAjx4Fof538YNuZ1D
+3부 5 뼈배 만: Li6fnKGZE91MHN8iJZ8SHT
+3부 6 침묵의 관: MNgK3LWNMB4PGUasMJWhXM
+3부 7 먼저 온 사람들: 1Rk9V2W4tuYvp214cCSNpZ
+3부 8 뼈배를 띄우다: 9uxTQyycVDAY6iMY9ERPa8
+3부 9 이름을 먹는 바다: A6ViothhKWQFovf7TkEdkd
+3부 10 죽은 섬들: F9k4Mhfq89Hzef2oJ99i2J
+3부 11 첫 세계: SFHwwu29zdRhpntJXS53ju
+3부 12 돌아가는 장부: DjL9pK7DmeRYmPWWiMsdoc
+
+## 장별 진행 (완료 시 체크)
+- 9장 완료(p4i_c09), 10장 완료(p4j_c10)
+- 11장 완료(p4k_c11, v1795736290-63f3). engine에 when.y(행 이하 도달) 추가
+- 12장 완료(p4l_c12, v1795736721-942f). 1부 끝. 엔진: 보스 after 동안 bossOn='after' 유지(중복 실행 버그 수정). 12장 끝에서 P.cur='bran'(세온 사라짐)
+- 2부1장 완료(p4m_p2c01, chapter id p2c1, v1795736850-adbf). 2부 장 id는 p2cN, 3부는 p3cN
+- 2부2장 완료(p4n_p2c02, v1795736989-3349)
+- 2부3장 완료(p4o_p2c03, v1795737118-36c4). 상점: ch.shops. 오르기 검사: node mclimb.js html map c r shot
+- 2부4장 완료(p4p_p2c04, v1795737223-746c)
+- 2부5장 완료(p4q_p2c05, v1795737327-d2a0). 이 장은 브란으로 진행(post에서 P.cur='bran')
+- 2부6장 완료(p4r_p2c06, v1795737435-ea1f). 추격 장치: flags.chase/mx
+- 2부7장 완료(p4s_p2c07, v1795737570-c2de). defLook 기본 hs 보정. NPC 외형 점검: node mlook.js → ms/looks.png
+- 2부8장 완료(p4t_p2c08, v1795737663-e736). 세온 흩어짐(그늘계). 브란으로 진행
+- 2부9장 완료(p4u_p2c09, v1795737741-40e4)
+- 2부10장 완료(p4v_p2c10, v1795737837-68dd). 세온으로 다시 진행
+- 2부11장 완료(p4w_p2c11, v1795737997-8a35). 지붕 방어(45초) 장치
+- 2부12장 완료(p4x_p2c12, v1795738097-eb2b). 2부 끝. 다음: 3부 1장(p3c1) 파일 p4y_p3c01.js
+- 3부1장 완료(p4y_p3c01, v1795738183-d612)
+- 3부2장 완료(p4z_p3c02, v1795738272-5c9a). 다음 파일명 p5a_p3c03.js (빌드 순서상 p4 뒤에 와야 하므로 build.sh에 직접 추가)
+- 3부3장 완료(p5a_p3c03, v1795738356-0584). 다음 p5b_p3c04.js
+- 3부4장 완료(p5b_p3c04, v1795738435-197c). 다음 p5c_p3c05.js
+- 3부5장 완료(p5c_p3c05, v1795738510-1da0). 다음 p5d_p3c06.js
+- 3부6장 완료(p5d_p3c06, v1795738591-8362). 다음 p5e_p3c07.js
+- 3부7장 완료(p5e_p3c07, v1795738656-da70). 다음 p5f_p3c08.js
+- 3부8장 완료(p5f_p3c08, v1795738742-7d8f). 공허 구간은 세온으로. 다음 p5g_p3c09.js
+- 3부9장 완료(p5g_p3c09, v1795738894-ee57). 사다리 규칙: climb 맨 위 행 = 발판 행(같아야 올라섬). c11 사슬 수정함. 다음 p5h_p3c10.js
+- 3부10장 완료(p5h_p3c10, v1795738980-039d). 다음 p5i_p3c11.js
+- 3부11장 첫 세계(p5i_p3c11) · 3부12장 돌아가는 장부(p5j_p3c12, 최종장·에필로그) 완료. 전 36장 완결.
+- 밸런스: 장 보상 EXP를 장별 목표 레벨(몹 최고 Lv+1, 단조 증가, c9 24 → p3c12 52)까지 채우는 방식으로 변경(chTarget/chapterXP, p4h_engine). 엔딩 크레딧·회상(N키) p5k_post.js 추가. 테스트: mbal.js, mpost.js

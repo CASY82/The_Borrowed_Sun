@@ -1,0 +1,71 @@
+/* ====================== 입력 ====================== */
+const keys={},pressed={};
+const KEYMAP={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Space:'jump',ShiftLeft:'dash',ShiftRight:'dash',
+  KeyZ:'attack',ControlLeft:'attack',KeyA:'sk1',KeyS:'sk2',KeyX:'sk3',KeyC:'sk4',KeyD:'claim',KeyF:'harvest',KeyR:'repay',KeyQ:'tag',KeyE:'use',
+  Digit1:'pot1',Digit2:'pot2',KeyI:'winInv',KeyU:'winEq',KeyO:'winStat',KeyK:'winSkill',KeyJ:'winQuest',Enter:'ok',Escape:'esc',KeyP:'pause'};
+function press(k){if(!keys[k])pressed[k]=true;keys[k]=true;}
+function release(k){keys[k]=false;}
+addEventListener('keydown',e=>{const k=KEYMAP[e.code];if(!k)return;e.preventDefault();if(e.repeat)return;press(k);});
+addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(!k)return;e.preventDefault();release(k);});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
+
+/* ====================== 상태 ====================== */
+const SAVE_KEY='borrowed-sun-maple-1';
+let S,P,C,M,enemies,drops,proj,waves,parts,toasts,floats,dmgs,logs;
+function mkChar(id){return {id,name:id==='seon'?'세온':'브란',debtless:id==='seon',limit:id==='seon'?0:40,
+  base:{str:4,dex:4,int:4,luk:4},ap:{str:0,dex:0,int:0,luk:0},apFree:0,spFree:1,sk:id==='seon'?{lamp:1}:{chain:1},keys:{A:id==='seon'?'lamp':'chain',S:null,X:null,C:null},buf:{},
+  eq:{weapon:id==='seon'?'hook0':'chain0'},hp:1,L:40,D:0,stack:0,stackT:0,out:0,claimCD:0,cd:{},down:false,st:null};}
+function reset(){
+  S={state:'title',time:0,cam:{x:0,y:0},shake:0,hs:0,flash:0,bright:0.28,brightT:0.28,H:0,spent:0,lastAlarm:0,alarmDecay:0,
+     lv:1,xp:0,coins:120,inv:{equip:[],use:{hp1:5,mp1:3},etc:{}},torches:{},bossDone:false,lampLit:false,tagUnlocked:false,
+     quests:{},talk:null,win:null,winTab:'equip',winSel:null,hits:[],fade:0,fadeTo:null,saveT:0,deadT:0,dawnT:0,shadowUsed:false,
+     map:'town',hints:{},killCount:{},lvFx:0,ended:false};
+  P={x:0,y:0,w:10,h:22,vx:0,vy:0,onGround:false,face:1,coyote:0,jbuf:0,climb:false,dashT:0,dashCD:0,inv:0,atkT:0,atkDur:0,atkStep:0,atkQ:false,
+     atkHit:new Set(),comboT:0,anim:0,hurtT:0,castT:0,wasG:true,tagCD:0,tagBuff:0,chainT:0,chainLen:72,arcT:0,repayCD:0,dropT:0,backCD:0,cur:'seon'};
+  C={seon:mkChar('seon'),bran:mkChar('bran')};for(const id in C){calc(C[id]);C[id].hp=C[id].st.hpMax;}
+  enemies=[];drops=[];proj=[];waves=[];parts=[];toasts=[];floats=[];dmgs=[];logs=[];
+  loadMap('town',null);
+}
+const A=()=>C[P.cur];
+const other=()=>P.cur==='seon'?'bran':'seon';
+const rank=(ch,id)=>(ch.sk&&ch.sk[id])||0;
+const needXP=lv=>Math.round(18*Math.pow(lv,1.65)+24);
+function calc(ch){const st={str:ch.base.str+ch.ap.str,dex:ch.base.dex+ch.ap.dex,int:ch.base.int+ch.ap.int,luk:ch.base.luk+ch.ap.luk,atk:0,def:0,hp:0,speed:0};
+  for(const sl in ch.eq){const it=ITEMS[ch.eq[sl]];if(!it||!it.stats)continue;for(const k in it.stats)st[k]=(st[k]||0)+it.stats[k];}
+  const seon=ch.id==='seon';const R=id=>rank(ch,id);
+  st.def+=R('salt')*2+(ch.buf&&ch.buf.guard?ch.buf.guard.def:0);
+  st.hpMax=Math.round(((seon?70:92)+(S?S.lv-1:0)*(seon?14:18)+st.str*2+st.hp)*(1+(R('salt')*3+R('iron')*4)/100));
+  const base=st.atk+st.str*1.3+st.dex*0.5+(S?S.lv:1)*1.2;st.min=Math.max(1,Math.round(base*0.85));st.max=Math.max(st.min+1,Math.round(base*1.12));
+  st.crit=clamp(5+st.dex*0.5+R('keen')*1.5,5,60);st.magic=1+st.int*0.025;st.regen=(1+st.int*0.02)*(1+R('wick')*0.06);if(!seon)ch.limit=40+R('credit')*2;st.dropMul=1+st.luk*0.02;st.coinMul=1+st.luk*0.015;st.spd=1+(st.speed||0)/100;
+  ch.st=st;if(ch.hp>st.hpMax)ch.hp=st.hpMax;return st;}
+const alarmTh=()=>60+rank(C.seon,'calm')*6;
+const alarm=()=>Math.min(10,Math.floor(Math.max(0,S.spent-alarmTh())/10));
+
+function toast(t,dur){toasts.push({t,life:dur||2.2});if(toasts.length>4)toasts.shift();}
+function logMsg(t,col){logs.push({t,life:5,col:col||'#f4efe2'});if(logs.length>6)logs.shift();}
+function hint(id,t){if(S.hints[id])return;S.hints[id]=1;toast(t,3.6);}
+function burst(x,y,col,n,sp){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(sp||60)*(0.4+Math.random());parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,life:0.4+Math.random()*0.4,col,g:true});}}
+
+/* ====================== 맵과 물리 ====================== */
+function tileAt(c,r){if(c<0||c>=M.cols)return '#';if(r<0||r>=M.rows)return '.';return M.grid[r][c];}
+const isClimb=t=>t==='H'||t==='|';
+function isSolid(c,r){return tileAt(c,r)==='#';}
+function isOneWay(c,r){const t=tileAt(c,r);return t==='='||(isClimb(t)&&!isClimb(tileAt(c,r-1)));}
+function moveX(e,dx){e.hitWall=false;if(!dx)return;e.x+=dx;const r0=Math.floor(e.y/TS),r1=Math.floor((e.y+e.h-0.01)/TS);
+  if(dx>0){const c=Math.floor((e.x+e.w-0.01)/TS);for(let r=r0;r<=r1;r++)if(isSolid(c,r)){e.x=c*TS-e.w;e.vx=0;e.hitWall=true;break;}}
+  else{const c=Math.floor(e.x/TS);for(let r=r0;r<=r1;r++)if(isSolid(c,r)){e.x=(c+1)*TS;e.vx=0;e.hitWall=true;break;}}}
+function moveY(e,dy,drop){const pb=e.y+e.h;e.y+=dy;e.onGround=false;const c0=Math.floor(e.x/TS),c1=Math.floor((e.x+e.w-0.01)/TS);
+  if(dy>0){const r=Math.floor((e.y+e.h-0.01)/TS);for(let c=c0;c<=c1;c++){if(isSolid(c,r)||(!drop&&isOneWay(c,r)&&pb<=r*TS+0.5)){e.y=r*TS-e.h;e.vy=0;e.onGround=true;break;}}}
+  else if(dy<0){const r=Math.floor(e.y/TS);for(let c=c0;c<=c1;c++)if(isSolid(c,r)){e.y=(r+1)*TS;e.vy=0;break;}}}
+function overlap(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
+function mkMob(kind,c,r,sp){const d=MOBS[kind];const w=Math.round((d.bw||22)*d.s),h=Math.round((d.bh||15)*d.s);
+  return {kind,d,x:c*TS+8-w/2,y:(r+1)*TS-h,w,h,vx:0,vy:0,hp:d.hp,hpMax:d.hp,face:Math.random()<.5?-1:1,state:'walk',t:0,cd:1+Math.random(),flash:0,stun:0,boundT:0,
+    onGround:false,gone:false,dis:0,sp,turnT:2+Math.random()*3,hpShow:0,boss:kind==='boss',summoned:false,breath:Math.random()*5};}
+function loadMap(id,fromId){M=MAPS[id];S.map=id;enemies=[];drops=[];proj=[];waves=[];tq=[];vfx=[];
+  for(const sp of M.spawns){sp.timer=0;enemies.push(mkMob(sp.mob,sp.c,sp.r,sp));}
+  if(M.boss&&!S.bossDone)S.bossPending=true;
+  let at=M.start||M.portals[0];if(fromId){const p=M.portals.find(q=>q.to===fromId);if(p)at={c:p.c,r:p.r};}
+  P.x=at.c*TS+3;P.y=(at.r+1)*TS-P.h;P.vx=P.vy=0;P.climb=false;S.lastSafe={x:P.x,y:P.y};
+  S.cam.x=M.cols*TS<W?(M.cols*TS-W)/2:clamp(P.x-W/2,0,M.cols*TS-W);S.cam.y=clamp(P.y-H*0.6,0,M.rows*TS-H);lvKey=-1;
+  if(id==='town'){S.spent=Math.min(S.spent,alarmTh());S.lastAlarm=0;}}
+function goMap(id){S.fade=0.001;S.fadeTo=id;}
