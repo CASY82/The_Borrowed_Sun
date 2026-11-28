@@ -32,7 +32,7 @@ function addItem(id,n){const it=ITEMS[id];n=n||1;
   if(it.type==='equip'){for(let i=0;i<n;i++){if(S.inv.equip.length>=24){toast('장비 칸이 가득 찼다');return false;}S.inv.equip.push(id);}}
   else{const b=S.inv[it.type];b[id]=(b[id]||0)+n;}return true;}
 function qActive(id){return S.quests[id]&&S.quests[id].st==='on';}
-function qProgress(id){const q=QUESTS[id],s=S.quests[id];if(!s)return 0;if(q.need.type==='item')return Math.min(q.need.n,S.inv.etc[q.need.item]||0);return Math.min(q.need.n,s.n||0);}
+function qProgress(id){const q=QUESTS[id],s=S.quests[id];if(!q||!s)return 0;if(q.need.type==='torch'){const ids=new Set(Object.values(MAPS).flatMap(m=>(m.torches||[]).map(t=>t.id)));return Math.min(q.need.n,[...ids].filter(id=>S.torches?.[id]).length);}if(q.need.type==='lamp')return S.lampLit?q.need.n:0;if(q.need.type==='item')return Math.min(q.need.n,S.inv.etc[q.need.item]||0);return Math.min(q.need.n,s.n||0);}
 function qBump(type,n){for(const id in QUESTS){const q=QUESTS[id];if(qActive(id)&&q.need.type===type){S.quests[id].n=(S.quests[id].n||0)+(n||1);if(qProgress(id)>=q.need.n)toast('퀘스트 「'+q.name+'」 완료 조건 달성 · '+NPCNAME[q.npc]+'에게 가자',3);}}}
 
 /* ====================== 플레이어 ====================== */
@@ -194,11 +194,11 @@ function npcTalk(id){const n=NPCNAME[id];
       talk('bran',n,['Q로 나와 교대해라. 나는 청구하면 빚이 쌓이고, 한도는 40이다.','빚이 20을 넘은 채 오래 두면 덧빛이 붙는다. 거둔 빛은 R로 갚아라.']);}},{label:'나중에',fn:()=>{}}]);return;}
   const qs=npcQuestState(id);
   if(qs&&qs.mark==='?'){const q=QUESTS[qs.q];talk(id,n,[q.done],[{label:'보상 받기',fn:()=>completeQuest(qs.q)}]);return;}
-  if(qs&&qs.mark==='!'){const q=QUESTS[qs.q];talk(id,n,[q.start],[{label:'수락',fn:()=>{S.quests[qs.q]={st:'on',n:0};acceptHook(qs.q);toast('퀘스트 「'+q.name+'」 시작 · J 퀘스트',2.6);}},{label:'거절',fn:()=>{}}]);return;}
+  if(qs&&qs.mark==='!'){const q=QUESTS[qs.q];talk(id,n,[q.start],[{label:'수락',fn:()=>{S.quests[qs.q]={st:'on',n:0};acceptHook(qs.q);S.quests[qs.q].n=qProgress(qs.q);save();toast('퀘스트 「'+q.name+'」 시작 · J 퀘스트',2.6);}},{label:'거절',fn:()=>{}}]);return;}
   if(id==='nel'){talk(id,n,[qs&&qs.mark==='…'?QUESTS[qs.q].prog:S.lampLit?'새벽이야. 이제 등잔표 없이도 창이 밝아.':'몸조심해. 언덕길은 밤이 길어.'],[{label:'스킬 되돌리기 ('+(100*S.lv)+' 광닢)',fn:()=>talk('nel',n,[A().name+'의 스킬을 모두 되돌릴까? 배운 만큼 SP로 돌려줄게.'],[{label:'되돌리기',fn:resetSkills},{label:'그만두기',fn:()=>{}}])},{label:'그냥 인사',fn:()=>{}}]);return;}
   if(qs&&qs.mark==='…'){talk(id,n,[QUESTS[qs.q].prog]);return;}
   talk(id,n,['셈은 끝났다. 녹틸은 아직 많다.']);}
-function completeQuest(qid){const q=QUESTS[qid];if(q.need.type==='item'){S.inv.etc[q.need.item]-=q.need.n;if(S.inv.etc[q.need.item]<=0)delete S.inv.etc[q.need.item];}
+function completeQuest(qid){const q=QUESTS[qid];if(!q||!qActive(qid)||qProgress(qid)<q.need.n)return;if(q.need.type==='item'){S.inv.etc[q.need.item]-=q.need.n;if(S.inv.etc[q.need.item]<=0)delete S.inv.etc[q.need.item];}
   S.quests[qid].st='done';S.coins+=q.reward.coin;if(q.reward.sp){for(const id in C)C[id].spFree+=q.reward.sp;logMsg('SP +'+q.reward.sp+' (두 사람 모두)','#c8f0a0');}for(const [id,n] of q.reward.items)addItem(id,n);gainXP(q.reward.xp);
   logMsg('퀘스트 완료 · 광닢 '+q.reward.coin+' · '+q.reward.items.map(([i,n])=>ITEMS[i].name+(n>1?' '+n+'개':'')).join(', '),'#ffe08a');toast('퀘스트 「'+q.name+'」 완료!',2.8);save();}
 

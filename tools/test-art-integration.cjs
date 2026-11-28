@@ -1,0 +1,13 @@
+const {readFileSync,existsSync}=require('node:fs');
+const vm=require('node:vm');const assert=require('node:assert/strict');
+const code=readFileSync('src/p4_logic.js','utf8');
+const progress=code.slice(code.indexOf('function qProgress'),code.indexOf('function qBump'));
+const complete=code.slice(code.indexOf('function completeQuest'),code.indexOf('/* ====================== 창 동작'));
+const c={QUESTS:{torch:{need:{type:'torch',n:3},reward:{coin:10,xp:1,items:[]}},lamp:{need:{type:'lamp',n:1}}},MAPS:{a:{torches:[{id:'a'},{id:'b'}]},b:{torches:[{id:'c'},{id:'a'}]}},S:{quests:{torch:{st:'on',n:0},lamp:{st:'on',n:0}},torches:{a:true,b:true,c:true},lampLit:true,coins:0},qActive:id=>c.S.quests[id]?.st==='on',gainXP(){},logMsg(){},toast(){},save(){}};
+vm.createContext(c);vm.runInContext(progress+complete,c);
+assert.equal(c.qProgress('torch'),3);c.completeQuest('torch');c.completeQuest('torch');assert.equal(c.S.coins,10);
+c.S.quests.torch={st:'on',n:99};c.S.torches={a:true};assert.equal(c.qProgress('torch'),1);c.completeQuest('torch');assert.equal(c.S.coins,10);assert.equal(c.qProgress('lamp'),1);
+const art=readFileSync('src/p0_art.js','utf8');for(const name of art.matchAll(/'([^']+\.png)'/g))assert.ok(existsSync('assets/'+name[1]),name[1]);
+const html=readFileSync('index.html','utf8');for(const id of ['b-cast','cast-dialog','cast-close','b-keys'])assert.ok(html.includes('id="'+id+'"'));
+for(const file of ['src/p0_art.js','src/p8_gallery.js','src/p5j_p3c12.js'])assert.ok(html.includes(readFileSync(file,'utf8').trim()),file);
+console.log('PASS: prior torch/lamp progress, partial progress, reward idempotency, asset paths, UI hooks, bundled source');

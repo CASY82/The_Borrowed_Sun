@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>빌린 태양 서장</title>
+<title>빌린 태양 · 3부 36장</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -52,13 +52,22 @@ dt{white-space:nowrap}
 dd{margin:0;color:var(--muted)}
 kbd{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 6px;background:var(--panel);color:var(--fg)}
 p{margin:0 0 8px;color:var(--muted);font-size:14px;max-width:66ch}
+body{font-size:16px;background:radial-gradient(ellipse at 20% 0%,#172f36 0%,#080e15 65%)}
+.wrap{max-width:1440px;padding:18px 24px 28px;gap:12px;min-height:100vh}
+.top{align-items:center}.top h1{color:#edcf93;font-size:26px}.top h1 small{display:block;margin:6px 0 0;letter-spacing:.12em;font-size:12px}
+.bar{gap:6px;max-width:850px;justify-content:flex-end}.bar button{font-size:14px;border-radius:3px;padding:7px 10px;background:#101e29}
+.bar .primary{background:#d6ac65;color:#14232c}.stage{box-shadow:0 20px 80px #0009;border-color:#3e5057;max-height:calc(100vh - 155px);width:auto;min-height:280px;align-self:center;aspect-ratio:16/9;max-width:100%;height:calc(100vh - 155px)}
+#asset-loading{position:absolute;inset:0;z-index:5;background:#0a1720;display:grid;place-items:center;color:#eac383;letter-spacing:.1em}#asset-loading[hidden]{display:none}
+.guide{width:100%;color:#b5c4c6}.guide summary{cursor:pointer;font-size:14px;padding:8px;border-bottom:1px solid #31414a}.info{padding:18px 4px}dialog{background:#10202b;color:#e6e5dd;border:1px solid #64716b;max-width:1000px;width:94vw;max-height:88vh;padding:24px}dialog::backdrop{background:#03080dd9;backdrop-filter:blur(8px)}dialog header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}dialog small{color:#d6ac65;letter-spacing:.2em}dialog h2{font-size:25px;margin:5px 0}#cast-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}#cast-grid article{background:linear-gradient(#1b343c,#101e29);border:1px solid #354e55;padding:14px;text-align:center}#cast-grid canvas{width:100%;height:auto;image-rendering:pixelated}#cast-grid h3{color:#edcf93;margin:0 0 6px}#cast-grid p{font-size:13px}
+@media(max-width:800px){.wrap{padding:12px 8px}.bar{justify-content:flex-start}.stage{width:100%;height:auto;min-height:0;max-height:none}.bar button{font-size:12px;padding:6px 8px}h1 small{display:none}.top{gap:12px}.pad{overflow-x:auto}.guide{margin-top:4px}}
+.stage{width:min(100%,calc((100vh - 190px)*16/9));height:auto;max-height:none;min-height:0;aspect-ratio:16/9}@media(max-width:800px){.stage{width:100%}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>빌린 태양 <small>루센 편 · 횡스크롤 사냥 RPG</small></h1>
-    <div class="bar">
+    <h1>빌린 태양 <small>3부 36장 · 횡스크롤 RPG</small></h1>
+    <div class="bar"><button id="b-cast">등장인물</button>
       <button id="b-new" class="primary">처음부터</button>
       <button id="b-load" hidden>이어하기</button>
       <button id="b-inv">인벤토리 (I)</button>
@@ -101,7 +110,7 @@ p{margin:0 0 8px;color:var(--muted);font-size:14px;max-width:66ch}
     </div>
   </div>
 
-  <div class="info">
+  <details class="guide"><summary>조작법과 게임 안내</summary><div class="info">
     <section>
       <h2>조작</h2>
       <dl>
@@ -162,8 +171,25 @@ p{margin:0 0 8px;color:var(--muted);font-size:14px;max-width:66ch}
       <p>레나를 만나 해가 지기를 기다리면 하수 덮개 아래 잉크 수로로 내려갑니다. 먹물은 빛과 발을 붙잡지만 세온에게서는 물러납니다. 수로에는 먹물 녹틸과 종이 박쥐가 있습니다.</p>
     </section>
   </div>
+</details>
 </div>
+<dialog id="cast-dialog"><header><h2>루센의 사람들</h2><button id="cast-close">닫기</button></header><div id="cast-grid"></div></dialog>
 <script>
+'use strict';
+window.GameArt=(()=>{
+const images={},errors=[],files={seon:'seon-atlas-v2.png',bran:'bran-atlas.png',npc:'npc-cast.png',town:'bg-town.png',hill:'bg-hill.png',burnt:'bg-burnt.png',arena:'bg-arena.png',tower:'bg-tower.png'};
+const ready=Promise.all(Object.entries(files).map(([id,file])=>new Promise(resolve=>{const im=images[id]=new Image();im.onload=resolve;im.onerror=()=>{errors.push(file);resolve()};im.src='./assets/'+file;})));
+const seon={idle:[[80,0,220,350,200,340],[440,0,220,350,560,340],[800,0,220,350,920,340],[1165,0,220,350,1280,340]],walk:[[45,370,280,333,197,693],[450,370,210,333,560,693],[780,370,250,333,920,692],[1150,370,240,333,1280,694]],attack:[[25,750,280,300,190,1039],[375,750,280,300,550,1039],[690,750,390,300,910,1039],[1095,745,310,305,1255,1039]]};
+const bran={idle:[[100,15,190,340,205,342],[450,15,185,340,548,342],[810,15,185,340,908,342],[1170,15,185,340,1268,342]],walk:[[65,380,260,330,200,698],[435,380,200,330,548,698],[795,380,200,330,908,698],[1155,380,200,330,1268,698]],attack:[[30,755,300,300,185,1046],[390,755,300,300,540,1046],[710,755,385,300,880,1046],[1135,755,270,300,1260,1046]]};
+const npcs={nel:[25,210,265,640],bart:[315,110,370,740],hamel:[685,145,365,705],sarr:[1050,45,455,810],mia:[1525,300,235,550]},heights={seon:38,bran:41,nel:29,bart:36,hamel:36,sarr:42,mia:26};
+function pose(k,t){if(/^a\d/.test(k))return ['attack',k.endsWith('w')?0:(k[1]==='1'?1:k[1]==='2'?2:3)];if(k==='cast')return ['attack',2];if(k.startsWith('run'))return ['walk',Math.floor(t*9)%4];if(k==='jump'||k==='dash'||k.startsWith('climb'))return ['walk',k.endsWith('1')?3:1];if(k==='fall'||k==='hurt')return ['walk',3];return ['idle',Math.floor(t*3)%4];}
+function draw(ctx,id,x,y,key='idle',time=0,face=1,height){const h=height||heights[id]||38;ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(face,1);ctx.imageSmoothingEnabled=false;
+if(id==='seon'||id==='bran'){const [kind,i]=pose(key,time),[sx,sy,sw,sh,px,py]=(id==='seon'?seon:bran)[kind][i],im=images[id],scale=h/(id==='seon'?328:312);if(im.naturalWidth)ctx.drawImage(im,sx,sy,sw,sh,(sx-px)*scale,(sy-py)*scale,sw*scale,sh*scale);}else if(npcs[id]){const [sx,sy,sw,sh]=npcs[id],im=images.npc;const bob=Math.sin(time*2)*.25;if(im.naturalWidth)ctx.drawImage(im,sx,sy,sw,sh,-sw/sh*h/2,-h+bob,sw/sh*h,h);}ctx.restore();}
+function background(ctx,theme,cam,mapWidth,mapHeight,bright){const im=images[theme]||images.town;if(!im.naturalWidth){ctx.fillStyle='#12232b';ctx.fillRect(0,0,480,270);return;}const sw=im.width/1.13,sh=sw*270/480,px=Math.max(0,Math.min(1,cam.x/Math.max(1,mapWidth-480))),py=Math.max(0,Math.min(1,cam.y/Math.max(1,mapHeight-270)));ctx.drawImage(im,(im.width-sw)*px,Math.max(0,im.height-sh)*py,sw,sh,0,0,480,270);ctx.fillStyle=`rgba(4,13,25,${.22*(1-bright)})`;ctx.fillRect(0,0,480,270);if(bright>.1){ctx.fillStyle=`rgba(255,205,120,${bright*.14})`;ctx.fillRect(0,0,480,270);}}
+function has(id){const im=images[id==='seon'||id==='bran'?id:'npc'];return !!heights[id]&&!!im.naturalWidth;}
+function hasBackground(id){return ['town','hill','burnt','arena','tower'].includes(id)&&!!images[id].naturalWidth;}
+return {ready,errors,draw,background,heights,pose,has,hasBackground};})();
+
 'use strict';
 /* ====================== 기본 ====================== */
 const W=480,H=270,TS=16;
@@ -317,7 +343,10 @@ function chibiFrames(id){const L=LOOK[id],F={};const hold=L.hold||(id==='seon'||
   F.a3s=drawChibi(L,cpose({lean:3,bob:1,lf:{fx:5},lb:{fx:-5},af:{hx:9,hy:3},ab:{hx:-6,hy:5},item:wpn,itemA:0.6,backItem:bk,scarf:1}));
   F.cast=drawChibi(L,cpose(Object.assign({lean:1,af:{hx:8,hy:-1},ab:{hx:-5,hy:6},item:id==='bran'?'chain':null,scarf:1},fwd)));
   for(const k in F)F[k+'_w']=whiteC(F[k]);return F;}
-const FR={};function frames(id){return FR[id]||(FR[id]=chibiFrames(id));}
+const FR={};function frames(id){if(GameArt.has(id)){
+ const cacheKey='art:'+id;if(FR[cacheKey])return FR[cacheKey];
+ const poses=chibiFrames(id),out={};for(const k of Object.keys(poses)){const c=document.createElement('canvas');c.width=CW;c.height=CH;const ctx=c.getContext('2d');const m=k.match(/(idle|run)(\d)/);GameArt.draw(ctx,id,CGX,CGY,k,m?Number(m[2])/(m[1]==='run'?9:3):0,1);out[k]=c;}return FR[cacheKey]=out;
+ }return FR[id]||(FR[id]=chibiFrames(id));}
 
 /* ====================== 녹틸(둥근 그림자 짐승) ====================== */
 const MV={norm:{b:['#4a5a86','#2e3858','#1a2038'],rim:'#90a8e6',glow:'#dcfcff',leg:'#141a2e'},
@@ -634,7 +663,7 @@ function addItem(id,n){const it=ITEMS[id];n=n||1;
   if(it.type==='equip'){for(let i=0;i<n;i++){if(S.inv.equip.length>=24){toast('장비 칸이 가득 찼다');return false;}S.inv.equip.push(id);}}
   else{const b=S.inv[it.type];b[id]=(b[id]||0)+n;}return true;}
 function qActive(id){return S.quests[id]&&S.quests[id].st==='on';}
-function qProgress(id){const q=QUESTS[id],s=S.quests[id];if(!s)return 0;if(q.need.type==='item')return Math.min(q.need.n,S.inv.etc[q.need.item]||0);return Math.min(q.need.n,s.n||0);}
+function qProgress(id){const q=QUESTS[id],s=S.quests[id];if(!q||!s)return 0;if(q.need.type==='torch'){const ids=new Set(Object.values(MAPS).flatMap(m=>(m.torches||[]).map(t=>t.id)));return Math.min(q.need.n,[...ids].filter(id=>S.torches?.[id]).length);}if(q.need.type==='lamp')return S.lampLit?q.need.n:0;if(q.need.type==='item')return Math.min(q.need.n,S.inv.etc[q.need.item]||0);return Math.min(q.need.n,s.n||0);}
 function qBump(type,n){for(const id in QUESTS){const q=QUESTS[id];if(qActive(id)&&q.need.type===type){S.quests[id].n=(S.quests[id].n||0)+(n||1);if(qProgress(id)>=q.need.n)toast('퀘스트 「'+q.name+'」 완료 조건 달성 · '+NPCNAME[q.npc]+'에게 가자',3);}}}
 
 /* ====================== 플레이어 ====================== */
@@ -796,11 +825,11 @@ function npcTalk(id){const n=NPCNAME[id];
       talk('bran',n,['Q로 나와 교대해라. 나는 청구하면 빚이 쌓이고, 한도는 40이다.','빚이 20을 넘은 채 오래 두면 덧빛이 붙는다. 거둔 빛은 R로 갚아라.']);}},{label:'나중에',fn:()=>{}}]);return;}
   const qs=npcQuestState(id);
   if(qs&&qs.mark==='?'){const q=QUESTS[qs.q];talk(id,n,[q.done],[{label:'보상 받기',fn:()=>completeQuest(qs.q)}]);return;}
-  if(qs&&qs.mark==='!'){const q=QUESTS[qs.q];talk(id,n,[q.start],[{label:'수락',fn:()=>{S.quests[qs.q]={st:'on',n:0};acceptHook(qs.q);toast('퀘스트 「'+q.name+'」 시작 · J 퀘스트',2.6);}},{label:'거절',fn:()=>{}}]);return;}
+  if(qs&&qs.mark==='!'){const q=QUESTS[qs.q];talk(id,n,[q.start],[{label:'수락',fn:()=>{S.quests[qs.q]={st:'on',n:0};acceptHook(qs.q);S.quests[qs.q].n=qProgress(qs.q);save();toast('퀘스트 「'+q.name+'」 시작 · J 퀘스트',2.6);}},{label:'거절',fn:()=>{}}]);return;}
   if(id==='nel'){talk(id,n,[qs&&qs.mark==='…'?QUESTS[qs.q].prog:S.lampLit?'새벽이야. 이제 등잔표 없이도 창이 밝아.':'몸조심해. 언덕길은 밤이 길어.'],[{label:'스킬 되돌리기 ('+(100*S.lv)+' 광닢)',fn:()=>talk('nel',n,[A().name+'의 스킬을 모두 되돌릴까? 배운 만큼 SP로 돌려줄게.'],[{label:'되돌리기',fn:resetSkills},{label:'그만두기',fn:()=>{}}])},{label:'그냥 인사',fn:()=>{}}]);return;}
   if(qs&&qs.mark==='…'){talk(id,n,[QUESTS[qs.q].prog]);return;}
   talk(id,n,['셈은 끝났다. 녹틸은 아직 많다.']);}
-function completeQuest(qid){const q=QUESTS[qid];if(q.need.type==='item'){S.inv.etc[q.need.item]-=q.need.n;if(S.inv.etc[q.need.item]<=0)delete S.inv.etc[q.need.item];}
+function completeQuest(qid){const q=QUESTS[qid];if(!q||!qActive(qid)||qProgress(qid)<q.need.n)return;if(q.need.type==='item'){S.inv.etc[q.need.item]-=q.need.n;if(S.inv.etc[q.need.item]<=0)delete S.inv.etc[q.need.item];}
   S.quests[qid].st='done';S.coins+=q.reward.coin;if(q.reward.sp){for(const id in C)C[id].spFree+=q.reward.sp;logMsg('SP +'+q.reward.sp+' (두 사람 모두)','#c8f0a0');}for(const [id,n] of q.reward.items)addItem(id,n);gainXP(q.reward.xp);
   logMsg('퀘스트 완료 · 광닢 '+q.reward.coin+' · '+q.reward.items.map(([i,n])=>ITEMS[i].name+(n>1?' '+n+'개':'')).join(', '),'#ffe08a');toast('퀘스트 「'+q.name+'」 완료!',2.8);save();}
 
@@ -4700,7 +4729,7 @@ function renderSky(){const b=wb(),key=Math.round(b*20);if(key===bgKey)return;bgK
   nearC=mkC(W*2,H);const n=nearC.getContext('2d');
   for(let i=0;i<9;i++){const cx=h2(i,30)*W*2,cy=20+h2(i,31)*80,cw=40+h2(i,32)*50;
     for(const [ox,oy,r] of [[0,0,10],[14,-6,13],[30,0,10],[-12,3,7],[44,3,8]]){n.fillStyle=p.cloudDk;n.beginPath();n.arc(cx+ox*cw/40,cy+oy+3,r,0,7);n.fill();n.fillStyle=p.cloudLt;n.beginPath();n.arc(cx+ox*cw/40,cy+oy,r,0,7);n.fill();}}}
-function drawBG(cam){if(drawCh4BG(cam))return;renderSky();g.drawImage(skyC,0,0);const fx=-(cam.x*0.15)%(W*2),nx=-(cam.x*0.3+S.time*3)%(W*2);
+function drawBG(cam){if(GameArt.hasBackground(M.theme)){GameArt.background(g,M.theme,cam,M.cols*TS,M.rows*TS,S.bright);return;}if(drawCh4BG(cam))return;renderSky();g.drawImage(skyC,0,0);const fx=-(cam.x*0.15)%(W*2),nx=-(cam.x*0.3+S.time*3)%(W*2);
   const yo=Math.round(-cam.y*0.08);
   if(M.theme!=='tower'){g.drawImage(farC,Math.floor(fx),yo+10);g.drawImage(farC,Math.floor(fx)+W*2,yo+10);}
   g.globalAlpha=M.theme==='tower'?0.4:0.9;g.drawImage(nearC,Math.floor(nx),yo);g.drawImage(nearC,Math.floor(nx)+W*2,yo);g.globalAlpha=1;
@@ -4715,12 +4744,12 @@ function charFrame(){const st=P;let k;
 function drawPlayer(cam){const F=frames(P.cur),k=charFrame();const blink=P.inv>0&&Math.floor(S.time*20)%2&&P.hurtT<=0;
   const img=F[k+(P.hurtT>0.2?'_w':'')]||F[k];const x=P.x+P.w/2-CGX-cam.x,y=P.y+P.h-CGY-cam.y+1;
   g.fillStyle='rgba(0,0,0,0.25)';if(P.onGround||P.climb)g.fillRect(Math.round(P.x-2-cam.x),Math.round(P.y+P.h-cam.y),P.w+4,2);
-  if(!blink)draw(g,img,x,y,P.face<0);
+  if(!blink){if(GameArt.has(P.cur))GameArt.draw(g,P.cur,P.x+P.w/2-cam.x,P.y+P.h-cam.y+1,k,S.time,P.face);else draw(g,img,x,y,P.face<0);}
   if(P.chainT>0){const len=P.chainLen*(1-P.chainT/0.22*0.3),y0=Math.round(P.y+10-cam.y);for(let i=0;i<len;i+=4){const xx=P.face>0?P.x+P.w+i:P.x-i-3;g.fillStyle=i%8?'#8a96a8':'#d0dae4';g.fillRect(Math.round(xx-cam.x),y0+Math.round(Math.sin(i*0.2)*1),3,2);}}
   if(P.arcT>0){const r=70*(1-P.arcT/0.35*0.6),a=P.arcT/0.35;g.strokeStyle=P.bindT>0?`rgba(200,214,230,${a})`:`rgba(255,226,140,${a})`;g.lineWidth=2;g.beginPath();g.arc(Math.round(P.x+P.w/2-cam.x),Math.round(P.y+P.h/2-cam.y),r,0,7);g.stroke();g.lineWidth=1;}
   if(S.lvFx>0){const a=Math.min(1,S.lvFx);for(let i=0;i<10;i++){const xx=P.x+P.w/2-cam.x+Math.sin(i*0.63+S.time*4)*14,yy=P.y+P.h-cam.y-(2-S.lvFx)*50-i*5;g.fillStyle=`rgba(255,236,150,${a*(1-i/10)})`;g.fillRect(Math.round(xx),Math.round(yy),2,2);}}}
 function drawNPCs(cam){for(const n of visNPCs()){const F=frames(n.id);const img=F['idle'+(Math.floor(S.time*2+n.c)%4)];
-  const x=n.c*TS+8-CGX-cam.x,y=(n.r+1)*TS-CGY-cam.y+1;if(n.sc){const sc=n.sc;g.save();g.translate(Math.round(n.c*TS+8-cam.x),Math.round((n.r+1)*TS-cam.y+1));if(P.x<n.c*TS)g.scale(-1,1);g.drawImage(img,-CGX*sc,-CGY*sc,CW*sc,CH*sc);g.restore();}else draw(g,img,x,y,P.x<n.c*TS);
+  const x=n.c*TS+8-CGX-cam.x,y=(n.r+1)*TS-CGY-cam.y+1;if(GameArt.has(n.id)){GameArt.draw(g,n.id,n.c*TS+8-cam.x,(n.r+1)*TS-cam.y+1,'idle',S.time,P.x<n.c*TS?-1:1,GameArt.heights[n.id]*(n.sc||1));}else if(n.sc){const sc=n.sc;g.save();g.translate(Math.round(n.c*TS+8-cam.x),Math.round((n.r+1)*TS-cam.y+1));if(P.x<n.c*TS)g.scale(-1,1);g.drawImage(img,-CGX*sc,-CGY*sc,CW*sc,CH*sc);g.restore();}else draw(g,img,x,y,P.x<n.c*TS);
   g.fillStyle='rgba(0,0,0,0.25)';g.fillRect(Math.round(n.c*TS+2-cam.x),Math.round((n.r+1)*TS-cam.y),12,2);}}
 function mobKind(e){if(e.state==='bound')return 'bound';if(e.state==='tele'||e.state==='teleC'||e.state==='teleS'||e.state==='summon')return 'tele';if(e.state==='leap'||e.state==='slam'||!e.onGround)return 'leap';return 'walk';}
 function drawMob(e,cam){const s=e.d.s,kind=mobKind(e),fi=Math.floor(S.time*(Math.abs(e.vx)>5?8:3))%4;
@@ -4923,7 +4952,7 @@ function drawTip(){if(!tip)return;const lines=Array.isArray(tip)?tip:[tip];u.fon
 /* ====================== 대화 ====================== */
 function wrap(t,max,size){u.font='500 '+size+'px '+F;const out=[];let line='';for(const ch of t){const tt=line+ch;if(u.measureText(tt).width>max&&line){out.push(line);line=ch.trim()?ch:'';}else line=tt;}if(line)out.push(line);return out;}
 function drawTalk(){const T=S.talk;if(!T)return;const x=140,y=300,w=680,h=170;rr(x+3,y+4,w,h,12,'rgba(0,0,0,0.4)');rr(x,y,w,h,12,'#fbf5e6','#7a5a2a');
-  rr(x+12,y+12,120,146,8,'#e6dcc6');const id=T.npc||(T.who==='브란'?'bran':'seon');const F2=frames(id);u.imageSmoothingEnabled=false;u.drawImage(F2['idle'+(Math.floor(S.time*2)%4)],x+18,y+8,108,144);
+  rr(x+12,y+12,120,146,8,'#e6dcc6');const id=T.npc||(T.who==='브란'?'bran':'seon');const F2=frames(id);u.imageSmoothingEnabled=false;if(GameArt.has(id))GameArt.draw(u,id,x+72,y+132,'idle',S.time,1,112);else u.drawImage(F2['idle'+(Math.floor(S.time*2)%4)],x+18,y+8,108,144);
   rr(x+12,y+134,120,24,0,'#5a6e9a');txt(T.who,x+72,y+151,13,'#ffffff','center','800');
   const lines=wrap(T.lines[T.i],w-170,15);const shown=Math.floor(T.ch);let left=shown;lines.forEach((l,i)=>{const s=l.slice(0,Math.max(0,left));left-=l.length;txt(s,x+148,y+38+i*24,15,'#3a2a10','left','500');});
   const total=T.lines[T.i].length,done=shown>=total,last=T.i>=T.lines.length-1;
@@ -5026,6 +5055,12 @@ $('b-pad').addEventListener('click',e=>{e.currentTarget.blur();$('pad').classLis
 for(const b of document.querySelectorAll('#pad button')){const k=b.dataset.k;
   b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('on');press(k);});
   for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{b.classList.remove('on');release(k);});}
+
+const castDialog=document.getElementById('cast-dialog');let castPrevious='title';
+const castInfo=[['seon','세온','기록 없는 아이 · 갈고리와 빛나는 왼손'],['bran','브란','추심관 · 장부와 거두는 사슬'],['nel','넬','항구의 아이 · 배급 등잔'],['bart','바르트','루센 잡화점 · 물약과 장비'],['hamel','하멜','등대지기 · 오래된 등불'],['sarr','사르','오르마의 수호자 · 쇠뇌'],['mia','미아','그늘 속의 아이 · 자줏빛 옷']];
+document.getElementById('b-cast').onclick=async()=>{await GameArt.ready;castPrevious=S.state;S.state='pause';document.getElementById('cast-grid').innerHTML=castInfo.map(([id,name,desc])=>`<article><canvas width="240" height="240" data-cast="${id}" aria-label="${name} 전신"></canvas><h3>${name}</h3><p>${desc}</p></article>`).join('');castDialog.showModal();for(const c of castDialog.querySelectorAll('canvas'))GameArt.draw(c.getContext('2d'),c.dataset.cast,120,220,'idle',0,1,(GameArt.heights[c.dataset.cast]||38)*4.3);};
+castDialog.addEventListener('close',()=>{S.state=castPrevious;for(const k in keys)keys[k]=false;for(const k in pressed)pressed[k]=false;});
+document.getElementById('cast-close').onclick=()=>castDialog.close();
 
 </script>
 </body>

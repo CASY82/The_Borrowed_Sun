@@ -151,7 +151,10 @@ function chibiFrames(id){const L=LOOK[id],F={};const hold=L.hold||(id==='seon'||
   F.a3s=drawChibi(L,cpose({lean:3,bob:1,lf:{fx:5},lb:{fx:-5},af:{hx:9,hy:3},ab:{hx:-6,hy:5},item:wpn,itemA:0.6,backItem:bk,scarf:1}));
   F.cast=drawChibi(L,cpose(Object.assign({lean:1,af:{hx:8,hy:-1},ab:{hx:-5,hy:6},item:id==='bran'?'chain':null,scarf:1},fwd)));
   for(const k in F)F[k+'_w']=whiteC(F[k]);return F;}
-const FR={};function frames(id){return FR[id]||(FR[id]=chibiFrames(id));}
+const FR={};function frames(id){if(GameArt.has(id)){
+ const cacheKey='art:'+id;if(FR[cacheKey])return FR[cacheKey];
+ const poses=chibiFrames(id),out={};for(const k of Object.keys(poses)){const c=document.createElement('canvas');c.width=CW;c.height=CH;const ctx=c.getContext('2d');const m=k.match(/(idle|run)(\d)/);GameArt.draw(ctx,id,CGX,CGY,k,m?Number(m[2])/(m[1]==='run'?9:3):0,1);out[k]=c;}return FR[cacheKey]=out;
+ }return FR[id]||(FR[id]=chibiFrames(id));}
 
 /* ====================== 녹틸(둥근 그림자 짐승) ====================== */
 const MV={norm:{b:['#4a5a86','#2e3858','#1a2038'],rim:'#90a8e6',glow:'#dcfcff',leg:'#141a2e'},

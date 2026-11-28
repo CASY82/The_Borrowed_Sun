@@ -62,7 +62,7 @@ function renderSky(){const b=wb(),key=Math.round(b*20);if(key===bgKey)return;bgK
   nearC=mkC(W*2,H);const n=nearC.getContext('2d');
   for(let i=0;i<9;i++){const cx=h2(i,30)*W*2,cy=20+h2(i,31)*80,cw=40+h2(i,32)*50;
     for(const [ox,oy,r] of [[0,0,10],[14,-6,13],[30,0,10],[-12,3,7],[44,3,8]]){n.fillStyle=p.cloudDk;n.beginPath();n.arc(cx+ox*cw/40,cy+oy+3,r,0,7);n.fill();n.fillStyle=p.cloudLt;n.beginPath();n.arc(cx+ox*cw/40,cy+oy,r,0,7);n.fill();}}}
-function drawBG(cam){if(drawCh4BG(cam))return;renderSky();g.drawImage(skyC,0,0);const fx=-(cam.x*0.15)%(W*2),nx=-(cam.x*0.3+S.time*3)%(W*2);
+function drawBG(cam){if(GameArt.hasBackground(M.theme)){GameArt.background(g,M.theme,cam,M.cols*TS,M.rows*TS,S.bright);return;}if(drawCh4BG(cam))return;renderSky();g.drawImage(skyC,0,0);const fx=-(cam.x*0.15)%(W*2),nx=-(cam.x*0.3+S.time*3)%(W*2);
   const yo=Math.round(-cam.y*0.08);
   if(M.theme!=='tower'){g.drawImage(farC,Math.floor(fx),yo+10);g.drawImage(farC,Math.floor(fx)+W*2,yo+10);}
   g.globalAlpha=M.theme==='tower'?0.4:0.9;g.drawImage(nearC,Math.floor(nx),yo);g.drawImage(nearC,Math.floor(nx)+W*2,yo);g.globalAlpha=1;
@@ -77,12 +77,12 @@ function charFrame(){const st=P;let k;
 function drawPlayer(cam){const F=frames(P.cur),k=charFrame();const blink=P.inv>0&&Math.floor(S.time*20)%2&&P.hurtT<=0;
   const img=F[k+(P.hurtT>0.2?'_w':'')]||F[k];const x=P.x+P.w/2-CGX-cam.x,y=P.y+P.h-CGY-cam.y+1;
   g.fillStyle='rgba(0,0,0,0.25)';if(P.onGround||P.climb)g.fillRect(Math.round(P.x-2-cam.x),Math.round(P.y+P.h-cam.y),P.w+4,2);
-  if(!blink)draw(g,img,x,y,P.face<0);
+  if(!blink){if(GameArt.has(P.cur))GameArt.draw(g,P.cur,P.x+P.w/2-cam.x,P.y+P.h-cam.y+1,k,S.time,P.face);else draw(g,img,x,y,P.face<0);}
   if(P.chainT>0){const len=P.chainLen*(1-P.chainT/0.22*0.3),y0=Math.round(P.y+10-cam.y);for(let i=0;i<len;i+=4){const xx=P.face>0?P.x+P.w+i:P.x-i-3;g.fillStyle=i%8?'#8a96a8':'#d0dae4';g.fillRect(Math.round(xx-cam.x),y0+Math.round(Math.sin(i*0.2)*1),3,2);}}
   if(P.arcT>0){const r=70*(1-P.arcT/0.35*0.6),a=P.arcT/0.35;g.strokeStyle=P.bindT>0?`rgba(200,214,230,${a})`:`rgba(255,226,140,${a})`;g.lineWidth=2;g.beginPath();g.arc(Math.round(P.x+P.w/2-cam.x),Math.round(P.y+P.h/2-cam.y),r,0,7);g.stroke();g.lineWidth=1;}
   if(S.lvFx>0){const a=Math.min(1,S.lvFx);for(let i=0;i<10;i++){const xx=P.x+P.w/2-cam.x+Math.sin(i*0.63+S.time*4)*14,yy=P.y+P.h-cam.y-(2-S.lvFx)*50-i*5;g.fillStyle=`rgba(255,236,150,${a*(1-i/10)})`;g.fillRect(Math.round(xx),Math.round(yy),2,2);}}}
 function drawNPCs(cam){for(const n of visNPCs()){const F=frames(n.id);const img=F['idle'+(Math.floor(S.time*2+n.c)%4)];
-  const x=n.c*TS+8-CGX-cam.x,y=(n.r+1)*TS-CGY-cam.y+1;if(n.sc){const sc=n.sc;g.save();g.translate(Math.round(n.c*TS+8-cam.x),Math.round((n.r+1)*TS-cam.y+1));if(P.x<n.c*TS)g.scale(-1,1);g.drawImage(img,-CGX*sc,-CGY*sc,CW*sc,CH*sc);g.restore();}else draw(g,img,x,y,P.x<n.c*TS);
+  const x=n.c*TS+8-CGX-cam.x,y=(n.r+1)*TS-CGY-cam.y+1;if(GameArt.has(n.id)){GameArt.draw(g,n.id,n.c*TS+8-cam.x,(n.r+1)*TS-cam.y+1,'idle',S.time,P.x<n.c*TS?-1:1,GameArt.heights[n.id]*(n.sc||1));}else if(n.sc){const sc=n.sc;g.save();g.translate(Math.round(n.c*TS+8-cam.x),Math.round((n.r+1)*TS-cam.y+1));if(P.x<n.c*TS)g.scale(-1,1);g.drawImage(img,-CGX*sc,-CGY*sc,CW*sc,CH*sc);g.restore();}else draw(g,img,x,y,P.x<n.c*TS);
   g.fillStyle='rgba(0,0,0,0.25)';g.fillRect(Math.round(n.c*TS+2-cam.x),Math.round((n.r+1)*TS-cam.y),12,2);}}
 function mobKind(e){if(e.state==='bound')return 'bound';if(e.state==='tele'||e.state==='teleC'||e.state==='teleS'||e.state==='summon')return 'tele';if(e.state==='leap'||e.state==='slam'||!e.onGround)return 'leap';return 'walk';}
 function drawMob(e,cam){const s=e.d.s,kind=mobKind(e),fi=Math.floor(S.time*(Math.abs(e.vx)>5?8:3))%4;

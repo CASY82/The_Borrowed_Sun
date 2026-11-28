@@ -1,0 +1,5 @@
+const castDialog=document.getElementById('cast-dialog');let castPrevious='title';
+const castInfo=[['seon','세온','기록 없는 아이 · 갈고리와 빛나는 왼손'],['bran','브란','추심관 · 장부와 거두는 사슬'],['nel','넬','항구의 아이 · 배급 등잔'],['bart','바르트','루센 잡화점 · 물약과 장비'],['hamel','하멜','등대지기 · 오래된 등불'],['sarr','사르','오르마의 수호자 · 쇠뇌'],['mia','미아','그늘 속의 아이 · 자줏빛 옷']];
+document.getElementById('b-cast').onclick=async()=>{await GameArt.ready;castPrevious=S.state;S.state='pause';document.getElementById('cast-grid').innerHTML=castInfo.map(([id,name,desc])=>`<article><canvas width="240" height="240" data-cast="${id}" aria-label="${name} 전신"></canvas><h3>${name}</h3><p>${desc}</p></article>`).join('');castDialog.showModal();for(const c of castDialog.querySelectorAll('canvas'))GameArt.draw(c.getContext('2d'),c.dataset.cast,120,220,'idle',0,1,(GameArt.heights[c.dataset.cast]||38)*4.3);};
+castDialog.addEventListener('close',()=>{S.state=castPrevious;for(const k in keys)keys[k]=false;for(const k in pressed)pressed[k]=false;});
+document.getElementById('cast-close').onclick=()=>castDialog.close();

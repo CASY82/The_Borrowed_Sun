@@ -128,7 +128,7 @@ function drawTip(){if(!tip)return;const lines=Array.isArray(tip)?tip:[tip];u.fon
 /* ====================== 대화 ====================== */
 function wrap(t,max,size){u.font='500 '+size+'px '+F;const out=[];let line='';for(const ch of t){const tt=line+ch;if(u.measureText(tt).width>max&&line){out.push(line);line=ch.trim()?ch:'';}else line=tt;}if(line)out.push(line);return out;}
 function drawTalk(){const T=S.talk;if(!T)return;const x=140,y=300,w=680,h=170;rr(x+3,y+4,w,h,12,'rgba(0,0,0,0.4)');rr(x,y,w,h,12,'#fbf5e6','#7a5a2a');
-  rr(x+12,y+12,120,146,8,'#e6dcc6');const id=T.npc||(T.who==='브란'?'bran':'seon');const F2=frames(id);u.imageSmoothingEnabled=false;u.drawImage(F2['idle'+(Math.floor(S.time*2)%4)],x+18,y+8,108,144);
+  rr(x+12,y+12,120,146,8,'#e6dcc6');const id=T.npc||(T.who==='브란'?'bran':'seon');const F2=frames(id);u.imageSmoothingEnabled=false;if(GameArt.has(id))GameArt.draw(u,id,x+72,y+132,'idle',S.time,1,112);else u.drawImage(F2['idle'+(Math.floor(S.time*2)%4)],x+18,y+8,108,144);
   rr(x+12,y+134,120,24,0,'#5a6e9a');txt(T.who,x+72,y+151,13,'#ffffff','center','800');
   const lines=wrap(T.lines[T.i],w-170,15);const shown=Math.floor(T.ch);let left=shown;lines.forEach((l,i)=>{const s=l.slice(0,Math.max(0,left));left-=l.length;txt(s,x+148,y+38+i*24,15,'#3a2a10','left','500');});
   const total=T.lines[T.i].length,done=shown>=total,last=T.i>=T.lines.length-1;

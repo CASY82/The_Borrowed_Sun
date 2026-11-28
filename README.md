@@ -1,10 +1,10 @@
 # 빌린 태양 (The Borrowed Sun)
 
 메이플스토리풍 2D 횡스크롤 RPG. 원작 소설 3부 36장(1부 「만기」 · 2부 「긴 밤」 · 3부 「공허」)을 따라 진행합니다.
-서버·DB 없이 HTML 파일 하나로 동작합니다.
+서버·DB 없이 HTML과 assets/ 이미지 폴더로 동작합니다.
 
 ## 플레이
-`index.html`을 브라우저로 열면 됩니다. 진행 상황은 브라우저 localStorage에 저장됩니다.
+저장소 전체를 내려받고 `assets/`를 같은 위치에 둔 채 `index.html`을 브라우저로 열면 됩니다. 진행 상황은 브라우저 localStorage에 저장됩니다.
 
 | 키 | 동작 |
 |---|---|
@@ -29,3 +29,7 @@
   - `node tools/mtestch.js $(pwd)/index.html <장id>` 한 장을 자동 진행
   - `node tools/mbal.js` 장별 몬스터 레벨 · 목표 레벨 출력
 - `PLAN.md` — 개발 메모와 진행 기록
+
+## 이미지 통합 검증
+`bash build.sh` 후 `node tools/test-art-integration.cjs`로 검사합니다.
+Sites 배포본의 캐릭터 7명과 배경 5종을 사용하며, 해당 이미지가 없는 후반부는 기존 전용 렌더러를 유지합니다.
