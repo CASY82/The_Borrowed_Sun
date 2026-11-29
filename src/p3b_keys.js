@@ -30,15 +30,15 @@ addEventListener('keydown',e=>{if(!S||!S.keyCap)return;e.preventDefault();e.stop
   const a=S.keyCap;S.keyCap=null;if(e.code==='Escape'){toast('키 바꾸기를 취소했다');return;}bindCode(a,e.code);},true);
 loadKeys();
 
-function drawKeysWin(){const x=130,y=34,w=700,h=450;panel(x,y,w,h,'키 설정');
+function drawKeysWin(){const x=70,y=34,w=820,h=450;panel(x,y,w,h,'키 설정');
   txt('바꿀 항목을 누르고 새 키를 누르세요. 이미 쓰는 키면 그 항목에서 빠집니다. Esc 취소 · Enter와 Esc는 고정',x+16,y+50,12,'#7a6a50','left','600');
-  let cx=x+14,cy=y+64;const colW=(w-42)/3;let col=0;
-  for(const [grp,list] of KEY_ACTIONS){const need=22+list.length*28;if(cy+need>y+h-50){col++;cx=x+14+col*(colW+7);cy=y+64;}
+  let cx=x+14,cy=y+64;const colW=(w-49)/4;let col=0;
+  for(const [grp,list] of KEY_ACTIONS){cx=x+14+col*(colW+7);cy=y+64;col++;
     txt(grp,cx+4,cy+15,12,'#a8743a','left','900');cy+=22;
     for(const [a,nm] of list){const cap=S.keyCap===a,codes=codesFor(a);const hov=mouse.x>=cx&&mouse.x<cx+colW&&mouse.y>=cy&&mouse.y<cy+25;
-      rr(cx,cy,colW,25,5,cap?'#ffe8a8':hov?'#fff2d4':'#fff8ea',cap?'#e8a020':'#d8c8a4');txt(nm,cx+10,cy+17,12,'#3a2a10','left','700');
-      const lab=cap?'키를 누르세요…':codes.length?codes.map(keyName).join(' / '):'비어 있음';u.font='800 12px '+F;const lw=u.measureText(lab).width+14;
-      rr(cx+colW-lw-6,cy+4,lw,17,4,cap?'#e8a020':codes.length?'#3a4258':'#c8543a');txt(lab,cx+colW-6-lw/2,cy+17,12,'#ffffff','center','800');
-      hit(cx,cy,colW,25,()=>{S.keyCap=cap?null:a;});cy+=28;}
+      rr(cx,cy,colW,25,5,cap?'#ffe8a8':hov?'#fff2d4':'#fff8ea',cap?'#e8a020':'#d8c8a4');
+      const lab=cap?'키를 누르세요…':codes.length?codes.map(keyName).join(' / '):'비어 있음';u.font='800 12px '+F;const lw=Math.min(colW*.62,u.measureText(lab).width+14);txtFit(nm,cx+10,cy+17,colW-lw-22,12,'#3a2a10','700');
+      rr(cx+colW-lw-6,cy+4,lw,17,4,cap?'#e8a020':codes.length?'#3a4258':'#c8543a');txtFit(lab,cx+colW-lw,cy+17,lw-12,12,'#ffffff','800');
+      hit(cx,cy,colW,25,()=>{S.keyCap=cap?null:a;},[nm,lab]);cy+=28;}
     cy+=8;}
   btn(x+w-170,y+h-40,150,28,'처음 설정으로',resetKeys);btn(x+w-330,y+h-40,150,28,'닫기',()=>{S.win=null;S.keyCap=null;});}

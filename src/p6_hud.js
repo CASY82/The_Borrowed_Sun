@@ -3,6 +3,8 @@ const UW=960,UH=540;let mouse={x:-1,y:-1},tip=null;
 function hit(x,y,w,h,fn,tp){S.hits.push({x,y,w,h,fn,tp});if(tp&&mouse.x>=x&&mouse.x<x+w&&mouse.y>=y&&mouse.y<y+h)tip=tp;}
 function rr(x,y,w,h,r,fill,stroke){u.beginPath();u.roundRect(x,y,w,h,r);if(fill){u.fillStyle=fill;u.fill();}if(stroke){u.strokeStyle=stroke;u.lineWidth=1;u.stroke();}}
 function txt(t,x,y,size,col,align,weight,font){u.font=(weight||'500')+' '+size+'px '+(font||F);u.fillStyle=col;u.textAlign=align||'left';u.fillText(t,x,y);u.textAlign='left';}
+// Bound labels to their allotted column; full action names remain in tooltips.
+function txtFit(t,x,y,maxWidth,size,col,weight){t=String(t);u.font=(weight||'500')+' '+size+'px '+F;let label=t;while(label.length&&u.measureText(label).width>maxWidth)label=label.slice(0,-1);if(label!==t){while(label.length&&u.measureText(label+'…').width>maxWidth)label=label.slice(0,-1);label+='…';}txt(label,x,y,size,col,'left',weight);}
 function otxt(t,x,y,size,col,oc,align,weight){u.font=(weight||'800')+' '+size+'px '+F;u.textAlign=align||'left';u.lineWidth=3;u.strokeStyle=oc||'#1a1208';u.lineJoin='round';u.strokeText(t,x,y);u.fillStyle=col;u.fillText(t,x,y);u.textAlign='left';}
 function bar(x,y,w,h,v,max,c1,c2,label){rr(x,y,w,h,h/2,'#1a1d26');const f=clamp(v/max,0,1);if(f>0){const gr=u.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,c1);gr.addColorStop(1,c2);rr(x+1,y+1,Math.max(h-2,(w-2)*f),h-2,(h-2)/2,gr);}
   u.fillStyle='rgba(255,255,255,0.22)';u.fillRect(x+h/2,y+2,w-h,1);if(label)otxt(label,x+w/2,y+h-3,h-4,'#ffffff','#20140a','center','700');}

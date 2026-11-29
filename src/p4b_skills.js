@@ -186,6 +186,7 @@ function skIcon(s){const key=s.ic+s.tab;if(SKI[key])return SKI[key];const c=mkC(
   outlineC(c,'#120c06');return SKI[key]=c;}
 
 /* ====================== 스킬 창 ====================== */
+let skillDetailPage=0,skillDetailKey="";
 function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스킬 · '+ch.name);
   const TB=S.skPage==='aw'?AW_TABS:TABS;if(!TB.some(t=>t[0]===S.skTab))S.skTab=TB[0][0];
   btn(x+384,y+38,130,26,S.skPage==='aw'?'기본 트리 보기':'각성 트리 보기',()=>{S.skPage=S.skPage==='aw'?'base':'aw';S.skTab=null;S.skSel=null;});
@@ -211,14 +212,21 @@ function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스�
   const dx=x+384,dw=w-396;rr(dx,y+72,dw,h-84,8,'#fff8ea','#c8b48a');
   let s=S.skSel&&skDef(ch,S.skSel);if(!s||s.tab!==S.skTab)s=list[0];S.skSel=s.id;const r=rank(ch,s.id),why=canLearn(ch,s);
   rr(dx+12,y+84,52,52,8,TABCOL[s.tab][2]);u.drawImage(skIcon(s),dx+16,y+88,44,44);
-  txt(s.name,dx+74,y+104,17,'#3a2a10','left','900');txt((s.active?'액티브':'패시브')+' · '+TABS.concat(AW_TABS).find(t=>t[0]===s.tab)[1]+' 트리 · 레벨 '+r+' / '+s.max,dx+74,y+126,12,'#7a6a50','left','700');
-  let ly=y+160;const line=(t,col,b)=>{for(const l of wrap(t,dw-28,12)){txt(l,dx+14,ly,12,col||'#3a2a10','left',b||'600');ly+=18;}};
+  txtFit(s.name,dx+74,y+104,dw-86,16,'#3a2a10','900');
+  txtFit((s.active?'액티브':'패시브')+' · '+TABS.concat(AW_TABS).find(t=>t[0]===s.tab)[1]+' · 레벨 '+r+' / '+s.max,dx+14,y+151,dw-28,12,'#7a6a50','700');
+  const detail=[];const line=(t,col,b)=>{for(const l of wrap(t,dw-28,12))detail.push([l,col||'#3a2a10',b||'600']);};
   line('필요 레벨 '+skReq(s)+(s.pre.concat(s.xpre||[]).length?' · 선행: '+s.pre.concat(s.xpre||[]).map(p=>skDef(ch,p).name+(rank(ch,p)?' ✓':'')).join(', '):''),S.lv>=skReq(s)?'#5a7a3a':'#a8432a','700');
-  if(s.active)line(s.cost?('광 '+s.cost+' · 재사용 '+s.cd+'초'):('재사용 '+s.cd+'초'),'#7a5a2a','700');ly+=4;
-  txt('현재',dx+14,ly,11,'#a8943a','left','900');ly+=17;line(r?s.desc(r):'아직 배우지 않음',r?'#3a2a10':'#a89a80');ly+=2;
-  if(r<s.max){txt('다음 레벨',dx+14,ly,11,'#a8943a','left','900');ly+=17;line(s.desc(r+1),'#5a4a30');}
-  if(s.syn.length){ly+=2;txt('시너지',dx+14,ly,11,'#a8943a','left','900');ly+=17;for(const [id,p] of s.syn)line(skDef(ch,id).name+' 레벨당 +'+p+'%  (지금 +'+rank(ch,id)*p+'%)','#3a6a8a');}
+  if(s.active)line(s.cost?('광 '+s.cost+' · 재사용 '+s.cd+'초'):('재사용 '+s.cd+'초'),'#7a5a2a','700');
+  line('현재','#a8943a','900');line(r?s.desc(r):'아직 배우지 않음',r?'#3a2a10':'#a89a80');
+  if(r<s.max){line('다음 레벨','#a8943a','900');line(s.desc(r+1),'#5a4a30');}
+  if(s.syn.length){line('시너지','#a8943a','900');for(const [id,p] of s.syn)line(skDef(ch,id).name+' 레벨당 +'+p+'%  (지금 +'+rank(ch,id)*p+'%)','#3a6a8a');}
   if(ch.id==='seon'&&s.active&&rank(ch,'sun')&&s.tab==='atk')line('작은 태양 +'+rank(ch,'sun')*4+'%','#a86a10');
-  const by=y+h-52;btn(dx+14,by,110,30,r?'+1 올리기':'배우기',()=>addSP(s.id),false,!!why);if(why)txt(why,dx+132,by+20,11,'#a8432a','left','700');
-  if(s.active&&r){txt('단축키',dx+14,by-14,11,'#7a6a50','left','800');SLOT_KEYS.forEach((k,i)=>btn(dx+62+i*44,by-30,40,22,slotKey(k),()=>bindKey(s.id,k),ch.keys[k]===s.id));btn(dx+62+4*44,by-30,56,22,'키 설정',()=>toggleWin('keys'));}
-  txt('아이콘을 한 번 더 누르면 +1 · 되돌리기는 마을의 넬',dx+14,y+h-62,10,'#8a7a62','left','600');}
+  const detailKey=ch.id+':'+s.id+':'+r;if(skillDetailKey!==detailKey){skillDetailKey=detailKey;skillDetailPage=0;}
+  const pageSize=9,pages=Math.max(1,Math.ceil(detail.length/pageSize));skillDetailPage=Math.min(skillDetailPage,pages-1);
+  detail.slice(skillDetailPage*pageSize,(skillDetailPage+1)*pageSize).forEach(([t,col,b],i)=>txt(t,dx+14,y+170+i*18,12,col,'left',b));
+  if(pages>1){btn(dx+14,y+318,46,20,'이전',()=>{skillDetailPage--;},false,!skillDetailPage);txt((skillDetailPage+1)+' / '+pages,dx+dw/2,y+333,11,'#7a6a50','center');btn(dx+dw-60,y+318,46,20,'다음',()=>{skillDetailPage++;},false,skillDetailPage===pages-1);}
+  // Keep key binding and learning controls in their own fixed footer.
+  if(s.active&&r){txt('스킬 단축키',dx+14,y+h-92,11,'#7a6a50','left','800');btn(dx+dw-78,y+h-108,64,22,'키 설정',()=>toggleWin('keys'));
+    const keyW=(dw-40)/4;SLOT_KEYS.forEach((k,i)=>{const bx=dx+14+i*(keyW+4);btn(bx,y+h-82,keyW,24,'',()=>bindKey(s.id,k),ch.keys[k]===s.id);txtFit(slotKey(k),bx+5,y+h-65,keyW-10,12,'#3a220a','700');});}
+  const by=y+h-48;btn(dx+14,by,100,28,r?'+1 올리기':'배우기',()=>addSP(s.id),false,!!why);if(why){txtFit(why,dx+122,by+19,dw-136,11,'#a8432a','700');hit(dx+122,by,dw-136,28,null,why);}
+  txt('아이콘 재클릭 +1 · 초기화: 마을의 넬',dx+14,y+h-6,10,'#8a7a62','left','600');}
