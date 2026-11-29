@@ -85,8 +85,10 @@ function drawNPCs(cam){for(const n of visNPCs()){const F=frames(n.id);const img=
   const x=n.c*TS+8-CGX-cam.x,y=(n.r+1)*TS-CGY-cam.y+1;if(GameArt.has(n.id)){GameArt.draw(g,n.id,n.c*TS+8-cam.x,(n.r+1)*TS-cam.y+1,'idle',S.time,P.x<n.c*TS?-1:1,GameArt.heights[n.id]*(n.sc||1));}else if(n.sc){const sc=n.sc;g.save();g.translate(Math.round(n.c*TS+8-cam.x),Math.round((n.r+1)*TS-cam.y+1));if(P.x<n.c*TS)g.scale(-1,1);g.drawImage(img,-CGX*sc,-CGY*sc,CW*sc,CH*sc);g.restore();}else draw(g,img,x,y,P.x<n.c*TS);
   g.fillStyle='rgba(0,0,0,0.25)';g.fillRect(Math.round(n.c*TS+2-cam.x),Math.round((n.r+1)*TS-cam.y),12,2);}}
 function mobKind(e){if(e.state==='bound')return 'bound';if(e.state==='tele'||e.state==='teleC'||e.state==='teleS'||e.state==='summon')return 'tele';if(e.state==='leap'||e.state==='slam'||!e.onGround)return 'leap';return 'walk';}
+/* 기술 준비(tele) 때 붉은 녹틸 그림으로 바꾸는 것은 동그란 녹틸 몸일 때만. 들개·게·새 모양 등은 자기 모양의 준비 동작을 쓴다 */
+function isBlobVk(vk){let v=vk,n=0;while(RAMPS[v]&&RAMPS[v].base&&RAMPS[v].base!==v&&n++<5)v=RAMPS[v].base;return !!MV[v]&&v!=='tele';}
 function drawMob(e,cam){const s=e.d.s,kind=mobKind(e),fi=Math.floor(S.time*(Math.abs(e.vx)>5?8:3))%4;
-  const vk=e.state==='tele'||e.state==='teleC'||e.state==='teleS'?(e.boss?'boss':'tele'):e.d.vk;const img=mob(vk,kind,kind==='walk'?fi:0,s,e.flash>0);
+  const vk=(e.state==='tele'||e.state==='teleC'||e.state==='teleS')&&isBlobVk(e.d.vk)?(e.boss?'boss':'tele'):e.d.vk;const img=mob(vk,kind,kind==='walk'?fi:0,s,e.flash>0);
   let x=e.x+e.w/2-img.width/2-cam.x,y=e.y+e.h-img.height+2-cam.y;if(e.state==='tele'||e.state==='teleC')x+=Math.round(Math.sin(S.time*60)*1);
   let a=1;if(e.gone)a=Math.max(0,e.dis/0.6);if(e.spawnFx>0)a=1-e.spawnFx/0.5;g.globalAlpha=a;
   g.fillStyle='rgba(0,0,0,0.22)';g.fillRect(Math.round(e.x-cam.x),Math.round(e.y+e.h-cam.y),e.w,2);
