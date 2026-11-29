@@ -9,7 +9,7 @@ function bar(x,y,w,h,v,max,c1,c2,label){rr(x,y,w,h,h/2,'#1a1d26');const f=clamp(
 function btn(x,y,w,h,label,fn,on,dis){const hov=mouse.x>=x&&mouse.x<x+w&&mouse.y>=y&&mouse.y<y+h;rr(x,y,w,h,5,dis?'#4a4a52':on?'#f2a63a':hov?'#ffd27a':'#f6c25a',dis?'#2a2a30':'#8a5a1a');
   txt(label,x+w/2,y+h/2+5,13,dis?'#9a9aa2':'#3a220a','center','700');if(!dis)hit(x,y,w,h,fn);}
 function slotBox(x,y,s,sel){rr(x,y,s,s,4,sel?'#fff0c8':'#e9e2d0','#9a8a68');rr(x+2,y+2,s-4,s-4,3,null,'rgba(255,255,255,0.6)');}
-function drawIcon(id,x,y,sc){const c=icon(id);u.imageSmoothingEnabled=false;u.drawImage(c,x,y,16*sc,16*sc);}
+function drawIcon(id,x,y,sc){const c=icon(iid(id));u.imageSmoothingEnabled=false;u.drawImage(c,x,y,16*sc,16*sc);}
 
 function drawDmgs(cam){for(const d of dmgs){const X=(d.x-cam.x)*2,Y=(d.y-cam.y)*2-(d.stack-1||0)*0;const a=Math.min(1,d.life*2.5);u.globalAlpha=a;
   const s=d.kind==='hurt'?22:d.crit?30:24;const col=d.kind==='hurt'?'#c79aff':d.crit?'#ff6a8a':'#ffb22e',oc=d.kind==='hurt'?'#2a1040':d.crit?'#4a0a1a':'#5a2600';
@@ -45,8 +45,8 @@ function drawBottom(){const y=490,ch=A();const gr=u.createLinearGradient(0,y,0,U
   rr(8,y+6,96,32,6,'#141824');otxt('Lv.'+S.lv,16,y+30,20,'#ffd23a','#3a2200','left','900');txt(ch.name,104-8,y+30,12,'#e8ecf6','right','700');
   /* HP·광 */
   const hx=114,bw=200;txt('HP',hx,y+18,11,'#ff9a8a','left','800');bar(hx+22,y+7,bw,14,ch.hp,ch.st.hpMax,'#ff8a7a','#c8283a','['+Math.ceil(ch.hp)+'/'+ch.st.hpMax+']');
-  txt('광',hx,y+36,11,'#ffd27a','left','800');bar(hx+22,y+25,bw,14,ch.L,60,'#fff0a0','#e8a020','['+Math.floor(ch.L)+'/60]');
-  if(ch.D>0){const lim=ch.limit||40,dw=(bw-2)*Math.min(1,ch.D/60);u.save();u.beginPath();u.roundRect(hx+23+bw-2-dw,y+26,dw,12,6);u.clip();u.fillStyle='rgba(150,80,200,0.75)';u.fillRect(hx+23+bw-2-dw,y+26,dw,12);
+  txt('광',hx,y+36,11,'#ffd27a','left','800');bar(hx+22,y+25,bw,14,ch.L,Lmx(ch),'#fff0a0','#e8a020','['+Math.floor(ch.L)+'/'+Lmx(ch)+']');
+  if(ch.D>0){const lim=ch.limit||40,dw=(bw-2)*Math.min(1,ch.D/Lmx(ch));u.save();u.beginPath();u.roundRect(hx+23+bw-2-dw,y+26,dw,12,6);u.clip();u.fillStyle='rgba(150,80,200,0.75)';u.fillRect(hx+23+bw-2-dw,y+26,dw,12);
     u.strokeStyle='rgba(230,200,255,0.6)';for(let i=-12;i<dw;i+=5){u.beginPath();u.moveTo(hx+23+bw-2-dw+i,y+38);u.lineTo(hx+23+bw-2-dw+i+12,y+26);u.stroke();}u.restore();
     otxt('빚 '+Math.round(ch.D)+'/'+ch.limit+(ch.stack?' · 덧'+ch.stack:''),hx+bw+18,y+36,11,ch.D>20?'#e0a0ff':'#c8b4e8','#1a0a28','right','800');}
   if(ch.out>0)otxt('소등 '+ch.out.toFixed(1)+'초 · 스킬 봉인',hx+bw/2+22,y-6,14,'#ffd0f0','#2a0a28','center','800');
@@ -71,7 +71,7 @@ function drawBottom(){const y=490,ch=A();const gr=u.createLinearGradient(0,y,0,U
 function drawTopRight(ty){/* 동료·H·경보·밝기 */
   let y=ty;const x=8;
   if(S.tagUnlocked){const o=C[other()];rr(x-2,y,154,40,6,'rgba(12,16,30,0.78)','#5a6a8a');txt('Q 교대 · '+o.name+(o.down?' (쓰러짐)':''),x+4,y+13,11,o.down?'#ff8a8a':'#c8d4ec','left','700');
-    bar(x+4,y+18,144,8,o.hp,o.st.hpMax,'#ff8a7a','#c8283a');bar(x+4,y+28,144,8,o.L,60,'#fff0a0','#e8a020');if(o.D>0)txt('빚 '+Math.round(o.D),x+148,y+36,9,'#e0a0ff','right','700');y+=46;}
+    bar(x+4,y+18,144,8,o.hp,o.st.hpMax,'#ff8a7a','#c8283a');bar(x+4,y+28,144,8,o.L,Lmx(o),'#fff0a0','#e8a020');if(o.D>0)txt('빚 '+Math.round(o.D),x+148,y+36,9,'#e0a0ff','right','700');y+=46;}
   rr(x-2,y,154,26,6,'rgba(12,16,30,0.78)','#5a6a8a');txt('거둔 빛 H',x+4,y+17,11,'#ffe7a8','left','700');bar(x+62,y+7,86,12,S.H,60,'#fff8d0','#e8c060',Math.floor(S.H)+'');y+=32;
   const al=alarm();if(al>0){rr(x-2,y,154,22,6,'rgba(60,10,16,0.8)','#ff6a6a');txt('경보 '+al+' · 마을에 가면 풀린다',x+4,y+15,10,'#ffb0a8','left','700');y+=28;}
   if(M.bright!=null)return;rr(x-2,y,154,22,6,'rgba(12,16,30,0.78)','#5a6a8a');txt('루센 밝기',x+4,y+15,10,'#c8d4ec','left','700');bar(x+60,y+6,88,10,S.bright,1,'#fff0b8','#f0a050');}
@@ -86,7 +86,7 @@ function toggleWin(w){if(S.state!=='play'&&S.state!=='pause')return;S.win=S.win=
 function panel(x,y,w,h,title){rr(x+3,y+4,w,h,10,'rgba(0,0,0,0.35)');rr(x,y,w,h,10,'#f6efdf','#7a5a2a');rr(x,y,w,30,10,'#5a6e9a');u.fillStyle='#5a6e9a';u.fillRect(x,y+20,w,10);
   hit(x,y,w,h,()=>{}); // Register the panel before its controls: pointer hits are checked in reverse order.
   txt(title,x+12,y+20,14,'#ffffff','left','800');btn(x+w-32,y+3,28,26,'×',()=>{S.win=null;S.keyCap=null;});}
-function itemTip(id){const it=ITEMS[id];const l=[it.name];if(it.stats){for(const k in it.stats){const nm={atk:'공격력',def:'방어',hp:'최대 HP',str:'STR',dex:'DEX',int:'INT',luk:'LUK',speed:'이동 속도'}[k];l.push(nm+' +'+it.stats[k]);}
+function itemTip(id0){const id=iid(id0),it=ITEMS[id];const l=[enName(id0)];if(it.stats){const es=enStats(id0);for(const k in it.stats){const nm={atk:'공격력',def:'방어',hp:'최대 HP',str:'STR',dex:'DEX',int:'INT',luk:'LUK',speed:'이동 속도'}[k];l.push(nm+' +'+es[k]);}
   if(it.reqLv)l.push('필요 레벨 '+it.reqLv);if(it.who!=='any')l.push(it.who==='seon'?'세온 전용':'브란 전용');}if(it.desc)l.push(it.desc);return l;}
 function drawWin(){if(!S.win)return;const ch=A();
   if(S.win==='inv'){const x=560,y=70,w=300,h=330;panel(x,y,w,h,'인벤토리');const tabs=[['equip','장비'],['use','소비'],['etc','기타']];
@@ -98,7 +98,7 @@ function drawWin(){if(!S.win)return;const ch=A();
     drawIcon('coin',x+14,y+258,1);txt(S.coins.toLocaleString()+' 광닢',x+34,y+271,13,'#6a4a10','left','800');txt('Lv 확인 후 장착 · 장착은 지금 캐릭터('+ch.name+')',x+14,y+296,11,'#7a6a50','left','500');}
   if(S.win==='equip'){const x=120,y=70,w=300,h=330;panel(x,y,w,h,'장비 · '+ch.name);
     EQ_SLOTS.forEach(([sl,nm],i)=>{const cx=x+16,cy=y+42+i*50;slotBox(cx,cy,44);const id=ch.eq[sl];txt(nm,cx+56,cy+16,12,'#7a6a50','left','700');
-      if(id){drawIcon(id,cx+6,cy+6,2);txt(ITEMS[id].name,cx+56,cy+34,13,'#3a2a10','left','800');hit(cx,cy,44,44,()=>unequip(sl),itemTip(id).concat(sl==='weapon'?[]:['클릭해서 벗기']));}else txt('비어 있음',cx+56,cy+34,12,'#a89a80','left','500');});
+      if(id){drawIcon(id,cx+6,cy+6,2);txt(enName(id),cx+56,cy+34,13,'#3a2a10','left','800');hit(cx,cy,44,44,()=>unequip(sl),itemTip(id).concat(sl==='weapon'?[]:['클릭해서 벗기']));}else txt('비어 있음',cx+56,cy+34,12,'#a89a80','left','500');});
     const st=ch.st;const lines=[['공격력',st.min+' ~ '+st.max],['방어',st.def],['최대 HP',st.hpMax],['크리티컬',st.crit.toFixed(1)+'%'],['이동 속도',Math.round(st.spd*100)+'%']];
     lines.forEach(([a,b],i)=>{txt(a,x+190,y+56+i*24,11,'#7a6a50','left','700');txt(String(b),x+288,y+56+i*24,12,'#3a2a10','right','800');});
     if(S.tagUnlocked)txt('Q로 교대하면 '+C[other()].name+' 장비',x+16,y+316,11,'#7a6a50','left','500');}
@@ -121,7 +121,7 @@ function drawWin(){if(!S.win)return;const ch=A();
       txt(it.name,x+54,cy+15,12,'#3a2a10','left','800');txt((it.reqLv?'Lv'+it.reqLv+' · ':'')+it.price+' 광닢',x+54,cy+29,10,'#8a6a2a','left','600');btn(x+222,cy+7,46,20,'구입',()=>buy(id),false,S.coins<it.price);hit(x+12,cy,200,34,null,itemTip(id));});
     txt('팔기',x+290,y+52,13,'#3a2a10','left','900');let i=0;
     for(const [id,n] of Object.entries(S.inv.etc)){const cy=y+60+i*38;rr(x+286,cy,262,34,5,'#fff8ea','#c8b48a');drawIcon(id,x+290,cy+1,2);txt(ITEMS[id].name+' ×'+n,x+328,cy+15,12,'#3a2a10','left','800');txt(ITEMS[id].sell*n+' 광닢',x+328,cy+29,10,'#8a6a2a','left','600');btn(x+496,cy+7,46,20,'팔기',()=>sellEtc(id));i++;}
-    S.inv.equip.forEach((id,idx)=>{if(i>8)return;const cy=y+60+i*38;rr(x+286,cy,262,34,5,'#fff8ea','#c8b48a');drawIcon(id,x+290,cy+1,2);txt(ITEMS[id].name,x+328,cy+15,12,'#3a2a10','left','800');txt(Math.max(1,Math.round((ITEMS[id].price||100)*0.25))+' 광닢',x+328,cy+29,10,'#8a6a2a','left','600');btn(x+496,cy+7,46,20,'팔기',()=>sellEquip(idx));hit(x+286,cy,200,34,null,itemTip(id));i++;});
+    S.inv.equip.forEach((id,idx)=>{if(i>8)return;const cy=y+60+i*38;rr(x+286,cy,262,34,5,'#fff8ea','#c8b48a');drawIcon(id,x+290,cy+1,2);txt(enName(id),x+328,cy+15,12,'#3a2a10','left','800');txt(Math.max(1,Math.round((ITEMS[iid(id)].price||100)*0.25*(1+0.1*ien(id))))+' 광닢',x+328,cy+29,10,'#8a6a2a','left','600');btn(x+496,cy+7,46,20,'팔기',()=>sellEquip(idx));hit(x+286,cy,200,34,null,itemTip(id));i++;});
     if(!i)txt('팔 물건이 없다',x+296,y+80,12,'#a89a80','left','500');drawIcon('coin',x+16,y+h-28,1);txt(S.coins.toLocaleString()+' 광닢',x+36,y+h-15,13,'#6a4a10','left','800');}}
 function drawTip(){if(!tip)return;const lines=Array.isArray(tip)?tip:[tip];u.font='600 12px '+F;const w=Math.max(...lines.map(l=>u.measureText(l).width))+20,h=lines.length*18+10;
   const x=clamp(mouse.x+14,4,UW-w-4),y=clamp(mouse.y+14,4,UH-h-4);rr(x,y,w,h,6,'rgba(16,20,36,0.94)','#ffd27a');lines.forEach((l,i)=>txt(l,x+10,y+20+i*18,i?11:13,i?'#d8e0f0':'#ffd27a','left',i?'500':'800'));}

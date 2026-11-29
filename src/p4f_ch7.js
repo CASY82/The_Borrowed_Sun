@@ -194,7 +194,7 @@ function ch7Pre(dt){const c7=S.c7;if(!c7)return false;updateFollow();
   if(M.id==='rail'&&!c7.poster&&P.x>M.rest[0]*TS&&S.state==='play'){posterScene();return true;}
   return false;}
 function ch7Post(dt){const c7=S.c7;if(!c7)return;if(c7.lightWarn>0)c7.lightWarn-=dt;
-  if(M.id==='gordin'){for(const id in C){const ch=C[id];if(ch.D>0)ch.D=Math.max(0,ch.D-4*dt);else ch.L=Math.min(60,ch.L+4*dt);}}
+  if(M.id==='gordin'){for(const id in C){const ch=C[id];if(ch.D>0)ch.D=Math.max(0,ch.D-4*dt);else ch.L=Math.min(Lmx(ch),ch.L+4*dt);}}
   if(M.id==='rail'&&M.rest)for(const e of enemies)if(!e.gone&&e.x>M.rest[0]*TS-20&&e.x<M.rest[1]*TS+20&&e.state!=='bound'){e.x=e.x<(M.rest[0]+M.rest[1])/2*TS?M.rest[0]*TS-24:M.rest[1]*TS+24;}}
 
 /* ---------- 그리기 ---------- */

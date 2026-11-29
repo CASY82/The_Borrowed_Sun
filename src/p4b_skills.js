@@ -131,7 +131,7 @@ function useSkill(slot){const ch=A();const sid=ch.keys[slot];if(!sid){toast(slot
     case 'collat':{const use=Math.min(20,S.H);S.H-=use;const h=Math.round(use*(1.5+l*0.2));ch.hp=Math.min(ch.st.hpMax,ch.hp+h);floats.push({x:c.x,y:P.y-10,t:'담보 +'+h+' HP',life:1,col:'#9cf29a'});burst(c.x,c.y,'#ffe7a8',14,60);break;}
   }}
 function updateBuffs(ch,dt){for(const k in ch.buf){const b=ch.buf[k];if(typeof b==='object'){b.t-=dt;if(b.t<=0)delete ch.buf[k];}}if(ch.buf.lastCD>0)ch.buf.lastCD-=dt;
-  if(ch.buf.beacon&&!ch.out)ch.L=Math.min(60,ch.L+3*dt);}
+  if(ch.buf.beacon&&!ch.out)ch.L=Math.min(Lmx(ch),ch.L+3*dt);}
 
 /* ====================== 스킬 아이콘 (16×16 픽셀) ====================== */
 const TABCOL={atk:['#ffe2a0','#f29a32','#8a3e10'],def:['#cfe8ff','#5a9ae0','#1e3e72'],pas:['#d8f4b0','#74b852','#2e5e1e']};

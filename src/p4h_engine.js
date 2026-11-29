@@ -62,7 +62,8 @@ let CH_T=null;
 function chTarget(ch){if(!CH_T){CH_T={};const lv=CHAPTERS.map(c=>{let m=0;for(const md of c.maps){const M=MAPS[md.id];for(const s of (M&&M.spawns)||[]){const id=Array.isArray(s)?s[2]:(s.mob||s.id);const d=MOBS[id];if(d)m=Math.max(m,d.lv);}}for(const b of c.beats)if(b.boss&&MOBS[b.boss.mob])m=Math.max(m,MOBS[b.boss.mob].lv-1);return m;});
   let prev=21,pi=-1;for(let i=0;i<=lv.length;i++){if(i===lv.length||lv[i]){const nv=i===lv.length?prev+(i-pi):lv[i];for(let j=pi+1;j<i;j++)lv[j]=prev+(nv-prev)*(j-pi)/(i-pi);if(i<lv.length){prev=lv[i];pi=i;}}}
   let mx=0;CHAPTERS.forEach((c,i)=>{mx=Math.max(mx,Math.round(lv[i])+1);CH_T[c.id]=Math.min(98,mx);});}return CH_T[ch.id]||S.lv;}
-function chapterXP(ch){const t=chTarget(ch);let need=-S.xp;for(let l=S.lv;l<t;l++)need+=needXP(l);return Math.round(Math.max(need,needXP(S.lv)*0.3));}
+function chBase(ch){const i=CHAPTERS.indexOf(ch),t=chTarget(ch),t0=i>0?chTarget(CHAPTERS[i-1]):21;let x=0;for(let l=t0;l<t;l++)x+=needXP(l);return Math.max(x,needXP(t)*0.5);}
+function chapterXP(ch){const t=chTarget(ch);let need=-S.xp;for(let l=S.lv;l<t;l++)need+=needXP(l);return Math.round(Math.max(need,chBase(ch)*0.6,needXP(S.lv)*0.3));}
 function finishChapter(ch){const st=chs(ch.id);st.done=true;const f=ch.finish||{};const gx=chapterXP(ch);gainXP(gx);S.coins+=f.coin||2000;for(const [id,n] of f.items||[])addItem(id,n);for(const id in C)C[id].spFree+=1;
   logMsg(ch.short+' 완료 · EXP '+gx+' · 광닢 '+(f.coin||2000)+' · SP +1 (두 사람 모두)','#ffe08a');
   S.chEnd={t1:ch.num,t2:ch.title,sub:f.sub||'',info:'Lv '+S.lv+(f.info?' · '+f.info:''),btn:'계속 (Enter)',next:null};S.state='chend';S.c4.cardT=0;save();}

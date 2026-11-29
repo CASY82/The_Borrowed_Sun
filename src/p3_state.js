@@ -29,14 +29,19 @@ function reset(){
 const A=()=>C[P.cur];
 const other=()=>P.cur==='seon'?'bran':'seon';
 const rank=(ch,id)=>(ch.sk&&ch.sk[id])||0;
-const needXP=lv=>Math.round(18*Math.pow(lv,1.65)+24);
+/* 레벨 곡선: Lv1~52는 예전 그대로(장 보상·세이브 보존), 53~60 이음, 61~250 새 곡선 (기획서 2.2) */
+const LV_MAX=250,XP_MIN_PER_LV=12;
+const XP_OLD=L=>Math.round(18*Math.pow(L,1.65)+24);
+const MOB_XP=L=>Math.round(0.85*L*L);
+const XP_NEW=L=>Math.round(720*MOB_XP(L)*XP_MIN_PER_LV*Math.pow(L/52,1.2)/60);
+const needXP=L=>L<=52?XP_OLD(L):L<=60?Math.round(XP_OLD(L)+(XP_NEW(L)-XP_OLD(L))*((L-52)/8)**2):XP_NEW(L);
 function calc(ch){const st={str:ch.base.str+ch.ap.str,dex:ch.base.dex+ch.ap.dex,int:ch.base.int+ch.ap.int,luk:ch.base.luk+ch.ap.luk,atk:0,def:0,hp:0,speed:0};
-  for(const sl in ch.eq){const it=ITEMS[ch.eq[sl]];if(!it||!it.stats)continue;for(const k in it.stats)st[k]=(st[k]||0)+it.stats[k];}
+  for(const sl in ch.eq){const it=ITEMS[iid(ch.eq[sl])];if(!it||!it.stats)continue;const es=enStats(ch.eq[sl]);for(const k in es)st[k]=(st[k]||0)+es[k];}
   const seon=ch.id==='seon';const R=id=>rank(ch,id);
   st.def+=R('salt')*2+(ch.buf&&ch.buf.guard?ch.buf.guard.def:0);
   st.hpMax=Math.round(((seon?70:92)+(S?S.lv-1:0)*(seon?14:18)+st.str*2+st.hp)*(1+(R('salt')*3+R('iron')*4)/100));
   const base=st.atk+st.str*1.3+st.dex*0.5+(S?S.lv:1)*1.2;st.min=Math.max(1,Math.round(base*0.85));st.max=Math.max(st.min+1,Math.round(base*1.12));
-  st.crit=clamp(5+st.dex*0.5+R('keen')*1.5,5,60);st.magic=1+st.int*0.025;st.regen=(1+st.int*0.02)*(1+R('wick')*0.06);if(!seon)ch.limit=40+R('credit')*2;st.dropMul=1+st.luk*0.02;st.coinMul=1+st.luk*0.015;st.spd=1+(st.speed||0)/100;
+  st.crit=clamp(5+st.dex*0.5+R('keen')*1.5,5,60);const intEff=st.int<=200?st.int:200+(st.int-200)*0.5;st.magic=1+intEff*0.025;st.aw=seon?st.magic:1+st.str*0.004+intEff*0.025;st.Lmax=60+R('s1_wick')*2;st.skdmg=st.skdmg||0;st.regen=(1+st.int*0.02)*(1+R('wick')*0.06);if(!seon)ch.limit=40+R('credit')*2;st.dropMul=1+st.luk*0.02;st.coinMul=1+st.luk*0.015;st.spd=1+(st.speed||0)/100;
   ch.st=st;if(ch.hp>st.hpMax)ch.hp=st.hpMax;return st;}
 const alarmTh=()=>60+rank(C.seon,'calm')*6;
 const alarm=()=>Math.min(10,Math.floor(Math.max(0,S.spent-alarmTh())/10));

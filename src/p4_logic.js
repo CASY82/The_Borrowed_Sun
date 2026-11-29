@@ -17,7 +17,7 @@ function updateChars(dt){for(const id of ['seon','bran']){const ch=C[id],act=id=
   if(ch.down)continue;if(ch.out>0){ch.out-=dt;continue;}
   let reg=(act?(2+4*wb()):(1.5+1.5*wb()))*(1-0.1*ch.stack)*ch.st.regen*dt;
   if(ch.D>0){const pay=Math.min(ch.D,reg);ch.D-=pay;reg-=pay;if(ch.D<0.001)ch.D=0;}
-  ch.L=Math.min(60,ch.L+reg);if(ch.D===0){ch.stack=0;ch.stackT=0;}
+  ch.L=Math.min(Lmx(ch),ch.L+reg);if(ch.D===0){ch.stack=0;ch.stackT=0;}
   if(!ch.debtless){const lim=4+rank(ch,'ledger')*0.3;if(ch.D>20){ch.stackT+=dt;if(ch.stackT>=lim){ch.stackT-=lim;ch.D+=2;ch.stack=Math.min(5,ch.stack+1);
       if(act)toast('덧빛 +1 · 빚 '+Math.round(ch.D)+' · 회복 -'+ch.stack*10+'%');if(ch.D>ch.limit)blackout(ch,act);}}else ch.stackT=0;}
   if(!act&&ch.hp<ch.st.hpMax)ch.hp=Math.min(ch.st.hpMax,ch.hp+dt*1.5);}
@@ -25,9 +25,12 @@ function updateChars(dt){for(const id of ['seon','bran']){const ch=C[id],act=id=
 
 /* ====================== 성장 ====================== */
 function gainXP(n,wx,wy){if(n<=0)return;S.xp+=n;floats.push({x:wx==null?P.x+P.w/2:wx,y:wy==null?P.y-8:wy,t:'+'+n+' EXP',life:1.1,col:'#c8f0ff'});
-  while(S.xp>=needXP(S.lv)&&S.lv<99){S.xp-=needXP(S.lv);S.lv++;
-    for(const id in C){const ch=C[id];ch.apFree+=5;ch.spFree+=2;calc(ch);ch.hp=ch.st.hpMax;ch.L=Math.max(ch.L,40);ch.down=false;}
-    S.lvFx=2;burst(P.x+5,P.y+8,'#ffe9a8',40,130);toast('레벨 업! Lv '+S.lv+' · AP +5 · SP +2 (O 능력치, K 스킬)',3.4);}}
+  while(S.xp>=needXP(S.lv)&&S.lv<LV_MAX){S.xp-=needXP(S.lv);S.lv++;const spUp=S.lv<=99?2:1+(S.lv%10===0?1:0);
+    for(const id in C){const ch=C[id];ch.apFree+=5;ch.spFree+=spUp;calc(ch);ch.hp=ch.st.hpMax;ch.L=Math.max(ch.L,40);ch.down=false;}
+    S.lvFx=2;burst(P.x+5,P.y+8,'#ffe9a8',40,130);toast('레벨 업! Lv '+S.lv+' · AP +5 · SP +'+spUp+(spUp>1&&S.lv>=100?' (장부 결산)':'')+' (O 능력치, K 스킬)',3.4);}
+  if(S.lv>=LV_MAX)S.xp=Math.min(S.xp,needXP(S.lv)-1);}
+function lvMul(dl){return dl<=-6?1.2:dl<=5?1:dl<=10?0.7:dl<=20?0.3:0.1;}
+const Lmx=ch=>(ch.st&&ch.st.Lmax)||60;
 function addItem(id,n){const it=ITEMS[id];n=n||1;
   if(it.type==='equip'){for(let i=0;i<n;i++){if(S.inv.equip.length>=24){toast('장비 칸이 가득 찼다');return false;}S.inv.equip.push(id);}}
   else{const b=S.inv[it.type];b[id]=(b[id]||0)+n;}return true;}
@@ -58,7 +61,7 @@ function hitMob(e,mult,kb,tag){if(e.gone)return;const ch=A();
 function harvest(e,full){if(e.gone)return;e.gone=true;e.dis=0.6;const d=e.d;
   let gain=e.noReward?0:(P.cur==='bran'?30:20)+(P.cur==='bran'?rank(C.bran,'reap'):0);if(!full)gain=Math.round(gain/2);
   S.H=Math.min(60,S.H+gain);burst(e.x+e.w/2,e.y+e.h/2,'#ffe7a8',e.boss?60:20,e.boss?140:90);
-  if(!e.noReward){const xpm=1+(P.cur==='bran'?rank(C.bran,'reap')*0.02:0);gainXP(Math.round(d.xp*xpm),e.x+e.w/2,e.y-10);
+  if(!e.noReward){const xpm=1+(P.cur==='bran'?rank(C.bran,'reap')*0.02:0);gainXP(Math.round(d.xp*xpm*(d.lv?lvMul(S.lv-d.lv):1)),e.x+e.w/2,e.y-10);
     S.killCount[e.kind]=(S.killCount[e.kind]||0)+1;qBump('harvest',1);dropLoot(e);
     if(gain)floats.push({x:e.x+e.w/2,y:e.y+2,t:'H +'+gain,life:0.9,col:'#ffe7a8'});}
   else toast('소등 그늘을 거뒀다 · 보상 없음');
@@ -71,7 +74,7 @@ function dropLoot(e){const d=e.d,st=A().st;const n=Math.round(rnd(d.coin[0],d.co
 function startAttack(step){P.atkStep=step;P.atkDur=step===3?0.36:0.27;P.atkT=P.atkDur;P.atkHit.clear();P.comboT=0;P.atkQ=false;}
 function usePotion(id){const n=S.inv.use[id]||0;if(!n){toast(ITEMS[id].name+'이 없다 · 바르트 잡화점');return;}const it=ITEMS[id],ch=A();
   if(it.heal.hp){if(ch.hp>=ch.st.hpMax){toast('HP가 가득하다');return;}ch.hp=Math.min(ch.st.hpMax,ch.hp+it.heal.hp);floats.push({x:P.x+5,y:P.y-8,t:'+'+it.heal.hp+' HP',life:0.9,col:'#9cf29a'});}
-  if(it.heal.L){let r=it.heal.L;const pay=Math.min(ch.D,r);ch.D-=pay;r-=pay;ch.L=Math.min(60,ch.L+r);floats.push({x:P.x+5,y:P.y-8,t:pay>0?'빚 -'+Math.round(pay):'+'+it.heal.L+' 광',life:0.9,col:'#ffe08a'});}
+  if(it.heal.L){let r=it.heal.L;const pay=Math.min(ch.D,r);ch.D-=pay;r-=pay;ch.L=Math.min(Lmx(ch),ch.L+r);floats.push({x:P.x+5,y:P.y-8,t:pay>0?'빚 -'+Math.round(pay):'+'+it.heal.L+' 광',life:0.9,col:'#ffe08a'});}
   S.inv.use[id]=n-1;if(S.inv.use[id]<=0)delete S.inv.use[id];}
 function nearThings(){const cx=P.x+P.w/2,cy=P.y+P.h/2,l=[];
   for(const n of visNPCs())l.push({k:'npc',id:n.id,x:n.c*TS+8,y:(n.r+1)*TS-14});
@@ -127,12 +130,12 @@ function updatePlayer(dt){
     if(P.atkT<=0){P.comboT=0.35;if(P.atkQ)startAttack(P.atkStep%3+1);}}
   if(pressed.sk1)useSkill('A');if(pressed.sk2)useSkill('S');if(pressed.sk3)useSkill('X');if(pressed.sk4)useSkill('C');
   if(pressed.pot1)usePotion(hpPick());if(pressed.pot2)usePotion('mp1'in S.inv.use||!S.inv.use.mp2?'mp1':'mp2');
-  if(pressed.claim){if(out)toast('소등 중 · 청구 봉인');else if(ch.claimCD>0.05)toast('청구 대기 '+ch.claimCD.toFixed(1)+'초');else{const a=Math.min(20,60-ch.L);
+  if(pressed.claim){if(out)toast('소등 중 · 청구 봉인');else if(ch.claimCD>0.05)toast('청구 대기 '+ch.claimCD.toFixed(1)+'초');else{const a=Math.min(20,Lmx(ch)-ch.L);
     if(a<=0)toast('광이 가득 찼다');else if(!ch.debtless&&ch.D+a>ch.limit)toast('청구 거부 · 빚 한도 '+ch.limit+' 초과');
     else{ch.L+=a;if(!ch.debtless)ch.D+=a;ch.claimCD=6;burst(P.x+5,P.y+6,'#fff2c8',18,70);floats.push({x:P.x+5,y:P.y-8,t:'청구 +'+Math.round(a)+(ch.debtless?'':' · 빚 '+Math.round(ch.D)),life:1,col:'#ffe08a'});}}}
   if(pressed.harvest){const c2=P.x+P.w/2,c3=P.y+P.h/2;let tg=null;for(const e of enemies){if(!e.gone&&e.state==='bound'&&Math.hypot(e.x+e.w/2-c2,e.y+e.h/2-c3)<(e.boss?56:36)){tg=e;break;}}
     if(tg)harvest(tg,true);else toast('곁에 묶인 적이 없다');}
-  if(pressed.repay){if(S.H<=0)toast('거둔 빛이 없다');else if(P.repayCD<=0){const amt=Math.min(20+(ch.id==='bran'?rank(ch,'settle')*2:0),S.H);if(ch.id==='bran'&&rank(ch,'settle'))ch.buf.settle={t:5,pct:10+rank(ch,'settle')*2};S.H-=amt;let r=amt;const pay=Math.min(ch.D,r);ch.D-=pay;r-=pay;ch.L=Math.min(60,ch.L+r);
+  if(pressed.repay){if(S.H<=0)toast('거둔 빛이 없다');else if(P.repayCD<=0){const amt=Math.min(20+(ch.id==='bran'?rank(ch,'settle')*2:0),S.H);if(ch.id==='bran'&&rank(ch,'settle'))ch.buf.settle={t:5,pct:10+rank(ch,'settle')*2};S.H-=amt;let r=amt;const pay=Math.min(ch.D,r);ch.D-=pay;r-=pay;ch.L=Math.min(Lmx(ch),ch.L+r);
     if(ch.D===0){ch.stack=0;ch.stackT=0;}P.repayCD=1;floats.push({x:P.x+5,y:P.y-8,t:pay>0?'갚음 · 빚 -'+Math.round(pay):'갚음 · 광 +'+Math.round(r),life:1,col:'#ffe7a8'});}}
   if(pressed.tag){if(!S.tagUnlocked)toast('아직 함께할 동료가 없다 · 마을의 브란');else if(P.tagCD<=0){const o=C[other()];
     if(o.down)toast(o.name+'이 쓰러져 있다 · 마을에서 쉬자');else{P.tagCD=out?3:1.5;P.cur=other();P.inv=Math.max(P.inv,0.3);P.tagBuff=1;burst(P.x+5,P.y+12,'#ffd76a',16,80);}}}
@@ -207,15 +210,15 @@ function completeQuest(qid){const q=QUESTS[qid];if(!q||!qActive(qid)||qProgress(
   logMsg('퀘스트 완료 · 광닢 '+q.reward.coin+' · '+q.reward.items.map(([i,n])=>ITEMS[i].name+(n>1?' '+n+'개':'')).join(', '),'#ffe08a');toast('퀘스트 「'+q.name+'」 완료!',2.8);save();}
 
 /* ====================== 창 동작 ====================== */
-function equipItem(idx){const id=S.inv.equip[idx],it=ITEMS[id],ch=A();if(it.who!=='any'&&it.who!==ch.id){toast(it.who==='seon'?'세온만 쓸 수 있다':'브란만 쓸 수 있다');return;}
+function equipItem(idx){const id=S.inv.equip[idx],it=ITEMS[iid(id)],ch=A();if(it.who!=='any'&&it.who!==ch.id){toast(it.who==='seon'?'세온만 쓸 수 있다':'브란만 쓸 수 있다');return;}
   if(it.reqLv&&S.lv<it.reqLv){toast('Lv '+it.reqLv+'부터 착용할 수 있다');return;}
-  const old=ch.eq[it.slot];S.inv.equip.splice(idx,1);if(old&&ITEMS[old].price!==0)S.inv.equip.push(old);else if(old)S.inv.equip.push(old);ch.eq[it.slot]=id;calc(ch);toast(ch.name+' · '+it.name+' 착용');}
+  const old=ch.eq[it.slot];S.inv.equip.splice(idx,1);if(old&&ITEMS[iid(old)].price!==0)S.inv.equip.push(old);else if(old)S.inv.equip.push(old);ch.eq[it.slot]=id;calc(ch);toast(ch.name+' · '+it.name+' 착용');}
 function unequip(slot){const ch=A();const id=ch.eq[slot];if(!id)return;if(slot==='weapon'){toast('무기는 다른 무기로 바꿔야 한다');return;}if(S.inv.equip.length>=24){toast('장비 칸이 가득 찼다');return;}
   S.inv.equip.push(id);delete ch.eq[slot];calc(ch);}
 function addAP(stat){const ch=A();if(ch.apFree<=0){toast('AP가 없다 · 레벨을 올리자');return;}ch.ap[stat]++;ch.apFree--;const old=ch.st.hpMax;calc(ch);ch.hp+=ch.st.hpMax-old;}
 function autoAP(){const ch=A();while(ch.apFree>0){const k=ch.id==='seon'?(ch.ap.dex*3<ch.ap.str?'dex':(ch.ap.int*2<ch.ap.str?'int':'str')):(ch.ap.dex*3<ch.ap.str?'dex':'str');ch.ap[k]++;ch.apFree--;}const old=ch.st.hpMax;calc(ch);ch.hp+=ch.st.hpMax-old;toast('AP를 자동으로 나눴다');}
 function buy(id){const it=ITEMS[id];if(S.coins<it.price){toast('광닢이 모자라다');return;}if(!addItem(id,1))return;S.coins-=it.price;logMsg(it.name+' 구입 · 광닢 -'+it.price,'#ffe08a');}
-function sellEquip(idx){const id=S.inv.equip[idx],it=ITEMS[id];const v=Math.max(1,Math.round((it.price||100)*0.25));S.inv.equip.splice(idx,1);S.coins+=v;logMsg(it.name+' 판매 · 광닢 +'+v,'#ffe08a');}
+function sellEquip(idx){const id=S.inv.equip[idx],it=ITEMS[iid(id)];const v=Math.max(1,Math.round((it.price||100)*0.25*(1+0.1*ien(id))));S.inv.equip.splice(idx,1);S.coins+=v;logMsg(enName(id)+' 판매 · 광닢 +'+v,'#ffe08a');}
 function sellEtc(id){const it=ITEMS[id];const n=S.inv.etc[id];if(!n)return;const v=it.sell*n;delete S.inv.etc[id];S.coins+=v;logMsg(it.name+' '+n+'개 판매 · 광닢 +'+v,'#ffe08a');}
 
 /* ====================== 저장 ====================== */
