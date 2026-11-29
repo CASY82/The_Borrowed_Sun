@@ -57,7 +57,7 @@ completeQuest=function(qid){const q=QUESTS[qid];if(!qNew(qid)&&!q.steps)return _
   s.st='done';s.t=Date.now();s.cnt=(s.cnt||0)+1;s.day=dayKey();S.coins+=coin;
   if(R.sp){for(const id in C)C[id].spFree+=R.sp;logMsg('SP +'+R.sp+' (두 사람 모두)','#c8f0a0');}
   for(const [id,n] of R.items||[])addItem(id,n);if(R.title&&typeof giveTitle==='function')giveTitle(R.title);if(R.fn)R.fn();if(xp)gainXP(xp);
-  logMsg('퀘스트 완료 · 광닢 '+coin+((R.items||[]).length?' · '+R.items.map(([i,n])=>ITEMS[i].name+(n>1?' '+n+'개':'')).join(', '):''),'#ffe08a');toast('퀘스트 「'+q.name+'」 완료!',2.8);if(q.onDone)q.onDone();save();};
+  logMsg('퀘스트 완료'+(coin?' · 광닢 '+coin:'')+((R.items||[]).length?' · '+R.items.map(([i,n])=>ITEMS[i].name+(n>1?' '+n+'개':'')).join(', '):''),'#ffe08a');toast('퀘스트 「'+q.name+'」 완료!',2.8);if(q.onDone)q.onDone();save();};
 /* 대화: 새 퀘스트는 여기서 처리, 아니면 기존 흐름 */
 const _npcTalk_q=npcTalk;npcTalk=function(id){
   for(const qid in QUESTS){if(!qActive(qid))continue;const need=qNeed(qid);
@@ -69,6 +69,7 @@ const _npcTalk_q=npcTalk;npcTalk=function(id){
     if(qs.mark==='!'){const L=qAvailList(id);if(L.length>1){talk(id,NPCNAME[id],[q.hello||'무슨 일로 왔어?'],L.slice(0,4).map(k=>({label:'「'+QUESTS[k].name+'」',fn:()=>later(0.05,()=>offerQuest(id,k))})).concat([{label:'그만두기',fn:()=>{}}]));return;}offerQuest(id,qs.q);return;}
     if(qs.mark==='…'){talk(id,NPCNAME[id],[qStep(qs.q).prog||q.prog]);return;}}
   _npcTalk_q(id);};
+function qHasTalk(id){for(const qid in QUESTS){if(!qActive(qid))continue;const n=qNeed(qid);if((n.type==='talk'&&n.npc===id||n.type==='deliver'&&n.to===id)&&!qStepDone(qid))return true;}return false;}
 function offerQuest(id,qid){const q=QUESTS[qid];talk(id,NPCNAME[id],[].concat(qSt(qid)&&qSt(qid).cnt&&q.startAgain?q.startAgain:q.start),[{label:'수락',fn:()=>qAccept(qid)},{label:'거절',fn:()=>{}}]);}
 /* 몹 거둠·맵 이동에서 진행 */
 const _harvest_q=harvest;harvest=function(e,full){const was=e.gone;QCTX={mob:e.kind||(e.d&&e.d.id),map:M.id,region:M.region,who:P.cur};try{_harvest_q(e,full);}finally{QCTX=null;}

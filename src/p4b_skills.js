@@ -67,10 +67,15 @@ const SKILLS={
     SK({id:'settle',tab:'pas',row:4,col:1,ic:'scale',name:'청산',pre:['heavy','credit'],desc:l=>'R 갚기 +'+(l*2)+' · 갚은 뒤 5초 동안 피해 +'+(10+l*2)+'%'})]
 };
 const skDef=(ch,id)=>SKILLS[ch.id].find(s=>s.id===id);
-const skReq=s=>ROW_LV[s.row];
+const ROWS={aw1:[30,33,36,39,42],aw2:[70,74,78,82,86],aw3:[100,110,120,135,150]};
+const AW_TABS=[['aw1','1차 각성'],['aw2','2차 각성'],['aw3','3차 각성']];
+const skReq=s=>(ROWS[s.tab]||ROW_LV)[s.row];
+const awOpen=(ch,tab)=>!ROWS[tab]||((S.aw&&S.aw[ch.id]&&S.aw[ch.id][tab[2]])==='done');
 function synBonus(ch,s){let b=0;for(const [id,p] of s.syn)b+=rank(ch,id)*p;return b;}
-function skMult(ch,s,basePct){const sun=ch.id==='seon'?rank(ch,'sun')*4:0;return basePct/100*(1+(synBonus(ch,s)+sun)/100)*ch.st.magic;}
-function canLearn(ch,s){const r=rank(ch,s.id);if(r>=s.max)return '최고 레벨';if(S.lv<skReq(s))return 'Lv '+skReq(s)+' 필요';
+function tabBonus(ch,s){const R=id=>rank(ch,id);if(ch.id==='seon'){if(s.tab==='aw1')return R('s1_hone')*1.5+R('s2_equinox');if(s.tab==='aw2')return R('s2_equinox')*2;if(s.tab==='aw3')return R('s3_nokeep')*2.5;return R('s1_hone')*0.5;}
+  if(s.tab==='aw1')return R('b1_book')*1.5+R('b2_settle');if(s.tab==='aw2')return R('b2_settle')*2;if(s.tab==='aw3')return R('b3_nextyr')*2.5;return 0;}
+function skMult(ch,s,basePct){const sun=ch.id==='seon'?rank(ch,'sun')*4:0;const aw=ROWS[s.tab];return basePct/100*(1+(synBonus(ch,s)+sun+tabBonus(ch,s)+(ch.st.skdmg||0)+(ch.tagFirst&&ch.tagFirst>S.time?ch.tagFirstP:0))/100)*(aw?ch.st.aw:ch.st.magic);}
+function canLearn(ch,s){const r=rank(ch,s.id);if(r>=s.max)return '최고 레벨';if(!awOpen(ch,s.tab))return '각성 시험 필요';if(S.lv<skReq(s))return 'Lv '+skReq(s)+' 필요';for(const p of s.xpre||[])if(!rank(ch,p))return '선행: '+skDef(ch,p).name;
   for(const p of s.pre)if(!rank(ch,p))return '선행: '+skDef(ch,p).name;if(r>=S.lv-skReq(s)+1)return 'Lv '+(skReq(s)+r)+'에 다음 단계';if(ch.spFree<=0)return 'SP 없음';return null;}
 function addSP(sid){const ch=A(),s=skDef(ch,sid);const why=canLearn(ch,s);if(why){toast(s.name+' · '+why);return;}
   const first=!rank(ch,sid);ch.sk[sid]=rank(ch,sid)+1;ch.spFree--;
@@ -95,7 +100,7 @@ function stunE(e,t){if(e.boss||e.state==='bound')return;e.stun=Math.max(e.stun,t
 function useSkill(slot){const ch=A();const sid=ch.keys[slot];if(!sid){toast(slotKey(slot)+' 칸에 스킬이 없다 · 스킬 창에서 지정');return;}
   if(ch.out>0){toast('소등 중 · 스킬 봉인');return;}const s=skDef(ch,sid),l=rank(ch,sid);if(!l)return;if((ch.cd[sid]||0)>0)return;
   if(sid==='collat'){if(S.H<1){toast('거둔 빛이 없다');return;}}
-  let cost=s.cost;if(ch.id==='seon'&&cost>0&&Math.random()*100<2+rank(ch,'free')*2){cost=0;floats.push({x:P.x+5,y:P.y-14,t:'빌리지 않은 빛!',life:0.8,col:'#fff2c8'});}
+  let cost=s.cost;if(ch.id==='seon'&&cost>0&&Math.random()*100<Math.min(30,2+rank(ch,'free')*2+rank(ch,'s2_unlent')*0.5)){cost=0;floats.push({x:P.x+5,y:P.y-14,t:'빌리지 않은 빛!',life:0.8,col:'#fff2c8'});}
   if(cost>0&&!trySpend(ch,cost))return;ch.cd[sid]=s.cd;P.castT=0.24;const f=P.face,c=pc();
   const M2=b=>skMult(ch,s,b);
   switch(sid){
@@ -182,18 +187,19 @@ function skIcon(s){const key=s.ic+s.tab;if(SKI[key])return SKI[key];const c=mkC(
 
 /* ====================== 스킬 창 ====================== */
 function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스킬 · '+ch.name);
-  if(!TABS.some(t=>t[0]===S.skTab))S.skTab='atk';
-  TABS.forEach(([k,nm],i)=>{const bx=x+14+i*94,on=S.skTab===k;rr(bx,y+38,90,26,6,on?TABCOL[k][1]:'#d8ccb0','#7a5a2a');txt(nm,bx+45,y+56,13,on?'#ffffff':'#4a3a20','center','800');hit(bx,y+38,90,26,()=>{S.skTab=k;});});
+  const TB=S.skPage==='aw'?AW_TABS:TABS;if(!TB.some(t=>t[0]===S.skTab))S.skTab=TB[0][0];
+  btn(x+384,y+38,130,26,S.skPage==='aw'?'기본 트리 보기':'각성 트리 보기',()=>{S.skPage=S.skPage==='aw'?'base':'aw';S.skTab=null;S.skSel=null;});
+  TB.forEach(([k,nm],i)=>{const bx=x+14+i*94,on=S.skTab===k;rr(bx,y+38,90,26,6,on?TABCOL[k][1]:'#d8ccb0','#7a5a2a');txt(nm,bx+45,y+56,13,on?'#ffffff':'#4a3a20','center','800');hit(bx,y+38,90,26,()=>{S.skTab=k;});});
   rr(x+300,y+38,70,26,6,'#3a2a10');txt('SP '+ch.spFree,x+335,y+56,13,ch.spFree?'#ffd23a':'#a89a80','center','900');
   /* 트리 */
   const gx=x+56,gy=y+82,cw=92,rh=70,list=SKILLS[ch.id].filter(s=>s.tab===S.skTab);rr(x+12,y+72,360,h-84,8,'#2a2420');
-  ROW_LV.forEach((lv,r)=>{txt('Lv'+lv,x+20,gy+r*rh+28,11,S.lv>=lv?'#ffd27a':'#7a6a58','left','800');});
+  (ROWS[S.skTab]||ROW_LV).forEach((lv,r)=>{txt('Lv'+lv,x+20,gy+r*rh+28,11,S.lv>=lv?'#ffd27a':'#7a6a58','left','800');});
   const pos=s=>({cx:gx+s.col*cw+50,cy:gy+s.row*rh+22});
   for(const s of list)for(const p of s.pre){const a=pos(skDef(ch,p)),b=pos(s);const ok=rank(ch,p)>0;u.strokeStyle=ok?'#ffd27a':'#6a5a48';u.lineWidth=3;u.beginPath();u.moveTo(a.cx,a.cy+22);
     if(a.cx===b.cx)u.lineTo(b.cx,b.cy-22);else{u.lineTo(a.cx,(a.cy+b.cy)/2);u.lineTo(b.cx,(a.cy+b.cy)/2);u.lineTo(b.cx,b.cy-22);}u.stroke();
     u.fillStyle=ok?'#ffd27a':'#6a5a48';u.beginPath();u.moveTo(b.cx-6,b.cy-28);u.lineTo(b.cx+6,b.cy-28);u.lineTo(b.cx,b.cy-21);u.fill();u.lineWidth=1;}
   for(const s of list){const {cx,cy}=pos(s),r=rank(ch,s.id),why=canLearn(ch,s),sel=S.skSel===s.id;const avail=!why;
-    const lockHard=S.lv<skReq(s)||s.pre.some(p=>!rank(ch,p));
+    const lockHard=!awOpen(ch,s.tab)||S.lv<skReq(s)||s.pre.some(p=>!rank(ch,p))||(s.xpre||[]).some(p=>!rank(ch,p));
     rr(cx-23,cy-23,46,46,7,sel?'#fff0b8':lockHard?'#3a342e':'#5a4c3c',sel?'#ffd23a':avail?'#ffd27a':'#8a7a62');
     u.globalAlpha=lockHard&&!r?0.35:1;u.imageSmoothingEnabled=false;u.drawImage(skIcon(s),cx-19,cy-19,38,38);u.globalAlpha=1;
     if(!s.active){rr(cx-23,cy-23,15,11,3,'rgba(20,30,10,0.85)');txt('P',cx-15.5,cy-14,9,'#c8f0a0','center','900');}
@@ -205,9 +211,9 @@ function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스�
   const dx=x+384,dw=w-396;rr(dx,y+72,dw,h-84,8,'#fff8ea','#c8b48a');
   let s=S.skSel&&skDef(ch,S.skSel);if(!s||s.tab!==S.skTab)s=list[0];S.skSel=s.id;const r=rank(ch,s.id),why=canLearn(ch,s);
   rr(dx+12,y+84,52,52,8,TABCOL[s.tab][2]);u.drawImage(skIcon(s),dx+16,y+88,44,44);
-  txt(s.name,dx+74,y+104,17,'#3a2a10','left','900');txt((s.active?'액티브':'패시브')+' · '+TABS.find(t=>t[0]===s.tab)[1]+' 트리 · 레벨 '+r+' / '+s.max,dx+74,y+126,12,'#7a6a50','left','700');
+  txt(s.name,dx+74,y+104,17,'#3a2a10','left','900');txt((s.active?'액티브':'패시브')+' · '+TABS.concat(AW_TABS).find(t=>t[0]===s.tab)[1]+' 트리 · 레벨 '+r+' / '+s.max,dx+74,y+126,12,'#7a6a50','left','700');
   let ly=y+160;const line=(t,col,b)=>{for(const l of wrap(t,dw-28,12)){txt(l,dx+14,ly,12,col||'#3a2a10','left',b||'600');ly+=18;}};
-  line('필요 레벨 '+skReq(s)+(s.pre.length?' · 선행: '+s.pre.map(p=>skDef(ch,p).name+(rank(ch,p)?' ✓':'')).join(', '):''),S.lv>=skReq(s)?'#5a7a3a':'#a8432a','700');
+  line('필요 레벨 '+skReq(s)+(s.pre.concat(s.xpre||[]).length?' · 선행: '+s.pre.concat(s.xpre||[]).map(p=>skDef(ch,p).name+(rank(ch,p)?' ✓':'')).join(', '):''),S.lv>=skReq(s)?'#5a7a3a':'#a8432a','700');
   if(s.active)line(s.cost?('광 '+s.cost+' · 재사용 '+s.cd+'초'):('재사용 '+s.cd+'초'),'#7a5a2a','700');ly+=4;
   txt('현재',dx+14,ly,11,'#a8943a','left','900');ly+=17;line(r?s.desc(r):'아직 배우지 않음',r?'#3a2a10':'#a89a80');ly+=2;
   if(r<s.max){txt('다음 레벨',dx+14,ly,11,'#a8943a','left','900');ly+=17;line(s.desc(r+1),'#5a4a30');}

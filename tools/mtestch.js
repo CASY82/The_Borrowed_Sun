@@ -7,7 +7,7 @@ const k=async(key,ms)=>{await p.keyboard.down(key);await p.waitForTimeout(ms||60
 const ev=(f,a)=>p.evaluate(f,a);const st=()=>ev(()=>__bs.S.state);
 const shot=async n=>{await p.locator('.stage').screenshot({path:'ms/'+OUT+'-'+n+'.png'});};
 await k('Enter');await p.waitForTimeout(300);for(let i=0;i<10;i++)await k('Enter');
-const info=await ev((CH)=>{const S=__bs.S;S.lampLit=true;S.bossDone=true;S.tagUnlocked=true;Object.assign(S.c4,{started:true,met:true,burrowSeen:true,done:true,stage:'done',kingT:10});Object.assign(S.c5,{started:true,done:true,phase:'done'});
+const info=await ev((CH)=>{const S=__bs.S;S.aw={seon:{1:'done'},bran:{1:'done'},prog:{}};S.lampLit=true;S.bossDone=true;S.tagUnlocked=true;Object.assign(S.c4,{started:true,met:true,burrowSeen:true,done:true,stage:'done',kingT:10});Object.assign(S.c5,{started:true,done:true,phase:'done'});
   Object.assign(S.c6,{started:true,done:true,stage:'done',mossMet:true,momoGreen:true});Object.assign(S.c7,{started:true,done:true,goram:true,stairSeen:true,gordinSeen:true,elder:true,elderTalk:true,poster:true,lakeSeen:true});
   Object.assign(S.c8,{started:true,done:true,lena:true,night:true,canalSeen:true,archSeen:true,owen:true,door:true,minutes:true,ledger:true});
   for(const c of CHAPTERS){if(c.id===CH)break;chs(c.id).started=true;chs(c.id).done=true;for(const bb of c.beats)chs(c.id).b[bb.id]=1;}

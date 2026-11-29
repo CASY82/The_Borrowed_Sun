@@ -553,11 +553,11 @@ function calc(ch){const st={str:ch.base.str+ch.ap.str,dex:ch.base.dex+ch.ap.dex,
   for(const sl in ch.eq){const it=ITEMS[iid(ch.eq[sl])];if(!it||!it.stats)continue;const es=enStats(ch.eq[sl]);for(const k in es)st[k]=(st[k]||0)+es[k];}
   const seon=ch.id==='seon';const R=id=>rank(ch,id);
   st.def+=R('salt')*2+(ch.buf&&ch.buf.guard?ch.buf.guard.def:0);
-  st.hpMax=Math.round(((seon?70:92)+(S?S.lv-1:0)*(seon?14:18)+st.str*2+st.hp)*(1+(R('salt')*3+R('iron')*4)/100));
+  st.hpMax=Math.round(((seon?70:92)+(S?S.lv-1:0)*(seon?14:18)+st.str*2+st.hp)*(1+(R('salt')*3+R('iron')*4+R('b3_nextyr'))/100));
   const base=st.atk+st.str*1.3+st.dex*0.5+(S?S.lv:1)*1.2;st.min=Math.max(1,Math.round(base*0.85));st.max=Math.max(st.min+1,Math.round(base*1.12));
-  st.crit=clamp(5+st.dex*0.5+R('keen')*1.5,5,60);const intEff=st.int<=200?st.int:200+(st.int-200)*0.5;st.magic=1+intEff*0.025;st.aw=seon?st.magic:1+st.str*0.004+intEff*0.025;st.Lmax=60+R('s1_wick')*2;st.skdmg=st.skdmg||0;st.regen=(1+st.int*0.02)*(1+R('wick')*0.06);if(!seon)ch.limit=40+R('credit')*2;st.dropMul=1+st.luk*0.02;st.coinMul=1+st.luk*0.015;st.spd=1+(st.speed||0)/100;
+  st.crit=clamp(5+st.dex*0.5+R('keen')*1.5,5,60);const intEff=st.int<=200?st.int:200+(st.int-200)*0.5;st.magic=1+intEff*0.025;st.aw=seon?st.magic:1+st.str*0.004+intEff*0.025;st.Lmax=60+R('s1_wick')*2;st.skdmg=st.skdmg||0;st.regen=(1+st.int*0.02)*(1+R('wick')*0.06);if(!seon)ch.limit=40+R('credit')*2+R('b1_book');st.dropMul=1+st.luk*0.02;st.coinMul=1+st.luk*0.015;st.spd=1+(st.speed||0)/100;
   ch.st=st;if(ch.hp>st.hpMax)ch.hp=st.hpMax;return st;}
-const alarmTh=()=>60+rank(C.seon,'calm')*6;
+const alarmTh=()=>60+rank(C.seon,'calm')*6+rank(C.seon,'s2_unlent')*3;
 const alarm=()=>Math.min(10,Math.floor(Math.max(0,S.spent-alarmTh())/10));
 
 function toast(t,dur){toasts.push({t,life:dur||2.2});if(toasts.length>4)toasts.shift();}
@@ -654,7 +654,7 @@ function updateChars(dt){for(const id of ['seon','bran']){const ch=C[id],act=id=
   let reg=(act?(2+4*wb()):(1.5+1.5*wb()))*(1-0.1*ch.stack)*ch.st.regen*dt;
   if(ch.D>0){const pay=Math.min(ch.D,reg);ch.D-=pay;reg-=pay;if(ch.D<0.001)ch.D=0;}
   ch.L=Math.min(Lmx(ch),ch.L+reg);if(ch.D===0){ch.stack=0;ch.stackT=0;}
-  if(!ch.debtless){const lim=4+rank(ch,'ledger')*0.3;if(ch.D>20){ch.stackT+=dt;if(ch.stackT>=lim){ch.stackT-=lim;ch.D+=2;ch.stack=Math.min(5,ch.stack+1);
+  if(!ch.debtless){const lim=4+rank(ch,'ledger')*0.3+rank(ch,'b2_nofee')*0.1;if(ch.D>20+rank(ch,'b2_nofee')){ch.stackT+=dt;if(ch.stackT>=lim){ch.stackT-=lim;ch.D+=2;ch.stack=Math.min(5,ch.stack+1);
       if(act)toast('덧빛 +1 · 빚 '+Math.round(ch.D)+' · 회복 -'+ch.stack*10+'%');if(ch.D>ch.limit)blackout(ch,act);}}else ch.stackT=0;}
   if(!act&&ch.hp<ch.st.hpMax)ch.hp=Math.min(ch.st.hpMax,ch.hp+dt*1.5);}
   S.alarmDecay+=dt;if(S.alarmDecay>15){S.alarmDecay=0;if(S.spent>alarmTh())S.spent=Math.max(alarmTh(),S.spent-10);S.lastAlarm=Math.min(S.lastAlarm,alarm());}}
@@ -768,13 +768,13 @@ function updatePlayer(dt){
   if(pressed.pot1)usePotion(hpPick());if(pressed.pot2)usePotion('mp1'in S.inv.use||!S.inv.use.mp2?'mp1':'mp2');
   if(pressed.claim){if(out)toast('소등 중 · 청구 봉인');else if(ch.claimCD>0.05)toast('청구 대기 '+ch.claimCD.toFixed(1)+'초');else{const a=Math.min(20,Lmx(ch)-ch.L);
     if(a<=0)toast('광이 가득 찼다');else if(!ch.debtless&&ch.D+a>ch.limit)toast('청구 거부 · 빚 한도 '+ch.limit+' 초과');
-    else{ch.L+=a;if(!ch.debtless)ch.D+=a;ch.claimCD=6;burst(P.x+5,P.y+6,'#fff2c8',18,70);floats.push({x:P.x+5,y:P.y-8,t:'청구 +'+Math.round(a)+(ch.debtless?'':' · 빚 '+Math.round(ch.D)),life:1,col:'#ffe08a'});}}}
+    else{ch.L+=a;if(!ch.debtless)ch.D+=a;ch.claimCD=6-rank(ch,'s1_wick')*0.1;burst(P.x+5,P.y+6,'#fff2c8',18,70);floats.push({x:P.x+5,y:P.y-8,t:'청구 +'+Math.round(a)+(ch.debtless?'':' · 빚 '+Math.round(ch.D)),life:1,col:'#ffe08a'});}}}
   if(pressed.harvest){const c2=P.x+P.w/2,c3=P.y+P.h/2;let tg=null;for(const e of enemies){if(!e.gone&&e.state==='bound'&&Math.hypot(e.x+e.w/2-c2,e.y+e.h/2-c3)<(e.boss?56:36)){tg=e;break;}}
     if(tg)harvest(tg,true);else toast('곁에 묶인 적이 없다');}
   if(pressed.repay){if(S.H<=0)toast('거둔 빛이 없다');else if(P.repayCD<=0){const amt=Math.min(20+(ch.id==='bran'?rank(ch,'settle')*2:0),S.H);if(ch.id==='bran'&&rank(ch,'settle'))ch.buf.settle={t:5,pct:10+rank(ch,'settle')*2};S.H-=amt;let r=amt;const pay=Math.min(ch.D,r);ch.D-=pay;r-=pay;ch.L=Math.min(Lmx(ch),ch.L+r);
     if(ch.D===0){ch.stack=0;ch.stackT=0;}P.repayCD=1;floats.push({x:P.x+5,y:P.y-8,t:pay>0?'갚음 · 빚 -'+Math.round(pay):'갚음 · 광 +'+Math.round(r),life:1,col:'#ffe7a8'});}}
   if(pressed.tag){if(!S.tagUnlocked)toast('아직 함께할 동료가 없다 · 마을의 브란');else if(P.tagCD<=0){const o=C[other()];
-    if(o.down)toast(o.name+'이 쓰러져 있다 · 마을에서 쉬자');else{P.tagCD=out?3:1.5;P.cur=other();P.inv=Math.max(P.inv,0.3);P.tagBuff=1;burst(P.x+5,P.y+12,'#ffd76a',16,80);}}}
+    if(o.down)toast(o.name+'이 쓰러져 있다 · 마을에서 쉬자');else{P.tagCD=out?3:1.5-rank(C.seon,'s3_tag')*0.03;P.cur=other();P.inv=Math.max(P.inv,0.3);P.tagBuff=1;burst(P.x+5,P.y+12,'#ffd76a',16,80);}}}
   if(pressed.use||(pressed.up&&near&&!P.climb)){if(near)useThing(near);}
   if(P.onGround&&Math.abs(P.vx)>10)P.anim+=dt*Math.abs(P.vx)/100;
 }
@@ -939,10 +939,15 @@ const SKILLS={
     SK({id:'settle',tab:'pas',row:4,col:1,ic:'scale',name:'청산',pre:['heavy','credit'],desc:l=>'R 갚기 +'+(l*2)+' · 갚은 뒤 5초 동안 피해 +'+(10+l*2)+'%'})]
 };
 const skDef=(ch,id)=>SKILLS[ch.id].find(s=>s.id===id);
-const skReq=s=>ROW_LV[s.row];
+const ROWS={aw1:[30,33,36,39,42],aw2:[70,74,78,82,86],aw3:[100,110,120,135,150]};
+const AW_TABS=[['aw1','1차 각성'],['aw2','2차 각성'],['aw3','3차 각성']];
+const skReq=s=>(ROWS[s.tab]||ROW_LV)[s.row];
+const awOpen=(ch,tab)=>!ROWS[tab]||((S.aw&&S.aw[ch.id]&&S.aw[ch.id][tab[2]])==='done');
 function synBonus(ch,s){let b=0;for(const [id,p] of s.syn)b+=rank(ch,id)*p;return b;}
-function skMult(ch,s,basePct){const sun=ch.id==='seon'?rank(ch,'sun')*4:0;return basePct/100*(1+(synBonus(ch,s)+sun)/100)*ch.st.magic;}
-function canLearn(ch,s){const r=rank(ch,s.id);if(r>=s.max)return '최고 레벨';if(S.lv<skReq(s))return 'Lv '+skReq(s)+' 필요';
+function tabBonus(ch,s){const R=id=>rank(ch,id);if(ch.id==='seon'){if(s.tab==='aw1')return R('s1_hone')*1.5+R('s2_equinox');if(s.tab==='aw2')return R('s2_equinox')*2;if(s.tab==='aw3')return R('s3_nokeep')*2.5;return R('s1_hone')*0.5;}
+  if(s.tab==='aw1')return R('b1_book')*1.5+R('b2_settle');if(s.tab==='aw2')return R('b2_settle')*2;if(s.tab==='aw3')return R('b3_nextyr')*2.5;return 0;}
+function skMult(ch,s,basePct){const sun=ch.id==='seon'?rank(ch,'sun')*4:0;const aw=ROWS[s.tab];return basePct/100*(1+(synBonus(ch,s)+sun+tabBonus(ch,s)+(ch.st.skdmg||0)+(ch.tagFirst&&ch.tagFirst>S.time?ch.tagFirstP:0))/100)*(aw?ch.st.aw:ch.st.magic);}
+function canLearn(ch,s){const r=rank(ch,s.id);if(r>=s.max)return '최고 레벨';if(!awOpen(ch,s.tab))return '각성 시험 필요';if(S.lv<skReq(s))return 'Lv '+skReq(s)+' 필요';for(const p of s.xpre||[])if(!rank(ch,p))return '선행: '+skDef(ch,p).name;
   for(const p of s.pre)if(!rank(ch,p))return '선행: '+skDef(ch,p).name;if(r>=S.lv-skReq(s)+1)return 'Lv '+(skReq(s)+r)+'에 다음 단계';if(ch.spFree<=0)return 'SP 없음';return null;}
 function addSP(sid){const ch=A(),s=skDef(ch,sid);const why=canLearn(ch,s);if(why){toast(s.name+' · '+why);return;}
   const first=!rank(ch,sid);ch.sk[sid]=rank(ch,sid)+1;ch.spFree--;
@@ -967,7 +972,7 @@ function stunE(e,t){if(e.boss||e.state==='bound')return;e.stun=Math.max(e.stun,t
 function useSkill(slot){const ch=A();const sid=ch.keys[slot];if(!sid){toast(slotKey(slot)+' 칸에 스킬이 없다 · 스킬 창에서 지정');return;}
   if(ch.out>0){toast('소등 중 · 스킬 봉인');return;}const s=skDef(ch,sid),l=rank(ch,sid);if(!l)return;if((ch.cd[sid]||0)>0)return;
   if(sid==='collat'){if(S.H<1){toast('거둔 빛이 없다');return;}}
-  let cost=s.cost;if(ch.id==='seon'&&cost>0&&Math.random()*100<2+rank(ch,'free')*2){cost=0;floats.push({x:P.x+5,y:P.y-14,t:'빌리지 않은 빛!',life:0.8,col:'#fff2c8'});}
+  let cost=s.cost;if(ch.id==='seon'&&cost>0&&Math.random()*100<Math.min(30,2+rank(ch,'free')*2+rank(ch,'s2_unlent')*0.5)){cost=0;floats.push({x:P.x+5,y:P.y-14,t:'빌리지 않은 빛!',life:0.8,col:'#fff2c8'});}
   if(cost>0&&!trySpend(ch,cost))return;ch.cd[sid]=s.cd;P.castT=0.24;const f=P.face,c=pc();
   const M2=b=>skMult(ch,s,b);
   switch(sid){
@@ -1054,18 +1059,19 @@ function skIcon(s){const key=s.ic+s.tab;if(SKI[key])return SKI[key];const c=mkC(
 
 /* ====================== 스킬 창 ====================== */
 function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스킬 · '+ch.name);
-  if(!TABS.some(t=>t[0]===S.skTab))S.skTab='atk';
-  TABS.forEach(([k,nm],i)=>{const bx=x+14+i*94,on=S.skTab===k;rr(bx,y+38,90,26,6,on?TABCOL[k][1]:'#d8ccb0','#7a5a2a');txt(nm,bx+45,y+56,13,on?'#ffffff':'#4a3a20','center','800');hit(bx,y+38,90,26,()=>{S.skTab=k;});});
+  const TB=S.skPage==='aw'?AW_TABS:TABS;if(!TB.some(t=>t[0]===S.skTab))S.skTab=TB[0][0];
+  btn(x+384,y+38,130,26,S.skPage==='aw'?'기본 트리 보기':'각성 트리 보기',()=>{S.skPage=S.skPage==='aw'?'base':'aw';S.skTab=null;S.skSel=null;});
+  TB.forEach(([k,nm],i)=>{const bx=x+14+i*94,on=S.skTab===k;rr(bx,y+38,90,26,6,on?TABCOL[k][1]:'#d8ccb0','#7a5a2a');txt(nm,bx+45,y+56,13,on?'#ffffff':'#4a3a20','center','800');hit(bx,y+38,90,26,()=>{S.skTab=k;});});
   rr(x+300,y+38,70,26,6,'#3a2a10');txt('SP '+ch.spFree,x+335,y+56,13,ch.spFree?'#ffd23a':'#a89a80','center','900');
   /* 트리 */
   const gx=x+56,gy=y+82,cw=92,rh=70,list=SKILLS[ch.id].filter(s=>s.tab===S.skTab);rr(x+12,y+72,360,h-84,8,'#2a2420');
-  ROW_LV.forEach((lv,r)=>{txt('Lv'+lv,x+20,gy+r*rh+28,11,S.lv>=lv?'#ffd27a':'#7a6a58','left','800');});
+  (ROWS[S.skTab]||ROW_LV).forEach((lv,r)=>{txt('Lv'+lv,x+20,gy+r*rh+28,11,S.lv>=lv?'#ffd27a':'#7a6a58','left','800');});
   const pos=s=>({cx:gx+s.col*cw+50,cy:gy+s.row*rh+22});
   for(const s of list)for(const p of s.pre){const a=pos(skDef(ch,p)),b=pos(s);const ok=rank(ch,p)>0;u.strokeStyle=ok?'#ffd27a':'#6a5a48';u.lineWidth=3;u.beginPath();u.moveTo(a.cx,a.cy+22);
     if(a.cx===b.cx)u.lineTo(b.cx,b.cy-22);else{u.lineTo(a.cx,(a.cy+b.cy)/2);u.lineTo(b.cx,(a.cy+b.cy)/2);u.lineTo(b.cx,b.cy-22);}u.stroke();
     u.fillStyle=ok?'#ffd27a':'#6a5a48';u.beginPath();u.moveTo(b.cx-6,b.cy-28);u.lineTo(b.cx+6,b.cy-28);u.lineTo(b.cx,b.cy-21);u.fill();u.lineWidth=1;}
   for(const s of list){const {cx,cy}=pos(s),r=rank(ch,s.id),why=canLearn(ch,s),sel=S.skSel===s.id;const avail=!why;
-    const lockHard=S.lv<skReq(s)||s.pre.some(p=>!rank(ch,p));
+    const lockHard=!awOpen(ch,s.tab)||S.lv<skReq(s)||s.pre.some(p=>!rank(ch,p))||(s.xpre||[]).some(p=>!rank(ch,p));
     rr(cx-23,cy-23,46,46,7,sel?'#fff0b8':lockHard?'#3a342e':'#5a4c3c',sel?'#ffd23a':avail?'#ffd27a':'#8a7a62');
     u.globalAlpha=lockHard&&!r?0.35:1;u.imageSmoothingEnabled=false;u.drawImage(skIcon(s),cx-19,cy-19,38,38);u.globalAlpha=1;
     if(!s.active){rr(cx-23,cy-23,15,11,3,'rgba(20,30,10,0.85)');txt('P',cx-15.5,cy-14,9,'#c8f0a0','center','900');}
@@ -1077,9 +1083,9 @@ function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스�
   const dx=x+384,dw=w-396;rr(dx,y+72,dw,h-84,8,'#fff8ea','#c8b48a');
   let s=S.skSel&&skDef(ch,S.skSel);if(!s||s.tab!==S.skTab)s=list[0];S.skSel=s.id;const r=rank(ch,s.id),why=canLearn(ch,s);
   rr(dx+12,y+84,52,52,8,TABCOL[s.tab][2]);u.drawImage(skIcon(s),dx+16,y+88,44,44);
-  txt(s.name,dx+74,y+104,17,'#3a2a10','left','900');txt((s.active?'액티브':'패시브')+' · '+TABS.find(t=>t[0]===s.tab)[1]+' 트리 · 레벨 '+r+' / '+s.max,dx+74,y+126,12,'#7a6a50','left','700');
+  txt(s.name,dx+74,y+104,17,'#3a2a10','left','900');txt((s.active?'액티브':'패시브')+' · '+TABS.concat(AW_TABS).find(t=>t[0]===s.tab)[1]+' 트리 · 레벨 '+r+' / '+s.max,dx+74,y+126,12,'#7a6a50','left','700');
   let ly=y+160;const line=(t,col,b)=>{for(const l of wrap(t,dw-28,12)){txt(l,dx+14,ly,12,col||'#3a2a10','left',b||'600');ly+=18;}};
-  line('필요 레벨 '+skReq(s)+(s.pre.length?' · 선행: '+s.pre.map(p=>skDef(ch,p).name+(rank(ch,p)?' ✓':'')).join(', '):''),S.lv>=skReq(s)?'#5a7a3a':'#a8432a','700');
+  line('필요 레벨 '+skReq(s)+(s.pre.concat(s.xpre||[]).length?' · 선행: '+s.pre.concat(s.xpre||[]).map(p=>skDef(ch,p).name+(rank(ch,p)?' ✓':'')).join(', '):''),S.lv>=skReq(s)?'#5a7a3a':'#a8432a','700');
   if(s.active)line(s.cost?('광 '+s.cost+' · 재사용 '+s.cd+'초'):('재사용 '+s.cd+'초'),'#7a5a2a','700');ly+=4;
   txt('현재',dx+14,ly,11,'#a8943a','left','900');ly+=17;line(r?s.desc(r):'아직 배우지 않음',r?'#3a2a10':'#a89a80');ly+=2;
   if(r<s.max){txt('다음 레벨',dx+14,ly,11,'#a8943a','left','900');ly+=17;line(s.desc(r+1),'#5a4a30');}
@@ -4810,7 +4816,7 @@ completeQuest=function(qid){const q=QUESTS[qid];if(!qNew(qid)&&!q.steps)return _
   s.st='done';s.t=Date.now();s.cnt=(s.cnt||0)+1;s.day=dayKey();S.coins+=coin;
   if(R.sp){for(const id in C)C[id].spFree+=R.sp;logMsg('SP +'+R.sp+' (두 사람 모두)','#c8f0a0');}
   for(const [id,n] of R.items||[])addItem(id,n);if(R.title&&typeof giveTitle==='function')giveTitle(R.title);if(R.fn)R.fn();if(xp)gainXP(xp);
-  logMsg('퀘스트 완료 · 광닢 '+coin+((R.items||[]).length?' · '+R.items.map(([i,n])=>ITEMS[i].name+(n>1?' '+n+'개':'')).join(', '):''),'#ffe08a');toast('퀘스트 「'+q.name+'」 완료!',2.8);if(q.onDone)q.onDone();save();};
+  logMsg('퀘스트 완료'+(coin?' · 광닢 '+coin:'')+((R.items||[]).length?' · '+R.items.map(([i,n])=>ITEMS[i].name+(n>1?' '+n+'개':'')).join(', '):''),'#ffe08a');toast('퀘스트 「'+q.name+'」 완료!',2.8);if(q.onDone)q.onDone();save();};
 /* 대화: 새 퀘스트는 여기서 처리, 아니면 기존 흐름 */
 const _npcTalk_q=npcTalk;npcTalk=function(id){
   for(const qid in QUESTS){if(!qActive(qid))continue;const need=qNeed(qid);
@@ -4822,6 +4828,7 @@ const _npcTalk_q=npcTalk;npcTalk=function(id){
     if(qs.mark==='!'){const L=qAvailList(id);if(L.length>1){talk(id,NPCNAME[id],[q.hello||'무슨 일로 왔어?'],L.slice(0,4).map(k=>({label:'「'+QUESTS[k].name+'」',fn:()=>later(0.05,()=>offerQuest(id,k))})).concat([{label:'그만두기',fn:()=>{}}]));return;}offerQuest(id,qs.q);return;}
     if(qs.mark==='…'){talk(id,NPCNAME[id],[qStep(qs.q).prog||q.prog]);return;}}
   _npcTalk_q(id);};
+function qHasTalk(id){for(const qid in QUESTS){if(!qActive(qid))continue;const n=qNeed(qid);if((n.type==='talk'&&n.npc===id||n.type==='deliver'&&n.to===id)&&!qStepDone(qid))return true;}return false;}
 function offerQuest(id,qid){const q=QUESTS[qid];talk(id,NPCNAME[id],[].concat(qSt(qid)&&qSt(qid).cnt&&q.startAgain?q.startAgain:q.start),[{label:'수락',fn:()=>qAccept(qid)},{label:'거절',fn:()=>{}}]);}
 /* 몹 거둠·맵 이동에서 진행 */
 const _harvest_q=harvest;harvest=function(e,full){const was=e.gone;QCTX={mob:e.kind||(e.d&&e.d.id),map:M.id,region:M.region,who:P.cur};try{_harvest_q(e,full);}finally{QCTX=null;}
@@ -4939,6 +4946,326 @@ const _useThing_f=useThing;useThing=function(it){if(it.k==='portal'&&it.p.to==='
 function fieldHome(){const F=FIELD_BY[M.id];return F&&F.entry?F.entry[0]:'town';}
 /* 대기 캐릭터 회복: 사냥터에서는 초당 최대 HP의 1% */
 const _updateTQ_f=updateTQ;updateTQ=function(dt){_updateTQ_f(dt);if(M&&M.field&&S.tagUnlocked){const o=C[P.cur==='seon'?'bran':'seon'];if(o&&o.st&&!o.down)o.hp=Math.min(o.st.hpMax,o.hp+o.st.hpMax*0.01*dt);}};
+
+/* ===== 각성 (기획서 3장) — 1차 강제(1부 12장 입장), 2·3차는 엔딩 후 콘텐츠 조건. 스킬 36개 · 시험 · 단축키 2묶음 ===== */
+const AWK=(id,o)=>SK(Object.assign({id,max:20},o));
+SKILLS.seon.push(
+  AWK('s1_lens',  {tab:'aw1',row:0,col:0,ic:'arc',  sh:'고리',  name:'렌즈 고리',active:true,cost:14,cd:0.7,xpre:['lamp'],syn:[['lamp',4],['arc',4]],
+     desc:l=>'고리를 던져 적 사이를 '+(3+Math.floor(l/10))+'번 튕기며 각 '+pct(220+l*14)+' 피해'}),
+  AWK('s1_wick',  {tab:'aw1',row:0,col:2,ic:'flame',name:'심지 돋우기',desc:l=>'광 최대 '+(60+l*2)+' · 청구 재사용 '+(6-l*0.1).toFixed(1)+'초'}),
+  AWK('s1_prism', {tab:'aw1',row:1,col:1,ic:'beam', sh:'프리즘',name:'프리즘 갈래',active:true,cost:24,cd:2.5,pre:['s1_lens'],syn:[['s1_lens',5],['beam',3]],
+     desc:l=>'앞쪽 부채꼴로 빛 '+(5+Math.floor(l/15))+'갈래 · 갈래마다 '+pct(170+l*12)+' 피해 (같은 적 최대 2갈래)'}),
+  AWK('s1_tower', {tab:'aw1',row:2,col:2,ic:'tower',sh:'등대',  name:'돌아가는 등대',active:true,cost:30,cd:12,pre:['s1_wick'],syn:[['beacon',3]],
+     desc:l=>'10초 동안 등대 빛 · 1초마다 주변 최대 6명에게 '+pct(80+l*8)+' 피해 · 광 초당 +'+(l*0.1).toFixed(1)}),
+  AWK('s1_hone',  {tab:'aw1',row:3,col:0,ic:'eye',  name:'렌즈 연마',pre:['s1_prism'],desc:l=>'1차 스킬 피해 +'+(l*1.5).toFixed(1)+'% · 기본 트리 스킬 피해 +'+(l*0.5).toFixed(1)+'%'}),
+  AWK('s1_rings', {tab:'aw1',row:4,col:1,ic:'sun',  sh:'켜기',  name:'안쪽부터 켜지는 고리',active:true,cost:50,cd:14,pre:['s1_hone','s1_tower'],syn:[['s1_lens',4],['s1_prism',4],['dawn',2]],
+     desc:l=>'가까운 적부터 최대 12명에게 차례로 '+pct(420+l*30)+' 피해'}),
+  AWK('s2_give',  {tab:'aw2',row:0,col:0,ic:'beam', sh:'돌림',  name:'돌려주는 빛',active:true,cost:20,cd:0.9,xpre:['s1_lens'],syn:[['s1_lens',3],['s1_prism',3]],
+     desc:l=>'앞을 꿰뚫는 빛 '+pct(380+l*22)+' 피해 · 맞힌 적 1명당 광 +1 (최대 4)'}),
+  AWK('s2_reed',  {tab:'aw2',row:0,col:2,ic:'flame',sh:'갈대불',name:'갈대불',active:true,cost:26,cd:6,syn:[['s1_tower',3]],
+     desc:l=>'5초 동안 앞 바닥에 갈대불 · 0.5초마다 '+pct(60+l*5)+' 피해 · 이때 쓴 광은 경보에 넣지 않음'}),
+  AWK('s2_unlent',{tab:'aw2',row:1,col:1,ic:'feather',name:'빌리지 않은 불',pre:['s2_give'],desc:l=>'광을 쓰지 않을 확률 +'+(l*0.5).toFixed(1)+'% · 경보 문턱 +'+(l*3)}),
+  AWK('s2_watch', {tab:'aw2',row:2,col:2,ic:'bell', sh:'파수',  name:'긴 밤의 파수',active:true,cost:30,cd:30,pre:['s2_reed'],
+     desc:l=>'15초 동안 기본 공격 3타째마다 빛살 '+pct(150+l*10)+' · 받는 피해 -'+(10+l*0.5).toFixed(1)+'%'}),
+  AWK('s2_equinox',{tab:'aw2',row:3,col:0,ic:'sun', name:'춘분',pre:['s2_unlent'],desc:l=>'2차 스킬 피해 +'+(l*2)+'% · 1차 스킬 피해 +'+l+'%'}),
+  AWK('s2_ontime',{tab:'aw2',row:4,col:1,ic:'rain', sh:'제날',  name:'제날에 오는 해',active:true,cost:60,cd:22,pre:['s2_equinox','s2_watch'],syn:[['s2_give',4],['s1_rings',3]],
+     desc:l=>'1초 모은 뒤 화면 전체에 '+pct(900+l*60)+' 피해 · 일반 적 2초 기절'}),
+  AWK('s3_hand',  {tab:'aw3',row:0,col:0,ic:'orb',  sh:'건넴',  name:'건네는 해',active:true,cost:24,cd:1.0,xpre:['s2_give'],syn:[['s2_give',3],['s1_lens',2]],
+     desc:l=>'작은 해를 던져 '+pct(600+l*34)+' 피해 · 주변에 그 절반'}),
+  AWK('s3_tag',   {tab:'aw3',row:0,col:2,ic:'hand', name:'손등의 빛',desc:l=>'교대해 들어오면 첫 스킬 피해 +'+(20+l*2)+'% · 교대 재사용 '+(1.5-l*0.03).toFixed(2)+'초 · 브란에게 교대할 때 브란 광 +'+l}),
+  AWK('s3_three', {tab:'aw3',row:1,col:1,ic:'swirl',sh:'세 해', name:'세 세계를 도는 해',active:true,cost:36,cd:7,pre:['s3_hand'],syn:[['s1_tower',2],['s2_reed',2]],
+     desc:l=>'6초 동안 해 3개가 주위를 돌며 0.4초마다 '+pct(140+l*9)+' 피해'}),
+  AWK('s3_pillar',{tab:'aw3',row:2,col:2,ic:'tower',sh:'기둥',  name:'빛의 기둥',active:true,cost:44,cd:10,pre:['s3_tag'],syn:[['s1_rings',3]],
+     desc:l=>'앞에 기둥을 내려 '+pct(800+l*45)+' 피해 · 3초 동안 주변 적 받는 피해 +15%'}),
+  AWK('s3_nokeep',{tab:'aw3',row:3,col:0,ic:'feather',name:'건넨 것은 가져오지 않는다',pre:['s3_three'],desc:l=>'3차 스킬 피해 +'+(l*2.5).toFixed(1)+'% · 모든 스킬 광 소모 -'+(l*0.5).toFixed(1)+'%'}),
+  AWK('s3_again', {tab:'aw3',row:4,col:1,ic:'sun',  sh:'또 와', name:'또 와',active:true,cost:60,cd:30,pre:['s3_nokeep','s3_pillar'],syn:[['s3_hand',3],['s2_ontime',3]],
+     desc:l=>'6초 동안 재사용 진행 2배 · 광 초당 +6 · 끝날 때 화면 전체 '+pct(1200+l*80)+' 피해'}));
+SKILLS.bran.push(
+  AWK('b1_writ',  {tab:'aw1',row:0,col:0,ic:'scroll',sh:'영장',name:'집행 영장',active:true,cost:12,cd:0.8,xpre:['chain'],syn:[['chain',4],['collect',3]],
+     desc:l=>'앞 적 최대 3명에게 '+pct(260+l*16)+' 피해 · 영장 표식 4초 (거두면 H +5)'}),
+  AWK('b1_seal',  {tab:'aw1',row:0,col:2,ic:'loop', name:'봉인 사슬',desc:l=>'묶음 지속 +'+(l*0.1).toFixed(1)+'초 · 묶인 적을 거두면 HP +'+(1+l*0.1).toFixed(1)+'%'}),
+  AWK('b1_levy',  {tab:'aw1',row:1,col:0,ic:'chain',sh:'징수',  name:'연쇄 징수',active:true,cost:22,cd:3,pre:['b1_writ'],syn:[['b1_writ',5],['bind',3]],
+     desc:l=>'적 사이를 '+(5+Math.floor(l/10))+'번 튕기며 각 '+pct(190+l*13)+' 피해 · 빚 1당 +0.5%'}),
+  AWK('b1_tag',   {tab:'aw1',row:2,col:2,ic:'stamp',sh:'딱지',  name:'압류 딱지',active:true,cost:18,cd:10,pre:['b1_seal'],
+     desc:l=>'6초 동안 받는 피해 +'+(15+l)+'% · 쓰러지면 주변에 '+pct(300+l*20)+' 피해'}),
+  AWK('b1_book',  {tab:'aw1',row:3,col:0,ic:'ledger',name:'집행 장부',pre:['b1_levy'],desc:l=>'1차 스킬 피해 +'+(l*1.5).toFixed(1)+'% · 빚 한도 +'+l}),
+  AWK('b1_all',   {tab:'aw1',row:4,col:1,ic:'hammer',sh:'집행',name:'일괄 집행',active:true,cost:46,cd:13,pre:['b1_book','b1_tag'],syn:[['b1_writ',4],['b1_levy',4],['fore',2]],
+     desc:l=>'넓은 범위를 세 번 내려쳐 각 '+pct(420+l*30)+' 피해 · HP 30% 이하 일반 적은 바로 묶음'}),
+  AWK('b2_clear', {tab:'aw2',row:0,col:0,ic:'scale',sh:'청산',  name:'청산 일격',active:true,cost:16,cd:0.9,xpre:['b1_writ'],syn:[['strike',3],['b1_all',3]],
+     desc:l=>'앞을 내려쳐 '+pct(420+l*24)+' 피해 · 빚이 있으면 빚 -2'}),
+  AWK('b2_nofee', {tab:'aw2',row:0,col:2,ic:'percent',name:'덧빛 없음',desc:l=>'덧빛이 붙는 빚 '+(20+l)+' · 덧빛 간격 +'+(l*0.1).toFixed(1)+'초'}),
+  AWK('b2_offset',{tab:'aw2',row:1,col:1,ic:'coin', sh:'상계',  name:'상계',active:true,cost:0,cd:8,pre:['b2_clear'],
+     desc:l=>'빚을 최대 30 써서 빚 1당 '+pct(25+l*2)+' 피해 (빚이 없으면 쓸 수 없음)'}),
+  AWK('b2_joint', {tab:'aw2',row:2,col:2,ic:'book', sh:'연대',  name:'연대 장부',active:true,cost:24,cd:30,pre:['b2_nofee'],
+     desc:l=>'15초 동안 두 사람 받는 피해 -'+(10+l*0.5).toFixed(1)+'% · 교대해 들어오는 쪽 HP +'+(2+l*0.1).toFixed(1)+'%'}),
+  AWK('b2_settle',{tab:'aw2',row:3,col:0,ic:'weight',name:'결산',pre:['b2_offset'],desc:l=>'2차 스킬 피해 +'+(l*2)+'% · 1차 스킬 피해 +'+l+'%'}),
+  AWK('b2_forgive',{tab:'aw2',row:4,col:1,ic:'ledger',sh:'탕감',name:'장부 탕감',active:true,cost:50,cd:22,pre:['b2_settle','b2_joint'],syn:[['b2_clear',4],['b1_all',3]],
+     desc:l=>'화면 전체에 '+pct(950+l*60)+' 피해 · 빚·덧빛 0 · 3초 동안 받는 피해 -30%'}),
+  AWK('b3_bond',  {tab:'aw3',row:0,col:0,ic:'chain',sh:'보증',  name:'보증의 사슬',active:true,cost:22,cd:1.0,xpre:['b2_clear'],syn:[['b2_clear',3],['b1_writ',2]],
+     desc:l=>'사슬을 길게 뻗어 '+pct(650+l*36)+' 피해 · 일반 적을 끌어옴'}),
+  AWK('b3_back',  {tab:'aw3',row:0,col:2,ic:'anvil',name:'등을 지키는 자',desc:l=>'세온이 쓰러질 피해를 받으면 대신 교대해 '+(60-l*1.5).toFixed(1)+'%만 받음 · 재사용 '+(120-l*2)+'초'}),
+  AWK('b3_cosign',{tab:'aw3',row:1,col:1,ic:'loop', sh:'연대',  name:'연대보증',active:true,cost:34,cd:8,pre:['b3_bond'],syn:[['b1_levy',2],['bind',2]],
+     desc:l=>'주변 적 최대 10을 4초 묶어 '+pct(300+l*18)+' 피해 · 받은 피해의 '+(20+l)+'%를 나눠 줌'}),
+  AWK('b3_sign',  {tab:'aw3',row:2,col:2,ic:'stamp',sh:'서명',  name:'보증인의 서명',active:true,cost:40,cd:12,pre:['b3_back'],syn:[['fore',3]],
+     desc:l=>'바로 앞 하나에 '+pct(1500+l*80)+' 피해 · 보스에게 +20%'}),
+  AWK('b3_nextyr',{tab:'aw3',row:3,col:0,ic:'hourglass',name:'다음 해에도',pre:['b3_cosign'],desc:l=>'3차 스킬 피해 +'+(l*2.5).toFixed(1)+'% · 최대 HP +'+l+'%'}),
+  AWK('b3_names', {tab:'aw3',row:4,col:1,ic:'scale',sh:'세 이름',name:'세 사람의 이름',active:true,cost:60,cd:30,pre:['b3_nextyr','b3_sign'],syn:[['b3_bond',3],['b2_forgive',3]],
+     desc:l=>'8초 동안 0.8초마다 화면 안 최대 12명에게 '+pct(260+l*16)+' · 끝에 '+pct(1300+l*85)+' 피해'}));
+TABCOL.aw1=['#fff0c0','#e8b040','#7a5010'];TABCOL.aw2=['#ffd8c8','#e0704a','#7a2a14'];TABCOL.aw3=['#fff8e8','#f0d080','#8a6a30'];
+const AW_NAME={seon:['','렌즈지기','되돌림 빛','건네는 해'],bran:['','집행관','청산인','첫 보증인']};
+function awSt(){S.aw=S.aw||{};for(const k of ['seon','bran'])S.aw[k]=S.aw[k]||{};S.aw.prog=S.aw.prog||{};return S.aw;}
+function awDone(who,n){return (S.aw&&S.aw[who]&&S.aw[who][n])==='done';}
+awLvOf=function(who){let n=0;for(const k of [1,2,3])if(awDone(who,k))n=k;return n;};
+const AW_TRIAL={seon:{1:'aw1s',2:'aw2s',3:'aw3s'},bran:{1:'aw1b',2:'aw2b',3:'aw3b'}};
+/* 시험 퀘스트 (J 창에도 나온다). 받기·각성은 K 창 각성 페이지에서, 쉬는 곳에서만 */
+Object.assign(QUESTS,{
+  aw1s:{kind:'awaken',name:'렌즈지기의 시험',npc:'@seon',who:'seon',lvl:1,preLv:30,preCh:'c10',blurb:'세온 1차 각성',
+    steps:[{need:{type:'harvest',who:'seon',n:40},prog:'세온으로 녹틸 40마리를 거두자'},{need:{type:'cond',n:1,fn:()=>(awSt().prog.aw1s_l||0)>=300},prog:'경보 3단계를 넘기지 않고 광 300을 쓰자 (붉은 종이 울리면 처음부터)'}],
+    start:'(등대 렌즈의 고리는 안쪽부터 하나씩 켜진다.)',prog:'',done:['(등대 렌즈의 고리는 안쪽부터 하나씩 켜진다. 바깥부터 켜면 빛이 새어 나간다.)','빌린 빛을 다 쓰지 않는 법. 남겨 두는 법.'],reward:{xp:0,coin:0,items:[]}},
+  aw1b:{kind:'awaken',name:'집행관 승급',npc:'@bran',who:'bran',lvl:1,preLv:30,preCh:'c10',open:()=>S.tagUnlocked,blurb:'브란 1차 각성',
+    steps:[{need:{type:'awk',key:'b_debt',n:20},prog:'빚 30 이상인 채로 브란이 녹틸 20마리를 거두자'},{need:{type:'cond',n:1,fn:()=>(awSt().prog.aw1b_r||0)>=200},prog:'R 갚기로 빚을 합계 200 갚자 (소등하면 처음부터)'}],
+    start:'추심관의 셈은 정확해야 한다.',prog:'',done:['추심관의 셈은 정확해야 한다. 빌린 만큼, 갚은 만큼. 덧빛 하나까지.','(장부에 붉은 인장이 찍힌다.)'],reward:{xp:0,coin:0,items:[]}},
+  aw2s:{kind:'awaken',name:'돌려주는 빛',npc:'@seon',who:'seon',lvl:2,preLv:70,preClear:true,blurb:'세온 2차 각성',
+    steps:[{need:{type:'item',item:'ember',n:3},prog:'아래불·고래뼈 해안·씨앗 들판의 필드 보스나 짙은 녹틸에게서 「빌린 불씨」 3개'}],
+    start:'해는 이제 돌아와. 그런데 넌 아직 빌리는 법만 알지.',prog:'',done:['(세온이 불씨를 하나씩 등에 돌려준다.)','해는 이제 돌아와. 그런데 넌 아직 빌리는 법만 알지. — 이제는 아니야.'],reward:{xp:0,coin:0,items:[]}},
+  aw2b:{kind:'awaken',name:'덧빛 없는 장부',npc:'@bran',who:'bran',lvl:2,preLv:70,preClear:true,blurb:'브란 2차 각성',
+    steps:[{need:{type:'awk',key:'b_nostack',n:150},prog:'덧빛이 한 번도 붙지 않은 채 브란이 녹틸 150마리 (붙으면 처음부터)'}],
+    start:'작년엔 예순, 재작년엔 쉰일곱이었지.',prog:'',done:['작년엔 예순, 재작년엔 쉰일곱이었지. 이제 그 칸은 비워 둬도 돼.','(브란이 장부의 덧빛 칸에 줄을 긋는다.)'],reward:{xp:0,coin:0,items:[]}},
+  aw3s:{kind:'awaken',name:'건네는 해',npc:'@seon',who:'seon',lvl:3,preLv:100,blurb:'세온 3차 각성',
+    steps:[{need:{type:'boss',mob:'awshadow',n:1},prog:'처음 · 빛의 기둥에서 「처음의 그림자」를 거두자 (뱃길)'}],
+    start:'빌려주러가 아니라, 건네주러.',prog:'',done:['(기둥 밑동의 글자 위로 해가 지나간다. 세온은 읽지 않는다. 건넨 것을 도로 가져오는 법은 없다.)'],reward:{xp:0,coin:0,items:[]}},
+  aw3b:{kind:'awaken',name:'첫 보증인',npc:'@bran',who:'bran',lvl:3,preLv:100,blurb:'브란 3차 각성',
+    steps:[{need:{type:'awk',key:'b_guard',n:1},prog:'에이라 남쪽 끝 · 마지막 등 앞에서 60초를 지키자 (뱃길)'}],
+    start:'보증인은 돌아가는 사람 뒤에 남는 법이다.',prog:'',done:['보증인은 돌아가는 사람 뒤에 남는 법이다. 그런데 남는 자리를 번갈아 지킬 수는 있지.'],reward:{xp:0,coin:0,items:[]}}});
+ITEMS.ember={name:'빌린 불씨',type:'etc',icon:'crystal',color:['#fff0c0','#ff9a40','#a83a10'],sell:0,desc:'세온 2차 각성 시험 재료'};
+function awPre(who,n){return n===1||awDone(who,n-1);}
+function awCanStart(who,n){const q=QUESTS[AW_TRIAL[who][n]];if(awDone(who,n))return '이미 각성했다';if(!awPre(who,n))return (n-1)+'차 각성 먼저';if(S.lv<q.preLv)return 'Lv '+q.preLv+' 필요';if(q.preCh&&!chDone(q.preCh))return '1부 10장을 마친 뒤';
+  if(q.preClear&&!chDone('p3c12'))return '이야기를 끝까지 본 뒤';if(q.open&&!q.open())return '브란과 함께한 뒤';return null;}
+function awStart(who,n){const why=awCanStart(who,n);if(why){toast(why);return;}if(!M.safe){toast('시험은 쉬는 곳(마을)에서 받을 수 있다');return;}const id=AW_TRIAL[who][n];awSt();qAccept(id);
+  if(id==='aw1s')S.aw.prog.aw1s_l=0;if(id==='aw1b')S.aw.prog.aw1b_r=0;}
+function awFinish(who,n){const id=AW_TRIAL[who][n];if(!qReady(id))return;if(!M.safe){toast('각성은 쉬는 곳(마을)에서');return;}const q=QUESTS[id];
+  talk(who,C[who].name,[].concat(q.done),null,()=>{qSt(id).st='done';qSt(id).cnt=1;awSt()[who][n]='done';C[who].spFree+=3;awSt()[who].freeReset=1;S.flash=0.6;burst(P.x+5,P.y+6,'#fff2c8',50,140);
+    vfx.push({k:'ring',col:'255,240,200',r0:6,r1:90,t:0.8,T:0.8});toast(C[who].name+' '+n+'차 각성 · 「'+AW_NAME[who][n]+'」 · SP +3 · K 스킬 창 각성 트리',4);logMsg(n+'차 각성 「'+AW_NAME[who][n]+'」','#ffe08a');save();});}
+/* 시험 진행 카운트 */
+const _trySpend_aw=trySpend;trySpend=function(ch,cost){if(ch.id==='seon'&&rank(ch,'s3_nokeep'))cost=Math.round(cost*(1-rank(ch,'s3_nokeep')*0.005));const ok=_trySpend_aw(ch,cost);
+  if(ok&&ch.id==='seon'&&qActive('aw1s')&&qSt('aw1s').step===1){const p=awSt().prog;p.aw1s_l=(p.aw1s_l||0)+cost;}return ok;};
+const _harvest_aw=harvest;harvest=function(e,full){const was=e.gone;_harvest_aw(e,full);if(was||e.noReward)return;
+  if(P.cur==='bran'){if(qActive('aw1b')&&qSt('aw1b').step===0&&C.bran.D>=30)qBump('awk',1,{key:'b_debt'});if(qActive('aw2b'))qBump('awk',1,{key:'b_nostack'});}
+  if(qActive('aw2s')&&(e.elite&&Math.random()<0.2||e.fboss)&&['hf_lavastair','hf_whalebone','hf_seedfield'].includes(M.id))addItem('ember',1);};
+const _qMatch_aw=qMatch;qMatch=function(need,ctx){if(need.type==='awk')return need.key===(ctx||{}).key;return _qMatch_aw(need,ctx);};
+let awPrevD=0,awAlarm=0;
+const _updateTQ_aw=updateTQ;updateTQ=function(dt){_updateTQ_aw(dt);const b=C.bran;
+  if(qActive('aw1b')&&qSt('aw1b').step===1){if(b.D<awPrevD&&P.cur==='bran'){awSt().prog.aw1b_r=(S.aw.prog.aw1b_r||0)+(awPrevD-b.D);}if(b.out>0)S.aw.prog.aw1b_r=0;}awPrevD=b.D;
+  if(qActive('aw1s')&&alarm()>=3&&S.aw.prog.aw1s_l){S.aw.prog.aw1s_l=0;toast('붉은 종이 울렸다 · 렌즈지기의 시험 광 사용이 처음부터',2.4);}
+  if(qActive('aw2b')&&b.stack>0&&qSt('aw2b').n){qSt('aw2b').n=0;toast('덧빛이 붙었다 · 덧빛 없는 장부가 처음부터',2.4);}
+  if(pressed.slotPage)swapSlotPage();
+  if(S.lv>=30&&!S.awHint&&!(awDone('seon',1)&&awDone('bran',1))&&chs('c10').done){S.awHint=1;toast('1부 12장으로 가려면 두 사람 모두 1차 각성을 마쳐야 한다 · K 스킬 창 → 각성 트리',4.5);}};
+/* 1차 강제: 일식궁 마당의 열린 문, 그리고 12장 이후 아직 시작하지 않은 장의 첫 박자 */
+const aw1Both=()=>awDone('seon',1)&&awDone('bran',1);
+function aw1Left(){return ['seon','bran'].filter(w=>!awDone(w,1)).map(w=>C[w].name+' 「'+QUESTS[AW_TRIAL[w][1]].name+'」').join(', ');}
+const _useThing_aw=useThing;useThing=function(it){if(it.k==='portal'&&it.p.to==='c12hall'&&!aw1Both()){talk('seon','세온',['(문 너머가 밝다. 아직은 아니다. 빌린 빛을 남겨 두는 법부터.)']);toast('1차 각성 필요 · 남은 시험: '+aw1Left()+' · K 스킬 창',4.5);return;}_useThing_aw(it);};
+const _beatReady_aw=beatReady;beatReady=function(ch,b){const i=CHAPTERS.findIndex(c=>c.id==='c12');if(!aw1Both()&&CHAPTERS.indexOf(ch)>=i&&!chs(ch.id).started){if(!S.awBlockT||S.time-S.awBlockT>6){S.awBlockT=S.time;toast('다음 장으로 가려면 두 사람 모두 1차 각성이 필요하다 · K 스킬 창',4);}return false;}return _beatReady_aw(ch,b);};
+/* 단축키 2묶음: A S X C ↔ A2 S2 X2 C2 (W) — 칸 위치·모양은 그대로 */
+function swapSlotPage(){const any=awDone('seon',1)||awDone('bran',1);if(!any){toast('스킬 칸 묶음 2는 1차 각성 뒤에 열린다');return;}
+  for(const id in C){const k=C[id].keys;for(const s of SLOT_KEYS){const t=k[s];k[s]=k[s+'2']||null;k[s+'2']=t||null;}}S.slotPage=S.slotPage?0:1;toast('스킬 칸 묶음 '+(S.slotPage+1),1.2);}
+/* 각성 스킬 효과 */
+function nearest(n,r){const c=pc();return live().map(e=>({e,d:Math.hypot(e.x+e.w/2-c.x,e.y+e.h/2-c.y)})).filter(o=>o.d<r).sort((a,b)=>a.d-b.d).slice(0,n).map(o=>o.e);}
+function front(len,h,y0){const c=pc(),f=P.face;return {x:f>0?c.x:c.x-len,y:(y0==null?P.y+P.h/2:y0)-h/2,w:len,h};}
+function hitBox(hb,m,kb){let n=0;for(const e of live())if(overlap(hb,e)){hitMob(e,m,kb||0);n++;}return n;}
+function chainHits(first,n,m,r){let cur=first,seen=new Set();for(let i=0;i<n&&cur;i++){const e=cur;seen.add(e);later(i*0.07,()=>{if(!e.gone){hitMob(e,m,0);vfx.push({k:'line',x:e.x+e.w/2,y:e.y+e.h/2,t:0.25,T:0.25});}});
+  cur=live().filter(o=>!seen.has(o)).map(o=>({o,d:Math.hypot(o.x-e.x,o.y-e.y)})).filter(o=>o.d<(r||140)).sort((a,b)=>a.d-b.d)[0];cur=cur&&cur.o;}}
+function screenAll(){return live().filter(e=>Math.abs(e.x-P.x)<260&&Math.abs(e.y-P.y)<160);}
+const _hitMob_aw=hitMob;hitMob=function(e,m,kb,tag){if(e.tagUp&&e.tagUp>S.time)m*=1+e.tagPct/100;if(e.pilUp&&e.pilUp>S.time)m*=1.15;return _hitMob_aw(e,m,kb,tag);};
+function awEffect(ch,sid,l){const s=skDef(ch,sid),M2=b=>skMult(ch,s,b),f=P.face,c=pc();ch.tagFirst=0;
+  switch(sid){
+    case 's1_lens':{const t=nearest(1,200)[0];if(t)chainHits(t,3+Math.floor(l/10),M2(220+l*14),140);vfx.push({k:'ring',col:'255,230,150',r0:4,r1:24,t:0.3,T:0.3});break;}
+    case 's1_prism':{const n=5+Math.floor(l/15),cnt=new Map();for(let i=0;i<n;i++){const a=(-30+60*i/(n-1))*Math.PI/180;later(i*0.03,()=>{const ex=c.x+f*Math.cos(a)*200,ey=c.y+Math.sin(a)*200;vfx.push({k:'line',x:ex,y:ey,t:0.2,T:0.2});
+      for(const e of live()){const k=cnt.get(e)||0;if(k>=2)continue;const dx=(e.x+e.w/2-c.x)*f,dy=e.y+e.h/2-c.y;if(dx>0&&dx<210&&Math.abs(Math.atan2(dy,dx)-a)<0.12){hitMob(e,M2(170+l*12),f*40);cnt.set(e,k+1);}}});}break;}
+    case 's1_tower':{const x0=c.x,y0=c.y;for(let i=0;i<10;i++)later(i+0.5,()=>{vfx.push({k:'ring',col:'255,220,140',r0:10,r1:100,t:0.4,T:0.4});let k=0;for(const e of live()){if(k>=6)break;if(Math.hypot(e.x+e.w/2-x0,e.y+e.h/2-y0)<100){hitMob(e,M2(80+l*8),0);k++;}}ch.L=Math.min(Lmx(ch),ch.L+l*0.1);});break;}
+    case 's1_rings':{nearest(12,260).forEach((e,i)=>later(i*0.06,()=>{if(!e.gone){hitMob(e,M2(420+l*30),0);vfx.push({k:'ray',x:e.x+e.w/2,y:e.y+e.h,t:0.3,T:0.3});}}));S.flash=0.15;break;}
+    case 's2_give':{const hb=front(240,16);vfx.push({k:'beam',x:hb.x,y:hb.y,w:240,h:16,t:0.3,T:0.3});const n=hitBox(hb,M2(380+l*22),f*60);ch.L=Math.min(Lmx(ch),ch.L+Math.min(4,n));break;}
+    case 's2_reed':{const x0=c.x+f*80,gy=P.y+P.h;S.reedUntil=S.time+5;for(let i=0;i<10;i++)later(i*0.5,()=>{burst(x0+rnd(-70,70),gy-2,'#ff8a3a',6,50);hitBox({x:x0-80,y:gy-30,w:160,h:30},M2(60+l*5),0);});break;}
+    case 's2_watch':ch.buf.watch={t:15,red:10+l*0.5,p:150+l*10};vfx.push({k:'ring',col:'255,200,150',r0:8,r1:40,t:0.4,T:0.4});break;
+    case 's2_ontime':{toast('제날에 오는 해…',1);later(1,()=>{S.flash=0.4;S.shake=5;for(const e of screenAll()){hitMob(e,M2(900+l*60),0);stunE(e,2);}});break;}
+    case 's3_hand':{const t=nearest(1,240)[0];if(t){const x=t.x+t.w/2,y=t.y+t.h/2;hitMob(t,M2(600+l*34),f*60);for(const e of live())if(e!==t&&Math.hypot(e.x+e.w/2-x,e.y+e.h/2-y)<60)hitMob(e,M2(300+l*17),0);burst(x,y,'#ffd890',20,90);}break;}
+    case 's3_three':{for(let i=0;i<15;i++)later(i*0.4,()=>{const cc=pc();vfx.push({k:'ring',col:'255,210,120',r0:50,r1:58,t:0.3,T:0.3});for(const e of live())if(Math.abs(Math.hypot(e.x+e.w/2-cc.x,e.y+e.h/2-cc.y)-56)<26)hitMob(e,M2(140+l*9),0);});break;}
+    case 's3_pillar':{const x=c.x+f*200,gy=P.y+P.h;vfx.push({k:'ray',x,y:gy,t:0.5,T:0.5});S.shake=4;for(const e of live())if(Math.abs(e.x+e.w/2-x)<70&&Math.abs(e.y+e.h-gy)<80){hitMob(e,M2(800+l*45),0);e.pilUp=S.time+3;}break;}
+    case 's3_again':{ch.buf.again={t:6};later(6,()=>{S.flash=0.4;for(const e of screenAll())hitMob(e,M2(1200+l*80),0);});toast('또 와',1.4);break;}
+    case 'b1_writ':{const hb=front(110,24);let k=0;for(const e of live()){if(k>=3)break;if(overlap(hb,e)){hitMob(e,M2(260+l*16),-f*40);e.writ=S.time+4;k++;}}P.chainT=0.22;P.chainLen=110;break;}
+    case 'b1_levy':{const t=live().find(e=>e.writ>S.time)||nearest(1,200)[0];if(t)chainHits(t,5+Math.floor(l/10),M2(190+l*13)*(1+ch.D*0.005),150);break;}
+    case 'b1_tag':{const t=nearest(1,90)[0];if(t){t.tagUp=S.time+6;t.tagPct=15+l;t.tagBoom=M2(300+l*20);vfx.push({k:'stamp',x:t.x+t.w/2,y:t.y,t:0.5,T:0.5});}break;}
+    case 'b1_all':{for(let i=0;i<3;i++)later(i*0.25,()=>{S.shake=4;const hb=front(230,90);vfx.push({k:'slam',x:c.x+f*100,y:P.y+P.h,t:0.3,T:0.3});for(const e of live())if(overlap(hb,e)){if(!e.boss&&!e.fboss&&e.hp<=e.hpMax*0.3&&e.state!=='bound'){e.hp=0;e.state='bound';e.boundT=3;}else hitMob(e,M2(420+l*30),f*80);}});break;}
+    case 'b2_clear':{const hb=front(60,30);S.shake=3;vfx.push({k:'slam',x:c.x+f*24,y:P.y+P.h,t:0.3,T:0.3});hitBox(hb,M2(420+l*24),f*240);if(ch.D>0)ch.D=Math.max(0,ch.D-2);break;}
+    case 'b2_offset':{if(ch.D<=0){toast('상계할 빚이 없다');ch.cd[sid]=0.5;break;}const use=Math.min(30,ch.D);ch.D-=use;hitBox(front(200,80),M2((25+l*2)*use),f*60);vfx.push({k:'beam',x:front(200,16).x,y:P.y+4,w:200,h:16,t:0.3,T:0.3});break;}
+    case 'b2_joint':for(const id in C)C[id].buf.joint={t:15,red:10+l*0.5,hp:2+l*0.1};vfx.push({k:'ring',col:'160,200,255',r0:8,r1:40,t:0.4,T:0.4});break;
+    case 'b2_forgive':{ch.D=0;ch.stack=0;ch.stackT=0;ch.buf.forgive={t:3};S.flash=0.4;for(const e of screenAll())hitMob(e,M2(950+l*60),0);break;}
+    case 'b3_bond':{const hb=front(160,14);P.chainT=0.25;P.chainLen=160;for(const e of live())if(overlap(hb,e)){hitMob(e,M2(650+l*36),0);if(!e.boss&&!e.fboss&&!e.gb)e.x+= (c.x+f*24-e.x)*0.8;}break;}
+    case 'b3_cosign':{const ts=nearest(10,140);for(const e of ts){hitMob(e,M2(300+l*18),0);stunE(e,1);e.cosign=S.time+4;e.cosP=(20+l)/100;}vfx.push({k:'ring',col:'200,220,255',r0:10,r1:140,t:0.5,T:0.5});break;}
+    case 'b3_sign':{const t=nearest(1,90)[0];if(t){hitMob(t,M2(1500+l*80)*(t.fboss||t.gb||t.boss?1.2:1),f*120);vfx.push({k:'stamp',x:t.x+t.w/2,y:t.y,t:0.6,T:0.6});S.shake=5;}break;}
+    case 'b3_names':{for(let i=0;i<10;i++)later(i*0.8,()=>{screenAll().slice(0,12).forEach(e=>{hitMob(e,M2(260+l*16),0);vfx.push({k:'line',x:e.x+e.w/2,y:e.y+e.h/2,t:0.25,T:0.25});});});later(8,()=>{S.shake=5;for(const e of screenAll())hitMob(e,M2(1300+l*85),0);});break;}
+  }}
+const _useSkill_aw=useSkill;useSkill=function(slot){const ch=A(),sid=ch.keys[slot],s=sid&&skDef(ch,sid);if(!s||!ROWS[s.tab])return _useSkill_aw(slot);const before=ch.cd[sid]||0;_useSkill_aw(slot);if((ch.cd[sid]||0)>before)awEffect(ch,sid,rank(ch,sid));};
+/* 버프 효과: 받는 피해 감소, 파수, 또 와 */
+const _hurtPlayer_aw=hurtPlayer;hurtPlayer=function(dmg,x){const ch=A();let red=0;if(ch.buf.watch)red+=ch.buf.watch.red;if(ch.buf.joint)red+=ch.buf.joint.red;if(ch.buf.forgive)red+=30;dmg*=Math.max(0.3,1-red/100);
+  if(P.cur==='seon'&&rank(C.bran,'b3_back')&&S.tagUnlocked&&!C.bran.down&&ch.hp-dmg<=0&&!(C.bran.backCD>S.time)){const l=rank(C.bran,'b3_back');C.bran.backCD=S.time+120-l*2;P.cur='bran';P.inv=Math.max(P.inv,0.5);toast('등을 지키는 자',1.6);dmg*=(60-l*1.5)/100;}
+  return _hurtPlayer_aw(dmg,x);};
+const _updateBuffs_aw=updateBuffs;updateBuffs=function(ch,dt){_updateBuffs_aw(ch,dt);if(ch.buf.again){ch.L=Math.min(Lmx(ch),ch.L+6*dt);for(const k in ch.cd)ch.cd[k]=Math.max(0,ch.cd[k]-dt);}};
+const _startAttack_aw=startAttack;startAttack=function(step){_startAttack_aw(step);const ch=A();if(step===3&&ch.buf.watch){const s=skDef(ch,'s2_watch'),hb=front(200,16);vfx.push({k:'beam',x:hb.x,y:hb.y,w:200,h:16,t:0.3,T:0.3});hitBox(hb,skMult(ch,s,ch.buf.watch.p),P.face*60);}};
+/* 표식·딱지·연대보증 거둠 */
+const _harvest_aw2=harvest;harvest=function(e,full){const was=e.gone;_harvest_aw2(e,full);if(was)return;
+  if(e.writ>S.time)S.H=Math.min(60,S.H+5);if(e.tagBoom&&e.tagUp>S.time&&!e.boss){const x=e.x+e.w/2,y=e.y+e.h/2;for(const o of live())if(Math.hypot(o.x+o.w/2-x,o.y+o.h/2-y)<80)hitMob(o,e.tagBoom,0);burst(x,y,'#ffd890',20,100);}
+  if(e.state==='bound'&&rank(C.bran,'b1_seal')){const b=C.bran;b.hp=Math.min(b.st.hpMax,b.hp+b.st.hpMax*(1+rank(b,'b1_seal')*0.1)/100);}};
+/* 교대 직후 첫 스킬 강화 (손등의 빛), 교대해 들어오는 쪽 회복 (연대 장부) */
+let awLastCur=null;const _updateTQ_aw2=updateTQ;updateTQ=function(dt){_updateTQ_aw2(dt);if(awLastCur&&awLastCur!==P.cur){const ch=A();if(rank(C.seon,'s3_tag')){ch.tagFirst=S.time+3;ch.tagFirstP=20+rank(C.seon,'s3_tag')*2;if(P.cur==='bran')C.bran.L=Math.min(Lmx(C.bran),C.bran.L+rank(C.seon,'s3_tag'));}
+    if(ch.buf.joint)ch.hp=Math.min(ch.st.hpMax,ch.hp+ch.st.hpMax*ch.buf.joint.hp/100);}awLastCur=P.cur;};
+/* 빌리지 않은 불: 광을 쓰지 않을 확률 더하기 · 경보 문턱 */
+/* 넬 리셋 비용(Lv52 초과) · 각성 직후 무료 리셋 */
+const _resetSkills_aw=resetSkills;resetSkills=function(){const ch=A(),a=awSt()[ch.id];if(a.freeReset){a.freeReset=0;S.coins+=100*S.lv;_resetSkills_aw();toast('각성 뒤 첫 되돌리기는 무료',2);return;}
+  if(S.lv>52){const cost=Math.round(20*Math.pow(S.lv,1.6)),extra=cost-100*S.lv;if(S.coins<cost){toast('광닢이 모자라다 ('+cost.toLocaleString()+')');return;}S.coins-=extra;}
+  _resetSkills_aw();for(const k of SLOT_KEYS)ch.keys[k+'2']=null;};
+/* K 창 각성 페이지: 잠긴 탭 위에 시험 안내 (기존 창 부품 그대로) */
+const _drawSkillWin_aw=drawSkillWin;drawSkillWin=function(){_drawSkillWin_aw();if(S.skPage!=='aw')return;const ch=A(),x=150,y=40,h=444,n=+S.skTab[2];if(awDone(ch.id,n))return;
+  rr(x+12,y+72,360,h-84,8,'rgba(30,24,20,0.92)');const id=AW_TRIAL[ch.id][n],q=QUESTS[id],why=awCanStart(ch.id,n);let ly=y+110;
+  txt(n+'차 각성 · 「'+AW_NAME[ch.id][n]+'」',x+192,ly,17,'#ffe08a','center','900');ly+=26;txt('시험 「'+q.name+'」',x+192,ly,13,'#e8dcc0','center','700');ly+=30;
+  if(qActive(id)){for(const [i,st] of qSteps(q).entries()){const cur=i===(qSt(id).step||0),dn=i<(qSt(id).step||0)||(cur&&qStepDone(id));for(const L of wrap((dn?'✓ ':cur?'▶ ':'· ')+st.prog,330,12)){txt(L,x+26,ly,12,dn?'#a8d890':cur?'#fff0c8':'#9a8e7a','left','700');ly+=18;}ly+=4;}
+    if(qSt(id).step===1&&id==='aw1s')txt('광 사용 '+Math.floor(S.aw.prog.aw1s_l||0)+' / 300',x+26,ly+4,12,'#ffd27a','left','800');if(qSt(id).step===1&&id==='aw1b')txt('갚은 빚 '+Math.floor(S.aw.prog.aw1b_r||0)+' / 200',x+26,ly+4,12,'#ffd27a','left','800');
+    btn(x+122,y+h-70,140,30,'각성하기',()=>awFinish(ch.id,n),false,!qReady(id)||!M.safe);if(!M.safe&&qReady(id))txt('쉬는 곳(마을)에서 각성할 수 있다',x+192,y+h-80,11,'#ffb0a0','center','700');}
+  else{const L=wrap('「'+[].concat(q.start)[0]+'」',330,12);for(const t of L){txt(t,x+192,ly,12,'#c8bca4','center','600');ly+=18;}ly+=10;
+    btn(x+122,y+h-70,140,30,'시험 받기',()=>awStart(ch.id,n),false,!!why);if(why)txt(why,x+192,y+h-80,11,'#ffb0a0','center','700');}};
+/* 저장: 새 상태 키는 별도 저장칸에 (기존 세이브 형식 그대로) */
+const XKEYS=['aw','fb','fieldRet','fieldSeen','days','slotPage','titles','title','egg','awHint'];
+const _save_x=save;save=function(){_save_x();try{const o={};for(const k of XKEYS)o[k]=S[k];o.keys2={};for(const id in C)o.keys2[id]=Object.fromEntries(SLOT_KEYS.map(s=>[s+'2',C[id].keys[s+'2']||null]));localStorage.setItem(SAVE_KEY+'_x',JSON.stringify(o));}catch(_){}};
+const _continue_x=continueGame;continueGame=function(){_continue_x();try{const o=JSON.parse(localStorage.getItem(SAVE_KEY+'_x')||'null');if(o){for(const k of XKEYS)if(o[k]!=null)S[k]=o[k];for(const id in C)Object.assign(C[id].keys,(o.keys2||{})[id]||{});}}catch(_){}
+  for(const id in C)calc(C[id]);if(S.lv>=30&&chDone('c11')&&!aw1Both())later(1,()=>toast('1차 각성이 필요하다 · K 스킬 창 → 각성 트리',4));};
+const _newGame_x=newGame;newGame=function(){_newGame_x();for(const k of XKEYS)delete S[k];};
+
+/* ===== 테마 지역 공통 (기획서 5.1) — 지역 테마·몹·사냥 맵·탑 층·주울 것·지역 보스 ===== */
+const REGIONS={};
+function regTheme(id,base,o){const B=THEMES[base];defTheme(id,Object.assign({},B,o,{tiles:Object.assign({},B.tiles,o.tiles||{})}));}
+function regMob(id,o){const R=o.ramp;RAMPS[id]={base:o.vk,ramp:R};RAMPS[id+'_e']={base:o.vk,ramp:[R[0],R[1],'#fff2c8']};
+  defMob(id,{name:o.name,lv:o.lv,hp:o.hp,atk:o.atk,xp:o.xp,coin:[Math.round(7*o.lv),Math.round(10.5*o.lv)],vk:id,s:o.s||1,fly:!!o.fly,spd:o.fly?40:44,drops:o.drops||[]});
+  defMob(id+'_e',{name:'짙은 '+o.name,lv:o.lv,hp:o.hp*8,atk:Math.round(o.atk*1.4),xp:o.xp*6,coin:[Math.round(35*o.lv),Math.round(52*o.lv)],vk:id+'_e',s:(o.s||1)*1.35,fly:!!o.fly,spd:o.fly?40:44,drops:(o.edrops||[]).concat([['shard',0.1],['glow',0.02]])});}
+/* 사냥 맵: 사냥터 템플릿(A/B/C)을 그대로 쓰고 몹 목록만 지역 것으로 */
+function regField(o){const T=FIELD_T[o.type],s=o.seed||7;const d={id:o.id,name:o.name,theme:o.theme,cols:T.cols,rows:T.rows,ground:T.ground,plats:[],climbs:[],spawns:[],props:[],bright:o.bright!=null?o.bright:0.55,
+    portals:(o.portals||[]).map(p=>Object.assign({r:T.ground-1},p)),npcs:o.npcs||[],start:{c:4,r:T.ground-1}};
+  T.build(d,s);T.slots(d).forEach(([c,r,lay],i)=>{if(c<10)return;const mb=o.mobs[i%o.mobs.length];if(lay===2&&!MOBS[mb].fly)return;d.spawns.push([c,r,mb]);});
+  for(let c=14,i=0;c<d.cols-6;c+=(o.propGap||12),i++)d.props.push([c,o.props[i%o.props.length]]);
+  const m=buildMap(d);Object.assign(m,{field:o.region,lvRange:o.lv,regen:5,eliteP:o.eliteP||0.02,region:o.region,wet:o.wet?d.plats.filter((p,i)=>i%4===1):null});FIELD_BY[o.id]={no:o.region,name:o.name,type:o.type,entry:null,boss:null};return m;}
+/* 탑 층: 40×22 방, 몹을 다 거두면 위층 문이 열린다 */
+function regFloor(o){const d={id:o.id,name:o.name,theme:o.theme,cols:40,rows:22,ground:19,plats:[[5,15,15],[24,34,15],[13,26,11]],climbs:[[8,15,18,'H'],[31,15,18,'H'],[19,11,14,'|']],spawns:[],props:[[4,'shelf'],[20,'shelf'],[35,'shelf']],bright:o.bright||0.5,
+    portals:[{c:2,r:18,to:o.down,label:o.downLabel||'아래층'}],npcs:o.npcs||[],start:{c:4,r:18},safe:!!o.safe};
+  if(o.up)d.portals.push({c:37,r:18,to:o.up,label:o.upLabel||'위층',hidden:()=>enemies.some(e=>!e.gone&&!e.temp)&&!o.safe});
+  (o.mobs||[]).forEach((mb,i)=>{const spots=[[10,18],[16,18],[24,18],[30,18],[8,14],[12,14],[27,14],[32,14],[16,10],[22,10]];const [c,r]=spots[i%spots.length];d.spawns.push([c,r,mb]);});
+  const m=buildMap(d);Object.assign(m,{floor:o.floor,tower:o.tower,region:o.region,lvRange:o.lv,noRespawn:!o.safe,eliteOnce:o.elite,hpMul:o.hpMul||1,timer:o.timer||0,wetAll:o.wetAll});return m;}
+/* 탑 층은 다시 생기지 않는다(문을 열기 위해 비워야 하므로) · 층 도달 퀘스트 · 제한 시간 */
+const _harvest_rg=harvest;harvest=function(e,full){const was=e.gone;_harvest_rg(e,full);if(!was&&M.noRespawn&&e.sp)e.sp.timer=1e9;if(!was&&M.noRespawn&&!enemies.some(o=>!o.gone&&!o.temp&&o!==e))toast('층을 비웠다 · 위층 문이 열렸다',2.2);};
+const _mkMob_rg=mkMob;mkMob=function(kind,c,r,sp){const e=_mkMob_rg(kind,c,r,sp);if(M&&M.hpMul&&M.hpMul!==1&&!e.boss){e.hp=e.hpMax=Math.round(e.hpMax*M.hpMul);}return e;};
+const _loadMap_rg=loadMap;loadMap=function(id,from){_loadMap_rg(id,from);if(M.floor){qBump('floor',M.floor,{dungeon:M.tower});S.floorBest=S.floorBest||{};S.floorBest[M.tower]=Math.max(S.floorBest[M.tower]||0,M.floor);
+    if(M.eliteOnce){const sp=M.spawns[M.spawns.length-1];if(sp){const e=enemies.find(x=>x.sp===sp);if(e&&MOBS[e.d.id+'_e']){const k=enemies.indexOf(e);const ne=_mkMob_rg(e.d.id+'_e',sp.c,sp.r,sp);ne.elite=true;ne.hpShow=99;enemies[k]=ne;}}}
+    S.floorT=M.timer?M.timer:0;}
+  if(M.wet||M.wetAll)S.inkT=0;};
+/* 주울 것(책갈피 등): M.picks=[{c,r,id,label,fn}] · ↑로 줍기 */
+const _nearThings_rg=nearThings;nearThings=function(){const b=_nearThings_rg();if(!M.picks)return b;const cx=P.x+P.w/2,cy=P.y+P.h/2;for(const pk of M.picks){if(pk.gone&&pk.gone())continue;const x=pk.c*TS+8,y=pk.r*TS+8,d=Math.hypot(x-cx,y-cy);if(d<24&&(!b||d<Math.hypot(b.x-cx,b.y-cy)))return {k:'pick',pk,x,y};}return b;};
+const _useThing_rg=useThing;useThing=function(it){if(it.k==='pick'){it.pk.fn();return;}_useThing_rg(it);};
+/* 지역 보스: 맵에 들어가면 나타난다(하루 한 번 보상) */
+function regBossSpawn(id,mob,c,r){const e=mkMob(mob,c,r,null);e.boss=true;e.rboss=true;e.gb={field:id,home:e.x,phase:0,region:true};e.face=-1;enemies.push(e);S.bossActive=true;toast(MOBS[mob].name+'!',2.4);}
+const _harvest_rg2=harvest;harvest=function(e,full){const rb=e.rboss&&!e.gone;if(rb){S.rbDay=S.rbDay||{};const k=e.d.id,today=dayKey();const first=S.rbDay[k]!==today;S.rbDay[k]=today;if(!first){e.noReward=false;e.d=Object.assign({},e.d,{drops:[],xp:Math.round(e.d.xp*0.1)});}}
+  _harvest_rg2(e,full);if(rb){S.bossActive=false;if(S.fb)delete S.fb[M.id];}};
+/* 제한 시간 층 · 잉크비 같은 지역 기믹은 지역 파일에서 regTick에 등록 */
+const REG_TICKS=[];const _updateTQ_rg=updateTQ;updateTQ=function(dt){_updateTQ_rg(dt);for(const f of REG_TICKS)f(dt);
+  if(M.timer&&S.floorT>0&&enemies.some(e=>!e.gone&&!e.temp)){S.floorT-=dt;if(S.floorT<=0){toast('시간이 다 됐다 · 1층부터 다시',3);goMap(M.towerStart);}}};
+function setPlats(list,on){for(const [a,b,r] of list)for(let c=a;c<=b;c++){const t=M.grid[r][c];if(on&&t==='.')M.grid[r][c]='=';if(!on&&t==='=')M.grid[r][c]='.';}lvKey=-1;}
+
+/* ===== R1 카르덴 · 장부로 지은 도시 (Lv32~58, 2부 3장부터) — 기획서 5.2 ===== */
+function giveTitle(id){S.titles=S.titles||[];if(S.titles.includes(id))return;S.titles.push(id);toast('칭호 「'+id+'」',3);logMsg('칭호 「'+id+'」','#ffe08a');}
+regTheme('kd_town','eclhall',{sky:['#f4ecd8','#c8b48a'],far:['#e8dcc0','#d4c4a0'],shape:'city',part:{kind:'fall',col:'#ffffff',sp:0.3,size:2},accent:'#3a4a6a'});
+regTheme('kd_alley','branch',{sky:['#e8dcc0','#b8a480'],far:['#d8c8a4','#c4b08c'],accent:'#3a4a6a',tiles:{top:'#d8ccb0',topLt:'#efe6d0',body:'#8a7a5a',bodyLt:'#9a8a6a',bodyDk:'#5a4a32'},part:{kind:'fall',col:'#ffffff',sp:0.25,size:2}});
+regTheme('kd_canal','canalfire',{sky:['#0a1030','#18204a'],far:['#141c40','#1c2650'],accent:'#8ab0ff',part:{kind:'drift',col:'#c8d8ff',sp:0.15,size:1},lightCol:'rgba(160,190,255,A)'});
+regTheme('kd_roof','skychain',{sky:['#f0e4c8','#c8b088'],far:['#e0d0b0','#d0bc98'],accent:'#6a4a2a',part:{kind:'fall',col:'#fffaf0',sp:0.3,size:2},stars:false});
+regTheme('kd_tower','eclhall',{sky:['#3a3020','#1e180e'],far:['#4a3c28','#2a2216'],shape:'city',accent:'#ffd8a0',tiles:{top:'#8a7050',topLt:'#a88a64',body:'#4a3a26',bodyLt:'#5a4830',bodyDk:'#2a2014'},lightCol:'rgba(255,210,150,A)'});
+Object.assign(ITEMS,{
+  kd_sheet:{name:'젖은 낱장',type:'etc',icon:'crystal',color:['#f4f0e8','#c8c0b0','#6a6458'],sell:180,desc:'잉크비에 젖은 장부 낱장. 말리면 다시 꽂을 수 있다'},
+  kd_crane:{name:'종이학',type:'etc',icon:'crystal',color:['#ffffff','#e8e0d0','#a89a80'],sell:150,desc:'카르덴 아이들이 접은 학'},
+  kd_list:{name:'폐기 명단',type:'etc',icon:'crystal',color:['#fff0e0','#c8a080','#6a4020'],sell:0,desc:'주민들의 이름이 "폐기 예정"으로 적힌 목록'},
+  kd_rcrane:{name:'거꾸로 접힌 학',type:'etc',icon:'crystal',color:['#e8f0ff','#a8b8d8','#4a5a7a'],sell:0,desc:'날지 못하지만 떨어지지도 않는다'},
+  kd_ring1:{name:'첫 줄 반지',type:'equip',slot:'ring',who:'any',icon:'ring',color:['#fff4d0','#e0b860','#7a5a20'],stats:{int:12,luk:12,skdmg:4},price:0,reqLv:50,desc:'지워지지 않는 첫 줄 아래에 새 줄을 쓰기로 한 날의 반지'},
+  kd_ring2:{name:'거꾸로 접힌 학',type:'equip',slot:'ring',who:'any',icon:'ring',color:['#e8f0ff','#a8b8d8','#4a5a7a'],stats:{dex:15},price:0,reqLv:45,desc:'날지 못하지만 떨어지지도 않는다'}});
+const KDR=[['#1a1a2a','#5a6a8a','#f4f0e8'],['#2a2010','#8a7050','#f8f0e0']];
+regMob('kd_a',{name:'종이학 녹틸',lv:34,vk:'moth',fly:true,hp:3140,atk:154,xp:983,ramp:['#4a4a5a','#c8c8d8','#ffffff'],drops:[['kd_crane',0.3],['kd_sheet',0.15],['kd_rcrane',0.001],['hp2',0.06],['mp2',0.06]]});
+regMob('kd_b',{name:'괘선 기는 먹',lv:37,vk:'ink',hp:4650,atk:176,xp:1164,ramp:KDR[0],drops:[['kd_sheet',0.15],['hp2',0.06],['mp2',0.06],['hatt10',0.012]]});
+regMob('kd_c',{name:'종이배 녹틸',lv:41,vk:'crab',hp:5720,atk:195,xp:1429,ramp:['#2a2a3a','#d8d0c0','#ffffff'],drops:[['kd_sheet',0.2],['hp3',0.06],['mp3',0.06],['coatt10',0.012]]});
+regMob('kd_d',{name:'젖은 낱장',lv:44,vk:'pbat',fly:true,hp:5260,atk:199,xp:1646,ramp:['#1a2040','#8a94b8','#f0f0f8'],drops:[['kd_sheet',0.45],['hp3',0.06],['mp3',0.06]]});
+regMob('kd_e',{name:'접힌 지붕 들개',lv:47,vk:'dog',hp:7510,atk:223,xp:1878,ramp:['#3a2a18','#a88a60','#f4e8d0'],drops:[['kd_sheet',0.15],['hp3',0.06],['bootst11',0.012],['hatt11',0.012]]});
+regMob('kd_f',{name:'폐기 도장 녹틸',lv:51,vk:'norm',hp:9860,atk:242,xp:2211,ramp:['#2a0a0a','#a83a2a','#f8d8c8'],drops:[['kd_sheet',0.15],['hp3',0.06],['mp3',0.06],['ringt12',0.012],['coatt12',0.012]]});
+regMob('kd_g',{name:'책등 박쥐',lv:54,vk:'bat',fly:true,hp:11400,atk:283,xp:2479,ramp:['#2a1a0a','#8a6a3a','#f0dcb0'],drops:[['kd_sheet',0.15],['hp3',0.06],['mp3',0.06]]});
+regMob('kd_h',{name:'서가 지기 녹틸',lv:56,vk:'salt',hp:17430,atk:306,xp:2666,ramp:['#2a2010','#7a6040','#f4e4c0'],drops:[['kd_sheet',0.15],['hp3',0.06],['hookt12',0.008],['chaint12',0.008]]});
+RAMPS.kd_boss={base:'ink',ramp:['#0a0a10','#3a3a4a','#fff4d8']};
+defMob('kd_boss',{name:'지워지지 않는 첫 줄',lv:58,hp:1248600,atk:534,xp:114360,coin:[6000,9000],vk:'kd_boss',s:2.8,bw:22,bh:15,spd:46,charge:260,summon:'kd_h',drops:[['shard',1],['shard',1],['shard',1],['shard',1],['shard',1],['bond',0.3],['glow',1],['hp3',1],['mp3',1],['hookt13',0.3],['chaint13',0.3],['coatt13',0.3]]});
+/* 맵 */
+const KD_N=(id,c)=>({id,c,r:18});
+buildMap({id:'kd_town',name:'카르덴 · 쪽수 광장',cols:90,rows:22,theme:'kd_town',bright:0.9,safe:true,ground:19,props:[[8,'shelf'],[16,'lamp'],[30,'stall'],[44,'shelf'],[52,'lamp'],[66,'house'],[78,'shelf']],
+  npcs:[KD_N('kd_pei',12),KD_N('kd_orten',24),KD_N('kd_hanui',36),KD_N('kd_maru',48),KD_N('kd_dor',60),KD_N('kd_lib',80)],
+  portals:[{c:2,r:18,to:'p2c3gate',label:'솔타르 부두로'},{c:18,r:18,to:'kd_alley',label:'1권 · 괘선 골목'},{c:42,r:18,to:'kd_canal',label:'4권 · 잉크 운하 갑문'},{c:56,r:18,to:'kd_roof',label:'9권 · 접힌 지붕들'},
+    {c:70,r:18,to:'kd_dump',label:'0권 · 폐기 장부 매립지'},{c:86,r:18,to:'kd_tw1',label:'서른여섯 권의 서가탑'}],start:{c:4,r:18}});
+Object.assign(MAPS.kd_town,{region:'kd'});
+const KDB=[{c:2,to:'kd_town',label:'쪽수 광장으로'}];
+regField({id:'kd_alley',name:'1권 · 괘선 골목',theme:'kd_alley',type:'A',region:'kd',lv:[32,40],mobs:['kd_a','kd_b','kd_b'],props:['shelf','lamp'],portals:KDB,wet:true,seed:31});
+regField({id:'kd_canal',name:'4권 · 잉크 운하 갑문',theme:'kd_canal',type:'C',region:'kd',lv:[39,46],mobs:['kd_c','kd_d','kd_c'],props:['lamp','rock'],portals:KDB,wet:true,seed:32,bright:0.35});
+regField({id:'kd_roof',name:'9권 · 접힌 지붕들',theme:'kd_roof',type:'B',region:'kd',lv:[45,50],mobs:['kd_e','kd_e','kd_a'],props:['shelf'],portals:KDB,seed:33});
+regField({id:'kd_dump',name:'0권 · 폐기 장부 매립지',theme:'kd_alley',type:'A',region:'kd',lv:[49,55],mobs:['kd_f','kd_f','kd_a'],props:['shelf','bone','rock'],portals:KDB,wet:true,seed:34,bright:0.35,eliteP:0.04});
+for(let f=1;f<=12;f++){const rest=f===3||f===6||f===9,hp=f>=4&&f<=6?1.2:1;const mobs=rest?[]:f<=6?['kd_g','kd_g','kd_g','kd_g','kd_h','kd_h','kd_h','kd_h']:f<=9?['kd_h','kd_h','kd_h','kd_h','kd_h','kd_h','kd_h']:f<=11?['kd_h','kd_h','kd_h','kd_h','kd_h','kd_h','kd_h','kd_h','kd_h']:[];
+  const m=regFloor({id:'kd_tw'+f,name:'서가탑 '+f+'층 · '+(f*3-2)+'~'+(f*3)+'권',theme:'kd_tower',region:'kd',tower:'kd',floor:f,lv:[50,58],mobs,safe:rest||f===12,hpMul:hp,elite:f>=7&&f<=11,timer:f>=10&&f<=11?120:0,wetAll:f===6,
+    down:f===1?'kd_town':'kd_tw'+(f-1),downLabel:f===1?'쪽수 광장으로':'아래층',up:f<12?'kd_tw'+(f+1):null,upLabel:'위층 ('+(f+1)+'층)',npcs:f===1?[{id:'kd_lib2',c:8,r:18}]:[]});
+  m.towerStart='kd_tw1';if(f===6){const P0=m.portals.find(p=>p.to==='kd_tw7');const h0=P0.hidden;P0.hidden=()=>!(chs('p2c6').started||chDone('p2c6'))||h0();}
+  m.picks=[0,1,2].map(i=>({c:[6,20,34][i],r:[18,10,14][i],id:'bm'+f+'_'+i,gone:()=>!qActive('kd11')||(qSt('kd11').got||[]).includes('bm'+f+'_'+i),fn:()=>{const s=qSt('kd11');s.got=s.got||[];s.got.push('bm'+f+'_'+i);toast('책갈피 '+s.got.length+'/36',1.6);}}));}
+MAPS.kd_tw12.bossSpot=[20,18];
+const _loadMap_kd=loadMap;loadMap=function(id,from){_loadMap_kd(id,from);if(id==='kd_tw12'&&!enemies.some(e=>e.d.id==='kd_boss'&&!e.gone))later(1.5,()=>{if(M.id==='kd_tw12')regBossSpawn('kd_tw12','kd_boss',22,18);});};
+addEntry('p2c3gate',{c:54,r:17,to:'kd_town',label:'장부선 선착장 · 카르덴',hidden:()=>!(chs('p2c3').started||chDone('p2c3'))});
+/* 잉크비: 사냥 맵에서 90초마다 10초 — 젖은 발판이 1초 깜빡이고 4초 사라진다 */
+REG_TICKS.push(dt=>{if(!(M.wet||M.wetAll))return;S.inkT=(S.inkT||0)+dt;const t=M.wetAll?(S.inkT%10)+80:S.inkT%90;const list=M.wet||[[13,26,11]];
+  const off=t>=81&&t<85;if(off!==!!M._wetOff){setPlats(list,!off);M._wetOff=off;if(off)toast('잉크비 · 젖은 낱장 발판이 사라졌다',1.6);}if(t>=80&&t<81&&!M._wetWarn){M._wetWarn=1;toast('잉크비가 내린다',1.4);}if(t<80)M._wetWarn=0;});
+const _hitMob_kd=hitMob;hitMob=function(e,m,kb,tag){if((M.wet||M.wetAll)&&(S.inkT%90)>=80&&RAMPS[e.d.vk]&&RAMPS[e.d.vk].base==='ink')m*=1.2;return _hitMob_kd(e,m,kb,tag);};
+/* NPC */
+defLook('kd_pei',Object.assign({},LOOK.scribe,{coat:['#3a4a6a','#2a3450','#1a2034']}));defLook('kd_orten',Object.assign({},LOOK.lscribe));defLook('kd_hanui',Object.assign({},LOOK.child,{coat:['#f4f0e8','#d8d0c0','#a89a80']}));
+defLook('kd_maru',Object.assign({},LOOK.carter));defLook('kd_dor',Object.assign({},LOOK.porter));defLook('kd_lib',Object.assign({},LOOK.warden));LOOK.kd_lib2=LOOK.kd_lib;
+for(const k of ['kd_pei','kd_orten','kd_hanui','kd_maru','kd_dor','kd_lib','kd_lib2'])LOOK[k].kind=k;
+Object.assign(NPCNAME,{kd_pei:'쪽수 안내원 페이',kd_orten:'폐기 담당 서기 오르텐',kd_hanui:'종이접기 아이 하늬',kd_maru:'장부 수선공 마루',kd_dor:'갑문지기 도르',kd_lib:'서가탑 문지기',kd_lib2:'서가탑 문지기'});
+const KD_SHOP=['hp2','mp2','hp3','mp3','hatt10','coatt10','bootst11','ringt11','hookt11','chaint11'].filter(i=>ITEMS[i]);
+const KD_IDLE={kd_pei:'카르덴에서는 길을 권·쪽·줄로 불러요. 3권 41쪽 7줄이 수선집이죠.',kd_orten:'버리라고 쌓아 둔 건데… 버릴 수가 없어요. 다 누군가 적은 거잖아요.',kd_hanui:'낱장을 접으면 녹틸이 조용해져요. 학이 제일 잘 돼요.',kd_dor:'갑문은 잉크가 넘칠 때만 열어. 요즘은 자주 넘치지.',kd_lib:'서른여섯 권이 층마다 세 권씩. 층을 비워야 위로 갈 수 있소.',kd_lib2:'위층 문은 그 층을 다 비워야 열리오.'};
+const _npcTalk_kd=npcTalk;npcTalk=function(id){if(qHasTalk(id))return _npcTalk_kd(id);if(id==='kd_maru'&&!npcQuestState(id)){talk(id,NPCNAME[id],['찢어진 장부든 무뎌진 갈고리든 고쳐 드려요.'],[{label:'물건 사고팔기',fn:()=>{S.shopList=KD_SHOP;S.win='shop';}},{label:'그만두기',fn:()=>{}}]);return;}
+  if(KD_IDLE[id]&&!npcQuestState(id)){talk(id,NPCNAME[id],[KD_IDLE[id]]);return;}_npcTalk_kd(id);};
+/* 퀘스트 12 */
+const KD_K=k=>({k});
+Object.assign(QUESTS,{
+  kd01:{kind:'chain',region:'kd',name:'권·쪽·줄',npc:'kd_pei',preCh:null,open:()=>chs('p2c3').started||chDone('p2c3'),blurb:'카르덴에서 길 찾기',
+    steps:[{need:{type:'visit',map:'kd_alley'},prog:'1권 괘선 골목에 가 보자'},{need:{type:'visit',map:'kd_canal'},prog:'4권 잉크 운하 갑문에 가 보자'},{need:{type:'visit',map:'kd_tw1'},prog:'서가탑 1층에 가 보자'}],
+    start:['처음 오셨죠? 쪽수를 못 읽어서 다들 길을 잃어요.','괘선 골목, 운하 갑문, 서가탑 1층. 세 곳만 다녀오면 길이 보일 거예요.'],prog:'',done:['이제 권·쪽·줄로 길을 찾을 수 있겠네요.'],reward:{xp:KD_K(0.15),coin:1500,items:[]}},
+  kd02:{kind:'chain',region:'kd',name:'지워지는 주소',npc:'kd_pei',pre:'kd01',blurb:'괘선 골목 녹틸 30',need:{type:'harvest',map:'kd_alley',n:30},
+    start:['괘선 위로 먹이 기어 나와서 주소가 지워지고 있어요. 골목의 녹틸을 서른 마리만 거둬 줄래요?'],prog:'괘선 골목에서 녹틸 30마리',done:['주소가 다시 읽혀요. 이 두건, 괘선 위를 걸을 때 쓰세요.'],reward:{xp:KD_K(0.2),coin:0,items:[['hatt10',1]]}},
+  kd03:{kind:'chain',region:'kd',name:'버리지 못하는 서기',npc:'kd_orten',pre:'kd02',blurb:'젖은 낱장 15',need:{type:'item',item:'kd_sheet',n:15},
+    start:['저는 폐기 담당인데… 아무것도 못 버려요.','젖은 낱장 열다섯 장만 모아 줄래요? 말려서 다시 꽂을 거예요.'],prog:'젖은 낱장 15장',done:['고마워요. 다 누군가 적은 거니까요.'],reward:{xp:KD_K(0.2),coin:0,items:[['whet',3]]}},
+  kd04:{kind:'chain',region:'kd',name:'갑문 열쇠',npc:'kd_dor',pre:'kd03',blurb:'운하의 짙은 종이배',need:{type:'elite',map:'kd_canal',n:1},
+    start:['4권 갑문이 잠긴 지 오래야. 열쇠는 짙은 종이배가 삼켰지.','운하에서 「짙은」 녹틸을 하나 거둬 와.'],prog:'잉크 운하 갑문에서 「짙은」 녹틸 하나',done:['그래, 이 열쇠야. 갑문이 다시 숨을 쉬겠군.'],reward:{xp:KD_K(0.25),coin:3000,items:[]}},
+  kd05:{kind:'chain',region:'kd',name:'비를 그치게 하는 학',npc:'kd_hanui',pre:'kd04',blurb:'지붕 꼭대기 · 종이학 7',
+    steps:[{need:{type:'item',item:'kd_crane',n:7},prog:'종이학 7마리를 모으자'},{need:{type:'cond',n:1,fn:()=>M.id==='kd_roof'&&P.y<6*TS},prog:'9권 접힌 지붕들 꼭대기에 올라가자'}],
+    start:['지붕 꼭대기에 종이학을 일곱 마리 놓으면 잉크비가 그친대요.','진짜예요. 할머니가 그랬어요.'],prog:'',done:['…비가 조금 약해진 것 같아요! 이 장화, 접힌 지붕에서 미끄러지지 않아요.'],reward:{xp:KD_K(0.25),coin:0,items:[['bootst11',1]]}},
+  kd06:{kind:'chain',region:'kd',name:'폐기 예정',npc:'kd_orten',pre:'kd05',blurb:'폐기 명단을 페이에게',onAccept:()=>addItem('kd_list',1),
+    need:{type:'deliver',item:'kd_list',to:'kd_pei',n:1},start:['매립지 장부 목록에서 이걸 찾았어요. 카르덴 사람들 이름이… "폐기 예정"으로 적혀 있어요.','페이에게 전해 줄래요? 저는 무서워서.'],prog:'폐기 명단을 페이에게 전하자',done:['페이가 받았군요. 이제 어떻게 해야 할지…'],reward:{xp:KD_K(0.2),coin:0,items:[['bond',1]]}},
+  kd07:{kind:'chain',region:'kd',name:'원본 장부',npc:'kd_lib',pre:'kd06',blurb:'서가탑 6층',need:{type:'floor',dungeon:'kd',n:6},
+    start:['명단을 지우려면 탑 꼭대기의 원본 장부를 고쳐야 하오.','우선 6층까지 올라가 보시오.'],prog:'서가탑 6층에 오르자',done:['6층까지 갔구려. 위는 아직 닫혀 있소. 때가 되면 열리지.'],reward:{xp:KD_K(0.3),coin:5000,items:[]}},
+  kd08:{kind:'chain',region:'kd',name:'지워지지 않는 첫 줄',npc:'kd_lib',pre:'kd07',preCh:'p2c6',blurb:'서가탑 12층 보스',need:{type:'boss',mob:'kd_boss',n:1},
+    start:['위층이 열렸소. 12층에 원본 장부가 있소. 그 첫 줄은… 지워지지 않는다고들 하오.'],prog:'서가탑 12층의 「지워지지 않는 첫 줄」을 거두자',
+    done:['첫 줄은 지워지지 않았소. 장부는 자기를 받치는 것을 적지 않으니까.','그래서 주민들이 첫 줄 아래에 새 줄을 쓰기로 했소. 폐기 예정 대신, 살고 있음.'],reward:{xp:KD_K(0.6),coin:0,items:[['kd_ring1',1]],title:'쪽수를 읽는 사람'}},
+  kd09:{kind:'repeat',region:'kd',name:'매일 젖는 낱장',npc:'kd_orten',pre:'kd03',repeat:{cd:14400},blurb:'젖은 낱장 20',need:{type:'item',item:'kd_sheet',n:20},
+    start:['낱장은 매일 젖어요. 스무 장만 더 모아 줄래요?'],prog:'젖은 낱장 20장',done:['오늘 몫이에요. 고마워요.'],reward:{xp:KD_K(0.03),coin:0,items:[['whet',2]]}},
+  kd10:{kind:'daily',region:'kd',name:'오늘의 쪽수 정리',npc:'kd_lib',pre:'kd07',repeat:'daily',dailyGroup:'region_kd',dailyCap:1,blurb:'카르덴 녹틸 150',need:{type:'harvest',region:'kd',n:150},
+    start:['오늘의 쪽수 정리요. 카르덴 어디서든 녹틸 백오십.'],prog:'카르덴에서 녹틸 150마리',done:['정리됐소. 내일 또.'],reward:{xp:KD_K(0.10),coin:0,items:[['glow',1]]}},
+  kd11:{kind:'collect',region:'kd',name:'서른여섯 개의 책갈피',npc:'kd_hanui',pre:'kd05',blurb:'서가탑 책갈피 36',need:{type:'collect',set:Array.from({length:36},(_,i)=>'bm'+(Math.floor(i/3)+1)+'_'+(i%3))},
+    start:['한 권에 책갈피 하나씩 끼우고 싶어요. 서가탑에 서른여섯 권이 있대요.','층마다 숨어 있는 책갈피 세 개씩, 찾아 줄래요?'],prog:'서가탑 층마다 책갈피 3개 (↑로 줍기)',done:['서른여섯 개! 이제 어느 권을 펴도 어디까지 읽었는지 알 수 있어요.'],reward:{xp:KD_K(0.4),coin:0,items:[],title:'서른여섯 개의 책갈피'}},
+  kd12:{kind:'side',region:'kd',name:'거꾸로 접힌 학',npc:'kd_hanui',pre:'kd11',hidden:()=>(S.inv.etc.kd_rcrane||0)>0,blurb:'숨은 이야기',need:{type:'item',item:'kd_rcrane',n:1},
+    start:['어? 그 학… 거꾸로 접혔어요!','거꾸로 접은 학은 날지 못하지만 떨어지지도 않아요. 저한테 보여 줄래요?'],prog:'거꾸로 접힌 학을 하늬에게',done:['이거, 반지로 만들어 드릴게요. 떨어지지 말라고.'],reward:{xp:KD_K(0.3),coin:0,items:[['kd_ring2',1]]}}});
+/* 카르덴 몹은 지역 'kd'로 센다 */
+for(const id of ['kd_town','kd_tw1','kd_tw2','kd_tw3','kd_tw4','kd_tw5','kd_tw6','kd_tw7','kd_tw8','kd_tw9','kd_tw10','kd_tw11','kd_tw12'])MAPS[id].region='kd';
 
 /* ====================== 레벨 그림 ====================== */
 let lvKey=-1,lvCanvas=null,bgKey=-1,skyC=null,farC=null,nearC=null;

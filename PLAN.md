@@ -65,3 +65,14 @@
 - 3부10장 완료(p5h_p3c10, v1795738980-039d). 다음 p5i_p3c11.js
 - 3부11장 첫 세계(p5i_p3c11) · 3부12장 돌아가는 장부(p5j_p3c12, 최종장·에필로그) 완료. 전 36장 완결.
 - 밸런스: 장 보상 EXP를 장별 목표 레벨(몹 최고 Lv+1, 단조 증가, c9 24 → p3c12 52)까지 채우는 방식으로 변경(chTarget/chapterXP, p4h_engine). 엔딩 크레딧·회상(N키) p5k_post.js 추가. 테스트: mbal.js, mpost.js
+
+## 확장 릴리스 1 (2026-11-29) — 기획서 work/2026-11-29-expansion-design.md Phase 1~6
+- Phase 1 성장: Lv250 곡선(1~52 그대로), SP 구간, st.aw/Lmax, 레벨 차 EXP 보정, 장 보상 하한
+- Phase 2 강화 「빛 새김」 p5l_gear.js p5m_enhance.js · Phase 3 퀘스트 엔진 p5n_quest.js
+- Phase 4 사냥터 F01~F25 p5p_fielddata.js(tools/gen_fielddata.py로 생성) p5o_fields.js
+- Phase 5 각성 p5q_awaken.js: 스킬 36개, 1차 시험 강제(일식궁 마당 문 + 12장 이후 첫 박자), 2·3차 시험 정의, 단축키 2묶음(W)
+- Phase 6 R1 카르덴 p5r_region.js(지역 공통) p5s_reg_kd.js: 마을·사냥 맵 4·서가탑 12층·보스·퀘스트 12·잉크비
+- 새 상태 키는 SAVE_KEY+'_x' 저장칸에 따로 저장(XKEYS). 기존 세이브 형식 그대로
+- 테스트: tools/mxp.js menh.js mquest.js mfield.js mskill.js mregion.js <kd>, mtestch.js(1차 각성 상태 넣음)
+- 미구현/단순화: 카르덴 갑문 여닫기, 경보 몹 붉은 변형·소등 그늘 스케일, 반지 「거꾸로 접힌 학」의 대시 재사용 효과, HUD 묶음 번호 표시(토스트로 대신)
+- 다음: Phase 7 허브·뱃길·덧붙인 장·T15~T34 → R2 홍로섬 → R3 아스텔(3차) → R4 → 이스터 에그 → 밸런스
