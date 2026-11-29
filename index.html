@@ -6139,6 +6139,24 @@ drawVFX=function(cam){_drawVFXArt(cam);for(const v of vfx)if(v.k==='spriteArt'){
 const _storyFrames=frames,storyFrameCache={};
 frames=function(id){if(!GameArt.storyCast.ids.includes(id)||!GameArt.has(id))return _storyFrames(id);const key=GameArt.storyCast.resolveId(id);if(storyFrameCache[key])return storyFrameCache[key];const out={};for(let i=0;i<4;i++){const c=mkC(CW,CH);GameArt.draw(c.getContext('2d'),id,CGX,CGY,'idle',i*.3,1,Math.min(42,GameArt.heights[id]||38));out['idle'+i]=c;out['run'+i]=c;}out.run4=out.run0;out.run5=out.run1;for(const pose of ['cast','jump','fall','hurt','dash','climb0','climb1','a1w','a1','a2w','a2','a3w','a3'])out[pose]=out.idle0;return storyFrameCache[key]=out;};
 
+/* Unique painted icons for every basic, passive and awakened skill. */
+(()=>{
+ const groups=[
+  ['lamp','slash','arc','pull','beam','dawn','ward','step','flare','salt','mend','beacon','hookm','calm','wick','keen','free','sun','s1_lens','s1_wick','s1_prism','s1_tower','s1_hone','s1_rings','s2_give','s2_reed','s2_unlent','s2_watch','s2_equinox','s2_ontime','s3_hand','s3_tag','s3_three','s3_pillar','s3_nokeep','s3_again'],
+  ['chain','strike','bind','whirl','collect','fore','guard','steady','intim','iron','collat','last','reap','ledger','interest','heavy','credit','settle','b1_writ','b1_seal','b1_levy','b1_tag','b1_book','b1_all','b2_clear','b2_nofee','b2_offset','b2_joint','b2_settle','b2_forgive','b3_bond','b3_back','b3_cosign','b3_sign','b3_nextyr','b3_names']
+ ];
+ // Seon's generated sheet has a 38px bottom margin; exclude it from row slicing.
+ const sheets=[{file:'skills-seon.png',height:1216/1254},{file:'skills-bran.png',height:1}],entries={},cache={};
+ groups.forEach((ids,sheet)=>ids.forEach((id,cell)=>entries[id]={sheet,cell}));
+ const art=window.GameArt,legacy=skIcon;
+ const ready=Promise.all(sheets.map(sheet=>new Promise(resolve=>{const im=sheet.image=new Image();im.onload=resolve;im.onerror=()=>{art.errors.push(sheet.file);resolve();};im.src='./assets/'+sheet.file;})));
+ skIcon=function(s){const e=entries[s.id];if(!e)return legacy(s);const sheet=sheets[e.sheet],im=sheet.image;if(!im.naturalWidth)return legacy(s);if(cache[s.id])return cache[s.id];
+  const col=e.cell%6,row=Math.floor(e.cell/6),w=im.naturalWidth/6,h=im.naturalHeight*sheet.height/6,c=mkC(64,64),ctx=c.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,col*w,row*h,w,h,0,0,64,64);return cache[s.id]=c;
+ };
+ art.ready=Promise.all([art.ready,ready]);
+ art.skillIcons={ids:Object.keys(entries),entries};
+})();
+
 /* ====================== 진행 ====================== */
 function newGame(){reset();S.state='play';
   talk('','세온',['루센의 해는 빌린 것이다. 등대가 꺼진 뒤로 밤이 길어졌다.','마을 사람들 말로는 언덕길에 녹틸이 내려온다고 한다. 먼저 넬에게 가 보자.'],null,()=>hint('move','←→ 이동 · Space 점프 · NPC 앞에서 ↑ 말 걸기'));save();}
