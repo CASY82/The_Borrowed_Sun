@@ -16,7 +16,7 @@ function rampCanvas(c,ramp){const out=mkC(c.width,c.height),x=out.getContext('2d
   for(let i=0;i<a.length;i+=4){if(a[i+3]===0)continue;const l=(a[i]*0.3+a[i+1]*0.59+a[i+2]*0.11);if(l>225||l<22)continue;const t=Math.min(1,Math.max(0,(l-22)/200));
     const k=t<0.5?0:1,f=t<0.5?t*2:(t-0.5)*2;const A=R[k],B=R[k+1];a[i]=A[0]+(B[0]-A[0])*f;a[i+1]=A[1]+(B[1]-A[1])*f;a[i+2]=A[2]+(B[2]-A[2])*f;}x.putImageData(d,0,0);return out;}
 const _blobFrame5=blobFrame;blobFrame=function(vk,kind,fi,s){const R=RAMPS[vk];if(R){return rampCanvas(_blobFrame5(R.base,kind,fi,s),R.ramp);}return _blobFrame5(vk,kind,fi,s);};
-const _frames1=frames;const FRR={};frames=function(id){const R=RAMPS['npc:'+id];if(!R){if(!LOOK[id]&&!['momo','moss','par'].includes(id))return _frames1('seon');return _frames1(id);}if(FRR[id])return FRR[id];const B=_frames1(R.base),F={};for(const k in B)F[k]=rampCanvas(B[k],R.ramp);return FRR[id]=F;};
+const _frames1=frames;const FRR={};frames=function(id){const R=RAMPS['npc:'+id];if(!R){if(!LOOK[id]&&!['momo','moss','par'].includes(id))return _frames1('seon');return _frames1(id);}if(FRR[id])return FRR[id];const B=GameArt.has(R.base)?chibiFrames(R.base):_frames1(R.base),F={};for(const k in B)F[k]=rampCanvas(B[k],R.ramp);return FRR[id]=F;};
 
 /* ---------- 장 정의 도우미 ---------- */
 function defLook(kind,o){o=Object.assign({},o);if(!o.hs)o.hs=o.kind||'seon';delete o.kind;LOOK[kind]=Object.assign({kind,skin:['#f2d2b8','#d0a488','#966a52'],hair:['#4a3a32','#32261e','#1e1612'],eye:'#2a1c14',coat:['#6a6a7a','#4e4e5c','#30303a'],

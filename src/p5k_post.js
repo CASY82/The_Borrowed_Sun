@@ -31,3 +31,10 @@ function drawPost(){
     txt((R.sel+1)+' / '+L.length,UW/2,UH-24,12,'#8a8478','center','700');}}
 const _drawCh4HUD_post=drawCh4HUD;drawCh4HUD=function(){_drawCh4HUD_post();drawPost();};
 const _finishCh_post=finishChapter;finishChapter=function(ch){_finishCh_post(ch);if(ch.id==='p3c12'&&S.chEnd){S.chEnd.next=startCredits;S.chEnd.btn='엔딩 크레딧 (Enter)';}};
+
+/* ===== 세이브 복구: 예전 세이브는 장 진행(ch)이 캐릭터 데이터에 덮여 저장되지 않았다 ===== */
+function recoverChs(d){const out={};const i=CHAPTERS.findIndex(c=>c.maps.some(m=>m.id===d.map));if(i<0)return out;
+  for(let j=0;j<i;j++){const c=CHAPTERS[j],b={};for(const bb of c.beats)b[bb.id]=1;out[c.id]={started:true,done:true,b,flags:{}};}
+  return out;}
+/* ===== 엔딩 후 출구: 첫 등대 → 루센 마을 ===== */
+addEntry('p3c12lusen',{c:2,r:20,to:'town',label:'루센 마을로',hidden:()=>!chDone('p3c12')});
