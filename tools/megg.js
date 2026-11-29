@@ -8,7 +8,7 @@ const r=await p.evaluate(()=>{const bad=[];toast=()=>{};hurtPlayer=()=>{};newGam
  loadMap('salgu',null);for(let i=0;i<7;i++)npcTalk('nono');if(!(S.titles||[]).includes('손등 친구'))bad.push('E01');
  for(const c of CHAPTERS){chs(c.id).started=true;chs(c.id).done=true;}S.gameClear=true;S.tagUnlocked=true;
  for(let i=0;i<1000;i++){const e=mkMob('red',5,5,null);harvest(e,true);}if(!S.titles.includes('셈날'))bad.push('E07');
- loadMap('p3c12first',null);S.state='play';for(const pk of MAPS.p3c12first.picks.filter(x=>/^pil/.test(x.id)))pk.fn();if(!S.inv.equip.includes('egg_ring3'))bad.push('E08');
+ loadMap('p3c12first',null);S.state='play';for(const pk of MAPS.p3c12first.picks.filter(x=>/^pil/.test(x.id)))pk.fn();if(!S.inv.equip.some(x=>iid(x)==='egg_ring3'))bad.push('E08');
  S.coins=1000000;loadMap('town',null);npcTalk('bart');if(!S.titles.includes('배급소 주인'))bad.push('E15');
  S.aw={seon:{},bran:{1:'done',2:'done',3:'done'},prog:{}};loadMap('p3c12eira',null);const pk=MAPS.p3c12eira.picks.find(x=>x.id==='ledger4');pk.fn();last.c[0].fn();if(!S.titles.includes('네 번째 보증인'))bad.push('E13');
  loadMap('egg_desk',null);let guard=0;const L0=later;later=(t,fn)=>fn();talk=(w,n,l,c,after)=>{if(c&&guard++<10){const right=CHAPTERS.find(x=>l[0].includes(x.num+'의 제목'));const o=c.find(cc=>cc.label===right.title);o.fn();}else if(after)after();};npcTalk('scribe');

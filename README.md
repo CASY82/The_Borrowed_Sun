@@ -25,13 +25,13 @@
   - `p4h_engine.js` 장 엔진(`chapter({...})`, 비트·맵·보스·보상 EXP 계산)
   - `p4i_c09.js` ~ `p5j_p3c12.js` 1부 9장 ~ 3부 12장
   - `p5k_post.js` 엔딩 크레딧 · 회상
-  - 확장 (기획서 `work/2026-11-29-expansion-design.md`): `p5l_gear` 고레벨 장비·재료, `p5m_enhance` 빛 새김(강화), `p5n_quest` 퀘스트 엔진, `p5p_fielddata`·`p5o_fields` 사냥터 25곳, `p5q_awaken` 각성, `p5r_region` 지역 공통, `p5s`~`p5w` 테마 지역 R1~R4·허브, `p5x_eggs` 이스터 에그·칭호
+  - 확장 (기획서 `work/2026-11-29-expansion-design.md`): `p5l_gear` 고레벨 장비·재료, `p5m_enhance` 빛 새김(강화), `p5n_quest` 퀘스트 엔진, `p5p_fielddata`·`p5o_fields` 사냥터 25곳, `p5q_awaken` 각성, `p5r_region` 지역 공통, `p5s`~`p5w` 테마 지역 R1~R4·허브, `p5x_eggs` 이스터 에그·칭호, `p5y_rolls` 장비 가변 능력치
   `p5_world.js` `p6_hud.js` `p7_loop.js` 월드·HUD·루프
 - `build.sh` — `src/`를 이어 붙여 `index.html`의 `<script>` 안을 교체합니다.
 - `tools/` — Playwright 테스트 스크립트 (`npm i playwright` 필요, 크롬 경로는 `CHROME` 환경변수로 지정 가능)
   - `node tools/mtestch.js $(pwd)/index.html <장id>` 한 장을 자동 진행
   - `node tools/mbal.js` 장별 몬스터 레벨 · 목표 레벨 출력
-  - 확장 테스트: `mxp.js` `menh.js` `mquest.js` `mfield.js` `mskill.js` `mhub.js` `megg.js`, `mregion.js <kd|hr|as|nx>`
+  - 확장 테스트: `mxp.js` `menh.js` `mquest.js` `mfield.js` `mskill.js` `mhub.js` `megg.js` `mroll.js`, `mregion.js <kd|hr|as|nx>`
   - 사냥터 표를 고치면 `python3 tools/gen_fielddata.py`로 `src/p5p_fielddata.js`를 다시 만든다
 - `PLAN.md` — 개발 메모와 진행 기록
 

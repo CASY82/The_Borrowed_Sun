@@ -183,7 +183,7 @@ function respawnTick(dt){for(const sp of M.spawns){if(sp.timer>0){sp.timer-=dt;i
 function updateDrops(dt){for(const d of drops){d.t+=dt;d.life-=dt;d.pick=Math.max(0,d.pick-dt);if(!d.onGround){d.vy=Math.min(d.vy+800*dt,400);moveX(d,d.vx*dt);moveY(d,d.vy*dt);if(d.onGround){d.vx=0;}}
   if(d.pick<=0&&Math.abs(d.x+5-(P.x+P.w/2))<16&&Math.abs(d.y+5-(P.y+P.h/2))<20){
     if(d.id==='coin'){S.coins+=d.amt;logMsg('광닢을 '+d.amt+'개 얻었다','#ffe08a');d.life=0;}
-    else if(addItem(d.id,1)){logMsg(ITEMS[d.id].name+'을(를) 얻었다',ITEMS[d.id].type==='equip'?'#a8e0ff':'#f4efe2');d.life=0;if(ITEMS[d.id].type==='equip')hint('equip','장비를 얻었다! I 인벤토리에서 눌러 장착');}
+    else if((S._rq=d.rq||0,addItem(d.id,1))){logMsg((ITEMS[d.id].type==='equip'&&S._lastRoll?enName(S._lastRoll):ITEMS[d.id].name)+'을(를) 얻었다',ITEMS[d.id].type==='equip'?'#a8e0ff':'#f4efe2');d.life=0;if(ITEMS[d.id].type==='equip')hint('equip','장비를 얻었다! I 인벤토리에서 눌러 장착');}
     if(d.life<=0)burst(d.x+5,d.y+5,'#fff2c8',6,50);}}
   drops=drops.filter(d=>d.life>0);}
 
