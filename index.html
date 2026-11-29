@@ -726,7 +726,10 @@ function updatePlayer(dt){
     if(keys.up&&(isClimb(midT)||isClimb(feetT))&&!(near&&pressed.up)){P.climb=true;}
     else if(keys.down&&isClimb(belowT)&&P.onGround){P.climb=true;P.y+=2;}
     if(P.climb){P.x=cx*TS+TS/2-P.w/2;P.vx=0;P.vy=0;}}
-  if(P.climb){const vy=((keys.down?1:0)-(keys.up?1:0))*85;if(vy)P.anim+=dt;moveY(P,vy*dt,true);
+  if(P.climb){const vy=((keys.down?1:0)-(keys.up?1:0))*85;
+    let top=Math.floor((P.y+P.h-1)/TS);while(top>=0&&isClimb(tileAt(cx,top)))top--;top++;
+    const oldFeet=P.y+P.h;if(vy)P.anim+=dt;moveY(P,vy*dt,true);
+    if(vy<0&&oldFeet>=top*TS&&P.y+P.h<=top*TS+1){P.y=top*TS-P.h;P.vy=0;P.climb=false;P.onGround=true;P.coyote=0.1;return;}
     const ft=tileAt(cx,Math.floor((P.y+P.h-1)/TS));
     if(!isClimb(ft)){P.climb=false;if(vy<0){const r=Math.floor((P.y+P.h)/TS);if(isClimb(tileAt(cx,r))){P.y=r*TS-P.h;P.onGround=true;}}}
     if(P.onGround&&vy>0)P.climb=false;
@@ -738,7 +741,8 @@ function updatePlayer(dt){
     P.vy=Math.min(P.vy+1000*dt*(!keys.jump&&P.vy<0?2:1),440);}
   if(P.onGround)P.coyote=0.1;else P.coyote-=dt;if(pressed.jump)P.jbuf=0.12;else P.jbuf-=dt;
   if(P.jbuf>0&&P.coyote>0){const fr=Math.floor((P.y+P.h+1)/TS);let ow=false;for(let c=Math.floor(P.x/TS);c<=Math.floor((P.x+P.w-1)/TS);c++)if(isOneWay(c,fr)&&!isSolid(c,fr))ow=true;
-    if(keys.down&&ow){P.dropT=0.25;P.y+=1;}else P.vy=-335;P.jbuf=0;P.coyote=0;}
+    if(keys.down&&ow){P.dropT=0.25;P.y+=1;}else P.vy=-385; // Held jump clears four-tile (64px) steps with a small margin.
+    P.jbuf=0;P.coyote=0;}
   if(pressed.dash&&P.dashCD<=0){P.dashT=0.18;P.dashCD=P.cur==='seon'?0.6-rank(C.seon,'step')*0.03:0.6;P.inv=Math.max(P.inv,0.2);}
   const vyB=P.vy;moveX(P,P.vx*dt);moveY(P,P.vy*dt,P.dropT>0);
   if(P.onGround&&!P.wasG&&vyB>220)for(let i=0;i<6;i++)parts.push({x:P.x+P.w/2+(i-2.5)*2,y:P.y+P.h-1,vx:(i-2.5)*14,vy:-8-Math.random()*10,life:0.35,col:'#a89a88',g:false,dust:true});
@@ -4915,7 +4919,8 @@ function drawToasts(){let y=96;for(const t of toasts){const a=Math.min(1,t.life*
 /* ====================== 창 ====================== */
 function toggleWin(w){if(S.state!=='play'&&S.state!=='pause')return;S.win=S.win===w?null:w;S.winSel=null;S.keyCap=null;if(w==='inv'&&!['equip','use','etc'].includes(S.winTab))S.winTab='equip';}
 function panel(x,y,w,h,title){rr(x+3,y+4,w,h,10,'rgba(0,0,0,0.35)');rr(x,y,w,h,10,'#f6efdf','#7a5a2a');rr(x,y,w,30,10,'#5a6e9a');u.fillStyle='#5a6e9a';u.fillRect(x,y+20,w,10);
-  txt(title,x+12,y+20,14,'#ffffff','left','800');btn(x+w-28,y+5,20,20,'×',()=>{S.win=null;S.keyCap=null;});hit(x,y,w,h,()=>{});}
+  hit(x,y,w,h,()=>{}); // Register the panel before its controls: pointer hits are checked in reverse order.
+  txt(title,x+12,y+20,14,'#ffffff','left','800');btn(x+w-32,y+3,28,26,'×',()=>{S.win=null;S.keyCap=null;});}
 function itemTip(id){const it=ITEMS[id];const l=[it.name];if(it.stats){for(const k in it.stats){const nm={atk:'공격력',def:'방어',hp:'최대 HP',str:'STR',dex:'DEX',int:'INT',luk:'LUK',speed:'이동 속도'}[k];l.push(nm+' +'+it.stats[k]);}
   if(it.reqLv)l.push('필요 레벨 '+it.reqLv);if(it.who!=='any')l.push(it.who==='seon'?'세온 전용':'브란 전용');}if(it.desc)l.push(it.desc);return l;}
 function drawWin(){if(!S.win)return;const ch=A();

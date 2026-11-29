@@ -84,7 +84,8 @@ function drawToasts(){let y=96;for(const t of toasts){const a=Math.min(1,t.life*
 /* ====================== 창 ====================== */
 function toggleWin(w){if(S.state!=='play'&&S.state!=='pause')return;S.win=S.win===w?null:w;S.winSel=null;S.keyCap=null;if(w==='inv'&&!['equip','use','etc'].includes(S.winTab))S.winTab='equip';}
 function panel(x,y,w,h,title){rr(x+3,y+4,w,h,10,'rgba(0,0,0,0.35)');rr(x,y,w,h,10,'#f6efdf','#7a5a2a');rr(x,y,w,30,10,'#5a6e9a');u.fillStyle='#5a6e9a';u.fillRect(x,y+20,w,10);
-  txt(title,x+12,y+20,14,'#ffffff','left','800');btn(x+w-28,y+5,20,20,'×',()=>{S.win=null;S.keyCap=null;});hit(x,y,w,h,()=>{});}
+  hit(x,y,w,h,()=>{}); // Register the panel before its controls: pointer hits are checked in reverse order.
+  txt(title,x+12,y+20,14,'#ffffff','left','800');btn(x+w-32,y+3,28,26,'×',()=>{S.win=null;S.keyCap=null;});}
 function itemTip(id){const it=ITEMS[id];const l=[it.name];if(it.stats){for(const k in it.stats){const nm={atk:'공격력',def:'방어',hp:'최대 HP',str:'STR',dex:'DEX',int:'INT',luk:'LUK',speed:'이동 속도'}[k];l.push(nm+' +'+it.stats[k]);}
   if(it.reqLv)l.push('필요 레벨 '+it.reqLv);if(it.who!=='any')l.push(it.who==='seon'?'세온 전용':'브란 전용');}if(it.desc)l.push(it.desc);return l;}
 function drawWin(){if(!S.win)return;const ch=A();
