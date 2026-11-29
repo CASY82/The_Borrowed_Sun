@@ -94,7 +94,8 @@ function drawMob(e,cam){const s=e.d.s,kind=mobKind(e),fi=Math.floor(S.time*(Math
   if(e.state==='bound'&&!e.gone){const r=Math.hypot(e.x+e.w/2-P.x-P.w/2,e.y-P.y)<(e.boss?56:36);g.fillStyle=`rgba(255,231,168,${0.5+Math.sin(S.time*8)*0.3})`;g.fillRect(Math.round(e.x+e.w/2-1-cam.x),Math.round(y-6),2,4);
     if(r){g.fillStyle='#ffe7a8';g.fillRect(Math.round(e.x+e.w/2-4-cam.x),Math.round(y-14),8,7);g.fillStyle='#3a2a10';g.font='bold 7px '+F;g.textAlign='center';g.fillText('F',Math.round(e.x+e.w/2-cam.x),Math.round(y-8));g.textAlign='left';}}}
 function drawDrops(cam){for(const d of drops){const ic=icon(d.id);const bob=d.onGround?Math.round(Math.sin(d.t*4)*1.5):0;let a=d.life<4?(Math.floor(d.life*6)%2?0.4:1):1;g.globalAlpha=a;
-  draw(g,ic,d.x+d.w/2-8-cam.x,d.y+d.h-14-cam.y+bob);g.globalAlpha=1;}}
+  const dx=Math.round(d.x+d.w/2-8-cam.x),dy=Math.round(d.y+d.h-14-cam.y+bob);
+  if(ic.width===16)draw(g,ic,dx,dy);else{const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=true;g.drawImage(ic,dx,dy,16,16);g.imageSmoothingEnabled=sm;}g.globalAlpha=1;}}
 function drawWorldThings(cam){
   drawCh4Things(cam);
   for(const pt of visPortals()){const X=pt.c*TS+8-cam.x,Y=(pt.r+1)*TS-cam.y;const lock=pt.needBoss&&!S.bossDone;
