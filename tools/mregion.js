@@ -16,7 +16,7 @@ const r=await p.evaluate(R=>{const bad=[],info=[];toast=()=>{};hurtPlayer=()=>{}
  // 퀘스트 전부
  const qs=Object.keys(QUESTS).filter(q=>QUESTS[q].region===R);info.push(qs.length+' quests');talk=(w,n,l,c,after)=>{after&&after();};
  for(const q of qs){const Q=QUESTS[q];for(const pp of [].concat(Q.pre||[]))if(!S.quests[pp])S.quests[pp]={st:'done',n:0,cnt:1};
-   if(Q.hidden&&!Q.hidden())for(const st of qSteps(Q))if(st.need.item)addItem(st.need.item,st.need.n||1);
+   if(Q.preLv&&S.lv<Q.preLv){S.lv=Q.preLv;for(const id in C)calc(C[id]);}if(Q.testPrep)Q.testPrep();if(Q.hidden&&!Q.hidden())for(const st of qSteps(Q))if(st.need.item)addItem(st.need.item,st.need.n||1);
    if(!qAvail(q)){bad.push(q+' 받을 수 없음');continue;}qAccept(q);let guard=0;
    while(!qReady(q)&&guard++<10){const need=qNeed(q),s=qSt(q);if(need.type==='item'||need.type==='deliver'){addItem(need.item,need.n||1);if(need.type==='deliver'){npcTalk(need.to);}}else if(need.type==='collect'){s.got=need.set.slice();}
      else if(need.type==='cond'){s.n=1;s.step++;s.n=0;if(s.step>=qSteps(Q).length){s.step=qSteps(Q).length-1;s.forced=1;break;}continue;}else if(need.type==='talk'){npcTalk(need.npc);}else{s.n=need.n||1;}qAdvance(q);}

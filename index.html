@@ -555,7 +555,7 @@ function calc(ch){const st={str:ch.base.str+ch.ap.str,dex:ch.base.dex+ch.ap.dex,
   st.def+=R('salt')*2+(ch.buf&&ch.buf.guard?ch.buf.guard.def:0);
   st.hpMax=Math.round(((seon?70:92)+(S?S.lv-1:0)*(seon?14:18)+st.str*2+st.hp)*(1+(R('salt')*3+R('iron')*4+R('b3_nextyr'))/100));
   const base=st.atk+st.str*1.3+st.dex*0.5+(S?S.lv:1)*1.2;st.min=Math.max(1,Math.round(base*0.85));st.max=Math.max(st.min+1,Math.round(base*1.12));
-  st.crit=clamp(5+st.dex*0.5+R('keen')*1.5,5,60);const intEff=st.int<=200?st.int:200+(st.int-200)*0.5;st.magic=1+intEff*0.025;st.aw=seon?st.magic:1+st.str*0.004+intEff*0.025;st.Lmax=60+R('s1_wick')*2;st.skdmg=st.skdmg||0;st.regen=(1+st.int*0.02)*(1+R('wick')*0.06);if(!seon)ch.limit=40+R('credit')*2+R('b1_book');st.dropMul=1+st.luk*0.02;st.coinMul=1+st.luk*0.015;st.spd=1+(st.speed||0)/100;
+  st.crit=clamp(5+st.dex*0.5+R('keen')*1.5,5,60);const intEff=st.int<=200?st.int:200+(st.int-200)*0.5;st.magic=1+intEff*0.025;st.aw=seon?st.magic:1+st.str*0.004+intEff*0.025;st.Lmax=60+R('s1_wick')*2;st.skdmg=st.skdmg||0;st.crit=Math.min(70,st.crit+(st.critx||0));st.regen=(1+st.int*0.02)*(1+R('wick')*0.06);if(!seon)ch.limit=40+R('credit')*2+R('b1_book');st.dropMul=1+st.luk*0.02;st.coinMul=1+st.luk*0.015;st.spd=1+(st.speed||0)/100;
   ch.st=st;if(ch.hp>st.hpMax)ch.hp=st.hpMax;return st;}
 const alarmTh=()=>60+rank(C.seon,'calm')*6+rank(C.seon,'s2_unlent')*3;
 const alarm=()=>Math.min(10,Math.floor(Math.max(0,S.spent-alarmTh())/10));
@@ -2300,7 +2300,7 @@ function gearSet(tier,lv,names,colors){const k='t'+tier,st=(a)=>Math.round(a*(1+
     ['coat','coat','any','coat',{def:st(18),hp:st(100),dex:st(2)}],['boots','boots','any','boot',{def:st(5),dex:st(3),speed:Math.min(20,6+tier)}],['ring','ring','any','ring',{luk:st(3),int:st(3),hp:st(40)}]];
   def.forEach(([key,slot,who,icon,stats],i)=>{const id=key+k;ids[key]=id;ITEMS[id]={name:names[i],type:'equip',slot,who,icon,color:colors,stats,price:Math.round(1800*Math.pow(1.35,tier)*(i<2?1.5:1)),reqLv:lv+(i<2?1:0),desc:''};});
   return ids;}
-function defMob(id,o){MOBS[id]=Object.assign({s:1,spd:46,drops:[]},o);}
+function defMob(id,o){MOBS[id]=Object.assign({id,s:1,spd:46,drops:[]},o);}
 function defTheme(id,o){THEMES[id]=o;}
 
 /* ---------- 지도 만들기 ---------- */
@@ -4697,6 +4697,19 @@ Object.assign(ITEMS,{
   bond:{name:'보증서',type:'etc',icon:'crystal',color:['#fff6dc','#e8c870','#8a6a20'],sell:200,desc:'+6 이상 새김에서 하락을 한 번 막는다. 보증인의 이름이 적힌 종이'},
   glow:{name:'새김 촉진제',type:'etc',icon:'crystal',color:['#fff0f0','#ffa0a0','#a84040'],sell:150,desc:'새김 성공률 +10%p (최대 95%)'}});
 /* 아이템 그림은 기존 아이콘 렌더러를 그대로 쓴다 */
+/* 고레벨 장비 T15~T34 (기획서 4.8) — 세트 이름·색은 기획서 표 */
+const GEAR_SETS={"15": ["서리 협곡", ["#e0f0ff", "#7a9ab8", "#22364a"]], "16": ["아래불", ["#ffc890", "#c8642a", "#4a1e0a"]], "17": ["뼈배", ["#f0e8d8", "#a89a80", "#3e362a"]], "18": ["씨앗 들판", ["#d8f0a8", "#7a9a4a", "#283a18"]], "19": ["뒷면 장부", ["#e8e8f0", "#5a5a6a", "#121218"]], "20": ["태엽", ["#e0e0e8", "#8a8a96", "#2e2e36"]], "21": ["잿빛 매듭", ["#d8d0c8", "#7a7068", "#2a2420"]], "22": ["빈 요람", ["#f0e0f0", "#a07aa0", "#3a2440"]], "23": ["공허 항로", ["#c8d0e8", "#4a5478", "#10142a"]], "24": ["끊어진 사슬", ["#d8e0ec", "#6a7a8e", "#1e2836"]], "25": ["불 꺼진 서고", ["#f0d8b0", "#8a6a3a", "#2a1a0a"]], "26": ["대장부", ["#e8dcc0", "#9a8a60", "#3a301a"]], "27": ["해구", ["#a8e0f0", "#2a7a9a", "#0a2a3a"]], "28": ["기억 갈대", ["#f0c8a0", "#b8703a", "#4a2410"]], "29": ["봉인 서고", ["#f4ecd8", "#a8946a", "#3a2e1a"]], "30": ["처음의 섬", ["#fff0c0", "#e0a840", "#6a4010"]], "31": ["멈춘 볕", ["#fff8e0", "#f0c060", "#8a5a10"]], "32": ["빛의 기둥", ["#ffffff", "#ffe090", "#b07a20"]], "33": ["돌아가는 장부", ["#f8f0e0", "#c8a870", "#5a4020"]], "34": ["제때의 해", ["#fff4d8", "#ffb070", "#a04a10"]]};
+const GHI={};for(const t in GEAR_SETS){const [nm,col]=GEAR_SETS[t],T=+t,lv=55+(T-15)*10;GHI[T]=gearSet(T,lv,[nm+' 갈고리',nm+' 사슬',nm+' 두건',nm+' 외투',nm+' 장화',nm+' 반지'],col);
+  for(const k of ['hook','chain','hat','coat','boots','ring']){const id=k+'t'+T,it=ITEMS[id];it.price=Math.round(20*Math.pow(it.reqLv,2.2)/100)*100*(k==='hook'||k==='chain'?1.5:1);}
+  /* 변형: 무기·반지마다 빛남(skdmg)·짙음(critx)·셈(awlv) */
+  for(const k of ['hook','chain','ring'])[['v1','빛나는 ',{skdmg:4+Math.floor(T/5)}],['v2','짙은 ',{critx:3+Math.floor(T/5)}],['v3','셈 새긴 ',{awlv:1}]].forEach(([v,pre,add])=>{const b=ITEMS[k+'t'+T];ITEMS[k+'t'+T+v]=Object.assign({},b,{name:pre+b.name,stats:Object.assign({},b.stats,add),price:Math.round(b.price*1.1)});});}
+Object.assign(ITEMS,{
+  hp4:{name:'고래기름 약',type:'use',icon:'potion',color:['#fff0d0','#e0a050','#7a4a10'],heal:{hp:2500},price:1200,desc:'HP 2,500 회복'},
+  hp5:{name:'요람섬 꿀',type:'use',icon:'potion',color:['#fff8c0','#f0c040','#8a6010'],heal:{hp:6000},price:3200,desc:'HP 6,000 회복'},
+  hp6:{name:'처음의 이슬',type:'use',icon:'potion',color:['#ffffff','#c8e8ff','#4a7aa8'],heal:{hp:14000},price:8000,desc:'HP 14,000 회복'},
+  mp4:{name:'등대 기름',type:'use',icon:'potion',color:['#fffbe0','#ffd860','#a87a10'],heal:{L:100},price:900,desc:'광 100 (빚을 먼저 갚음)'},
+  ret1:{name:'귀환 쪽지',type:'use',icon:'potion',color:['#f4f0e8','#c8b48a','#6a5a3a'],heal:{},price:400,desc:'사냥터에서는 들어온 곳으로, 엔딩 뒤에는 루센 마을로 돌아간다'},
+  blank:{name:'백지 장부',type:'use',icon:'potion',color:['#ffffff','#e8e8e8','#8a8a8a'],heal:{},price:0,desc:'지금 캐릭터의 스킬을 모두 되돌린다 (쉬는 곳에서)'}});
 
 /* ===== 장비 강화 「빛 새김」 +1~+15 (기획서 7장) — 파괴 없음, +6부터 하락, +5·+10 안전선, 2연속 실패 뒤 확정 ===== */
 function iid(x){return typeof x==='string'?x:x&&x.id;}
@@ -5104,7 +5117,7 @@ function awEffect(ch,sid,l){const s=skDef(ch,sid),M2=b=>skMult(ch,s,b),f=P.face,
     case 'b3_sign':{const t=nearest(1,90)[0];if(t){hitMob(t,M2(1500+l*80)*(t.fboss||t.gb||t.boss?1.2:1),f*120);vfx.push({k:'stamp',x:t.x+t.w/2,y:t.y,t:0.6,T:0.6});S.shake=5;}break;}
     case 'b3_names':{for(let i=0;i<10;i++)later(i*0.8,()=>{screenAll().slice(0,12).forEach(e=>{hitMob(e,M2(260+l*16),0);vfx.push({k:'line',x:e.x+e.w/2,y:e.y+e.h/2,t:0.25,T:0.25});});});later(8,()=>{S.shake=5;for(const e of screenAll())hitMob(e,M2(1300+l*85),0);});break;}
   }}
-const _useSkill_aw=useSkill;useSkill=function(slot){const ch=A(),sid=ch.keys[slot],s=sid&&skDef(ch,sid);if(!s||!ROWS[s.tab])return _useSkill_aw(slot);const before=ch.cd[sid]||0;_useSkill_aw(slot);if((ch.cd[sid]||0)>before)awEffect(ch,sid,rank(ch,sid));};
+const _useSkill_aw=useSkill;useSkill=function(slot){const ch=A(),sid=ch.keys[slot],s=sid&&skDef(ch,sid);if(!s||!ROWS[s.tab])return _useSkill_aw(slot);const before=ch.cd[sid]||0;_useSkill_aw(slot);if((ch.cd[sid]||0)>before)awEffect(ch,sid,rank(ch,sid)+(ch.st.awlv||0));};
 /* 버프 효과: 받는 피해 감소, 파수, 또 와 */
 const _hurtPlayer_aw=hurtPlayer;hurtPlayer=function(dmg,x){const ch=A();let red=0;if(ch.buf.watch)red+=ch.buf.watch.red;if(ch.buf.joint)red+=ch.buf.joint.red;if(ch.buf.forgive)red+=30;dmg*=Math.max(0.3,1-red/100);
   if(P.cur==='seon'&&rank(C.bran,'b3_back')&&S.tagUnlocked&&!C.bran.down&&ch.hp-dmg<=0&&!(C.bran.backCD>S.time)){const l=rank(C.bran,'b3_back');C.bran.backCD=S.time+120-l*2;P.cur='bran';P.inv=Math.max(P.inv,0.5);toast('등을 지키는 자',1.6);dmg*=(60-l*1.5)/100;}
@@ -5266,6 +5279,173 @@ Object.assign(QUESTS,{
     start:['어? 그 학… 거꾸로 접혔어요!','거꾸로 접은 학은 날지 못하지만 떨어지지도 않아요. 저한테 보여 줄래요?'],prog:'거꾸로 접힌 학을 하늬에게',done:['이거, 반지로 만들어 드릴게요. 떨어지지 말라고.'],reward:{xp:KD_K(0.3),coin:0,items:[['kd_ring2',1]]}}});
 /* 카르덴 몹은 지역 'kd'로 센다 */
 for(const id of ['kd_town','kd_tw1','kd_tw2','kd_tw3','kd_tw4','kd_tw5','kd_tw6','kd_tw7','kd_tw8','kd_tw9','kd_tw10','kd_tw11','kd_tw12'])MAPS[id].region='kd';
+
+/* ===== 엔딩 후 허브 · 이나의 뱃길 · 덧붙인 장 · 각성 시험 장소 (기획서 4.6 · 6.5 · 3.3) ===== */
+const cleared=()=>chDone('p3c12');
+/* 허브: 루센 마을 · 첫 등대로 가는 포털 · 엔딩 후 NPC */
+MAPS.town.npcs.push({id:'miru',c:18,r:17,show:cleared},{id:'ina',c:56,r:17,show:cleared});
+MAPS.town.portals.push({c:7,r:17,to:'p3c12lusen',label:'첫 등대',hidden:()=>!cleared()});
+MAPS.p3c12lusen.npcs.push({id:'echo',c:54,r:8,show:cleared});
+MAPS.gordin.npcs.push({id:'goram',c:30,r:26,sc:1.25,show:cleared});
+for(const m of ['p3c12eira','p3c12first','gordin'])addEntry(m,{c:3,r:MAPS[m].rows-4,to:'town',label:'뱃길 · 루센 마을로',hidden:()=>!cleared()});
+const _respawn_h=respawn;respawn=function(){_respawn_h();if(cleared()&&M.id!=='town'){loadMap('town',null);}};
+/* 바르트: 엔딩 후 고레벨 소모품 · 귀환 쪽지 */
+const HUB_SHOP=()=>['hp2','mp2','hp3','mp3'].concat(S.lv>=60?['hp4']:[],S.lv>=70?['mp4']:[],S.lv>=110?['hp5']:[],S.lv>=190?['hp6']:[],['ret1']);
+const _npcTalk_h=npcTalk;npcTalk=function(id){if(qHasTalk(id))return _npcTalk_h(id);
+  if(id==='bart'&&!npcQuestState(id)){talk('bart',NPCNAME.bart,['어서 와. 광닢만 있으면 돼.'],[{label:'물건 사고팔기',fn:()=>{S.shopList=cleared()?HUB_SHOP():null;S.win='shop';}},{label:'그만두기',fn:()=>{}}]);return;}
+  if(id==='ina'&&cleared()&&!npcQuestState(id)){ferryOpen(0);return;}
+  if(id==='goram'&&M.id==='gordin'&&cleared()&&!npcQuestState(id)){talk('goram','고람',['화덕에 다시 불이 들어갔다. 빛을 쇠에 새기는 법은 아르타 대장장이가 안다.'],[{label:'빛 새기기',fn:openEnhance},{label:'그만두기',fn:()=>{}}]);return;}
+  if(id==='miru'&&M.id==='town'&&!npcQuestState(id)){talk('miru','미루',['해가 제날에 와. 루센 사람들이 이제 해를 배웅하지 않아.']);return;}
+  if(id==='echo'&&!npcQuestState(id)){talk('echo','에코',['(에코가 렌즈 곁에서 조용히 빛을 본다.)']);return;}
+  _npcTalk_h(id);};
+/* 귀환 쪽지 · 백지 장부 · 물약 고르기 */
+const _usePotion_h=usePotion;usePotion=function(id){if(id==='ret1'||id==='blank'){const n=S.inv.use[id]||0;if(!n)return;
+    if(id==='ret1'){if(S.bossActive){toast('보스와 싸우는 중에는 쓸 수 없다');return;}const to=M.field&&S.fieldRet&&MAPS[S.fieldRet.map]?S.fieldRet.map:cleared()?'town':null;if(!to||M.safe){toast('여기서는 쓸 수 없다');return;}goMap(to);}
+    else{if(!M.safe){toast('백지 장부는 쉬는 곳에서');return;}S.coins+=Math.max(100*S.lv,Math.round(20*Math.pow(S.lv,1.6)));resetSkills();}
+    S.inv.use[id]=n-1;if(S.inv.use[id]<=0)delete S.inv.use[id];return;}return _usePotion_h(id);};
+hpPick=function(){const u=S.inv.use,ch=A();const L=Object.keys(u).filter(k=>u[k]>0&&ITEMS[k]&&ITEMS[k].heal&&ITEMS[k].heal.hp).sort((a,b)=>ITEMS[b].heal.hp-ITEMS[a].heal.hp);if(!L.length)return 'hp1';
+  const need=ch.st.hpMax-ch.hp;const fit=L.filter(k=>ITEMS[k].heal.hp>=ch.st.hpMax*0.4);return (fit.length?fit[fit.length-1]:L[0]);};
+/* 이나의 뱃길 */
+function ferryList(){const L=[];for(const F of FIELDS){const lo=F.lv[0];let ok=F.no<='F08'?!!(S.fieldSeen&&S.fieldSeen[F.id]):S.lv>=lo-10;if(F.no>='F13'&&F.no<'F25'&&awLv2()<2)ok=false;if(F.no==='F25'&&awLv2()<3)ok=false;
+    if(ok)L.push({label:F.no+' '+F.name+' ('+(30*lo).toLocaleString()+')',to:F.id,fare:30*lo});}
+  L.push({label:'카르덴 (500)',to:'kd_town',fare:500},{label:'에이라 남쪽 끝 (500)',to:'p3c12eira',fare:500},{label:'처음 · 빛의 기둥 (500)',to:'p3c12first',fare:500},{label:'고르딘 (500)',to:'gordin',fare:500});
+  if(MAPS.hr_town)L.push({label:'홍로섬 (1,000)',to:'hr_town',fare:1000});if(MAPS.as_town&&awLv2()>=2)L.push({label:'아스텔 (3,000)',to:'as_town',fare:3000});if(MAPS.nx_town&&awLv2()>=3)L.push({label:'녹스 밤시장 (6,000)',to:'nx_town',fare:6000});
+  if(qActive('aw3s'))L.unshift({label:'시험 · 처음의 그림자',to:'aw_pillar',fare:0});if(qActive('aw3b'))L.unshift({label:'시험 · 마지막 등 지키기',to:'aw_ledger',fare:0});return L;}
+function awLv2(){return Math.max(awLvOf('seon'),awLvOf('bran'));}
+function ferryOpen(page){const L=ferryList(),per=5,pages=Math.ceil(L.length/per);page=Math.min(page,pages-1);const ch=L.slice(page*per,page*per+per).map(o=>({label:o.label,fn:()=>{if(S.coins<o.fare){toast('광닢이 모자라다');return;}S.coins-=o.fare;goMap(o.to);}}));
+  if(pages>1)ch.push({label:'다음 ▶',fn:()=>later(0.05,()=>ferryOpen((page+1)%pages))});ch.push({label:'그만두기',fn:()=>{}});
+  talk('ina','이나',[page?'('+(page+1)+'/'+pages+') 어디로 갈까?':'배는 아직 남아. 어디로 데려다줄까?'],ch);}
+/* 각성 시험 장소 */
+regTheme('aw_pillar_t','firstisle',{});
+buildMap({id:'aw_pillar',name:'처음 · 기둥 앞',cols:80,rows:20,theme:'firstisle',bright:0.7,ground:17,props:[[10,'ruin'],[40,'pillar'],[70,'ruin']],portals:[{c:2,r:16,to:'town',label:'뱃길 · 루센 마을로'}],start:{c:4,r:16}});
+buildMap({id:'aw_ledger',name:'에이라 · 마지막 등 앞',cols:70,rows:20,theme:'eira_hall',bright:0.5,ground:17,props:[[35,'lamp'],[20,'shelf'],[50,'shelf']],portals:[{c:2,r:16,to:'town',label:'뱃길 · 루센 마을로'}],start:{c:6,r:16}});
+RAMPS.awshadow={base:'norm',ramp:['#1a1206','#5a4a2a','#fff4d0']};defMob('awshadow',{name:'처음의 그림자',lv:105,hp:15000000,atk:800,xp:0,coin:[0,0],vk:'awshadow',s:3,bw:22,bh:15,spd:46,charge:260,summon:'f15a',drops:[]});
+RAMPS.awguard={base:'ink',ramp:['#0a1020','#3a4a6a','#c8d8f0']};defMob('awguard',{name:'등을 노리는 그늘',lv:102,hp:120000,atk:470,xp:0,coin:[0,0],vk:'awguard',spd:50,drops:[]});
+const _loadMap_h=loadMap;loadMap=function(id,from){_loadMap_h(id,from);
+  if(id==='aw_pillar'&&qActive('aw3s')&&!enemies.some(e=>e.d.id==='awshadow'&&!e.gone))later(2,()=>{if(M.id==='aw_pillar')regBossSpawn('aw_pillar','awshadow',50,16);});
+  if(id==='aw_ledger'&&qActive('aw3b')){S.guardT=60;toast('마지막 등을 60초 지키자',3);}else S.guardT=0;
+  if(id==='town'&&cleared()&&!S.hubSeen){S.hubSeen=1;later(1,()=>toast('엔딩 이후 · 미루에게 말을 걸어 보자 (덧붙인 장) · 이나의 뱃길로 사냥터와 지역에 갈 수 있다',5));}};
+REG_TICKS.push(dt=>{if(M.id!=='aw_ledger'||!(S.guardT>0))return;S.guardT-=dt;S.guardSp=(S.guardSp||0)-dt;if(S.guardSp<=0){S.guardSp=5;for(const c of [6,64]){const e=mkMob('awguard',c,16,null);e.temp=true;e.hpShow=3;enemies.push(e);}}
+  if(S.guardT<=0){for(const o of enemies)if(o.temp&&!o.gone){o.gone=true;o.dis=0.5;}qBump('awk',1,{key:'b_guard'});toast('등을 지켰다',3);}});
+/* 덧붙인 장 ep01~ep10 */
+const EP=(o)=>Object.assign({kind:'main'},o);
+Object.assign(QUESTS,{
+  ep01:EP({name:'덧붙인 장 1 · 배웅하지 않는 아침',npc:'miru',preClear:true,blurb:'넬·바르트·이나와 이야기',
+    steps:[{need:{type:'talk',npc:'nel'},prog:'넬과 이야기하자',say:['해가 제날에 와. 등잔표 없이도 창이 밝아.']},{need:{type:'talk',npc:'bart'},prog:'바르트와 이야기하자',say:['배급소 문은 이제 안 열어도 돼. 잡화는 남았지만.']},{need:{type:'talk',npc:'ina'},prog:'이나와 이야기하자',say:['나는 바다로 돌아가. 그래도 배는 남아. 어디든 데려다줄게.']}],
+    start:['루센 사람들이 이제 해를 배웅하지 않아.','다들 어떻게 지내는지 둘러볼래? 넬, 바르트, 이나.'],prog:'',done:['수첩에 한 줄 덧붙였어. 「배웅하지 않는 아침」.'],reward:{xp:{k:0.15},coin:0,items:[['ret1',10]]}}),
+  ep02:EP({name:'덧붙인 장 2 · 남은 배',npc:'ina',pre:'ep01',blurb:'아래불 끓는 계단 녹틸 50',need:{type:'harvest',map:'hf_lavastair',n:50},
+    start:['아래불 쪽 계단이 끓어. 녹틸이 몰렸대. 데려다줄게. 쉰 마리만.'],prog:'아래불 · 끓는 계단에서 녹틸 50마리',done:['배는 그러라고 남은 거야.'],reward:{xp:{k:0.2},coin:10000,items:[]}}),
+  ep03:EP({name:'덧붙인 장 3 · 빌리는 법만',npc:'miru',pre:'ep02',preLv:70,blurb:'2차 각성 시험 시작',need:{type:'cond',n:1,fn:()=>['aw2s','aw2b'].some(q=>S.quests[q])},
+    start:['넌 아직 빌리는 법만 알지.','K 스킬 창의 각성 트리에서 2차 시험을 받아 봐.'],prog:'2차 각성 시험 하나를 시작하자 (K 스킬 창)',done:['그래. 돌려주는 법도 배우는 거야.'],reward:{xp:{k:0.2},coin:0,items:[['whet',5]]}}),
+  ep04:EP({name:'덧붙인 장 4 · 남쪽 섬의 첫 축제',npc:'ina',pre:'ep03',blurb:'홍로섬 첫 의뢰',need:{type:'cond',n:1,fn:()=>!!(S.quests.hr01&&S.quests.hr01.st==='done')},
+    start:['남쪽 홍로섬에서 처음으로 축제를 연대. 가 볼래?'],prog:'홍로섬에 가서 축제지기 아라의 첫 의뢰를 끝내자',done:['다녀왔구나. 불빛이 여기까지 보였어.'],reward:{xp:{k:0.25},coin:0,items:[['bond',1]]}}),
+  ep05:EP({name:'덧붙인 장 5 · 쇠에 새긴 빛',npc:'goram',pre:'ep04',blurb:'장비 하나를 +5까지',need:{type:'enhance',to:5,n:1},
+    start:['화덕에 다시 불이 들어갔다. 빛을 쇠에 새기는 법을 보여 주지.','장비 하나를 +5까지 새겨 와.'],prog:'장비 하나를 +5까지 빛 새김',done:['쓸 만하군. 대장장이는 쇠가 버티는지 먼저 두드려 본다.'],reward:{xp:{k:0.2},coin:0,items:[['glow',2]]}}),
+  ep06:EP({name:'덧붙인 장 6 · 빈 장',npc:'lena',pre:'ep05',preAwWho:null,open:()=>awLv2()>=2,blurb:'에이라 남쪽 끝의 레나',
+    steps:[{need:{type:'visit',map:'p3c12eira'},prog:'에이라 남쪽 끝에 가자'},{need:{type:'talk',npc:'lena'},prog:'레나와 이야기하자',say:['수첩의 빈 장을 넘겨 봐. 쓸 것이 아직 많아.']}],
+    start:['에이라로 와 줄래요?'],prog:'',done:['빈 장이 남아 있다는 건 좋은 일이에요.'],reward:{xp:{k:0.25},coin:0,items:[],title:'덧붙인 장'}}),
+  ep07:EP({name:'덧붙인 장 7 · 건네주러',npc:'miru',pre:'ep06',preLv:100,blurb:'3차 각성 시험 시작',need:{type:'cond',n:1,fn:()=>['aw3s','aw3b'].some(q=>S.quests[q])},
+    start:['빌려주러가 아니라, 건네주러.','3차 시험을 받아 봐.'],prog:'3차 각성 시험 하나를 시작하자 (K 스킬 창)',done:['제때에.'],reward:{xp:{k:0.25},coin:30000,items:[]}}),
+  ep08:EP({name:'덧붙인 장 8 · 거꾸로 가는 시계',npc:'ina',pre:'ep07',open:()=>awLv2()>=2,blurb:'아스텔',need:{type:'cond',n:1,fn:()=>!!(S.quests.as05&&S.quests.as05.st==='done')},
+    start:['셈틀 북쪽 시계가 거꾸로 간대. 뱃사람들 이야기야.'],prog:'아스텔에서 다섯 번째 의뢰까지 끝내자',done:['정말 거꾸로 가더라?'],reward:{xp:{k:0.3},coin:0,items:[['whet',10]]}}),
+  ep09:EP({name:'덧붙인 장 9 · 처음 듣는 소리',npc:'echo',pre:'ep08',open:()=>awLv2()>=3,blurb:'녹스 밤시장',need:{type:'cond',n:1,fn:()=>!!(S.quests.nx01&&S.quests.nx01.st==='done')},
+    start:['(에코가 처음 듣는 소리를 따라 한다. 밤시장의 소리.)'],prog:'녹스 밤시장의 첫 의뢰를 끝내자',done:['(에코가 그 소리를 갖고 있겠다는 듯 조용해진다.)'],reward:{xp:{k:0.3},coin:0,items:[['bond',2]]}}),
+  ep10:EP({name:'덧붙인 장 10 · 마지막 줄',npc:'miru',pre:'ep09',preLv:200,blurb:'네 지역의 이야기',need:{type:'cond',n:1,fn:()=>['kd08','hr08','as09','nx07'].every(q=>S.quests[q]&&S.quests[q].st==='done')},
+    start:['네 지역의 이야기를 수첩에 붙이고 싶어.'],prog:'카르덴·홍로섬·아스텔·녹스 밤시장의 마지막 의뢰를 끝내자',done:['마지막 줄은 이거야.','또 와.'],reward:{xp:{k:0.6},coin:0,items:[['ep_ring',1]],title:'또 와를 들은 사람'}})});
+ITEMS.ep_ring={name:'덧붙인 장의 끈',type:'equip',slot:'ring',who:'any',icon:'ring',color:['#fff4d8','#ffb070','#a04a10'],stats:{str:30,dex:30,int:30,luk:30},price:0,reqLv:200,desc:'네 지역의 이야기를 묶은 끈'};
+/* 변형 장비 드롭: 엘리트 3%, 필드 보스 25% (그 사냥터 티어) */
+const _harvest_h=harvest;harvest=function(e,full){const was=e.gone,fb=e.gb&&e.gb.field;_harvest_h(e,full);if(was||!M.field||e.noReward)return;const F=FIELD_BY[M.id];if(!F||!F.tiers)return;
+  const p=e.elite?0.03:fb?0.25:0.0005;if(Math.random()<p){const T=F.tiers[Math.floor(Math.random()*F.tiers.length)],k=['hook','chain','ring'][Math.floor(Math.random()*3)],v=['v1','v2','v3'][Math.floor(Math.random()*3)];const id=k+'t'+T+v;if(ITEMS[id]){addItem(id,1);toast(ITEMS[id].name+'을(를) 얻었다',2.4);}}
+  if(Math.random()<(fb?0.1:e.elite?0.01:0.0002))addItem('blank',1);};
+
+/* ===== R2 홍로섬 · 등잔 축제의 섬 (Lv60~105, 엔딩 후) — 기획서 5.3 ===== */
+regTheme('hr_town','lusen_dusk',{sky:['#3a1a2a','#ff9a5a'],part:{kind:'rise',col:'#ffb060',sp:0.35,size:2},accent:'#ffb05a'});
+regTheme('hr_lane','salgu_house',{accent:'#ffb05a',part:{kind:'rise',col:'#ffc070',sp:0.3,size:2}});
+regTheme('hr_reed','tiel',{accent:'#ff7a3a',tiles:{top:'#8a5a2a',topLt:'#b07a3a'}});
+regTheme('hr_port','innersea',{shape:'waves',accent:'#ffd890',part:{kind:'rise',col:'#ffe0a0',sp:0.2,size:1}});
+regTheme('hr_hill','lusen_dawn',{stars:true,part:{kind:'rise',col:'#ff9ad0',sp:0.4,size:2},accent:'#ffd0f0'});
+regTheme('hr_kiln','underfire',{tiles:{top:'#8a3a2a',topLt:'#a84a32',body:'#4a1a12',bodyLt:'#5a2216',bodyDk:'#2a0c08'},accent:'#ff8a4a'});
+Object.assign(ITEMS,{
+  hr_reed:{name:'붉은 갈대',type:'etc',icon:'crystal',color:['#ffd0b0','#d8603a','#6a2010'],sell:400,desc:'기름불보다 붉고 빨리 탄다'},
+  hr_wick:{name:'물등 심지',type:'etc',icon:'crystal',color:['#fff4d0','#e0b060','#6a4a10'],sell:450,desc:'물 위에서도 꺼지지 않는 심지'},
+  hr_cake:{name:'축제 떡',type:'use',icon:'potion',color:['#fff0f0','#f0a0b0','#a04050'],heal:{hp:3000},price:0,desc:'HP 3,000 회복'},
+  hr_ring:{name:'연등 반지',type:'equip',slot:'ring',who:'any',icon:'ring',color:['#fff0c0','#ff9a40','#a84a10'],stats:{luk:25,int:10},price:0,reqLv:95,desc:'첫 축제의 마지막 등'},
+  hr_hat:{name:'등잔 머리장식',type:'equip',slot:'hat',who:'any',icon:'hat',color:['#ffe8c0','#ffa050','#8a4010'],stats:Object.assign({},ITEMS.hatt18.stats,{int:(ITEMS.hatt18.stats.int||0)+10}),price:0,reqLv:85,desc:'솜이 모은 장식으로 만든 머리장식'}});
+for(let i=1;i<=7;i++)ITEMS['hr_p'+i]={name:'등잔 조각 '+['하나','둘','셋','넷','다섯','여섯','일곱'][i-1],type:'etc',icon:'crystal',color:['#fff0c0','#ff9a40','#7a3a10'],sell:0,desc:'축제 장식의 조각'};
+const HRR=(a,b,c)=>[a,b,c];
+regMob('hr_a',{name:'장난 등잔귀',lv:62,vk:'norm',hp:28150,atk:330,xp:3267,ramp:HRR('#3a1008','#e06a2a','#fff0c0'),drops:[['hp4',0.06],['mp3',0.06],['coatt16',0.012],['hatt16',0.012]],edrops:[['hr_p1',1]]});
+regMob('hr_b',{name:'불꽃 나방',lv:66,vk:'moth',fly:true,hp:28990,atk:328,xp:3703,ramp:HRR('#4a1a08','#ff8a3a','#fff4c8'),drops:[['hp4',0.06],['bootst16',0.012]],edrops:[['hr_p1',1]]});
+regMob('hr_c',{name:'갈대 인형 녹틸',lv:71,vk:'mossb',hp:47340,atk:365,xp:4285,ramp:HRR('#3a1a08','#c8602a','#ffd8a0'),drops:[['hr_reed',0.45],['hp4',0.06],['coatt17',0.012]],edrops:[['hr_p2',1]]});
+regMob('hr_d',{name:'물등 게',lv:76,vk:'crab',hp:59480,atk:385,xp:4910,ramp:HRR('#1a1a3a','#e0a050','#fff4d0'),drops:[['hr_wick',0.35],['hp4',0.06],['mp4',0.06],['ringt17',0.012]],edrops:[['hr_p3',1]]});
+regMob('hr_e',{name:'꽃불 박쥐',lv:82,vk:'bat',fly:true,hp:60270,atk:388,xp:5715,ramp:HRR('#3a0a2a','#ff6aa0','#ffe0f0'),drops:[['hp4',0.06],['hatt18',0.012]],edrops:[['hr_p3',1]]});
+regMob('hr_f',{name:'폭죽 녹틸',lv:88,vk:'burnt',hp:92520,atk:432,xp:6582,ramp:HRR('#2a0a0a','#ff5a3a','#ffe8a0'),drops:[['hp4',0.06],['coatt18',0.012],['hookt18',0.008],['chaint18',0.008]],edrops:[['hr_p4',1]]});
+regMob('hr_g',{name:'가마 불씨',lv:95,vk:'pbat',fly:true,hp:91300,atk:436,xp:7671,ramp:HRR('#3a0a04','#ff7a2a','#fff0b0'),drops:[['hp4',0.06],['ringt19',0.012]],edrops:[['hr_p5',1]]});
+regMob('hr_h',{name:'가마 지기 녹틸',lv:100,vk:'burnt',hp:130520,atk:479,xp:8500,ramp:HRR('#2a0804','#c84a1a','#ffd890'),drops:[['hp4',0.06],['hp5',0.03],['hookt19',0.008],['chaint19',0.008],['coatt19',0.012]],edrops:[['hr_p6',1],['hr_p7',0.5]]});
+RAMPS.hr_boss={base:'norm',ramp:['#3a0804','#ff7a2a','#fff8d0']};
+defMob('hr_boss',{name:'꺼지지 않는 큰 등잔귀',lv:104,hp:28842000,atk:842,xp:1103280,coin:[29120,43680],vk:'hr_boss',s:3,bw:22,bh:15,spd:46,charge:260,summon:'hr_a',
+  drops:[['shard',1],['shard',1],['shard',1],['shard',1],['shard',1],['bond',0.3],['glow',1],['ember',1],['hp5',1],['hp5',1],['hookt20',0.3],['chaint20',0.3],['coatt20',0.3],['hookt20v1',0.25]]});
+/* 맵 */
+const HRN=(id,c)=>({id,c,r:18});
+buildMap({id:'hr_town',name:'홍로섬 · 연등 나루',cols:100,rows:22,theme:'hr_town',bright:0.85,safe:true,ground:19,props:[[8,'lamp'],[14,'stall'],[26,'lamp'],[38,'banner'],[50,'lamp',14],[52,'lamp'],[64,'stall'],[76,'lamp'],[90,'ship']],
+  npcs:[HRN('hr_ara',12),HRN('hr_noeul',24),HRN('hr_geo',88),HRN('hr_som',34),HRN('hr_yeoul',44),HRN('hr_stall',62)],
+  portals:[{c:2,r:18,to:'town',label:'뱃길 · 루센 마을로'},{c:20,r:18,to:'hr_lane',label:'연등 골목'},{c:40,r:18,to:'hr_reed',label:'갈대불 둑'},{c:70,r:18,to:'hr_port',label:'물등 포구'},{c:80,r:18,to:'hr_hill',label:'불꽃놀이 언덕'},{c:96,r:18,to:'hr_k1',label:'등잔 가마'}],start:{c:4,r:18}});
+MAPS.hr_town.region='hr';
+const HRB=[{c:2,to:'hr_town',label:'연등 나루로'}];
+regField({id:'hr_lane',name:'연등 골목',theme:'hr_lane',type:'A',region:'hr',lv:[60,70],mobs:['hr_a','hr_b','hr_a'],props:['lamp','stall'],portals:HRB,seed:41});
+regField({id:'hr_reed',name:'갈대불 둑',theme:'hr_reed',type:'C',region:'hr',lv:[68,76],mobs:['hr_c','hr_c','hr_b'],props:['rock','lamp'],portals:HRB,seed:42});
+regField({id:'hr_port',name:'물등 포구',theme:'hr_port',type:'C',region:'hr',lv:[74,86],mobs:['hr_d','hr_e','hr_d'],props:['lamp','ship'],portals:HRB,seed:43,bright:0.4});
+regField({id:'hr_hill',name:'불꽃놀이 언덕',theme:'hr_hill',type:'B',region:'hr',lv:[84,92],mobs:['hr_f','hr_f','hr_b'],props:['lamp'],portals:HRB,seed:44,bright:0.35});
+for(let f=1;f<=10;f++){const rest=f===5;const mobs=rest||f===10?[]:f<=4?['hr_g','hr_g','hr_g','hr_g','hr_h','hr_h','hr_h','hr_h']:['hr_h','hr_h','hr_h','hr_h','hr_h','hr_h','hr_h','hr_h'];
+  const m=regFloor({id:'hr_k'+f,name:'등잔 가마 '+f+'층',theme:'hr_kiln',region:'hr',tower:'hr',floor:f,lv:[94,105],mobs,safe:rest||f===10,elite:f>=6&&f<=9,
+    down:f===1?'hr_town':'hr_k'+(f-1),downLabel:f===1?'연등 나루로':'아래층',up:f<10?'hr_k'+(f+1):null,upLabel:'위층 ('+(f+1)+'층)',npcs:[]});m.towerStart='hr_k1';m.heat=rest||f===10?0:f<=4?90:75;}
+const _loadMap_hr=loadMap;loadMap=function(id,from){_loadMap_hr(id,from);S.heatT=M.heat||0;if(M.id==='hr_k5'){for(const k in C)C[k].hp=C[k].st.hpMax;toast('노을이 가마 온도를 낮춰 준다',2);}
+  if(id==='hr_k10'&&!enemies.some(e=>e.d.id==='hr_boss'&&!e.gone))later(1.5,()=>{if(M.id==='hr_k10')regBossSpawn('hr_k10','hr_boss',22,18);});};
+/* 기믹: 사냥 맵마다 연등 6개 — 다 켜면 15분 축제(EXP·드롭 +20%) · 가마 열기 · 갈대불 지대 */
+const HR_FIELDS=['hr_lane','hr_reed','hr_port','hr_hill'];
+for(const id of HR_FIELDS){const m=MAPS[id];const gr=m.rows-4;m.picks=[0,1,2,3,4,5].map(i=>{const c=Math.round(m.cols*(i+0.6)/6.2);return {c,r:id==='hr_hill'?100-i*16:gr,id:'lan'+i,
+  gone:()=>!!(S.lan&&S.lan[id]&&S.lan[id][i]),fn:()=>{const ch=A();if(S.H>=10)S.H-=10;else if(!trySpend(ch,10))return;S.lan=S.lan||{};S.lan[id]=S.lan[id]||{};S.lan[id][i]=1;burst(c*TS+8,(m.picks[i].r)*TS,'#ffb060',24,90);qBump('light',1,{map:id});
+    const n=Object.keys(S.lan[id]).length;toast('연등 '+n+'/6',1.4);if(n>=6){S.fest=S.fest||{};S.fest[id]=Date.now()+900000;qBump('festival',1,{map:id});toast('축제! 15분 동안 이 맵 EXP·드롭 +20%',3.5);}}};});
+  m.props.push(...m.picks.map(p=>[p.c,'lamp',p.r]));}
+const festOn=()=>S.fest&&S.fest[M.id]>Date.now();
+const _gainXP_hr=gainXP;gainXP=function(n,wx,wy){if(S._hx&&festOn())n=Math.round(n*1.2);return _gainXP_hr(n,wx,wy);};
+const _dropLoot_hr=dropLoot;dropLoot=function(e){_dropLoot_hr(e);if(festOn()&&Math.random()<0.2)_dropLoot_hr(Object.assign({},e,{d:Object.assign({},e.d,{coin:[0,0]})}));};
+REG_TICKS.push(dt=>{if(S.fest&&S.lan&&S.fest[M.id]&&S.fest[M.id]<=Date.now()){delete S.fest[M.id];delete S.lan[M.id];toast('축제가 끝났다 · 연등이 꺼졌다',2.4);}
+  if(M.picks&&S.lan&&S.lan[M.id]&&Math.random()<dt*4){const lit=Object.keys(S.lan[M.id]);const k=+lit[Math.floor(Math.random()*lit.length)];const pk=M.picks[k];if(pk)burst(pk.c*TS+8,pk.r*TS+4,'#ffc070',2,20);}
+  if(M.heat&&enemies.some(e=>!e.gone&&!e.temp)){S.heatT-=dt;if(S.heatT<=0){const ch=A();ch.hp-=ch.st.hpMax*0.02*dt;if(ch.hp<=0){ch.hp=1;}if(!S.heatWarn){S.heatWarn=1;toast('가마 열기가 오른다',2);}}else S.heatWarn=0;}
+  if(M.id==='hr_reed'){const c=Math.floor((P.x+P.w/2)/TS);if(P.onGround&&P.y>(M.rows-5)*TS&&(c%40)>=18&&(c%40)<26){const ch=A();ch.hp=Math.max(1,ch.hp-ch.st.hpMax*0.01*dt);if(Math.random()<dt*6)burst(P.x+5,P.y+P.h,'#ff7a3a',3,40);}}});
+/* NPC */
+defLook('hr_ara',Object.assign({},LOOK.ira,{coat:['#ff9a5a','#d8603a','#8a3a1a']}));defLook('hr_noeul',Object.assign({},LOOK.durma));defLook('hr_geo',Object.assign({},LOOK.captain));
+defLook('hr_som',Object.assign({},LOOK.child,{coat:['#ffd0a0','#ff9a60','#a85a2a']}));defLook('hr_yeoul',Object.assign({},LOOK.elder));defLook('hr_stall',Object.assign({},LOOK.svend));
+for(const k of ['hr_ara','hr_noeul','hr_geo','hr_som','hr_yeoul','hr_stall'])LOOK[k].kind=k;
+Object.assign(NPCNAME,{hr_ara:'축제지기 아라',hr_noeul:'등잔 장인 노을',hr_geo:'뱃사공 게오',hr_som:'아이 솜',hr_yeoul:'갈대 엮는 할머니 여울',hr_stall:'축제 노점 주인'});
+const HR_SHOP=()=>['hp4','mp4','hp5','hatt16','coatt17','bootst17','ringt18','hookt18','chaint18','hr_cake'].filter(i=>ITEMS[i]);ITEMS.hr_cake.price=500;
+const HR_IDLE={hr_ara:'올해가 첫 축제예요. 무엇을 하는지 아무도 몰라서, 하나씩 정해 가는 중이에요.',hr_noeul:'가마는 오래 식어 있었어. 등잔을 구우려면 다시 데워야 하지.',hr_geo:'물등은 밤마다 다시 띄워. 꺼지라고 띄우는 게 아니야.',hr_som:'장식을 모아서 내년에도 쓸 거예요!',hr_yeoul:'갈대불은 기름불보다 붉고 빨리 타. 그래서 많이 엮어야 해.'};
+const _npcTalk_hr=npcTalk;npcTalk=function(id){if(qHasTalk(id))return _npcTalk_hr(id);
+  if(id==='hr_stall'&&!npcQuestState(id)){talk(id,NPCNAME[id],['축제 떡 있어요! 물약도요.'],[{label:'물건 사고팔기',fn:()=>{S.shopList=HR_SHOP();S.win='shop';}},{label:'그만두기',fn:()=>{}}]);return;}
+  if(id==='hr_noeul'&&!npcQuestState(id)){talk(id,NPCNAME[id],[HR_IDLE[id]],[{label:'빛 새기기',fn:openEnhance},{label:'그만두기',fn:()=>{}}]);return;}
+  if(HR_IDLE[id]&&!npcQuestState(id)){talk(id,NPCNAME[id],[HR_IDLE[id]]);return;}_npcTalk_hr(id);};
+/* 퀘스트 13 */
+const HQ=(o)=>Object.assign({region:'hr'},o);
+Object.assign(QUESTS,{
+  hr01:HQ({kind:'chain',name:'첫 축제',npc:'hr_ara',preClear:true,blurb:'큰 등 시계',steps:[{need:{type:'visit',map:'hr_town'},prog:'홍로섬에 오자'},{need:{type:'talk',npc:'hr_noeul'},prog:'등잔 장인 노을에게 축제 등잔을 물어보자',say:['축제 등잔? 가마부터 데워야 해. 아라에게 그렇게 전해.']}],
+    start:['홍로섬은 해를 빌려 쓰던 섬이라 축제가 없었어요.','올해 처음 열어요. 노을 아저씨에게 등잔 이야기를 물어봐 줄래요?'],prog:'',done:['그럼 첫날은 골목에 불부터 켜요. 빌리지 않은 불로.'],reward:{xp:{k:0.15},coin:3000,items:[]}}),
+  hr02:HQ({kind:'chain',name:'골목의 연등',npc:'hr_ara',pre:'hr01',blurb:'연등 골목 연등 6개',need:{type:'light',map:'hr_lane',n:6},start:['연등 골목의 연등 여섯 개를 켜 줘요. ↑로 켜요.'],prog:'연등 골목 연등 6개 켜기',done:['골목이 밝아요!'],reward:{xp:{k:0.2},coin:0,items:[['mp2',10]]}}),
+  hr03:HQ({kind:'chain',name:'갈대불 엮기',npc:'hr_yeoul',pre:'hr02',blurb:'붉은 갈대 30',need:{type:'item',item:'hr_reed',n:30},start:['갈대불로 등을 엮을 거야. 붉은 갈대 서른 단만.'],prog:'붉은 갈대 30',done:['고맙구나. 이 외투는 갈대로 엮었지.'],reward:{xp:{k:0.2},coin:0,items:[['coatt17',1]]}}),
+  hr04:HQ({kind:'chain',name:'식은 가마',npc:'hr_noeul',pre:'hr03',blurb:'등잔 가마 4층',need:{type:'floor',dungeon:'hr',n:4},start:['가마를 다시 데우려면 안쪽까지 들어가야 해. 4층까지.'],prog:'등잔 가마 4층',done:['온기가 돌기 시작했어.'],reward:{xp:{k:0.25},coin:0,items:[['whet',5]]}}),
+  hr05:HQ({kind:'chain',name:'물등 길',npc:'hr_geo',pre:'hr04',blurb:'물등 포구 녹틸 80',need:{type:'harvest',map:'hr_port',n:80},start:['물등을 띄울 길에 꽃불 박쥐가 몰려. 팔십 마리만.'],prog:'물등 포구 녹틸 80',done:['이제 띄울 수 있겠다.'],reward:{xp:{k:0.25},coin:8000,items:[]}}),
+  hr06:HQ({kind:'chain',name:'불꽃놀이 자리',npc:'hr_ara',pre:'hr05',preLv:80,blurb:'언덕 꼭대기 · 짙은 폭죽',steps:[{need:{type:'cond',n:1,fn:()=>M.id==='hr_hill'&&P.y<6*TS},prog:'불꽃놀이 언덕 꼭대기에 오르자'},{need:{type:'elite',map:'hr_hill',n:1},prog:'언덕의 「짙은」 녹틸을 거두자'}],
+    start:['불꽃놀이 쏠 자리를 폭죽 녹틸이 차지했어요.'],prog:'',done:['오늘 밤 쏠 수 있어요!'],reward:{xp:{k:0.3},coin:0,items:[['bond',2]]}}),
+  hr07:HQ({kind:'chain',name:'꺼지지 않는 불',npc:'hr_noeul',pre:'hr06',blurb:'등잔 가마 9층',need:{type:'floor',dungeon:'hr',n:9},start:['가마 안쪽 불이 꺼지지 않아. 누가 불을 계속 넣고 있어. 9층까지 가 봐.'],prog:'등잔 가마 9층',done:['…위에 뭔가 있어.'],reward:{xp:{k:0.3},coin:0,items:[['glow',2]]}}),
+  hr08:HQ({kind:'chain',name:'이제 쉬어도 돼',npc:'hr_ara',pre:'hr07',preLv:95,blurb:'가마 10층 보스',need:{type:'boss',mob:'hr_boss',n:1},start:['가마 꼭대기의 큰 등잔귀요. 해가 없는 동안 섬의 불을 지키던 거래요.'],prog:'「꺼지지 않는 큰 등잔귀」를 거두자',
+    done:['이제 쉬어도 된다고 말해 주니까… 꺼졌어요.','큰 등 시계의 마지막 등이 켜졌어요. 첫 축제가 끝났어요.'],reward:{xp:{k:0.6},coin:0,items:[['hr_ring',1],['ember',1]],title:'첫 축제'}}),
+  hr09:HQ({kind:'repeat',name:'금방 타는 갈대',npc:'hr_yeoul',pre:'hr03',repeat:{cd:14400},blurb:'붉은 갈대 40',need:{type:'item',item:'hr_reed',n:40},start:['축제는 길고 갈대는 금방 타.'],prog:'붉은 갈대 40',done:['고마워.'],reward:{xp:{k:0.03},coin:0,items:[['whet',2]]}}),
+  hr10:HQ({kind:'repeat',name:'밤마다 띄우는 물등',npc:'hr_geo',pre:'hr05',repeat:{cd:21600},blurb:'물등 심지 15',need:{type:'item',item:'hr_wick',n:15},start:['물등 심지 열다섯 개.'],prog:'물등 심지 15',done:['오늘 밤도 띄운다.'],reward:{xp:{k:0.03},coin:6000,items:[]}}),
+  hr11:HQ({kind:'daily',name:'오늘 밤 축제',npc:'hr_stall',pre:'hr02',repeat:'daily',dailyGroup:'region_hr',dailyCap:1,blurb:'축제 2번',need:{type:'festival',n:2},start:['오늘 밤 축제를 두 번 열어 줘요. 맵의 연등을 다 켜면 돼요.'],prog:'연등을 다 켜서 축제 2번',done:['떡 가져가요!'],reward:{xp:{k:0.10},coin:0,items:[['glow',1],['hr_cake',10]]}}),
+  hr12:HQ({kind:'collect',name:'장식 모으는 아이',npc:'hr_som',pre:'hr04',blurb:'등잔 조각 7종',steps:[1,2,3,4,5,6,7].map(i=>({need:{type:'item',item:'hr_p'+i,n:1},prog:'등잔 조각 '+i+' (짙은 녹틸)'})),start:['올해 장식을 하나씩 모아서 내년에도 쓸 거예요. 짙은 녹틸들이 조각을 갖고 있대요.'],prog:'',done:['일곱 개 다! 이걸로 머리장식을 만들어 드릴게요.'],reward:{xp:{k:0.4},coin:0,items:[['hr_hat',1]],title:'장식 모으는 아이'}}),
+  hr13:HQ({kind:'side',name:'다른 섬의 등대',npc:'hr_som',pre:'hr08',testPrep:()=>{S.reedLusen=1;},hidden:()=>!!S.reedLusen,blurb:'숨은 이야기',need:{type:'cond',n:1,fn:()=>!!S.reedLusen},start:['그 갈대불, 루센 첫 등대에서 피운 거예요? 거기도 불이 켜졌어요?'],prog:'솜에게 이야기하자',done:['다른 섬 등대에도 불이 켜졌구나.'],reward:{xp:{k:0.3},coin:0,items:[],title:'등잔을 건넨 사람'}})});
+/* 숨은 이야기 조건: 루센 첫 등대에서 갈대불(s2_reed)을 쓴다 */
+const _awEffect_hr=awEffect;awEffect=function(ch,sid,l){_awEffect_hr(ch,sid,l);if(sid==='s2_reed'&&M.id==='p3c12lusen'&&S.quests.hr08&&S.quests.hr08.st==='done')S.reedLusen=1;};
+for(const k of ['lan','fest','reedLusen','floorBest','rbDay','hubSeen'])if(!XKEYS.includes(k))XKEYS.push(k);
 
 /* ====================== 레벨 그림 ====================== */
 let lvKey=-1,lvCanvas=null,bgKey=-1,skyC=null,farC=null,nearC=null;

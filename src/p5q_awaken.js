@@ -155,7 +155,7 @@ function awEffect(ch,sid,l){const s=skDef(ch,sid),M2=b=>skMult(ch,s,b),f=P.face,
     case 'b3_sign':{const t=nearest(1,90)[0];if(t){hitMob(t,M2(1500+l*80)*(t.fboss||t.gb||t.boss?1.2:1),f*120);vfx.push({k:'stamp',x:t.x+t.w/2,y:t.y,t:0.6,T:0.6});S.shake=5;}break;}
     case 'b3_names':{for(let i=0;i<10;i++)later(i*0.8,()=>{screenAll().slice(0,12).forEach(e=>{hitMob(e,M2(260+l*16),0);vfx.push({k:'line',x:e.x+e.w/2,y:e.y+e.h/2,t:0.25,T:0.25});});});later(8,()=>{S.shake=5;for(const e of screenAll())hitMob(e,M2(1300+l*85),0);});break;}
   }}
-const _useSkill_aw=useSkill;useSkill=function(slot){const ch=A(),sid=ch.keys[slot],s=sid&&skDef(ch,sid);if(!s||!ROWS[s.tab])return _useSkill_aw(slot);const before=ch.cd[sid]||0;_useSkill_aw(slot);if((ch.cd[sid]||0)>before)awEffect(ch,sid,rank(ch,sid));};
+const _useSkill_aw=useSkill;useSkill=function(slot){const ch=A(),sid=ch.keys[slot],s=sid&&skDef(ch,sid);if(!s||!ROWS[s.tab])return _useSkill_aw(slot);const before=ch.cd[sid]||0;_useSkill_aw(slot);if((ch.cd[sid]||0)>before)awEffect(ch,sid,rank(ch,sid)+(ch.st.awlv||0));};
 /* 버프 효과: 받는 피해 감소, 파수, 또 와 */
 const _hurtPlayer_aw=hurtPlayer;hurtPlayer=function(dmg,x){const ch=A();let red=0;if(ch.buf.watch)red+=ch.buf.watch.red;if(ch.buf.joint)red+=ch.buf.joint.red;if(ch.buf.forgive)red+=30;dmg*=Math.max(0.3,1-red/100);
   if(P.cur==='seon'&&rank(C.bran,'b3_back')&&S.tagUnlocked&&!C.bran.down&&ch.hp-dmg<=0&&!(C.bran.backCD>S.time)){const l=rank(C.bran,'b3_back');C.bran.backCD=S.time+120-l*2;P.cur='bran';P.inv=Math.max(P.inv,0.5);toast('등을 지키는 자',1.6);dmg*=(60-l*1.5)/100;}

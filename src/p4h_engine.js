@@ -26,7 +26,7 @@ function gearSet(tier,lv,names,colors){const k='t'+tier,st=(a)=>Math.round(a*(1+
     ['coat','coat','any','coat',{def:st(18),hp:st(100),dex:st(2)}],['boots','boots','any','boot',{def:st(5),dex:st(3),speed:Math.min(20,6+tier)}],['ring','ring','any','ring',{luk:st(3),int:st(3),hp:st(40)}]];
   def.forEach(([key,slot,who,icon,stats],i)=>{const id=key+k;ids[key]=id;ITEMS[id]={name:names[i],type:'equip',slot,who,icon,color:colors,stats,price:Math.round(1800*Math.pow(1.35,tier)*(i<2?1.5:1)),reqLv:lv+(i<2?1:0),desc:''};});
   return ids;}
-function defMob(id,o){MOBS[id]=Object.assign({s:1,spd:46,drops:[]},o);}
+function defMob(id,o){MOBS[id]=Object.assign({id,s:1,spd:46,drops:[]},o);}
 function defTheme(id,o){THEMES[id]=o;}
 
 /* ---------- 지도 만들기 ---------- */
