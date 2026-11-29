@@ -86,3 +86,4 @@ Object.assign(QUESTS,{
 /* 숨은 이야기 조건: 루센 첫 등대에서 갈대불(s2_reed)을 쓴다 */
 const _awEffect_hr=awEffect;awEffect=function(ch,sid,l){_awEffect_hr(ch,sid,l);if(sid==='s2_reed'&&M.id==='p3c12lusen'&&S.quests.hr08&&S.quests.hr08.st==='done')S.reedLusen=1;};
 for(const k of ['lan','fest','reedLusen','floorBest','rbDay','hubSeen'])if(!XKEYS.includes(k))XKEYS.push(k);
+MAPS.hr_k10.bossSpot=[22,18];

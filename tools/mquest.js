@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');const path=require('path');
 (async()=>{const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.waitForTimeout(600);
-const r=await p.evaluate(()=>{const bad=[];const TYPES=['harvest','item','torch','lamp','read','elite','boss','visit','floor','talk','deliver','collect','bell','light','festival','enhance','cond','level','aw','c4','awk'];
+const r=await p.evaluate(()=>{const bad=[];const TYPES=['harvest','item','torch','lamp','read','elite','boss','visit','floor','talk','deliver','collect','bell','light','festival','enhance','cond','level','aw','c4','awk','floorclear','quietclear','litkill'];
  const npcs=new Set(Object.values(MAPS).flatMap(m=>(m.npcs||[]).map(n=>n.id)));
  for(const id in QUESTS){const q=QUESTS[id];for(const st of qSteps(q)){if(!TYPES.includes(st.need.type))bad.push(id+' type '+st.need.type);for(const k of ['npc','to'])if(typeof st.need[k]==='string'&&!npcs.has(st.need[k]))bad.push(id+' 없는 NPC '+st.need[k]);}
   if(q.npc[0]!=='@'&&!npcs.has(q.npc))bad.push(id+' 의뢰 NPC 없음 '+q.npc);for(const R of [q.reward,q.again].filter(Boolean))for(const [it] of R.items||[])if(!ITEMS[it])bad.push(id+' 보상 아이템 없음 '+it);

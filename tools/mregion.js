@@ -12,7 +12,7 @@ const r=await p.evaluate(R=>{const bad=[],info=[];toast=()=>{};hurtPlayer=()=>{}
  // 기믹 1분: 사냥 맵 하나에서
  const fm=maps.find(m=>MAPS[m].wet||MAPS[m].gimmick);if(fm){loadMap(fm,null);S.state='play';S.inkT=78;for(let i=0;i<60*10;i++)step(1/60);}
  // 지역 보스
- const bm=maps.find(m=>/12$/.test(m)||MAPS[m].bossSpot);if(bm){loadMap(bm,null);S.state='play';for(let i=0;i<120;i++)step(1/60);const bs=enemies.find(e=>e.rboss);if(!bs)bad.push('지역 보스 없음');else{bs.hp=0;harvest(bs,true);for(let i=0;i<30;i++)step(1/60);if(S.bossActive)bad.push('bossActive 남음');}}
+ const bm=maps.find(m=>MAPS[m].bossSpot)||maps.find(m=>/12$/.test(m));if(bm){loadMap(bm,null);S.state='play';for(let i=0;i<120;i++)step(1/60);const bs=enemies.find(e=>e.rboss);if(!bs)bad.push('지역 보스 없음');else{bs.hp=0;harvest(bs,true);for(let i=0;i<30;i++)step(1/60);if(S.bossActive)bad.push('bossActive 남음');}}
  // 퀘스트 전부
  const qs=Object.keys(QUESTS).filter(q=>QUESTS[q].region===R);info.push(qs.length+' quests');talk=(w,n,l,c,after)=>{after&&after();};
  for(const q of qs){const Q=QUESTS[q];for(const pp of [].concat(Q.pre||[]))if(!S.quests[pp])S.quests[pp]={st:'done',n:0,cnt:1};
