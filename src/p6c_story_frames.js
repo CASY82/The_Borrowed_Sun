@@ -1,0 +1,3 @@
+/* Legacy followers and portrait callers must not re-enter old recolor/moss renderers. */
+const _storyFrames=frames,storyFrameCache={};
+frames=function(id){if(!GameArt.storyCast.ids.includes(id)||!GameArt.has(id))return _storyFrames(id);const key=GameArt.storyCast.resolveId(id);if(storyFrameCache[key])return storyFrameCache[key];const out={};for(let i=0;i<4;i++){const c=mkC(CW,CH);GameArt.draw(c.getContext('2d'),id,CGX,CGY,'idle',i*.3,1,Math.min(42,GameArt.heights[id]||38));out['idle'+i]=c;out['run'+i]=c;}out.run4=out.run0;out.run5=out.run1;for(const pose of ['cast','jump','fall','hurt','dash','climb0','climb1','a1w','a1','a2w','a2','a3w','a3'])out[pose]=out.idle0;return storyFrameCache[key]=out;};
