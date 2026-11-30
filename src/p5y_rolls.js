@@ -16,7 +16,7 @@ enName=function(x){const it=ITEMS[iid(x)];if(!it)return '';const q=(x&&typeof x=
 const _enSet_r=enSet;enSet=function(t,v){const old=enGet(t);if(old&&typeof old==='object'&&(old.r||old.ax)){v=typeof v==='string'?{id:v,en:0,fc:0}:v;v.r=old.r;if(old.ax){v.ax=old.ax;v.q=old.q;}}return _enSet_r(t,v);};
 /* 얻을 때 굴린다: 상점 구매는 제외 */
 const _addItem_r=addItem;addItem=function(id,n){const it=ITEMS[id];S._lastRoll=null;if(!it||it.type!=='equip'||S._noRoll){S._rq=0;return _addItem_r(id,n);}n=n||1;
-  for(let i=0;i<n;i++){if(S.inv.equip.length>=24){toast('장비 칸이 가득 찼다');S._rq=0;return false;}const o=rollEquip(id,S._rq||0);S.inv.equip.push(o);S._lastRoll=o;}S._rq=0;return true;};
+  for(let i=0;i<n;i++){if(S.inv.equip.length>=240){toast('장비 칸이 가득 찼다');S._rq=0;return false;}const o=rollEquip(id,S._rq||0);S.inv.equip.push(o);S._lastRoll=o;}S._rq=0;return true;};
 const _buy_r=buy;buy=function(id){S._noRoll=true;try{_buy_r(id);}finally{S._noRoll=false;}};
 /* 정예·보스 드롭은 더 좋은 확률 */
 const _dropLoot_r=dropLoot;dropLoot=function(e){const n0=drops.length;_dropLoot_r(e);const rq=e.elite?1:(e.boss||e.fboss||e.rboss||(e.gb))?2:0;for(const d of drops.slice(n0))d.rq=rq;};

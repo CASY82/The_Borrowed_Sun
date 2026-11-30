@@ -192,7 +192,7 @@ function kingRises(){S.c4.kingT=0.001;S.shake=3;toast('남쪽에서 개 울음�
     ['seon','세온','데려간다고요?'],['sar','사르','먹지 않는다. 데려간다. 우리는 그 차이를 안다. …그런데 올해는 셈날이 아직인데.'],
     ['seon','세온',['(남쪽 지평선의 언덕이 몸을 일으킨다. 수백 마리의 들개가 엉겨 붙은 거대한 개. 횃대 돌기둥이 그 앞다리 무릎에 겨우 닿는다. 얼마. 얼마. 얼마.)','(들개왕의 머리를 이루는 개들이 일제히 언덕 위를, 세 사람 중 한 사람을 향한다. 왼손의 장부문이 하얗게 켜진다. 감춰도 빛이 손가락 사이로 샌다.)','(수백 개의 숨소리가 바뀌었다. 처음으로, 그늘계가 아닌 곳에서, 녹틸의 말이 또렷이 들렸다.)']],
     ['','','(수백 개의 숨소리가 한 목소리로) 찾았다.']],
-    ()=>{S.c4.found=0.001;S.shake=6;S.flash=0.5;later(3,()=>{completeQuest('q8');S.c4.done=true;S.c4.stage='done';S.chEnd={t1:'1부 「만기」 · 4장',t2:'긁힌 손의 언덕',sub:'들개왕이 세온을 찾았다.',info:'Lv '+S.lv+' · 그늘계 재시도 '+S.c4.fails+'번',btn:'5장 「들개왕」 시작 (Enter)',next:startCh5,alt:'잠시 사냥하기'};S.state='chend';S.c4.cardT=0;save();});}));}
+    ()=>{S.c4.found=0.001;S.shake=6;S.flash=0.5;later(3,()=>{if(qActive('q8'))S.quests.q8.n=1;completeQuest('q8');S.c4.done=true;S.c4.stage='done';S.chEnd={t1:'1부 「만기」 · 4장',t2:'긁힌 손의 언덕',sub:'들개왕이 세온을 찾았다.',info:'Lv '+S.lv+' · 그늘계 재시도 '+S.c4.fails+'번',btn:'5장 「들개왕」 시작 (Enter)',next:startCh5,alt:'잠시 사냥하기'};S.state='chend';S.c4.cardT=0;save();});}));}
 
 /* ---------- NPC 대화 ---------- */
 const _npcTalk0=npcTalk;npcTalk=function(id){

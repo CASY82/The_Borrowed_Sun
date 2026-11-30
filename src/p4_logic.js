@@ -32,7 +32,7 @@ function gainXP(n,wx,wy){if(n<=0)return;S.xp+=n;floats.push({x:wx==null?P.x+P.w/
 function lvMul(dl){return dl<=-6?1.2:dl<=5?1:dl<=10?0.7:dl<=20?0.3:0.1;}
 const Lmx=ch=>(ch.st&&ch.st.Lmax)||60;
 function addItem(id,n){const it=ITEMS[id];n=n||1;
-  if(it.type==='equip'){for(let i=0;i<n;i++){if(S.inv.equip.length>=24){toast('장비 칸이 가득 찼다');return false;}S.inv.equip.push(id);}}
+  if(it.type==='equip'){for(let i=0;i<n;i++){if(S.inv.equip.length>=240){toast('장비 칸이 가득 찼다');return false;}S.inv.equip.push(id);}}
   else{const b=S.inv[it.type];b[id]=(b[id]||0)+n;}return true;}
 function qActive(id){return S.quests[id]&&S.quests[id].st==='on';}
 function qProgress(id){const q=QUESTS[id],s=S.quests[id];if(!q||!s)return 0;if(q.need.type==='torch'){const ids=new Set(Object.values(MAPS).flatMap(m=>(m.torches||[]).map(t=>t.id)));return Math.min(q.need.n,[...ids].filter(id=>S.torches?.[id]).length);}if(q.need.type==='lamp')return S.lampLit?q.need.n:0;if(q.need.type==='item')return Math.min(q.need.n,S.inv.etc[q.need.item]||0);return Math.min(q.need.n,s.n||0);}
@@ -213,7 +213,7 @@ function completeQuest(qid){const q=QUESTS[qid];if(!q||!qActive(qid)||qProgress(
 function equipItem(idx){const id=S.inv.equip[idx],it=ITEMS[iid(id)],ch=A();if(it.who!=='any'&&it.who!==ch.id){toast(it.who==='seon'?'세온만 쓸 수 있다':'브란만 쓸 수 있다');return;}
   if(it.reqLv&&S.lv<it.reqLv){toast('Lv '+it.reqLv+'부터 착용할 수 있다');return;}
   const old=ch.eq[it.slot];S.inv.equip.splice(idx,1);if(old&&ITEMS[iid(old)].price!==0)S.inv.equip.push(old);else if(old)S.inv.equip.push(old);ch.eq[it.slot]=id;calc(ch);toast(ch.name+' · '+it.name+' 착용');}
-function unequip(slot){const ch=A();const id=ch.eq[slot];if(!id)return;if(slot==='weapon'){toast('무기는 다른 무기로 바꿔야 한다');return;}if(S.inv.equip.length>=24){toast('장비 칸이 가득 찼다');return;}
+function unequip(slot){const ch=A();const id=ch.eq[slot];if(!id)return;if(slot==='weapon'){toast('무기는 다른 무기로 바꿔야 한다');return;}if(S.inv.equip.length>=240){toast('장비 칸이 가득 찼다');return;}
   S.inv.equip.push(id);delete ch.eq[slot];calc(ch);}
 function addAP(stat){const ch=A();if(ch.apFree<=0){toast('AP가 없다 · 레벨을 올리자');return;}ch.ap[stat]++;ch.apFree--;const old=ch.st.hpMax;calc(ch);ch.hp+=ch.st.hpMax-old;}
 function autoAP(){const ch=A();while(ch.apFree>0){const k=ch.id==='seon'?(ch.ap.dex*3<ch.ap.str?'dex':(ch.ap.int*2<ch.ap.str?'int':'str')):(ch.ap.dex*3<ch.ap.str?'dex':'str');ch.ap[k]++;ch.apFree--;}const old=ch.st.hpMax;calc(ch);ch.hp+=ch.st.hpMax-old;toast('AP를 자동으로 나눴다');}
