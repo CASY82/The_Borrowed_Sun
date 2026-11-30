@@ -8,8 +8,15 @@
  const sheets=[{file:'skills-seon.png',height:1216/1254},{file:'skills-bran.png',height:1}],entries={},cache={};
  groups.forEach((ids,sheet)=>ids.forEach((id,cell)=>entries[id]={sheet,cell}));
  const art=window.GameArt,legacy=skIcon;
- const ready=Promise.all(sheets.map(sheet=>new Promise(resolve=>{const im=sheet.image=new Image();im.onload=resolve;im.onerror=()=>{art.errors.push(sheet.file);resolve();};im.src='./assets/'+sheet.file;})));
- skIcon=function(s){const e=entries[s.id];if(!e)return legacy(s);const sheet=sheets[e.sheet],im=sheet.image;if(!im.naturalWidth)return legacy(s);if(cache[s.id])return cache[s.id];
+ const ready=Promise.all(sheets.map(sheet=>new Promise(resolve=>{
+  let attempts=0;
+  function load(){const im=sheet.image=new Image();sheet.loaded=false;
+   im.onload=()=>{sheet.loaded=im.complete&&im.naturalWidth>0&&im.naturalHeight>0;resolve();};
+   im.onerror=()=>{if(++attempts<3){setTimeout(load,attempts*1000);return;}art.errors.push(sheet.file);resolve();};
+   im.src='./assets/'+sheet.file+'?v=skill-icons-2'+(attempts?'&retry='+attempts:'');
+  }load();
+ })));
+ skIcon=function(s){const e=entries[s.id];if(!e)return legacy(s);const sheet=sheets[e.sheet],im=sheet.image;if(!sheet.loaded)return legacy(s);if(cache[s.id])return cache[s.id];
   const col=e.cell%6,row=Math.floor(e.cell/6),w=im.naturalWidth/6,h=im.naturalHeight*sheet.height/6,c=mkC(64,64),ctx=c.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,col*w,row*h,w,h,0,0,64,64);return cache[s.id]=c;
  };
  art.ready=Promise.all([art.ready,ready]);
