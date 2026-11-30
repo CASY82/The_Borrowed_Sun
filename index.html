@@ -1744,8 +1744,8 @@ Object.assign(QUESTS,{
     start:'이끼족 장부요. 제가 조금씩 갚고 있어요. 숲 나방이랑 녹틸한테서 저광 수액이 나오거든요. 열다섯 병만 모아 주면 상회에 팔아서 파르네 빚을 한 줄 지울 수 있어요.',
     prog:'열다섯 병이에요. 세는 건 제가 잘해요.',done:'한 줄 지웠어요. 파르는 이번 겨울엔 사엘에 안 불려 가요. 이건 손등 반지예요. 제 거 말고 가문 거.'},
   q10:{name:'저광목 나방',npc:'nono',need:{type:'harvest',n:25},reward:{xp:2200,coin:1400,items:[['hat3',1],['sapvial',5]]},
-    start:'추심관 일행이 아니었으면 반값으로 줬을 텐데. 숲 나방들이 저광목 빛을 빨아먹어서 맡긴 빛이 줄어들어요. 스물다섯 마리만 거둬 줘요.',
-    prog:'아직 장부가 비어요. 나방은 빛을 보면 달려들어요.',done:'저광목 장부가 맞아떨어지네. 손등 인사는 생략하죠. 추심관 앞에서는.'},
+    start:'원래 손님이랑은 손등 인사로 값을 정하는데, 추심관이랑 같이 다니는 분한텐 빛을 보여 드릴 수가 없어요. 그러니 값 대신 일로 받을게요. 숲 나방들이 저광목 빛을 빨아먹어서 맡긴 빛이 줄어들어요. 스물다섯 마리만 거둬 줘요.',
+    prog:'아직 장부가 비어요. 나방은 빛을 보면 달려들어요.',done:'저광목 장부가 맞아떨어지네. 고마워요. 손등 인사는… 저 추심관 아저씨가 안 볼 때 해요.'},
   q11:{name:'해의 노래',npc:'par',need:{type:'item',item:'mossleaf',n:10},reward:{xp:2000,coin:300,sp:1,items:[['sapvial',10]]},
     start:'노래, 이끼가, 녹틸, 등에, 붙어, 갔어. 노래를, 잊으면, 해가, 안 와. 열, 장만, 찾아, 줘.',
     prog:'느리게, 해도, 돼. 우리는, 느려.',done:'노래가, 돌아왔어. 모모가, 기뻐할, 거야.'}
@@ -1803,7 +1803,9 @@ function mossScene(){S.c6.mossMet=true;
     ['bran','브란','하지 마라. 여긴 반딧족의 숲이다. 네가 여기서 등대 같은 걸 켜면, 내일 아침 솔타르까지 소문이 난다.'],
     ['seon','세온','(세온은 손을 주먹 쥐었다. 모모가 그 주먹을 보고 있었다.)']],()=>{toast('숲 동쪽 끝에 살구등 마을이 있다',2.6);save();});}
 function miruScene(){const c6=S.c6;c6.stage='town';
-  scene([['miru','???',['추심관 아저씨. 띠 다 보여요. 깃을 여미어도 어깨가 불룩해서 다 보여.','살구등에 추심관이 온 건 십일 년 만이에요. 내일 아침이면 서시장까지 소문 나요. 등잔값이 오르는 거예요.','두 분 묵을 데 있어요? 없죠. 추심관은 살구등에서 방 못 얻어요. 그러니까 제가 줄게요.']],
+  scene([['seon','세온','(살구등 장터. 노점마다 반딧족 둘이 마주 서서 손등을 맞대고 있다. 손등이 닿으면 두 사람의 몸빛이 섞여 잠깐 더 밝아진다. 거래 전에 하는 인사, 손등 인사다. 손등을 맞대면 상대가 빛을 얼마나 가졌는지 다 보인다.)'],
+    ['seon','세온','(그런데 브란이 지나가면 상인들이 손을 거둔다. 브란은 외투 깃을 여며 어깨의 남색 띠를 가렸다. 빚을 거두러 다니는 추심관의 띠다.)'],
+    ['miru','???',['추심관 아저씨. 띠 다 보여요. 깃을 여미어도 어깨가 불룩해서 다 보여.','살구등에 추심관이 온 건 십일 년 만이에요. 추심관이 오면 다들 빛을 숨겨요. 손등 인사를 하면 얼마 가졌는지 다 보이니까, 빚 거두러 온 사람 앞에서는 아무도 안 해요.','내일 아침이면 서시장까지 소문 나요. 등잔값이 오르는 거예요.','두 분 묵을 데 있어요? 없죠. 추심관은 살구등에서 방 못 얻어요. 그러니까 제가 줄게요.']],
     ['bran','브란','얼마에.'],
     ['miru','???','돈은 안 받아요. 광닢도 없어 보이고. 대신 이 오빠랑 손등 인사 한 번만 할게요.'],
     ['seon','세온','(왼손을 내민다. 손등을 위로. 아이의 손등이 닿는다.)'],
@@ -1847,12 +1849,12 @@ function finishCh6(){const c6=S.c6;c6.done=true;c6.stage='done';c6.branBridge=fa
 const _npcTalk1=npcTalk;npcTalk=function(id){const c6=S.c6;
   if(id==='momo'&&M.id==='miru'&&c6.stage==='momo'){momoHeal();return;}
   if(id==='miru'&&M.id==='miru'&&c6.stage==='room'&&!c6.roomSeen){roomScene();return;}
-  if(id==='nono'&&!npcQuestState('nono')){talk('nono','노노',['반딧 상회 노점이에요. 추심관 일행이니 손등 인사는 생략하죠.'],[{label:'물건 사고팔기',fn:()=>{S.shopList=SHOP_SALGU;S.win='shop';}},{label:'그만두기',fn:()=>{}}]);return;}
+  if(id==='nono'&&!npcQuestState('nono')){talk('nono','노노',['반딧 상회 노점이에요. 보통은 손등 인사부터 하는데… 추심관 일행 앞에서 제 빛을 보일 순 없죠. 값은 그냥 광닢으로 받을게요.'],[{label:'물건 사고팔기',fn:()=>{S.shopList=SHOP_SALGU;S.win='shop';}},{label:'그만두기',fn:()=>{}}]);return;}
   if(id==='nono'){const qs=npcQuestState('nono');if(qs&&qs.mark==='…'){talk('nono','노노',[QUESTS[qs.q].prog],[{label:'물건 사고팔기',fn:()=>{S.shopList=SHOP_SALGU;S.win='shop';}},{label:'그만두기',fn:()=>{}}]);return;}}
   if(id==='bart'){S.shopList=SHOP;}
   const qs=npcQuestState(id);
   if(['miru','vend','serafin','momo','moss','par'].includes(id)&&!qs){const L={miru:c6.done?'카논 가는 길은 제가 알아요. 장부보다 재미있을 거예요.':'가운데는 너무 밝아서 눈부셔요.',
-      vend:'저광목 수액이에요. 손등 인사 하실래요? …아, 추심관 일행.',serafin:'…',momo:c6.momoGreen?'해의, 노래를, 이제, 가사까지, 기억해.':'해, 가지고, 있나.',moss:'(느린 노래. 한 음을 아주 길게 끈다.)',par:'모모는, 노래를, 너무, 오래, 해.'}[id];
+      vend:'저광목 수액이에요. 사시려면 손등 인사부터… (브란의 어깨 띠를 보고 손을 거둔다.) 아, 추심관 일행이시구나. 인사는 됐어요. 빚쟁이 앞에서 빛을 보여 줄 순 없으니까.',serafin:'…',momo:c6.momoGreen?'해의, 노래를, 이제, 가사까지, 기억해.':'해, 가지고, 있나.',moss:'(느린 노래. 한 음을 아주 길게 끈다.)',par:'모모는, 노래를, 너무, 오래, 해.'}[id];
     talk(id,NPCNAME[id],[L]);return;}
   _npcTalk1(id);};
 function ch6Pre(dt){const c6=S.c6;if(!c6)return;
