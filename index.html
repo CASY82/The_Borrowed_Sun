@@ -43,7 +43,8 @@ button.primary{background:var(--amber);color:var(--amber-fg);border-color:var(--
 .pad .up{grid-column:2;grid-row:1}.pad .lf{grid-column:1;grid-row:2}.pad .dn{grid-column:2;grid-row:2}.pad .rt{grid-column:3;grid-row:2}
 @media (pointer:coarse){.pad{display:flex}}
 .pad.show{display:flex}
-@media (max-width:520px){.pad .dir{grid-template-columns:repeat(3,42px)}.pad .act{grid-template-columns:repeat(6,36px)}.pad button{font-size:11px}}
+@media (max-width:520px){.pad{gap:6px}.pad .dir{grid-template-columns:repeat(3,38px)}.pad .act{flex:1;min-width:0;grid-template-columns:repeat(6,minmax(0,1fr))}.pad button{font-size:11px}}
+.pad button img{display:block;width:70%;max-width:36px;margin:0 auto;image-rendering:pixelated;pointer-events:none}.pad button .k{display:block;font-size:9px;line-height:1;opacity:.75;pointer-events:none}.pad button.cd img{opacity:.35}
 .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px 32px;margin-top:6px}
 .info section{min-width:0}
 h2{font-family:var(--display);font-size:18px;margin:0 0 8px}
@@ -6286,6 +6287,17 @@ $('b-pad').addEventListener('click',e=>{e.currentTarget.blur();$('pad').classLis
 for(const b of document.querySelectorAll('#pad button')){const k=b.dataset.k;
   b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('on');press(k);});
   for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{b.classList.remove('on');release(k);});}
+
+/* ===== 터치 버튼: 스킬 칸에 지금 걸린 스킬 아이콘·이름을 보여 준다 (모바일에서 무슨 스킬인지 안 보이던 문제) ===== */
+(function(){const SLOT={sk1:'A',sk2:'S',sk3:'X',sk4:'C'},last={};
+  function update(){const pad=$('pad');if(!pad||typeof S==='undefined'||!S||!S.state)return;const ch=A();if(!ch)return;
+    for(const k in SLOT){const b=pad.querySelector('[data-k="'+k+'"]');if(!b)continue;const sl=SLOT[k],sid=ch.keys&&ch.keys[sl],s=sid&&rank(ch,sid)?skDef(ch,sid):null;
+      let ic=null;if(s){try{ic=skIcon(s);}catch(_){}}const key=P.cur+'|'+sid+'|'+(ic?ic.width:0);
+      if(last[k]!==key){last[k]=key;if(s&&ic){b.innerHTML='';const c=document.createElement('canvas');c.width=48;c.height=48;const x=c.getContext('2d');x.imageSmoothingEnabled=ic.width>=48;x.drawImage(ic,0,0,48,48);
+          c.style.cssText='display:block;width:70%;max-width:36px;margin:0 auto;image-rendering:pixelated;pointer-events:none';b.appendChild(c);const t=document.createElement('span');t.className='k';t.textContent=sl;b.appendChild(t);b.title=s.name;}
+        else{b.textContent='스킬'+sl;b.title='';}}
+      const cv=b.querySelector('canvas');if(cv)cv.style.opacity=sid&&ch.cd&&ch.cd[sid]>0?'0.35':'1';}}
+  setInterval(()=>{try{update();}catch(_){}},250);})();
 
 const castDialog=document.getElementById('cast-dialog');let castPrevious='title';
 const castInfo=[['seon','세온','기록 없는 아이 · 갈고리와 빛나는 왼손'],['bran','브란','추심관 · 장부와 거두는 사슬'],['nel','넬','항구의 아이 · 배급 등잔'],['bart','바르트','루센 잡화점 · 물약과 장비'],['hamel','하멜','등대지기 · 오래된 등불'],['sarr','사르','오르마의 수호자 · 쇠뇌'],['mia','미아','그늘 속의 아이 · 자줏빛 옷']];
