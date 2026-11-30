@@ -25,7 +25,8 @@ function startCh5(){const c5=S.c5;c5.started=true;c5.phase='approach';c5.t=0;c5.
   S.state='play';loadMap('hilltop',null);P.x=30*TS;P.y=17*TS-P.h;S.win=null;
   for(const id in C){const c=C[id];c.down=false;c.hp=c.st.hpMax;c.L=60;c.D=0;}
   S.state='chcard';S.c4.cardT=0;S.c4.card={t1:'1부 「만기」 · 5장',t2:'들개왕'};
-  S.c4.afterCard=()=>scene([['seon','세온','(들개왕은 달려들지 않았다. 고개를 숙인 채 한 걸음을 내디뎠다. 그 걸음 하나로 언덕까지의 거리가 반으로 줄었다. 소리는 갈대가 스치는 소리뿐이었다.)'],
+  S.c4.afterCard=()=>scene([['','',['오르마 굴마을의 밤. 언덕 아래에 체불의 들개왕이 나타났다. 수백 마리 들개가 엉겨 붙어 언덕만 해진 녹틸이다.','십삼 년 동안 해마다 셈날 무렵에 와서 굴마을 사람을 한 명씩 데려갔다. 사르의 아내도 그렇게 데려갔다. 그런데 올해는 셈날보다 일찍 왔다. 세온이 오르마에 들어온 바로 그 밤에.']],
+    ['seon','세온','(들개왕은 달려들지 않았다. 고개를 숙인 채 한 걸음을 내디뎠다. 그 걸음 하나로 언덕까지의 거리가 반으로 줄었다. 소리는 갈대가 스치는 소리뿐이었다.)'],
     ['bran','브란','물러서지 마라. 앞발부터 거둔다.'],['sar','사르','소용없다. 십삼 년 동안 다 해 봤다.']],()=>{hint('ch5a','들개왕의 앞발을 쳐 보자 · 그림자가 언덕을 올라온다');});}
 function shadowTouch(){const c5=S.c5;c5.phase='inside0';P.cur='seon';
   scene([['bran','브란','세온!'],['seon','세온','(그림자가 발끝에 닿았다. 세상이 뒤집혔다.)']],()=>{loadMap('kingin',null);S.flash=1;S.shake=4;c5.phase='inside';c5.frost=0;c5.palm=0;c5.spawnT=0.5;P.cur='bran';

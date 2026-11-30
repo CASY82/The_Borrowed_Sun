@@ -7,9 +7,17 @@ const NARR='@n';
 function talkPages(t,maxW){const out=[];const sents=t.match(/[^.!?…。]+[.!?…。」』)]*\s*|.+$/g)||[t];let cur='';
   for(const s of sents){const tt=cur+s;if(cur&&wrap(tt.trim(),maxW,15).length>5){out.push(cur.trim());cur=s;}else cur=tt;}if(cur.trim())out.push(cur.trim());
   const res=[];for(const p of out){if(wrap(p,maxW,15).length<=5){res.push(p);continue;}let line='';for(const ch of p){if(wrap(line+ch,maxW,15).length>5){res.push(line);line=ch;}else line+=ch;}if(line)res.push(line);}return res;}
+/* 인물 줄에서 떼어 낸 서술은 초상이 없으니, 주어가 없는 동작 문장이면 그 인물 이름을 앞에 붙인다 */
+function narrSubj(who,t){if(!who||who==='???'||/[?？]/.test(who))return t;const nm=who.split(' ').pop();
+  const first=(t.match(/^[^.!?…]*[.!?…]?/)||[''])[0];if(!/다[.…]?$/.test(first.trim()))return t;
+  if(first.includes(nm))return t;const f=first.trim();
+  if(/(이다|였다|이었다|아니다|없다|있다|마다|뿐이다)[.…]?$/.test(f)||/아무|우리|내가|나는|나도|너는|네가/.test(f)||/^\S+도\s/.test(f))return t;
+  if(/\S(은|는|이|가)[,，]/.test(f))return t;if(/뜨지 않|밝아지지 않|꺼지지 않/.test(f)||(f.split(/\s+/).length<=3&&/지 않았다[.…]?$/.test(f)))return t;if(/(^|\s)\S+(은|는|이|가|께서)\s/.test(first.replace(/(아이|사이|이야기|아저씨|바위|오른손이|왼손이)/g,'○')))return t;
+  if(/^(그리고|그러다|그런데|그래서|이번에는|다시|아무)/.test(first)&&/(은|는|이|가)\s/.test(first))return t;
+  const c=nm.charCodeAt(nm.length-1);const jong=c>=0xAC00&&c<=0xD7A3&&((c-0xAC00)%28)!==0;return nm+(jong?'이 ':'가 ')+t;}
 function splitNarr(npc,who,lines){const segs=[];const push=(n,w,l)=>{const last=segs[segs.length-1];if(last&&last.npc===n&&last.who===w)last.lines.push(l);else segs.push({npc:n,who:w,lines:[l]});};
   for(const raw of lines){const t=String(raw).trim();let m;
-    if(npc!==NARR&&(m=t.match(/^\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*(.*)$/s))){if(m[1].trim())push(NARR,'',m[1].trim());if(m[2].trim())push(npc,who,m[2].trim());}
+    if(npc!==NARR&&(m=t.match(/^\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*(.*)$/s))){if(m[1].trim())push(NARR,'',narrSubj(who,m[1].trim()));if(m[2].trim())push(npc,who,m[2].trim());}
     else push(npc,who,t);}return segs;}
 const _talk_d=talk;talk=function(npc,who,lines,choices,after){lines=(lines||[]).map(String);
   const segs=(npc==='')?[{npc:NARR,who:'',lines:lines.map(l=>l.replace(/^\((.*)\)$/s,'$1'))}]:splitNarr(npc,who,lines);
