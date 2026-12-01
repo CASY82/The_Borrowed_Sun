@@ -19,7 +19,7 @@ function reset(){
   S={state:'title',time:0,cam:{x:0,y:0},shake:0,hs:0,flash:0,bright:0.28,brightT:0.28,H:0,spent:0,lastAlarm:0,alarmDecay:0,
      lv:1,xp:0,coins:120,inv:{equip:[],use:{hp1:5,mp1:3},etc:{}},torches:{},bossDone:false,lampLit:false,tagUnlocked:false,
      quests:{},talk:null,win:null,winTab:'equip',winSel:null,hits:[],fade:0,fadeTo:null,saveT:0,deadT:0,dawnT:0,shadowUsed:false,
-     map:'town',hints:{},killCount:{},lvFx:0,ended:false};
+     map:'town',visitedVillages:{town:true},hints:{},killCount:{},lvFx:0,ended:false};
   P={x:0,y:0,w:10,h:22,vx:0,vy:0,onGround:false,face:1,coyote:0,jbuf:0,climb:false,dashT:0,dashCD:0,inv:0,atkT:0,atkDur:0,atkStep:0,atkQ:false,
      atkHit:new Set(),comboT:0,anim:0,hurtT:0,castT:0,wasG:true,tagCD:0,tagBuff:0,chainT:0,chainLen:72,arcT:0,repayCD:0,dropT:0,backCD:0,cur:'seon'};
   C={seon:mkChar('seon'),bran:mkChar('bran')};for(const id in C){calc(C[id]);C[id].hp=C[id].st.hpMax;}

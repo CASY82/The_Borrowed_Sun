@@ -82,7 +82,8 @@ const _qProg0=qProgress;qProgress=function(id){const q=QUESTS[id];if(q&&q.need.t
   /* 노역자의 계단 */
   m=mkMap('stair','노역자의 계단',40,92,'stair');m.bright=0.14;m.safe=true;solid(m,0,0,0,91);solid(m,39,0,39,91);solid(m,1,89,38,91);
   let r=6,left=true;const ledges=[];while(r<86){if(left){plat(m,1,30,r);ledges.push([r,1,30]);}else{plat(m,9,38,r);ledges.push([r,9,38]);}r+=5;left=!left;}
-  m.ledges=ledges;m.start={c:4,r:5};m.portals=[{c:4,r:5,to:'haran',label:'소금밭'},{c:34,r:88,to:'gordin',label:'고르딘'}];
+  climb(m,20,6,88,'H'); // Continuous return route: five-tile ledges exceed jump height.
+  m.ledges=ledges;m.start={c:4,r:5};m.portals=[{c:4,r:5,to:'haran',label:'소금밭'},{c:34,r:88,to:'gordin',label:'고르딘'},{c:5,r:88,to:'haran',label:'소금밭 귀환 승강기'}];
   m.marks=[{c:18,r:10,id:'gar',name:'둥근머리 가르. 칠백십이 년. 여기서 한 해를 팠다.'},{c:22,r:20,id:'irna',name:'쇳물 이르나. 칠백십삼 년.'},{c:14,r:30,id:'nobody',name:'아무개. 이름을 안 남겼군. 칠백십사 년.'},
     {c:24,r:45,id:'m4',name:'(손바닥만 한 오목한 자국. 패인 자리가 손바닥에 꼭 맞는다. 누군가 이 자리에 오래 손을 대고 있었던 것처럼.)'},{c:16,r:60,id:'m5',name:'모래손 키르. 팔백오 년. 계단 이천 칸째.'},
     {c:22,r:75,id:'grand',name:'이천백사십 번째 칸. 고람의 할아버지.',rest:true}];
