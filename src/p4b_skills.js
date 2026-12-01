@@ -200,7 +200,7 @@ function skIcon(s){const key=s.ic+s.tab;if(SKI[key])return SKI[key];const c=mkC(
 /* ====================== 스킬 창 ====================== */
 let skillDetailPage=0,skillDetailKey="";
 function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스킬 · '+ch.name);
-  btn(x+526,y+38,120,26,'스킬 초기화 · 무료',resetSkills);
+  btn(x+526,y+38,120,26,'스킬 초기화',resetSkills);
   const TB=S.skPage==='aw'?AW_TABS:TABS;if(!TB.some(t=>t[0]===S.skTab))S.skTab=TB[0][0];
   btn(x+384,y+38,130,26,S.skPage==='aw'?'기본 트리 보기':'각성 트리 보기',()=>{S.skPage=S.skPage==='aw'?'base':'aw';S.skTab=null;S.skSel=null;});
   TB.forEach(([k,nm],i)=>{const bx=x+14+i*94,on=S.skTab===k;rr(bx,y+38,90,26,6,on?TABCOL[k][1]:'#d8ccb0','#7a5a2a');txt(nm,bx+45,y+56,13,on?'#ffffff':'#4a3a20','center','800');hit(bx,y+38,90,26,()=>{S.skTab=k;});});

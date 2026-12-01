@@ -1169,7 +1169,7 @@ function skIcon(s){const key=s.ic+s.tab;if(SKI[key])return SKI[key];const c=mkC(
 /* ====================== 스킬 창 ====================== */
 let skillDetailPage=0,skillDetailKey="";
 function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스킬 · '+ch.name);
-  btn(x+526,y+38,120,26,'스킬 초기화 · 무료',resetSkills);
+  btn(x+526,y+38,120,26,'스킬 초기화',resetSkills);
   const TB=S.skPage==='aw'?AW_TABS:TABS;if(!TB.some(t=>t[0]===S.skTab))S.skTab=TB[0][0];
   btn(x+384,y+38,130,26,S.skPage==='aw'?'기본 트리 보기':'각성 트리 보기',()=>{S.skPage=S.skPage==='aw'?'base':'aw';S.skTab=null;S.skSel=null;});
   TB.forEach(([k,nm],i)=>{const bx=x+14+i*94,on=S.skTab===k;rr(bx,y+38,90,26,6,on?TABCOL[k][1]:'#d8ccb0','#7a5a2a');txt(nm,bx+45,y+56,13,on?'#ffffff':'#4a3a20','center','800');hit(bx,y+38,90,26,()=>{S.skTab=k;});});
@@ -6408,7 +6408,7 @@ function drawWin(){if(!S.win)return;const ch=A();
   if(S.win==='stat'){const x=120,y=40,w=430,h=452;panel(x,y,w,h,'능력치 · '+ch.name);const st=ch.st;
     const top=[['레벨',S.lv],['HP',Math.ceil(ch.hp)+' / '+st.hpMax],['광',Math.floor(ch.L)+' / '+st.Lmax],['공격력',st.min+' ~ '+st.max],['회피율',st.evasion.toFixed(2)+'% (최대 40%)']];
     top.forEach(([a,b],i)=>{txt(a,x+16,y+52+i*22,12,'#7a6a50');txt(String(b),x+150,y+52+i*22,12,'#3a2a10');});
-    rr(x+12,y+166,w-24,24,5,'#e2d6ba');txt('AP '+ch.apFree,x+20,y+183,14,'#c8341a');btn(x+w-178,y+168,76,20,'초기화 무료',resetAP);btn(x+w-94,y+168,80,20,'자동 배분',autoAP,false,ch.apFree<=0);
+    rr(x+12,y+166,w-24,24,5,'#e2d6ba');txt('AP '+ch.apFree,x+20,y+183,14,'#c8341a');btn(x+w-178,y+168,76,20,'초기화',resetAP);btn(x+w-94,y+168,80,20,'자동 배분',autoAP,false,ch.apFree<=0);
     const rows=[['str','힘','공격력 +2 · 장비 조건'],['dex','민첩','회피율 +0.15%p · 장비 조건'],['light','광','최대 광 +5'],['health','체력','최대 HP +20']];
     rows.forEach(([k,nm,info],i)=>{const cy=y+200+i*42;txt(nm,x+20,cy+18,14,'#3a2a10','left','900');txt(String(innate(ch,k)),x+80,cy+18,14,'#3a2a10');txt(info,x+120,cy+18,11,'#7a6a50');btn(x+w-44,cy+2,26,22,'+',()=>addAP(k),false,ch.apFree<=0);});
     txt('레벨업은 AP +5 · 최대 HP는 자동 증가하지 않습니다.',x+16,y+385,11,'#7a6a50');

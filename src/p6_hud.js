@@ -128,7 +128,7 @@ function drawWin(){if(!S.win)return;const ch=A();
   if(S.win==='stat'){const x=120,y=40,w=430,h=452;panel(x,y,w,h,'능력치 · '+ch.name);const st=ch.st;
     const top=[['레벨',S.lv],['HP',Math.ceil(ch.hp)+' / '+st.hpMax],['광',Math.floor(ch.L)+' / '+st.Lmax],['공격력',st.min+' ~ '+st.max],['회피율',st.evasion.toFixed(2)+'% (최대 40%)']];
     top.forEach(([a,b],i)=>{txt(a,x+16,y+52+i*22,12,'#7a6a50');txt(String(b),x+150,y+52+i*22,12,'#3a2a10');});
-    rr(x+12,y+166,w-24,24,5,'#e2d6ba');txt('AP '+ch.apFree,x+20,y+183,14,'#c8341a');btn(x+w-178,y+168,76,20,'초기화 무료',resetAP);btn(x+w-94,y+168,80,20,'자동 배분',autoAP,false,ch.apFree<=0);
+    rr(x+12,y+166,w-24,24,5,'#e2d6ba');txt('AP '+ch.apFree,x+20,y+183,14,'#c8341a');btn(x+w-178,y+168,76,20,'초기화',resetAP);btn(x+w-94,y+168,80,20,'자동 배분',autoAP,false,ch.apFree<=0);
     const rows=[['str','힘','공격력 +2 · 장비 조건'],['dex','민첩','회피율 +0.15%p · 장비 조건'],['light','광','최대 광 +5'],['health','체력','최대 HP +20']];
     rows.forEach(([k,nm,info],i)=>{const cy=y+200+i*42;txt(nm,x+20,cy+18,14,'#3a2a10','left','900');txt(String(innate(ch,k)),x+80,cy+18,14,'#3a2a10');txt(info,x+120,cy+18,11,'#7a6a50');btn(x+w-44,cy+2,26,22,'+',()=>addAP(k),false,ch.apFree<=0);});
     txt('레벨업은 AP +5 · 최대 HP는 자동 증가하지 않습니다.',x+16,y+385,11,'#7a6a50');
