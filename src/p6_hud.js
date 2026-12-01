@@ -31,7 +31,7 @@ function drawWorldLabels(cam){/* 이름표·HP바·NPC 표식 */
     if(!e.d.noLabel&&(e.hpShow>0||Math.abs(e.x-P.x)<60&&!e.boss)){const nm='Lv.'+e.d.lv+' '+e.d.name;u.font='600 11px '+F;const w=u.measureText(nm).width+10;rr(X-w/2,(e.y+e.h-cam.y)*2+6,w,16,3,'rgba(10,12,24,0.7)');txt(nm,X,(e.y+e.h-cam.y)*2+18,11,e.kind==='red'?'#ff9a8a':'#e8f0ff','center','600');}}}
 function drawBossBar(){const e=enemies.find(o=>o.boss&&!o.gone);if(!e||!S.bossActive)return;const x=196,y=8,w=520;rr(x-4,y-2,w+8,30,6,'rgba(10,10,24,0.85)','#a6bcff');
   txt('Lv.'+e.d.lv+' '+e.d.name,x+4,y+12,12,'#e8ffff','left','700');bar(x+90,y+3,w-96,14,e.state==='bound'?0:e.hp,e.hpMax,'#ff7a8a','#b0203a');
-  if(e.state==='bound')otxt('묶임! F로 거두기',x+w/2+40,y+15,13,'#ffe7a8','#2a1a08','center','800');}
+}
 
 function drawMinimap(){const sc=Math.min(150/M.cols,70/M.rows),w=M.cols*sc,h=M.rows*sc,x=8,y=8;rr(x-2,y-2,Math.max(w,150)+4,h+28,6,'rgba(12,16,30,0.78)','#5a6a8a');
   txt(M.name,x+4,y+13,12,'#ffe08a','left','700');const oy=y+20;
@@ -55,7 +55,7 @@ function drawBottom(){const y=490,ch=A();const gr=u.createLinearGradient(0,y,0,U
   /* 단축키 */
   const hpId=hpPick(),mpId=S.inv.use.mp1||!S.inv.use.mp2?'mp1':'mp2';
   const slots=[{k:'Z',act:'attack',nm:'공격'}];for(const k of SLOT_KEYS){const sid=ch.keys[k],s=sid&&skDef(ch,sid);slots.push(s?{k,act:SLOT_ACT[k],s,nm:s.sh||s.name,cd:ch.cd[sid]||0,cdm:s.cd}:{k,act:SLOT_ACT[k],nm:'',empty:true});}
-  slots.push({k:'D',act:'claim',nm:'청구',cd:ch.claimCD,cdm:6},{k:'F',act:'harvest',nm:'거둠'},{k:'R',act:'repay',nm:'갚음',cd:P.repayCD,cdm:1},{k:'1',act:'pot1',item:hpId},{k:'2',act:'pot2',item:mpId});
+  slots.push({k:'D',act:'claim',nm:'청구',cd:ch.claimCD,cdm:6},{k:'R',act:'repay',nm:'갚음',cd:P.repayCD,cdm:1},{k:'1',act:'pot1',item:hpId},{k:'2',act:'pot2',item:mpId});
   let sx=368;for(const o of slots){const sz=34;rr(sx,y+6,sz,sz,5,o.empty?'#2a2e3a':'#454e66','#7a88a8');
     if(o.item){drawIcon(o.item,sx+3,y+9,1.75);otxt(String(S.inv.use[o.item]||0),sx+32,y+40,10,'#fff','#000','right','800');}
     else if(o.s){u.imageSmoothingEnabled=false;u.drawImage(skIcon(o.s),sx+3,y+9,28,28);}
@@ -79,7 +79,7 @@ function drawTopRight(ty){/* 동료·H·경보·밝기 */
   if(M.bright!=null)return;rr(x-2,y,154,22,6,'rgba(12,16,30,0.78)','#5a6a8a');txt('루센 밝기',x+4,y+15,10,'#c8d4ec','left','700');bar(x+60,y+6,88,10,S.bright,1,'#fff0b8','#f0a050');}
 function drawQuestTracker(){const on=Object.keys(QUESTS).filter(q=>qActive(q));if(!on.length)return;let y=46;const x=UW-230;rr(x,y-4,222,18+on.length*34,6,'rgba(12,16,30,0.7)','#5a6a8a');txt('퀘스트 (J)',x+8,y+10,11,'#ffd23a','left','800');y+=16;
   for(const q of on){const Q=QUESTS[q],n=qProgress(q),ok=n>=Q.need.n;txt(Q.name,x+8,y+12,12,ok?'#9adf7a':'#ffffff','left','700');
-    const what=Q.need.type==='harvest'?'녹틸 거두기':Q.need.type==='torch'?'횃대 밝히기':Q.need.type==='item'?ITEMS[Q.need.item].name:Q.need.type==='c4'?'언덕 꼭대기 횃대':'등대 켜기';txt((ok?'완료! '+NPCNAME[Q.npc]+'에게 · ':'')+what+' '+n+'/'+Q.need.n,x+8,y+27,10,ok?'#c8f0a0':'#c8d4ec','left','500');y+=34;}}
+    const what=Q.need.type==='harvest'?'녹틸 처치':Q.need.type==='torch'?'횃대 밝히기':Q.need.type==='item'?ITEMS[Q.need.item].name:Q.need.type==='c4'?'언덕 꼭대기 횃대':'등대 켜기';txt((ok?'완료! '+NPCNAME[Q.npc]+'에게 · ':'')+what+' '+n+'/'+Q.need.n,x+8,y+27,10,ok?'#c8f0a0':'#c8d4ec','left','500');y+=34;}}
 function drawToasts(){let y=96;for(const t of toasts){const a=Math.min(1,t.life*2);u.globalAlpha=a;u.font='700 14px '+F;const w=u.measureText(t.t).width+28;rr(UW/2-w/2,y,w,26,13,'rgba(20,16,36,0.85)','#ffd27a');txt(t.t,UW/2,y+18,14,'#fff4d8','center','700');y+=30;u.globalAlpha=1;}
   let ly=480;for(let i=logs.length-1;i>=0;i--){const l=logs[i];u.globalAlpha=Math.min(1,l.life);otxt(l.t,UW-10,ly,12,l.col,'#0a0a10','right','700');ly-=17;}u.globalAlpha=1;}
 
@@ -148,7 +148,7 @@ function endTalk(){const T=S.talk;S.talk=null;if(S.state==='talk')S.state='play'
 function drawTitle(){u.fillStyle='rgba(8,10,24,0.55)';u.fillRect(0,0,UW,UH);otxt('빌린 태양',UW/2,190,64,'#ffe08a','#3a1a00','center','900');
   txt('THE BORROWED SUN · 루센 편',UW/2,226,15,'#d8e4ff','center','700');
   const has=!!loadData();btn(UW/2-100,280,200,40,'처음부터 (Enter)',newGame);if(has)btn(UW/2-100,330,200,40,'이어하기 (C)',continueGame);
-  txt('←→ 이동 · Space 점프 · ↑↓ 줄·사다리 · Z 공격 · A/S 스킬 · D 청구 · F 거두기 · R 갚기 · Q 교대',UW/2,420,13,'#c8d4ec','center','500');
+  txt('←→ 이동 · Space 점프 · ↑↓ 줄·사다리 · Z 공격 · A/S 스킬 · D 청구 · R 갚기 · Q 교대',UW/2,420,13,'#c8d4ec','center','500');
   txt('1/2 물약 · I 인벤 · U 장비 · O 능력치 · K 스킬 · J 퀘스트 · ↑ NPC·포털·횃대',UW/2,442,13,'#c8d4ec','center','500');}
 function drawDead(){u.fillStyle='rgba(10,8,20,0.6)';u.fillRect(0,0,UW,UH);rr(UW/2-200,200,400,120,12,'#fbf5e6','#7a5a2a');txt('불빛이 잠깐 꺼졌다',UW/2,244,20,'#3a2a10','center','800');
   txt('마을에서 다시 일어난다 · 경험치 조금 잃음',UW/2,274,13,'#7a6a50','center','600');if(S.deadT<=0)btn(UW/2-70,284,140,28,'마을로 (Enter)',respawn);}

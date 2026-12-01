@@ -85,7 +85,7 @@ function updateGBoss(e,dt){const dx=(P.x+P.w/2)-(e.x+e.w/2),D=e.d;e.cd-=dt;e.fla
     default:e.state='walk';}
   e.vy=Math.min(e.vy+1000*dt,520);moveX(e,e.vx*dt);moveY(e,e.vy*dt);if(overlap(P,e))hurtPlayer(e.state==='charge'?D.atk*1.3:D.atk,e.x+e.w/2);}
 const _updateMob4=updateMob;updateMob=function(e,dt){if(e.gb&&e.state!=='bound'){updateGBoss(e,dt);return;}_updateMob4(e,dt);};
-const _harvest1=harvest;harvest=function(e,full){if(e.gb){const g0=e.gb;e.boss=false;_harvest1(e,full);S.bossActive=false;S.flash=0.6;S.shake=6;const ch=CHAPTERS.find(c=>c.id===g0.ch);const b=ch.byId[g0.beat];
+const _harvest1=harvest;harvest=function(e,full){if(e.gone)return;if(e.gb){const g0=e.gb;e.boss=false;_harvest1(e,full);S.bossActive=false;S.flash=0.6;S.shake=6;const ch=CHAPTERS.find(c=>c.id===g0.ch);const b=ch.byId[g0.beat];
     for(const o of enemies)if(o.temp&&!o.gone){o.gone=true;o.dis=0.5;}chs(ch.id).bossOn='after';setTimeout(()=>{const fin=()=>{const s2=chs(ch.id);s2.bossOn=null;s2.running=null;s2.b[b.id]=1;applyBeat(ch,b);save();};if(b.after)scene(b.after,fin);else fin();},500);return;}
   _harvest1(e,full);};
 /* 적 탄 (보스 투사체) */

@@ -31,7 +31,7 @@ function step(dt){S.time+=dt;
   /* 보스 */
   if(M.boss&&!S.bossDone&&!enemies.some(e=>e.boss)){const b=mkMob('boss',M.boss.c,M.boss.r,null);enemies.push(b);}
   if(M.boss&&!S.bossDone&&!S.bossActive&&P.x>12*TS){S.bossActive=true;
-    if(!S.hints.boss){S.hints.boss=1;talk('','세온',['"얼마… 얼마…" 커다란 녹틸이 등대 문을 막고 있다.','쓰러뜨리면 묶인다. 묶인 동안 F로 거두자.']);return true;}}
+    if(!S.hints.boss){S.hints.boss=1;talk('','세온',['"얼마… 얼마…" 커다란 녹틸이 등대 문을 막고 있다.','쓰러뜨리면 빛과 보상을 바로 얻는다.']);return true;}}
   ch4Pre(dt);if(S.state!=='play')return true;updatePlayer(dt);updateChars(dt);updateTQ(dt);
   for(const e of enemies){if(e.gone){e.dis-=dt;continue;}if(e.spawnFx>0){e.spawnFx-=dt;continue;}updateMob(e,dt);}respawnTick(dt);
   for(const p of proj){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=60*dt;if(isSolid(Math.floor(p.x/TS),Math.floor(p.y/TS)))p.life=0;
@@ -57,7 +57,7 @@ function frame(now){const dt=Math.min(0.1,(now-last)/1000);last=now;acc+=dt;
   try{renderWorld();renderHUD();}catch(err){console.error(err);}requestAnimationFrame(frame);}
 addEventListener('keydown',e=>{if(e.code==='KeyC'&&S&&S.state==='title'&&loadData())continueGame();});
 reset();refreshLoad();requestAnimationFrame(frame);
-window.__bs={get S(){return S},get P(){return P},get C(){return C},get M(){return M},get enemies(){return enemies},get drops(){return drops},press,release,step,newGame,continueGame,loadMap,gainXP,addItem,npcTalk,harvest,hitMob,toggleWin};
+window.__bs={get S(){return S},get P(){return P},get C(){return C},get M(){return M},get enemies(){return enemies},get drops(){return drops},press,release,step,newGame,continueGame,loadMap,gainXP,addItem,npcTalk,defeatEnemy,hitMob,toggleWin};
 
 /* ====================== 바깥 버튼·터치 ====================== */
 const $=id=>document.getElementById(id);

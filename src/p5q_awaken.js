@@ -34,14 +34,14 @@ SKILLS.seon.push(
 SKILLS.bran.push(
   AWK('b1_writ',  {tab:'aw1',row:0,col:0,ic:'scroll',sh:'영장',name:'집행 영장',active:true,cost:12,cd:0.8,xpre:['chain'],syn:[['chain',4],['collect',3]],
      desc:l=>'앞 적 최대 3명에게 '+pct(260+l*16)+' 피해 · 영장 표식 4초 (거두면 H +5)'}),
-  AWK('b1_seal',  {tab:'aw1',row:0,col:2,ic:'loop', name:'봉인 사슬',desc:l=>'묶음 지속 +'+(l*0.1).toFixed(1)+'초 · 묶인 적을 거두면 HP +'+(1+l*0.1).toFixed(1)+'%'}),
+  AWK('b1_seal',  {tab:'aw1',row:0,col:2,ic:'loop', name:'봉인 사슬',desc:l=>'적 처치 시 브란의 HP +'+(1+l*0.1).toFixed(1)+'%'}),
   AWK('b1_levy',  {tab:'aw1',row:1,col:0,ic:'chain',sh:'징수',  name:'연쇄 징수',active:true,cost:22,cd:3,pre:['b1_writ'],syn:[['b1_writ',5],['bind',3]],
      desc:l=>'적 사이를 '+(5+Math.floor(l/10))+'번 튕기며 각 '+pct(190+l*13)+' 피해 · 빚 1당 +0.5%'}),
   AWK('b1_tag',   {tab:'aw1',row:2,col:2,ic:'stamp',sh:'딱지',  name:'압류 딱지',active:true,cost:18,cd:10,pre:['b1_seal'],
      desc:l=>'6초 동안 받는 피해 +'+(15+l)+'% · 쓰러지면 주변에 '+pct(300+l*20)+' 피해'}),
   AWK('b1_book',  {tab:'aw1',row:3,col:0,ic:'ledger',name:'집행 장부',pre:['b1_levy'],desc:l=>'1차 스킬 피해 +'+(l*1.5).toFixed(1)+'% · 빚 한도 +'+l}),
   AWK('b1_all',   {tab:'aw1',row:4,col:1,ic:'hammer',sh:'집행',name:'일괄 집행',active:true,cost:46,cd:13,pre:['b1_book','b1_tag'],syn:[['b1_writ',4],['b1_levy',4],['fore',2]],
-     desc:l=>'넓은 범위를 세 번 내려쳐 각 '+pct(420+l*30)+' 피해 · HP 30% 이하 일반 적은 바로 묶음'}),
+     desc:l=>'넓은 범위를 세 번 내려쳐 각 '+pct(420+l*30)+' 피해 · HP 30% 이하 일반 적은 즉시 처치'}),
   AWK('b2_clear', {tab:'aw2',row:0,col:0,ic:'scale',sh:'청산',  name:'청산 일격',active:true,cost:16,cd:0.9,xpre:['b1_writ'],syn:[['strike',3],['b1_all',3]],
      desc:l=>'앞을 내려쳐 '+pct(420+l*24)+' 피해 · 빚이 있으면 빚 -2'}),
   AWK('b2_nofee', {tab:'aw2',row:0,col:2,ic:'percent',name:'덧빛 없음',desc:l=>'덧빛이 붙는 빚 '+(20+l)+' · 덧빛 간격 +'+(l*0.1).toFixed(1)+'초'}),
@@ -71,10 +71,10 @@ const AW_TRIAL={seon:{1:'aw1s',2:'aw2s',3:'aw3s'},bran:{1:'aw1b',2:'aw2b',3:'aw3
 /* 시험 퀘스트 (J 창에도 나온다). 받기·각성은 K 창 각성 페이지에서, 쉬는 곳에서만 */
 Object.assign(QUESTS,{
   aw1s:{kind:'awaken',name:'렌즈지기의 시험',npc:'@seon',who:'seon',lvl:1,preLv:30,preCh:'c10',blurb:'세온 1차 각성',
-    steps:[{need:{type:'harvest',who:'seon',n:40},prog:'세온으로 녹틸 40마리를 거두자'},{need:{type:'cond',n:1,fn:()=>(awSt().prog.aw1s_l||0)>=300},prog:'경보 3단계를 넘기지 않고 광 300을 쓰자 (붉은 종이 울리면 처음부터)'}],
+    steps:[{need:{type:'harvest',who:'seon',n:40},prog:'세온으로 녹틸 40마리를 처치하자'},{need:{type:'cond',n:1,fn:()=>(awSt().prog.aw1s_l||0)>=300},prog:'경보 3단계를 넘기지 않고 광 300을 쓰자 (붉은 종이 울리면 처음부터)'}],
     start:'(등대 렌즈의 고리는 안쪽부터 하나씩 켜진다.)',prog:'',done:['(등대 렌즈의 고리는 안쪽부터 하나씩 켜진다. 바깥부터 켜면 빛이 새어 나간다.)','빌린 빛을 다 쓰지 않는 법. 남겨 두는 법.'],reward:{xp:0,coin:0,items:[]}},
   aw1b:{kind:'awaken',name:'집행관 승급',npc:'@bran',who:'bran',lvl:1,preLv:30,preCh:'c10',open:()=>S.tagUnlocked,blurb:'브란 1차 각성',
-    steps:[{need:{type:'awk',key:'b_debt',n:20},prog:'빚 30 이상인 채로 브란이 녹틸 20마리를 거두자'},{need:{type:'cond',n:1,fn:()=>(awSt().prog.aw1b_r||0)>=200},prog:'R 갚기로 빚을 합계 200 갚자 (소등하면 처음부터)'}],
+    steps:[{need:{type:'awk',key:'b_debt',n:20},prog:'빚 30 이상인 채로 브란이 녹틸 20마리를 처치하자'},{need:{type:'cond',n:1,fn:()=>(awSt().prog.aw1b_r||0)>=200},prog:'R 갚기로 빚을 합계 200 갚자 (소등하면 처음부터)'}],
     start:'추심관의 셈은 정확해야 한다.',prog:'',done:['추심관의 셈은 정확해야 한다. 빌린 만큼, 갚은 만큼. 덧빛 하나까지.','(장부에 붉은 인장이 찍힌다.)'],reward:{xp:0,coin:0,items:[]}},
   aw2s:{kind:'awaken',name:'돌려주는 빛',npc:'@seon',who:'seon',lvl:2,preLv:70,preClear:true,blurb:'세온 2차 각성',
     steps:[{need:{type:'item',item:'ember',n:3},prog:'아래불·고래뼈 해안·씨앗 들판의 필드 보스나 짙은 녹틸에게서 「빌린 불씨」 3개'}],
@@ -145,7 +145,7 @@ function awEffect(ch,sid,l){const s=skDef(ch,sid),M2=b=>skMult(ch,s,b),f=P.face,
     case 'b1_writ':{const hb=front(110,24);let k=0;for(const e of live()){if(k>=3)break;if(overlap(hb,e)){hitMob(e,M2(260+l*16),-f*40);e.writ=S.time+4;k++;}}P.chainT=0.22;P.chainLen=110;break;}
     case 'b1_levy':{const t=live().find(e=>e.writ>S.time)||nearest(1,200)[0];if(t)chainHits(t,5+Math.floor(l/10),M2(190+l*13)*(1+ch.D*0.005),150);break;}
     case 'b1_tag':{const t=nearest(1,90)[0];if(t){t.tagUp=S.time+6;t.tagPct=15+l;t.tagBoom=M2(300+l*20);vfx.push({k:'stamp',x:t.x+t.w/2,y:t.y,t:0.5,T:0.5});}break;}
-    case 'b1_all':{for(let i=0;i<3;i++)later(i*0.25,()=>{S.shake=4;const hb=front(230,90);vfx.push({k:'slam',x:c.x+f*100,y:P.y+P.h,t:0.3,T:0.3});for(const e of live())if(overlap(hb,e)){if(!e.boss&&!e.fboss&&e.hp<=e.hpMax*0.3&&e.state!=='bound'){e.hp=0;e.state='bound';e.boundT=3;}else hitMob(e,M2(420+l*30),f*80);}});break;}
+    case 'b1_all':{for(let i=0;i<3;i++)later(i*0.25,()=>{S.shake=4;const hb=front(230,90);vfx.push({k:'slam',x:c.x+f*100,y:P.y+P.h,t:0.3,T:0.3});for(const e of live())if(overlap(hb,e)){if(!e.boss&&!e.fboss&&e.hp<=e.hpMax*0.3&&e.state!=='bound'){defeatEnemy(e);}else hitMob(e,M2(420+l*30),f*80);}});break;}
     case 'b2_clear':{const hb=front(60,30);S.shake=3;vfx.push({k:'slam',x:c.x+f*24,y:P.y+P.h,t:0.3,T:0.3});hitBox(hb,M2(420+l*24),f*240);if(ch.D>0)ch.D=Math.max(0,ch.D-2);break;}
     case 'b2_offset':{if(ch.D<=0){toast('상계할 빚이 없다');ch.cd[sid]=0.5;break;}const use=Math.min(30,ch.D);ch.D-=use;hitBox(front(200,80),M2((25+l*2)*use),f*60);vfx.push({k:'beam',x:front(200,16).x,y:P.y+4,w:200,h:16,t:0.3,T:0.3});break;}
     case 'b2_joint':for(const id in C)C[id].buf.joint={t:15,red:10+l*0.5,hp:2+l*0.1};vfx.push({k:'ring',col:'160,200,255',r0:8,r1:40,t:0.4,T:0.4});break;
@@ -165,7 +165,7 @@ const _startAttack_aw=startAttack;startAttack=function(step){_startAttack_aw(ste
 /* 표식·딱지·연대보증 거둠 */
 const _harvest_aw2=harvest;harvest=function(e,full){const was=e.gone;_harvest_aw2(e,full);if(was)return;
   if(e.writ>S.time)S.H=Math.min(60,S.H+5);if(e.tagBoom&&e.tagUp>S.time&&!e.boss){const x=e.x+e.w/2,y=e.y+e.h/2;for(const o of live())if(Math.hypot(o.x+o.w/2-x,o.y+o.h/2-y)<80)hitMob(o,e.tagBoom,0);burst(x,y,'#ffd890',20,100);}
-  if(e.state==='bound'&&rank(C.bran,'b1_seal')){const b=C.bran;b.hp=Math.min(b.st.hpMax,b.hp+b.st.hpMax*(1+rank(b,'b1_seal')*0.1)/100);}};
+  if(!e.noReward&&rank(C.bran,'b1_seal')){const b=C.bran;b.hp=Math.min(b.st.hpMax,b.hp+b.st.hpMax*(1+rank(b,'b1_seal')*0.1)/100);}};
 /* 교대 직후 첫 스킬 강화 (손등의 빛), 교대해 들어오는 쪽 회복 (연대 장부) */
 let awLastCur=null;const _updateTQ_aw2=updateTQ;updateTQ=function(dt){_updateTQ_aw2(dt);if(awLastCur&&awLastCur!==P.cur){const ch=A();if(rank(C.seon,'s3_tag')){ch.tagFirst=S.time+3;ch.tagFirstP=20+rank(C.seon,'s3_tag')*2;if(P.cur==='bran')C.bran.L=Math.min(Lmx(C.bran),C.bran.L+rank(C.seon,'s3_tag'));}
     if(ch.buf.joint)ch.hp=Math.min(ch.st.hpMax,ch.hp+ch.st.hpMax*ch.buf.joint.hp/100);}awLastCur=P.cur;};

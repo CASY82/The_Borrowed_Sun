@@ -1,7 +1,7 @@
 /* ====================== 입력 ====================== */
 const keys={},pressed={};
 const KEYMAP={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Space:'jump',ShiftLeft:'dash',ShiftRight:'dash',
-  KeyZ:'attack',ControlLeft:'attack',KeyA:'sk1',KeyS:'sk2',KeyX:'sk3',KeyC:'sk4',KeyD:'claim',KeyF:'harvest',KeyR:'repay',KeyQ:'tag',KeyE:'use',
+  KeyZ:'attack',ControlLeft:'attack',KeyA:'sk1',KeyS:'sk2',KeyX:'sk3',KeyC:'sk4',KeyD:'claim',KeyR:'repay',KeyQ:'tag',KeyE:'use',
   Digit1:'pot1',Digit2:'pot2',KeyI:'winInv',KeyU:'winEq',KeyO:'winStat',KeyK:'winSkill',KeyJ:'winQuest',Enter:'ok',Escape:'esc',KeyP:'pause'};
 function press(k){if(!keys[k])pressed[k]=true;keys[k]=true;}
 function release(k){keys[k]=false;}

@@ -20,7 +20,7 @@ function questGuidance(id){const q=QUESTS[id],s=qSt(id),up=keyOf('up');if(!q)ret
  lines.push('현재 목표: '+(qStep(id).prog||q.prog||q.name));if(need.map&&MAPS[need.map])lines.push('목적지: '+MAPS[need.map].name);
  if(need.type==='talk'||need.type==='deliver'){const who=need.npc||need.to;lines.push((NPCNAME[who]||who)+' 옆에서 '+up+'로 대화',...npcPlaces(who).slice(0,3).map(n=>'장소: '+n));}
  if(need.type==='item')lines.push((ITEMS[need.item]?.name||need.item)+' '+qProgress(id)+' / '+qNeedN(id)+'개 수집 후 의뢰인에게 돌아가세요.');
- if(need.type==='harvest')lines.push('적을 쓰러뜨린 뒤 가까이서 '+keyOf('harvest')+'로 거두세요. 처치만으로는 횟수가 오르지 않습니다.');
+ if(need.type==='harvest')lines.push('적을 처치하면 즉시 횟수가 올라갑니다. 별도의 마무리 조작은 필요하지 않습니다.');
  if(need.type==='torch'||need.type==='lamp')lines.push('대상 옆에서 '+up+'로 상호작용하세요.');
  lines.push('진행: '+qProgress(id)+' / '+qNeedN(id),'의뢰인: '+(NPCNAME[q.npc]||q.npc));return lines;}
 // Detail is opened only by clicking a quest. Text is wrapped and paged, never truncated.

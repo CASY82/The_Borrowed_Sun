@@ -43,13 +43,13 @@ const SKILLS={
     SK({id:'strike',tab:'atk',row:0,col:2,ic:'hammer',sh:'내려치기',name:'추 내려치기',active:true,cost:9,cd:0.8,syn:[['heavy',6]],
       desc:l=>'추로 앞을 내려쳐 '+pct(190+l*16)+' 피해, 크게 밀침'}),
     SK({id:'bind',tab:'atk',row:1,col:0,ic:'loop',sh:'묶기',name:'둘러 묶기',active:true,cost:18,cd:5,pre:['chain'],syn:[['chain',6]],
-      desc:l=>'주변 적을 감아 '+pct(100+l*10)+' 피해, HP '+(25+l*2)+'% 이하면 바로 묶음'}),
+      desc:l=>'주변 적을 감아 '+pct(100+l*10)+' 피해, HP '+(25+l*2)+'% 이하면 즉시 처치'}),
     SK({id:'whirl',tab:'atk',row:2,col:2,ic:'swirl',sh:'회오리',name:'사슬 회오리',active:true,cost:24,cd:5,pre:['strike'],syn:[['strike',6],['chain',4]],
       desc:l=>'사슬을 돌려 주변에 4번 '+pct(70+l*8)+' 피해'}),
     SK({id:'collect',tab:'atk',row:3,col:0,ic:'scroll',sh:'추심',name:'일괄 추심',active:true,cost:30,cd:8,pre:['bind'],syn:[['chain',6],['bind',6]],
       desc:l=>'넓은 범위 모두에게 '+pct(130+l*12)+' 피해 · 빚 1당 +1%'}),
     SK({id:'fore',tab:'atk',row:4,col:1,ic:'stamp',sh:'압류',name:'압류',active:true,cost:34,cd:10,pre:['whirl','collect'],syn:[['whirl',5],['collect',5]],
-      desc:l=>'바로 앞 하나에게 '+pct(400+l*40)+' 피해, HP 35% 이하면 바로 묶음'}),
+      desc:l=>'바로 앞 하나에게 '+pct(400+l*40)+' 피해, HP 35% 이하면 즉시 처치'}),
     SK({id:'guard',tab:'def',row:0,col:0,ic:'book',sh:'장부',name:'장부 방패',active:true,cost:12,cd:14,
       desc:l=>'10초 동안 방어 +'+(10+l*4)+', 밀려나지 않음'}),
     SK({id:'steady',tab:'def',row:0,col:2,ic:'hand',name:'차분한 손',desc:l=>'빚 20 이하일 때 받는 피해 -'+(l*2)+'%'}),
@@ -123,14 +123,14 @@ function useSkill(slot){const ch=A();const sid=ch.keys[slot];if(!sid){toast(slot
     case 'strike':{P.slashT=0.3;const hb={x:f>0?P.x+P.w-4:P.x-34,y:P.y-2,w:38,h:26};S.shake=3;burst(c.x+f*20,P.y+P.h-2,'#b8aa98',12,90);vfx.push({k:'slam',x:c.x+f*20,y:P.y+P.h,t:0.3,T:0.3});
       for(const e of live())if(overlap(hb,e))hitMob(e,M2(190+l*16),f*240);break;}
     case 'bind':P.arcT=0.35;P.bindT=0.4;for(const e of live()){if(e.state==='bound'||!inRange(e,64))continue;
-      if(!e.boss&&e.hp<=e.hpMax*(0.25+l*0.02)){e.hp=0;e.state='bound';e.boundT=3;e.flash=0.1;floats.push({x:e.x+e.w/2,y:e.y-8,t:'묶음!',life:0.8,col:'#ffe7a8'});}
+      if(!e.boss&&e.hp<=e.hpMax*(0.25+l*0.02)){defeatEnemy(e);e.flash=0.1;floats.push({x:e.x+e.w/2,y:e.y-8,t:'처치!',life:0.8,col:'#ffe7a8'});}
       else{hitMob(e,M2(100+l*10),sign(e.x-P.x)*40);stunE(e,1.2);}}break;
     case 'whirl':for(let i=0;i<4;i++)later(i*0.2,()=>{vfx.push({k:'swirl',t:0.22,T:0.22,a:i});for(const e of live())if(inRange(e,62))hitMob(e,M2(70+l*8),sign(e.x-P.x)*60);});break;
     case 'collect':{const ts=live().filter(e=>inRange(e,230,90));const m=M2(130+l*12)*(1+ch.D/100);for(const e of ts){hitMob(e,m,0);vfx.push({k:'line',x:e.x+e.w/2,y:e.y+e.h/2,t:0.3,T:0.3});}
       if(!ts.length)toast('추심할 녹틸이 없다');S.shake=3;break;}
     case 'fore':{let tg=null,bd=80;for(const e of live()){const dx=(e.x+e.w/2-c.x)*f;if(dx>-6&&dx<bd&&Math.abs(e.y+e.h-(P.y+P.h))<40){bd=dx;tg=e;}}
       if(!tg){toast('압류할 대상이 앞에 없다');ch.cd[sid]=1;break;}vfx.push({k:'stamp',x:tg.x+tg.w/2,y:tg.y,t:0.5,T:0.5});S.shake=6;S.hs=0.1;
-      if(!tg.boss&&tg.state!=='bound'&&tg.hp<=tg.hpMax*0.35){tg.hp=0;tg.state='bound';tg.boundT=3;floats.push({x:tg.x+tg.w/2,y:tg.y-10,t:'압류!',life:1,col:'#ffe7a8'});}
+      if(!tg.boss&&tg.state!=='bound'&&tg.hp<=tg.hpMax*0.35){defeatEnemy(tg);floats.push({x:tg.x+tg.w/2,y:tg.y-10,t:'압류!',life:1,col:'#ffe7a8'});}
       else hitMob(tg,M2(400+l*40),f*200);break;}
     case 'guard':ch.buf.guard={t:10,def:10+l*4};vfx.push({k:'ring',col:'160,200,255',r0:8,r1:30,t:0.4,T:0.4});break;
     case 'intim':vfx.push({k:'ring',col:'255,140,120',r0:10,r1:90,t:0.4,T:0.4});S.shake=3;for(const e of live())if(inRange(e,90,50))stunE(e,0.8+l*0.12);break;

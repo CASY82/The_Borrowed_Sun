@@ -52,16 +52,17 @@ function hurtPlayer(d,fx,unavoidable=false,evasionChecked=false){if(P.inv>0||P.d
     else{S.state='dead';S.deadT=2.2;}}}
 function roll(ch,mult){const st=ch.st;let v=rnd(st.min,st.max)*mult;const crit=Math.random()*100<st.crit;if(crit)v*=1.5;return {v:Math.max(1,Math.round(v)),crit};}
 function hitMob(e,mult,kb,tag){if(e.gone)return;const ch=A();
-  if(e.state==='bound'){harvest(e,false);return;}
+  if(e.state==='bound'){defeatEnemy(e);return;}
   const r=roll(ch,mult*(P.tagBuff>0?1.2:1)*(ch.id==='bran'?(1+ch.D*rank(ch,'interest')*0.001)*(ch.buf.settle?1+ch.buf.settle.pct/100:1):1));e.hp-=r.v;e.flash=0.1;e.hpShow=4;S.hs=Math.max(S.hs,0.04);
   dmgs.push({x:e.x+e.w/2,y:e.y-6,v:r.v,crit:r.crit,life:1.1,vy:-34,kind:'deal',stack:(e.dmgStack=(e.dmgStack||0)+1)});
   if(e.d.pack)for(const o of enemies)if(o!==e&&!o.gone&&o.d.vk===e.d.vk&&Math.abs(o.x-e.x)<150)o.hpShow=Math.max(o.hpShow,3);
   if(!e.boss){e.stun=0.25;e.vx=kb;}else e.vx+=kb*0.05;
   burst(e.x+e.w/2,e.y+e.h/2,r.crit?'#ffd07a':'#e6f2ff',r.crit?10:6,90);
-  if(e.hp<=0){e.hp=0;e.state='bound';e.boundT=e.boss?6:3;e.vx=0;
-    if(e.boss)toast('큰 녹틸을 묶었다! 곁에서 F로 거두자',3);else hint('bound','묶었다! F로 거두면 빛과 보상을 다 얻는다 · 한 번 더 때려도 거둔다');}}
+  if(e.hp<=0)defeatEnemy(e);}
+// Keep the existing reward/quest/boss hook chain, always at the former full reward rate.
+function defeatEnemy(e){if(e.gone)return;e.hp=0;e.vx=0;e.state='dead';harvest(e,true);}
 function harvest(e,full){if(e.gone)return;e.gone=true;e.dis=0.6;const d=e.d;
-  let gain=e.noReward?0:(P.cur==='bran'?30:20)+(P.cur==='bran'?rank(C.bran,'reap'):0);if(!full)gain=Math.round(gain/2);
+  let gain=e.noReward?0:(P.cur==='bran'?30:20)+(P.cur==='bran'?rank(C.bran,'reap'):0);
   S.H=Math.min(60,S.H+gain);burst(e.x+e.w/2,e.y+e.h/2,'#ffe7a8',e.boss?60:20,e.boss?140:90);
   if(!e.noReward){const xpm=1+(P.cur==='bran'?rank(C.bran,'reap')*0.02:0);gainXP(Math.round(d.xp*xpm*(d.lv?lvMul(S.lv-d.lv):1)),e.x+e.w/2,e.y-10);
     S.killCount[e.kind]=(S.killCount[e.kind]||0)+1;qBump('harvest',1);dropLoot(e);
@@ -142,8 +143,6 @@ function updatePlayer(dt){
   if(pressed.claim){if(out)toast('소등 중 · 청구 봉인');else if(ch.claimCD>0.05)toast('청구 대기 '+ch.claimCD.toFixed(1)+'초');else{const a=Math.min(20,Lmx(ch)-ch.L);
     if(a<=0)toast('광이 가득 찼다');else if(!ch.debtless&&ch.D+a>ch.limit)toast('청구 거부 · 빚 한도 '+ch.limit+' 초과');
     else{ch.L+=a;if(!ch.debtless)ch.D+=a;ch.claimCD=6-rank(ch,'s1_wick')*0.1;burst(P.x+5,P.y+6,'#fff2c8',18,70);floats.push({x:P.x+5,y:P.y-8,t:'청구 +'+Math.round(a)+(ch.debtless?'':' · 빚 '+Math.round(ch.D)),life:1,col:'#ffe08a'});}}}
-  if(pressed.harvest){const c2=P.x+P.w/2,c3=P.y+P.h/2;let tg=null;for(const e of enemies){if(!e.gone&&e.state==='bound'&&Math.hypot(e.x+e.w/2-c2,e.y+e.h/2-c3)<(e.boss?56:36)){tg=e;break;}}
-    if(tg)harvest(tg,true);else toast('곁에 묶인 적이 없다');}
   if(pressed.repay){if(S.H<=0)toast('거둔 빛이 없다');else if(P.repayCD<=0){const amt=Math.min(20+(ch.id==='bran'?rank(ch,'settle')*2:0),S.H);if(ch.id==='bran'&&rank(ch,'settle'))ch.buf.settle={t:5,pct:10+rank(ch,'settle')*2};S.H-=amt;let r=amt;const pay=Math.min(ch.D,r);ch.D-=pay;r-=pay;ch.L=Math.min(Lmx(ch),ch.L+r);
     if(ch.D===0){ch.stack=0;ch.stackT=0;}P.repayCD=1;floats.push({x:P.x+5,y:P.y-8,t:pay>0?'갚음 · 빚 -'+Math.round(pay):'갚음 · 광 +'+Math.round(r),life:1,col:'#ffe7a8'});}}
   if(pressed.tag){if(!S.tagUnlocked)toast('아직 함께할 동료가 없다 · 마을의 브란');else if(P.tagCD<=0){const o=C[other()];
@@ -155,7 +154,7 @@ function updatePlayer(dt){
 /* ====================== 적 ====================== */
 function edgeAhead(e){const fx=e.face>0?e.x+e.w+1:e.x-1;const c=Math.floor(fx/TS),r=Math.floor((e.y+e.h+2)/TS);return !isSolid(c,r)&&!isOneWay(c,r);}
 function updateMob(e,dt){if(e.d.shade){updateShadeDog(e,dt);return;}
-  if(e.state==='bound'){e.boundT-=dt;e.vx=0;e.vy=Math.min(e.vy+1000*dt,440);moveY(e,e.vy*dt);if(e.boundT<=0){e.state='walk';e.hp=Math.ceil(e.hpMax*(e.boss?0.3:0.5));e.cd=1;e.hpShow=3;}return;}
+  if(e.state==='bound'){defeatEnemy(e);return;}
   e.flash-=dt;e.hpShow=Math.max(0,e.hpShow-dt);e.dmgStack=e.hpShow>3.6?e.dmgStack:0;e.breath-=dt;if(e.breath<=0){e.breath=4+Math.random()*4;e.say=1.2;}if(e.say>0)e.say-=dt;
   const dx=(P.x+P.w/2)-(e.x+e.w/2),dist=Math.abs(dx),same=Math.abs((P.y+P.h)-(e.y+e.h))<30,aggro=e.hpShow>0||e.kind==='red'||e.kind==='burnt'&&dist<90||(e.d.vk==='dog'||e.d.vk==='dogp')&&dist<130;
   e.cd-=dt;

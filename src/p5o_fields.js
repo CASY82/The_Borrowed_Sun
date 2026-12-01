@@ -44,7 +44,7 @@ for(const F of FIELDS){const mat='mat_'+F.no.toLowerCase(),L=F.mobs[1].lv;ITEMS[
     start:[F.name+'에 대한 기록을 모으고 있어요.',F.mat+' 25개를 가져다줄래요? 어디서 무엇이 나는지 장부에 적어 두려고요.'],startAgain:'다시 '+F.mat+' 25개를 모아 줄래요? 기록은 쌓일수록 좋아요.',
     prog:F.mat+' 25개를 모으자',done:['고마워요. 이 장은 당신 덕에 채워졌어요.'],reward:{xp:{k:0.2},coin:0,items:[],fn:()=>{const g=fieldGear(F).filter(x=>!/^(hook|chain)/.test(x));if(g.length)addItem(g[Math.floor(Math.random()*g.length)],1);}},again:{xp:{k:0.03},coin:0,items:[['whet',1]]}};
   QUESTS[q+'_d']={kind:'daily',name:F.name+' 소탕',npc:nid,repeat:'daily',dailyGroup:'field',dailyCap:3,blurb:F.target+' 외 200 · 짙은 것 1',
-    steps:[{need:{type:'harvest',map:F.id,n:200},prog:F.name+'에서 녹틸 200마리를 거두자'},{need:{type:'elite',map:F.id,n:1},prog:'「짙은」 녹틸을 하나 거두자'}],
+    steps:[{need:{type:'harvest',map:F.id,n:200},prog:F.name+'에서 녹틸 200마리를 처치하자'},{need:{type:'elite',map:F.id,n:1},prog:'「짙은」 녹틸을 하나 처치하자'}],
     start:['오늘 '+F.name+'이 시끄러워요. '+F.target+' 무리를 200마리 거두고, 짙은 것도 하나 거둬 줘요.'],prog:'소탕 중',done:['오늘 몫은 끝났어요. 내일 또 와요.'],
     reward:{xp:{k:0.25},coin:0,items:[['bond',1]]},again:{xp:{k:0.03},coin:()=>40*S.lv,items:[]}};}
 /* 리젠·엘리트 */
