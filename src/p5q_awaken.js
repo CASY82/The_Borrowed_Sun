@@ -170,10 +170,6 @@ const _harvest_aw2=harvest;harvest=function(e,full){const was=e.gone;_harvest_aw
 let awLastCur=null;const _updateTQ_aw2=updateTQ;updateTQ=function(dt){_updateTQ_aw2(dt);if(awLastCur&&awLastCur!==P.cur){const ch=A();if(rank(C.seon,'s3_tag')){ch.tagFirst=S.time+3;ch.tagFirstP=20+rank(C.seon,'s3_tag')*2;if(P.cur==='bran')C.bran.L=Math.min(Lmx(C.bran),C.bran.L+rank(C.seon,'s3_tag'));}
     if(ch.buf.joint)ch.hp=Math.min(ch.st.hpMax,ch.hp+ch.st.hpMax*ch.buf.joint.hp/100);}awLastCur=P.cur;};
 /* 빌리지 않은 불: 광을 쓰지 않을 확률 더하기 · 경보 문턱 */
-/* 넬 리셋 비용(Lv52 초과) · 각성 직후 무료 리셋 */
-const _resetSkills_aw=resetSkills;resetSkills=function(){const ch=A(),a=awSt()[ch.id];if(a.freeReset){a.freeReset=0;S.coins+=100*S.lv;_resetSkills_aw();toast('각성 뒤 첫 되돌리기는 무료',2);return;}
-  if(S.lv>52){const cost=Math.round(20*Math.pow(S.lv,1.6)),extra=cost-100*S.lv;if(S.coins<cost){toast('광닢이 모자라다 ('+cost.toLocaleString()+')');return;}S.coins-=extra;}
-  _resetSkills_aw();for(const k of SLOT_KEYS)ch.keys[k+'2']=null;};
 /* K 창 각성 페이지: 잠긴 탭 위에 시험 안내 (기존 창 부품 그대로) */
 const _drawSkillWin_aw=drawSkillWin;drawSkillWin=function(){_drawSkillWin_aw();if(S.skPage!=='aw')return;const ch=A(),x=150,y=40,h=444,n=+S.skTab[2];if(awDone(ch.id,n))return;
   rr(x+12,y+72,360,h-84,8,'rgba(30,24,20,0.92)');const id=AW_TRIAL[ch.id][n],q=QUESTS[id],why=awCanStart(ch.id,n);let ly=y+110;

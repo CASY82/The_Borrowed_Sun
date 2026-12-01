@@ -19,7 +19,7 @@ const _npcTalk_h=npcTalk;npcTalk=function(id){if(qHasTalk(id))return _npcTalk_h(
 /* 귀환 쪽지 · 백지 장부 · 물약 고르기 */
 const _usePotion_h=usePotion;usePotion=function(id){if(id==='ret1'||id==='blank'){const n=S.inv.use[id]||0;if(!n)return;
     if(id==='ret1'){if(S.bossActive){toast('보스와 싸우는 중에는 쓸 수 없다');return;}const to=M.field&&S.fieldRet&&MAPS[S.fieldRet.map]?S.fieldRet.map:cleared()?'town':null;if(!to||M.safe){toast('여기서는 쓸 수 없다');return;}goMap(to);}
-    else{if(!M.safe){toast('백지 장부는 쉬는 곳에서');return;}S.coins+=Math.max(100*S.lv,Math.round(20*Math.pow(S.lv,1.6)));resetSkills();}
+    else{resetSkills();toast('스킬 창에서 무료 초기화 가능 · 백지 장부는 보관됩니다');return;}
     S.inv.use[id]=n-1;if(S.inv.use[id]<=0)delete S.inv.use[id];return;}return _usePotion_h(id);};
 hpPick=function(){const u=S.inv.use,ch=A();const L=Object.keys(u).filter(k=>u[k]>0&&ITEMS[k]&&ITEMS[k].heal&&ITEMS[k].heal.hp).sort((a,b)=>ITEMS[b].heal.hp-ITEMS[a].heal.hp);if(!L.length)return 'hp1';
   const need=ch.st.hpMax-ch.hp;const fit=L.filter(k=>ITEMS[k].heal.hp>=ch.st.hpMax*0.4);return (fit.length?fit[fit.length-1]:L[0]);};

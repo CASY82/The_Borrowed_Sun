@@ -16,4 +16,4 @@ Object.assign(ITEMS,{
   hp6:{name:'처음의 이슬',type:'use',icon:'potion',color:['#ffffff','#c8e8ff','#4a7aa8'],heal:{hp:14000},price:8000,desc:'HP 14,000 회복'},
   mp4:{name:'등대 기름',type:'use',icon:'potion',color:['#fffbe0','#ffd860','#a87a10'],heal:{L:100},price:900,desc:'광 100 (빚을 먼저 갚음)'},
   ret1:{name:'귀환 쪽지',type:'use',icon:'potion',color:['#f4f0e8','#c8b48a','#6a5a3a'],heal:{},price:400,desc:'사냥터에서는 들어온 곳으로, 엔딩 뒤에는 루센 마을로 돌아간다'},
-  blank:{name:'백지 장부',type:'use',icon:'potion',color:['#ffffff','#e8e8e8','#8a8a8a'],heal:{},price:0,desc:'지금 캐릭터의 스킬을 모두 되돌린다 (쉬는 곳에서)'}});
+  blank:{name:'백지 장부',type:'use',icon:'potion',color:['#ffffff','#e8e8e8','#8a8a8a'],heal:{},price:0,desc:'스킬 초기화 안내 · K 창에서 언제든 무료 초기화 (소모하지 않음)'}});

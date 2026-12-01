@@ -1,6 +1,15 @@
 /* ===== 장비 가변 능력치 (디아블로식) — 떨어지거나 보상으로 받는 장비는 기본 능력치가 ±15% 굴려지고,
    일정 확률로 추가 능력치(✦)가 1개(빛 머금은) 또는 2개(빛 서린) 붙는다. 상점에서 산 장비와 예전 장비는 그대로. ===== */
-const AFFIX={str:L=>rint(1,2+L*0.12),dex:L=>rint(1,2+L*0.12),light:L=>rint(1,2+L*0.12),health:L=>rint(1,2+L*0.12),hp:L=>rint(Math.max(5,L*2),Math.max(10,L*5)),def:L=>rint(1,Math.max(2,1+L*0.3)),critx:L=>rint(1,3),skdmg:L=>rint(1,Math.max(2,Math.round(2+L/40)))};
+function affixBounds(k,L){return ({str:[1,2+L*.12],dex:[1,2+L*.12],light:[1,2+L*.12],health:[1,2+L*.12],hp:[Math.max(5,L*2),Math.max(10,L*5)],def:[1,Math.max(2,1+L*.3)],critx:[1,3],skdmg:[1,Math.max(2,Math.round(2+L/40))]})[k]?.map(Math.round);}
+const AFFIX=Object.fromEntries(['str','dex','light','health','hp','def','critx','skdmg'].map(k=>[k,L=>rint(...affixBounds(k,L))]));
+function itemStatRanges(x){
+ if(!x||typeof x!=='object'||(!x.r&&!x.ax))return {};
+ const it=ITEMS[iid(x)],ends=[0,1].map(i=>{const r={...(x.r||it.stats)},ax={...(x.ax||{})};
+  if(x.r)for(const k in r){const v=it.stats[k];if(typeof v==='number'&&v!==0&&k!=='speed'&&k!=='awlv'){const n=v*(i?1.15:.85);r[k]=Math.abs(v)>=1?Math.max(1,Math.round(n)):Math.round(n*100)/100;}}
+  for(const k in ax){const b=affixBounds(k==='int'?'light':k==='luk'?'health':k,it.reqLv||1);if(b)ax[k]=b[i];}
+  return enStats({...x,r,ax});
+ });const out={};for(const k in ends[0])if(ends[0][k]!==ends[1][k])out[k]={min:ends[0][k],max:ends[1][k]};return out;
+}
 function rint(a,b){a=Math.round(a);b=Math.round(b);return a+Math.floor(Math.random()*(b-a+1));}
 const RARITY=[['',0],['빛 머금은 ',1],['빛 서린 ',2]];
 function rollEquip(id,ctx){const it=ITEMS[id];if(!it||!it.stats)return id;const r={};

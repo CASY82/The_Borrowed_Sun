@@ -210,7 +210,7 @@ function npcTalk(id){const n=NPCNAME[id];
   const qs=npcQuestState(id);
   if(qs&&qs.mark==='?'){const q=QUESTS[qs.q];talk(id,n,[q.done],[{label:'보상 받기',fn:()=>completeQuest(qs.q)}]);return;}
   if(qs&&qs.mark==='!'){const q=QUESTS[qs.q];talk(id,n,[q.start],[{label:'수락',fn:()=>{S.quests[qs.q]={st:'on',n:0};acceptHook(qs.q);S.quests[qs.q].n=qProgress(qs.q);save();toast('퀘스트 「'+q.name+'」 시작 · J 퀘스트',2.6);}},{label:'거절',fn:()=>{}}]);return;}
-  if(id==='nel'){talk(id,n,[qs&&qs.mark==='…'?QUESTS[qs.q].prog:S.lampLit?'새벽이야. 이제 등잔표 없이도 창이 밝아.':'몸조심해. 언덕길은 밤이 길어.'],[{label:'스킬 되돌리기 ('+(100*S.lv)+' 광닢)',fn:()=>talk('nel',n,[A().name+'의 스킬을 모두 되돌릴까? 배운 만큼 SP로 돌려줄게.'],[{label:'되돌리기',fn:resetSkills},{label:'그만두기',fn:()=>{}}])},{label:'그냥 인사',fn:()=>{}}]);return;}
+  if(id==='nel'){talk(id,n,[qs&&qs.mark==='…'?QUESTS[qs.q].prog:S.lampLit?'새벽이야. 이제 등잔표 없이도 창이 밝아.':'몸조심해. 언덕길은 밤이 길어.'],[{label:'스킬 초기화 (무료)',fn:()=>talk('nel',n,[A().name+'의 스킬을 모두 되돌릴까? 배운 만큼 SP로 돌려줄게.'],[{label:'되돌리기',fn:resetSkills},{label:'그만두기',fn:()=>{}}])},{label:'그냥 인사',fn:()=>{}}]);return;}
   if(qs&&qs.mark==='…'){talk(id,n,[QUESTS[qs.q].prog]);return;}
   talk(id,n,['셈은 끝났다. 녹틸은 아직 많다.']);}
 function completeQuest(qid){const q=QUESTS[qid];if(!q||!qActive(qid)||qProgress(qid)<q.need.n)return;if(q.need.type==='item'){S.inv.etc[q.need.item]-=q.need.n;if(S.inv.etc[q.need.item]<=0)delete S.inv.etc[q.need.item];}
@@ -223,14 +223,14 @@ function equipItem(idx){const id=S.inv.equip[idx],it=ITEMS[iid(id)],ch=A();if(it
   const old=ch.eq[it.slot];S.inv.equip.splice(idx,1);if(old&&ITEMS[iid(old)].price!==0)S.inv.equip.push(old);else if(old)S.inv.equip.push(old);ch.eq[it.slot]=id;calc(ch);toast(ch.name+' · '+it.name+' 착용');}
 function unequip(slot){const ch=A();const id=ch.eq[slot];if(!id)return;if(slot==='weapon'){toast('무기는 다른 무기로 바꿔야 한다');return;}if(S.inv.equip.length>=240){toast('장비 칸이 가득 찼다');return;}
   S.inv.equip.push(id);delete ch.eq[slot];calc(ch);}
+function keepResourceRatio(ch,fn){const hp=ch.hp/ch.st.hpMax,L=ch.L/ch.st.Lmax;fn();calc(ch);ch.hp=Math.max(0,hp*ch.st.hpMax);ch.L=Math.max(0,L*ch.st.Lmax);}
 function addAP(stat){if(!['str','dex','light','health'].includes(stat))return;const ch=A();if(ch.apFree<=0){toast('AP가 없다 · 레벨을 올리자');return;}
-  const hp=ch.st.hpMax,L=ch.st.Lmax;ch.ap[stat]++;ch.apFree--;calc(ch);ch.hp=Math.min(ch.st.hpMax,ch.hp+Math.max(0,ch.st.hpMax-hp));ch.L=Math.min(ch.st.Lmax,ch.L+Math.max(0,ch.st.Lmax-L));save();}
-function autoAP(){const ch=A(),hp=ch.st.hpMax,L=ch.st.Lmax,weights={str:2,dex:1,light:1,health:1},keys=Object.keys(weights);
-  while(ch.apFree>0){const k=keys.reduce((a,b)=>ch.ap[a]/weights[a]<=ch.ap[b]/weights[b]?a:b);ch.ap[k]++;ch.apFree--;}
-  calc(ch);ch.hp=Math.min(ch.st.hpMax,ch.hp+Math.max(0,ch.st.hpMax-hp));ch.L=Math.min(ch.st.Lmax,ch.L+Math.max(0,ch.st.Lmax-L));toast('힘 2 : 민첩 1 : 광 1 : 체력 1 비율로 배분');save();}
-function resetAP(){if(!A().statRespec){toast('무료 재분배를 이미 사용했다');return;}if(!M.safe){toast('능력치 재분배는 마을에서 할 수 있다');return;}const ch=A(),hp=ch.hp/ch.st.hpMax,L=ch.L/ch.st.Lmax;
-  ch.statRespec=0;ch.apFree+=Object.values(ch.ap).reduce((a,b)=>a+b,0);ch.ap={str:0,dex:0,light:0,health:0};calc(ch);ch.hp=Math.max(1,Math.round(hp*ch.st.hpMax));ch.L=L*ch.st.Lmax;
-  toast('AP 반환 · 조건 미달 장비는 보관되며 효과가 비활성화됩니다',4);save();}
+  keepResourceRatio(ch,()=>{ch.ap[stat]++;ch.apFree--;});save();}
+function autoAP(){const ch=A(),weights={str:2,dex:1,light:1,health:1},keys=Object.keys(weights);
+  keepResourceRatio(ch,()=>{while(ch.apFree>0){const k=keys.reduce((a,b)=>ch.ap[a]/weights[a]<=ch.ap[b]/weights[b]?a:b);ch.ap[k]++;ch.apFree--;}});
+  toast('힘 2 : 민첩 1 : 광 1 : 체력 1 비율로 배분');save();}
+function resetAP(){const ch=A();keepResourceRatio(ch,()=>{ch.apFree+=Object.values(ch.ap).reduce((a,b)=>a+b,0);ch.ap={str:0,dex:0,light:0,health:0};});
+  toast('무료 초기화 · AP 반환 · 조건 미달 장비는 효과 비활성',4);save();}
 function buy(id){const it=ITEMS[id];if(S.coins<it.price){toast('광닢이 모자라다');return;}if(!addItem(id,1))return;S.coins-=it.price;logMsg(it.name+' 구입 · 광닢 -'+it.price,'#ffe08a');}
 function sellEquip(idx){const id=S.inv.equip[idx],it=ITEMS[iid(id)];const v=Math.max(1,Math.round((it.price||100)*0.25*(1+0.1*ien(id))));S.inv.equip.splice(idx,1);S.coins+=v;logMsg(enName(id)+' 판매 · 광닢 +'+v,'#ffe08a');}
 function sellEtc(id){const it=ITEMS[id];const n=S.inv.etc[id];if(!n)return;const v=it.sell*n;delete S.inv.etc[id];S.coins+=v;logMsg(it.name+' '+n+'개 판매 · 광닢 +'+v,'#ffe08a');}
