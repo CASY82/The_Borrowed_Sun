@@ -1206,9 +1206,9 @@ function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스�
   line('시너지','#a8943a','900');for(const t of synergyLines(ch,s))line(t,'#3a6a8a');
   if(ch.id==='seon'&&s.active&&rank(ch,'sun')&&s.tab==='atk')line('작은 태양 +'+rank(ch,'sun')*4+'%','#a86a10');
   const detailKey=ch.id+':'+s.id+':'+r;if(skillDetailKey!==detailKey){skillDetailKey=detailKey;skillDetailPage=0;}
-  const pageSize=9,pages=Math.max(1,Math.ceil(detail.length/pageSize));skillDetailPage=Math.min(skillDetailPage,pages-1);
+  const pageSize=8,pages=Math.max(1,Math.ceil(detail.length/pageSize));skillDetailPage=Math.min(skillDetailPage,pages-1);
   detail.slice(skillDetailPage*pageSize,(skillDetailPage+1)*pageSize).forEach(([t,col,b],i)=>txt(t,dx+14,y+170+i*18,12,col,'left',b));
-  if(pages>1){btn(dx+14,y+318,46,20,'이전',()=>{skillDetailPage--;},false,!skillDetailPage);txt((skillDetailPage+1)+' / '+pages,dx+dw/2,y+333,11,'#7a6a50','center');btn(dx+dw-60,y+318,46,20,'다음',()=>{skillDetailPage++;},false,skillDetailPage===pages-1);}
+  if(pages>1){btn(dx+14,y+306,46,20,'이전',()=>{skillDetailPage--;},false,!skillDetailPage);txt((skillDetailPage+1)+' / '+pages,dx+dw/2,y+321,11,'#7a6a50','center');btn(dx+dw-60,y+306,46,20,'다음',()=>{skillDetailPage++;},false,skillDetailPage===pages-1);}
   // Keep key binding and learning controls in their own fixed footer.
   if(s.active&&r){txt('스킬 단축키',dx+14,y+h-92,11,'#7a6a50','left','800');btn(dx+dw-78,y+h-108,64,22,'키 설정',()=>toggleWin('keys'));
     const keyW=(dw-40)/4;SLOT_KEYS.forEach((k,i)=>{const bx=dx+14+i*(keyW+4);btn(bx,y+h-82,keyW,24,'',()=>bindKey(s.id,k),ch.keys[k]===s.id);txtFit(slotKey(k),bx+5,y+h-65,keyW-10,12,'#3a220a','700');});}
