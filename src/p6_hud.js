@@ -22,7 +22,7 @@ function drawDmgs(cam){for(const d of dmgs){const X=(d.x-cam.x)*2,Y=(d.y-cam.y)*
 function drawWorldLabels(cam){/* 이름표·HP바·NPC 표식 */
   for(const n of visNPCs()){const X=(n.c*TS+8-cam.x)*2,Y=((n.r+1)*TS-cam.y)*2;const nm=NPCNAME[n.id];
     u.font='700 12px '+F;const w=u.measureText(nm).width+12;rr(X-w/2,Y+4,w,18,4,'rgba(20,24,40,0.8)');txt(nm,X,Y+17,12,'#ffe08a','center','700');
-    const q=npcQuestState(n.id);const mk=n.id==='bart'?'$':q?q.mark:null;if(mk){const yy=Y-96+Math.sin(S.time*4)*3;rr(X-12,yy,24,26,8,mk==='?'?'#7ad0ff':mk==='!'?'#ffd23a':mk==='$'?'#9adf7a':'#c8c8d0','#3a2a10');otxt(mk,X,yy+20,18,'#ffffff','#3a2a10','center','900');}}
+    const q=typeof npcQuestMarker==='function'?npcQuestMarker(n):npcQuestState(n.id);const mk=n.id==='bart'?'$':q?q.mark:null;if(mk){const yy=Y-96+Math.sin(S.time*4)*3;rr(X-12,yy,24,26,8,mk==='?'?'#7ad0ff':mk==='!'?'#ffd23a':mk==='$'?'#9adf7a':'#c8c8d0','#3a2a10');otxt(mk,X,yy+20,18,'#ffffff','#3a2a10','center','900');}}
   for(const pt of visPortals()){const X=(pt.c*TS+8-cam.x)*2,Y=((pt.r+1)*TS-cam.y)*2;const nm=pt.label||MAPS[pt.to].name;if(Math.abs(pt.c*TS-P.x)<60)otxt('↑ '+nm,X,Y-74,12,pt.needBoss&&!S.bossDone?'#c8a0b0':'#c8f0ff','#0a1420','center','700');}
   for(const t of M.torches)if(!S.torches[t.id]&&Math.hypot(t.c*TS+8-P.x,t.r*TS-P.y)<60)otxt('↑ 횃대에 불 붙이기 (H 10 또는 광 10)',(t.c*TS+8-cam.x)*2,(t.r*TS-cam.y)*2-30,12,'#ffd27a','#201008','center','700');
   if(M.lamp&&!S.lampLit&&Math.hypot(M.lamp.c*TS-P.x,M.lamp.r*TS-P.y)<70)otxt('↑ 등대에 빛 빌리기',(M.lamp.c*TS+8-cam.x)*2,(M.lamp.r*TS-cam.y)*2-66,14,'#fff0b8','#201008','center','800');
