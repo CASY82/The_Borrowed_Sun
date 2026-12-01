@@ -134,7 +134,7 @@ body{font-size:16px;background:radial-gradient(ellipse at 20% 0%,#172f36 0%,#080
     <section>
       <h2>사냥과 성장</h2>
       <p>녹틸은 쓰러뜨리면 잠깐 묶입니다. 곁에서 <kbd>F</kbd>로 거두면 경험치와 광닢, 아이템이 튀어나오고, 몸에 닿으면 줍습니다. 한 번 더 때려도 거둘 수 있지만 거둔 빛은 절반입니다. 사냥터의 녹틸은 몇 초 뒤 다시 나타납니다.</p>
-      <p>레벨이 오르면 두 사람 모두 AP 5와 SP 2를 받습니다. 능력치 창에서 STR·DEX·INT·LUK을 올리세요. 장비는 바르트 잡화점에서 사거나 사냥으로 얻습니다.</p>
+      <p>레벨이 오르면 두 사람 모두 AP 5와 SP(레벨에 따라 1~2)를 받습니다. 능력치 창에서 힘·민첩·광·체력을 올리세요. 힘 1은 공격력 +2, 민첩 1은 회피율 +0.15%p(최대 40%), 광 1은 최대 광 +5, 체력 1은 최대 HP +20입니다. 레벨업만으로 최대 HP가 늘지는 않습니다. 장비는 최소 레벨과 힘·민첩 조건을 만족해야 효과를 받습니다. 조건은 장비 보너스를 제외한 스탯으로 판정합니다. 마을에서 캐릭터별 무료 재분배 1회를 사용할 수 있습니다. 스킬의 광 소모는 첫 단계 비용에서 단계당 8%씩 증가합니다.</p>
     </section>
     <section>
       <h2>스킬 트리</h2>
@@ -597,7 +597,7 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 const SAVE_KEY='borrowed-sun-maple-1';
 let S,P,C,M,enemies,drops,proj,waves,parts,toasts,floats,dmgs,logs;
 function mkChar(id){return {id,name:id==='seon'?'세온':'브란',debtless:id==='seon',limit:id==='seon'?0:40,
-  base:{str:4,dex:4,int:4,luk:4},ap:{str:0,dex:0,int:0,luk:0},apFree:0,spFree:1,sk:id==='seon'?{lamp:1}:{chain:1},keys:{A:id==='seon'?'lamp':'chain',S:null,X:null,C:null},buf:{},
+  statVersion:2,statRespec:1,base:{str:4,dex:4,light:0,health:0},ap:{str:0,dex:0,light:0,health:0},apFree:0,spFree:1,sk:id==='seon'?{lamp:1}:{chain:1},keys:{A:id==='seon'?'lamp':'chain',S:null,X:null,C:null},buf:{},
   eq:{weapon:id==='seon'?'hook0':'chain0'},hp:1,L:40,D:0,stack:0,stackT:0,out:0,claimCD:0,cd:{},down:false,st:null};}
 function reset(){
   S={state:'title',time:0,cam:{x:0,y:0},shake:0,hs:0,flash:0,bright:0.28,brightT:0.28,H:0,spent:0,lastAlarm:0,alarmDecay:0,
@@ -619,14 +619,29 @@ const XP_OLD=L=>Math.round(18*Math.pow(L,1.65)+24);
 const MOB_XP=L=>Math.round(0.85*L*L);
 const XP_NEW=L=>Math.round(720*MOB_XP(L)*XP_MIN_PER_LV*Math.pow(L/52,1.2)/60);
 const needXP=L=>L<=52?XP_OLD(L):L<=60?Math.round(XP_OLD(L)+(XP_NEW(L)-XP_OLD(L))*((L-52)/8)**2):XP_NEW(L);
-function calc(ch){const st={str:ch.base.str+ch.ap.str,dex:ch.base.dex+ch.ap.dex,int:ch.base.int+ch.ap.int,luk:ch.base.luk+ch.ap.luk,atk:0,def:0,hp:0,speed:0};
-  for(const sl in ch.eq){const it=ITEMS[iid(ch.eq[sl])];if(!it||!it.stats)continue;const es=enStats(ch.eq[sl]);for(const k in es)st[k]=(st[k]||0)+es[k];}
-  const seon=ch.id==='seon';const R=id=>rank(ch,id);
+// Requirements deliberately use innate stats, never bonuses from the item being equipped.
+function innate(ch,k){return (ch.base[k]||0)+(ch.ap[k]||0);}
+function gearRequirements(it){const lv=Math.max(1,it.reqLv||1),n=lv-1;
+  if(it.reqStats)return {lv,...it.reqStats};
+  const dexHeavy=it.slot==='boots'||it.slot==='ring';
+  return {lv,str:4+Math.floor(n*(dexHeavy?.35:.8)),dex:4+Math.floor(n*(dexHeavy?.8:.35))};}
+function gearBlocked(ch,it){const r=gearRequirements(it);
+  if(it.who&&it.who!=='any'&&it.who!==ch.id)return '전용 캐릭터 조건 미달';
+  if(S.lv<r.lv)return '필요 레벨 '+r.lv;
+  for(const k of ['str','dex'])if(innate(ch,k)<r[k])return (k==='str'?'힘':'민첩')+' '+r[k]+' 필요 (현재 '+innate(ch,k)+')';return '';}
+function migrateStats(ch){if(ch.statVersion===2&&!('int' in ch.ap)&&!('luk' in ch.ap))return false;
+  const old=ch.ap||{};ch.apFree=(ch.apFree||0)+(old.int||0)+(old.luk||0);
+  ch.base={str:4,dex:4,light:0,health:0};ch.ap={str:old.str||0,dex:old.dex||0,light:old.light||0,health:old.health||0};ch.statVersion=2;ch.statRespec=1;return true;}
+function calc(ch){const st={str:innate(ch,'str'),dex:innate(ch,'dex'),light:innate(ch,'light'),health:innate(ch,'health'),atk:0,def:0,hp:0,speed:0};
+  for(const sl in ch.eq){const it=ITEMS[iid(ch.eq[sl])];if(!it||!it.stats||gearBlocked(ch,it))continue;const es=enStats(ch.eq[sl]);for(const k in es)st[k]=(st[k]||0)+es[k];}
+  const seon=ch.id==='seon',R=id=>rank(ch,id);
   st.def+=R('salt')*2+(ch.buf&&ch.buf.guard?ch.buf.guard.def:0);
-  st.hpMax=Math.round(((seon?70:92)+(S?S.lv-1:0)*(seon?14:18)+st.str*2+st.hp)*(1+(R('salt')*3+R('iron')*4+R('b3_nextyr'))/100));
-  const base=st.atk+st.str*1.3+st.dex*0.5+(S?S.lv:1)*1.2;st.min=Math.max(1,Math.round(base*0.85));st.max=Math.max(st.min+1,Math.round(base*1.12));
-  st.crit=clamp(5+st.dex*0.5+R('keen')*1.5,5,60);const intEff=st.int<=200?st.int:200+(st.int-200)*0.5;st.magic=1+intEff*0.025;st.aw=seon?st.magic:1+st.str*0.004+intEff*0.025;st.Lmax=60+R('s1_wick')*2;st.skdmg=st.skdmg||0;st.crit=Math.min(70,st.crit+(st.critx||0));st.regen=(1+st.int*0.02)*(1+R('wick')*0.06);if(!seon)ch.limit=40+R('credit')*2+R('b1_book');st.dropMul=1+st.luk*0.02;st.coinMul=1+st.luk*0.015;st.spd=1+(st.speed||0)/100;
-  ch.st=st;if(ch.hp>st.hpMax)ch.hp=st.hpMax;return st;}
+  st.hpMax=Math.round(((seon?78:100)+st.health*20+st.hp)*(1+(R('salt')*3+R('iron')*4+R('b3_nextyr'))/100));
+  const base=st.atk+st.str*2+(S?S.lv:1)*1.2;st.min=Math.max(1,Math.round(base*.85));st.max=Math.max(st.min+1,Math.round(base*1.12));
+  st.evasion=clamp(st.dex*.15,0,40);st.crit=Math.min(70,5+R('keen')*1.5+(st.critx||0));
+  st.magic=1;st.aw=1;st.Lmax=60+st.light*5+R('s1_wick')*2;st.skdmg=st.skdmg||0;
+  st.regen=1+R('wick')*.06;if(!seon)ch.limit=40+R('credit')*2+R('b1_book');st.dropMul=1;st.coinMul=1;st.spd=1+(st.speed||0)/100;
+  ch.st=st;ch.hp=Math.min(ch.hp,st.hpMax);ch.L=Math.min(ch.L,st.Lmax);return st;}
 const alarmTh=()=>60+rank(C.seon,'calm')*6+rank(C.seon,'s2_unlent')*3;
 const alarm=()=>Math.min(10,Math.floor(Math.max(0,S.spent-alarmTh())/10));
 
@@ -745,7 +760,9 @@ function qProgress(id){const q=QUESTS[id],s=S.quests[id];if(!q||!s)return 0;if(q
 function qBump(type,n){for(const id in QUESTS){const q=QUESTS[id];if(qActive(id)&&q.need.type===type){S.quests[id].n=(S.quests[id].n||0)+(n||1);if(qProgress(id)>=q.need.n)toast('퀘스트 「'+q.name+'」 완료 조건 달성 · '+NPCNAME[q.npc]+'에게 가자',3);}}}
 
 /* ====================== 플레이어 ====================== */
-function hurtPlayer(d,fx){if(P.inv>0||P.dashT>0||S.state!=='play')return;const ch=A();
+function tryEvade(ch,unavoidable){if(unavoidable||Math.random()*100>=ch.st.evasion)return false;P.inv=.35;floats.push({x:P.x+P.w/2,y:P.y-12,t:'회피!',life:.7,col:'#b6efff'});return true;}
+function hurtPlayer(d,fx,unavoidable=false,evasionChecked=false){if(P.inv>0||P.dashT>0||S.state!=='play')return;const ch=A();
+  if(!evasionChecked&&tryEvade(ch,unavoidable))return;
   let dmg=Math.max(1,Math.round(d*rnd(0.9,1.1)-ch.st.def*0.6));if(ch.id==='bran'&&ch.D<=20)dmg=Math.round(dmg*(1-0.02*rank(ch,'steady')));if(ch.buf.beacon)dmg=Math.max(1,Math.round(dmg*(1-ch.buf.beacon.red/100)));
   if(ch.buf.ward){const ab=Math.min(ch.buf.ward.amt,dmg);ch.buf.ward.amt-=ab;dmg-=ab;if(ch.buf.ward.amt<=0)delete ch.buf.ward;if(ab)floats.push({x:P.x+5,y:P.y-14,t:'방패 -'+ab,life:0.7,col:'#ffe7a8'});if(dmg<=0){P.inv=0.6;return;}}
   if(ch.hp-dmg<=0&&rank(ch,'last')&&!(ch.buf.lastCD>0)){dmg=ch.hp-1;ch.buf.lastCD=90-rank(ch,'last')*5;toast('마지막 장부 · HP 1로 버텼다',2.4);S.flash=0.3;}
@@ -924,12 +941,18 @@ function completeQuest(qid){const q=QUESTS[qid];if(!q||!qActive(qid)||qProgress(
 
 /* ====================== 창 동작 ====================== */
 function equipItem(idx){const id=S.inv.equip[idx],it=ITEMS[iid(id)],ch=A();if(it.who!=='any'&&it.who!==ch.id){toast(it.who==='seon'?'세온만 쓸 수 있다':'브란만 쓸 수 있다');return;}
-  if(it.reqLv&&S.lv<it.reqLv){toast('Lv '+it.reqLv+'부터 착용할 수 있다');return;}
+  const why=gearBlocked(ch,it);if(why){toast(why);return;}
   const old=ch.eq[it.slot];S.inv.equip.splice(idx,1);if(old&&ITEMS[iid(old)].price!==0)S.inv.equip.push(old);else if(old)S.inv.equip.push(old);ch.eq[it.slot]=id;calc(ch);toast(ch.name+' · '+it.name+' 착용');}
 function unequip(slot){const ch=A();const id=ch.eq[slot];if(!id)return;if(slot==='weapon'){toast('무기는 다른 무기로 바꿔야 한다');return;}if(S.inv.equip.length>=240){toast('장비 칸이 가득 찼다');return;}
   S.inv.equip.push(id);delete ch.eq[slot];calc(ch);}
-function addAP(stat){const ch=A();if(ch.apFree<=0){toast('AP가 없다 · 레벨을 올리자');return;}ch.ap[stat]++;ch.apFree--;const old=ch.st.hpMax;calc(ch);ch.hp+=ch.st.hpMax-old;}
-function autoAP(){const ch=A();while(ch.apFree>0){const k=ch.id==='seon'?(ch.ap.dex*3<ch.ap.str?'dex':(ch.ap.int*2<ch.ap.str?'int':'str')):(ch.ap.dex*3<ch.ap.str?'dex':'str');ch.ap[k]++;ch.apFree--;}const old=ch.st.hpMax;calc(ch);ch.hp+=ch.st.hpMax-old;toast('AP를 자동으로 나눴다');}
+function addAP(stat){if(!['str','dex','light','health'].includes(stat))return;const ch=A();if(ch.apFree<=0){toast('AP가 없다 · 레벨을 올리자');return;}
+  const hp=ch.st.hpMax,L=ch.st.Lmax;ch.ap[stat]++;ch.apFree--;calc(ch);ch.hp=Math.min(ch.st.hpMax,ch.hp+Math.max(0,ch.st.hpMax-hp));ch.L=Math.min(ch.st.Lmax,ch.L+Math.max(0,ch.st.Lmax-L));save();}
+function autoAP(){const ch=A(),hp=ch.st.hpMax,L=ch.st.Lmax,weights={str:2,dex:1,light:1,health:1},keys=Object.keys(weights);
+  while(ch.apFree>0){const k=keys.reduce((a,b)=>ch.ap[a]/weights[a]<=ch.ap[b]/weights[b]?a:b);ch.ap[k]++;ch.apFree--;}
+  calc(ch);ch.hp=Math.min(ch.st.hpMax,ch.hp+Math.max(0,ch.st.hpMax-hp));ch.L=Math.min(ch.st.Lmax,ch.L+Math.max(0,ch.st.Lmax-L));toast('힘 2 : 민첩 1 : 광 1 : 체력 1 비율로 배분');save();}
+function resetAP(){if(!A().statRespec){toast('무료 재분배를 이미 사용했다');return;}if(!M.safe){toast('능력치 재분배는 마을에서 할 수 있다');return;}const ch=A(),hp=ch.hp/ch.st.hpMax,L=ch.L/ch.st.Lmax;
+  ch.statRespec=0;ch.apFree+=Object.values(ch.ap).reduce((a,b)=>a+b,0);ch.ap={str:0,dex:0,light:0,health:0};calc(ch);ch.hp=Math.max(1,Math.round(hp*ch.st.hpMax));ch.L=L*ch.st.Lmax;
+  toast('AP 반환 · 조건 미달 장비는 보관되며 효과가 비활성화됩니다',4);save();}
 function buy(id){const it=ITEMS[id];if(S.coins<it.price){toast('광닢이 모자라다');return;}if(!addItem(id,1))return;S.coins-=it.price;logMsg(it.name+' 구입 · 광닢 -'+it.price,'#ffe08a');}
 function sellEquip(idx){const id=S.inv.equip[idx],it=ITEMS[iid(id)];const v=Math.max(1,Math.round((it.price||100)*0.25*(1+0.1*ien(id))));S.inv.equip.splice(idx,1);S.coins+=v;logMsg(enName(id)+' 판매 · 광닢 +'+v,'#ffe08a');}
 function sellEtc(id){const it=ITEMS[id];const n=S.inv.etc[id];if(!n)return;const v=it.sell*n;delete S.inv.etc[id];S.coins+=v;logMsg(it.name+' '+n+'개 판매 · 광닢 +'+v,'#ffe08a');}
@@ -937,13 +960,13 @@ function sellEtc(id){const it=ITEMS[id];const n=S.inv.etc[id];if(!n)return;const
 /* ====================== 저장 ====================== */
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({map:S.map,bright:S.brightT,H:S.H,spent:S.spent,lv:S.lv,xp:S.xp,coins:S.coins,inv:S.inv,torches:S.torches,
   boss:S.bossDone,lamp:S.lampLit,c4:S.c4,c5:S.c5,c6:S.c6,c7:S.c7,c8:S.c8,chs:S.ch,clear:!!S.gameClear,tag:S.tagUnlocked,quests:S.quests,hints:S.hints,cur:P.cur,
-  ch:Object.fromEntries(['seon','bran'].map(id=>{const c=C[id];return [id,{ap:c.ap,apFree:c.apFree,spFree:c.spFree,sk:c.sk,keys:c.keys,eq:c.eq,hp:c.hp,L:c.L,D:c.D}];}))}));}catch(_){}refreshLoad();}
+  ch:Object.fromEntries(['seon','bran'].map(id=>{const c=C[id];return [id,{statVersion:c.statVersion,statRespec:c.statRespec,ap:c.ap,apFree:c.apFree,spFree:c.spFree,sk:c.sk,keys:c.keys,eq:c.eq,hp:c.hp,L:c.L,D:c.D}];}))}));}catch(_){}refreshLoad();}
 function loadData(){try{const s=localStorage.getItem(SAVE_KEY);return s?JSON.parse(s):null;}catch(_){return null;}}
 function refreshLoad(){const b=document.getElementById('b-load');if(b)b.hidden=!loadData();}
 function continueGame(){const d=loadData();if(!d){newGame();return;}reset();
   Object.assign(S,{bright:d.bright,brightT:d.bright,H:d.H,spent:d.spent,lv:d.lv,xp:d.xp,coins:d.coins,inv:d.inv,torches:d.torches,bossDone:d.boss,lampLit:d.lamp,c4:Object.assign(newC4(),d.c4||{},{carry:false,inShade:false}),c5:Object.assign(newC5(),d.c5||{}),c6:Object.assign(newC6(),d.c6||{},{serafin:false,branBridge:false}),c7:Object.assign(newC7(),d.c7||{}),c8:Object.assign(newC8(),d.c8||{},{sus:0}),ch:d.chs||recoverChs(d),gameClear:!!d.clear,tagUnlocked:d.tag,quests:d.quests,hints:d.hints||{}});
-  for(const id of ['seon','bran']){Object.assign(C[id],d.ch[id]);C[id].buf={};if(!C[id].keys)C[id].keys={A:id==='seon'?'lamp':'chain',S:null,X:null,C:null};}for(const id in C){const hp=C[id].hp;calc(C[id]);C[id].hp=Math.max(1,Math.min(hp,C[id].st.hpMax));}
-  if(S.c5.started&&!S.c5.done){S.c5=newC5();d.map='hilltop';}if(S.c6.stage==='night'&&!S.c6.done)S.c6.sceneDone=false;P.cur=d.cur;loadMap(d.map==='shade'||d.map==='kingin'?'hilltop':d.map,null);if(S.c4.stage==='mia'&&d.map==='shade')P.x=12*TS;S.state='play';toast('이어서 합니다');}
+  let statsMigrated=false;for(const id of ['seon','bran']){Object.assign(C[id],d.ch[id]);C[id].statVersion=d.ch[id].statVersion||1;statsMigrated=migrateStats(C[id])||statsMigrated;C[id].buf={};if(!C[id].keys)C[id].keys={A:id==='seon'?'lamp':'chain',S:null,X:null,C:null};}for(const id in C){const hp=C[id].hp;calc(C[id]);C[id].hp=Math.max(1,Math.min(hp,C[id].st.hpMax));}
+  if(S.c5.started&&!S.c5.done){S.c5=newC5();d.map='hilltop';}if(S.c6.stage==='night'&&!S.c6.done)S.c6.sceneDone=false;P.cur=d.cur;loadMap(d.map==='shade'||d.map==='kingin'?'hilltop':d.map,null);if(S.c4.stage==='mia'&&d.map==='shade')P.x=12*TS;S.state='play';if(statsMigrated){toast('능력치 개편: INT·LUK AP 반환 · O에서 체력·광에 재투자하세요',6);S.statsMigrated=true;}else toast('이어서 합니다');}
 
 function hpPick(){const u=S.inv.use;return u.hp1?'hp1':u.hp2?'hp2':u.reedtea?'reedtea':'hp1';}
 
@@ -1046,10 +1069,11 @@ function live(){return enemies.filter(e=>!e.gone&&!(e.spawnFx>0));}
 function stunE(e,t){if(e.boss||e.state==='bound')return;e.stun=Math.max(e.stun,t);e.vx=0;floats.push({x:e.x+e.w/2,y:e.y-6,t:'기절',life:0.6,col:'#c8e0ff'});}
 
 /* ====================== 스킬 사용 ====================== */
+function skillCost(ch,s,r=rank(ch,s.id)){return s.cost>0?Math.ceil(s.cost*(1+.08*Math.max(0,r-1))):0;}
 function useSkill(slot){const ch=A();const sid=ch.keys[slot];if(!sid){toast(slotKey(slot)+' 칸에 스킬이 없다 · 스킬 창에서 지정');return;}
   if(ch.out>0){toast('소등 중 · 스킬 봉인');return;}const s=skDef(ch,sid),l=rank(ch,sid);if(!l)return;if((ch.cd[sid]||0)>0)return;
   if(sid==='collat'){if(S.H<1){toast('거둔 빛이 없다');return;}}
-  let cost=s.cost;if(ch.id==='seon'&&cost>0&&Math.random()*100<Math.min(30,2+rank(ch,'free')*2+rank(ch,'s2_unlent')*0.5)){cost=0;floats.push({x:P.x+5,y:P.y-14,t:'빌리지 않은 빛!',life:0.8,col:'#fff2c8'});}
+  let cost=skillCost(ch,s);if(ch.id==='seon'&&cost>0&&Math.random()*100<Math.min(30,2+rank(ch,'free')*2+rank(ch,'s2_unlent')*0.5)){cost=0;floats.push({x:P.x+5,y:P.y-14,t:'빌리지 않은 빛!',life:0.8,col:'#fff2c8'});}
   if(cost>0&&!trySpend(ch,cost))return;ch.cd[sid]=s.cd;P.castT=0.24;const f=P.face,c=pc();
   const M2=b=>skMult(ch,s,b);
   switch(sid){
@@ -1165,7 +1189,8 @@ function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스�
   txtFit((s.active?'액티브':'패시브')+' · '+TABS.concat(AW_TABS).find(t=>t[0]===s.tab)[1]+' · 레벨 '+r+' / '+s.max,dx+14,y+151,dw-28,12,'#7a6a50','700');
   const detail=[];const line=(t,col,b)=>{for(const l of wrap(t,dw-28,12))detail.push([l,col||'#3a2a10',b||'600']);};
   line('필요 레벨 '+skReq(s)+(s.pre.concat(s.xpre||[]).length?' · 선행: '+s.pre.concat(s.xpre||[]).map(p=>skDef(ch,p).name+(rank(ch,p)?' ✓':'')).join(', '):''),S.lv>=skReq(s)?'#5a7a3a':'#a8432a','700');
-  if(s.active)line(s.cost?('광 '+s.cost+' · 재사용 '+s.cd+'초'):('재사용 '+s.cd+'초'),'#7a5a2a','700');
+  if(s.active&&s.cost&&rank(ch,s.id)<s.max)line('다음 단계 광 '+skillCost(ch,s,rank(ch,s.id)+1),'#7a5a2a');
+  if(s.active)line(s.cost?('광 '+skillCost(ch,s)+' · 재사용 '+s.cd+'초'):('재사용 '+s.cd+'초'),'#7a5a2a','700');
   line('현재','#a8943a','900');line(r?s.desc(r):'아직 배우지 않음',r?'#3a2a10':'#a89a80');
   if(r<s.max){line('다음 레벨','#a8943a','900');line(s.desc(r+1),'#5a4a30');}
   if(s.syn.length){line('시너지','#a8943a','900');for(const [id,p] of s.syn)line(skDef(ch,id).name+' 레벨당 +'+p+'%  (지금 +'+rank(ch,id)*p+'%)','#3a6a8a');}
@@ -2617,7 +2642,7 @@ chapter({id:'c9',num:'1부 「만기」 · 9장',title:'첫 장의 이름',short
       ['inkgirl','작은 녹틸',['이쪽.','(세온만 들을 수 있을 만큼 작게) 주인님이 기다리는 사람.']]],finish:true}],
   finish:{xp:11000,coin:4000,items:[['inkvial',8]],sub:'"주인님이 기다리는 사람."',info:'담보물 제1호를 보았다'},
   post(dt){const st=chs('c9');if(M.id==='c9canal'&&st.b.canal&&!st.b.pincer&&S.state==='play'){st.fireX=(st.fireX||-60)+26*dt;
-      if(P.x<st.fireX+12){hurtPlayer(60,st.fireX-20);P.x=Math.max(P.x,st.fireX+14);}}},
+      if(P.x<st.fireX+12){hurtPlayer(60,st.fireX-20,true);P.x=Math.max(P.x,st.fireX+14);}}},
   things(cam){const st=chs('c9');
     if(M.id==='c9origin'){const X=11*TS+8-cam.x,Y=11*TS-cam.y;g.fillStyle='#3a3028';g.fillRect(X-10,Y-24,20,24);g.fillStyle='#fff8d8';g.fillRect(X-16,Y-32,32,8);g.fillStyle='rgba(255,250,220,0.5)';
       for(let i=0;i<4;i++)g.fillRect(Math.round(X-12+i*7),Math.round(Y-40-((S.time*10+i*7)%24)),5,1);}
@@ -5086,7 +5111,7 @@ function drawEnhanceWin(){const x=100,y=36,w=560,h=448;panel(x,y,w,h,'빛 새김
   const dx=x+290,t=T[S.enSel];if(!t){txt('새길 장비가 없다',dx+10,y+80,12,'#a89a80','left','500');return;}
   const e=enGet(t),it=ITEMS[iid(e)],n=ien(e),cap=enCap(e);drawIcon(iid(e),dx+6,y+48,3);txt(enName(e),dx+64,y+66,15,'#3a2a10','left','900');txt('최대 +'+cap+(it.reqLv?' · 착용 Lv'+it.reqLv:''),dx+64,y+84,11,'#7a6a50','left','700');
   let ly=y+114;const L=(t2,col,b)=>{txt(t2,dx+8,ly,12,col||'#3a2a10','left',b||'700');ly+=19;};
-  const cur=enStats(e),nx=n<cap?enStats(typeof e==='object'?Object.assign({},e,{en:n+1}):{id:iid(e),en:n+1}):null,NM={atk:'공격력',def:'방어',hp:'최대 HP',str:'STR',dex:'DEX',int:'INT',luk:'LUK',speed:'이동 속도'};
+  const cur=enStats(e),nx=n<cap?enStats(typeof e==='object'?Object.assign({},e,{en:n+1}):{id:iid(e),en:n+1}):null,NM={atk:'공격력',def:'방어',hp:'최대 HP',str:'힘',dex:'민첩',light:'광',health:'체력',speed:'이동 속도'};
   for(const k in cur)L(NM[k]+' '+cur[k]+(nx?'  →  '+nx[k]:''),nx&&nx[k]!==cur[k]?'#3a6a8a':'#3a2a10');
   if(n>=cap){L('최고 단계에 닿았다','#5a7a3a','800');btn(dx+8,y+h-52,246,22,'새김 숫돌 1개 사기 (300 광닢)',()=>buy('whet'),false,S.coins<300);return;}
   const p=enChance(e,{bond:S.enOpt.bond&&etcN('bond')>0,glow:S.enOpt.glow&&etcN('glow')>0}),c=enCost(e);ly+=4;
@@ -5456,9 +5481,9 @@ function awEffect(ch,sid,l){const s=skDef(ch,sid),M2=b=>skMult(ch,s,b),f=P.face,
   }}
 const _useSkill_aw=useSkill;useSkill=function(slot){const ch=A(),sid=ch.keys[slot],s=sid&&skDef(ch,sid);if(!s||!ROWS[s.tab])return _useSkill_aw(slot);const before=ch.cd[sid]||0;_useSkill_aw(slot);if((ch.cd[sid]||0)>before)awEffect(ch,sid,rank(ch,sid)+(ch.st.awlv||0));};
 /* 버프 효과: 받는 피해 감소, 파수, 또 와 */
-const _hurtPlayer_aw=hurtPlayer;hurtPlayer=function(dmg,x){const ch=A();let red=0;if(ch.buf.watch)red+=ch.buf.watch.red;if(ch.buf.joint)red+=ch.buf.joint.red;if(ch.buf.forgive)red+=30;dmg*=Math.max(0.3,1-red/100);
+const _hurtPlayer_aw=hurtPlayer;hurtPlayer=function(dmg,x,unavoidable=false){if(P.inv>0||P.dashT>0||S.state!=='play')return;const ch=A();if(tryEvade(ch,unavoidable))return;let red=0;if(ch.buf.watch)red+=ch.buf.watch.red;if(ch.buf.joint)red+=ch.buf.joint.red;if(ch.buf.forgive)red+=30;dmg*=Math.max(0.3,1-red/100);
   if(P.cur==='seon'&&rank(C.bran,'b3_back')&&S.tagUnlocked&&!C.bran.down&&ch.hp-dmg<=0&&!(C.bran.backCD>S.time)){const l=rank(C.bran,'b3_back');C.bran.backCD=S.time+120-l*2;P.cur='bran';P.inv=Math.max(P.inv,0.5);toast('등을 지키는 자',1.6);dmg*=(60-l*1.5)/100;}
-  return _hurtPlayer_aw(dmg,x);};
+  return _hurtPlayer_aw(dmg,x,unavoidable,true);};
 const _updateBuffs_aw=updateBuffs;updateBuffs=function(ch,dt){_updateBuffs_aw(ch,dt);if(ch.buf.again){ch.L=Math.min(Lmx(ch),ch.L+6*dt);for(const k in ch.cd)ch.cd[k]=Math.max(0,ch.cd[k]-dt);}};
 const _startAttack_aw=startAttack;startAttack=function(step){_startAttack_aw(step);const ch=A();if(step===3&&ch.buf.watch){const s=skDef(ch,'s2_watch'),hb=front(200,16);vfx.push({k:'beam',x:hb.x,y:hb.y,w:200,h:16,t:0.3,T:0.3});hitBox(hb,skMult(ch,s,ch.buf.watch.p),P.face*60);}};
 /* 표식·딱지·연대보증 거둠 */
@@ -5956,7 +5981,7 @@ ITEMS.egg_ring2={name:'살구빛 두 줄',type:'equip',slot:'ring',who:'any',ico
 ITEMS.egg_ring3={name:'일곱 이름 반지',type:'equip',slot:'ring',who:'any',icon:'ring',color:['#fff4d8','#e0b860','#7a5a20'],stats:{str:7,dex:7,int:7,luk:7},price:0,reqLv:1,desc:'일곱 개의 이름'};
 ITEMS.dongji={name:'동짓밤 등잔',type:'use',icon:'potion',color:['#fff0c0','#e8a040','#7a4a10'],heal:{L:60},price:0,desc:'광 60 (빚을 먼저 갚음)'};
 /* 접속한 날 (E16) */
-const _continue_eg=continueGame;continueGame=function(){_continue_eg();const d=dayKey();S.visitDays=S.visitDays||[];if(!S.visitDays.includes(d))S.visitDays.push(d);
+const _continue_eg=continueGame;continueGame=function(){_continue_eg();if(S.statsMigrated){delete S.statsMigrated;save();}const d=dayKey();S.visitDays=S.visitDays||[];if(!S.visitDays.includes(d))S.visitDays.push(d);
   const n=new Date(),mo=n.getMonth()+1,da=n.getDate();if(mo===3&&(da===20||da===21))later(1,()=>toast(cleared()?'그해 춘분, 해는 제날에 왔다. · 사냥터 EXP +20%':'춘분 · 사냥터 EXP +20%',4));if(mo===12&&(da===21||da===22))later(1,()=>toast('긴 밤이다. 등잔을 켜자.',4));};
 const isEquinox=()=>{const n=new Date();return n.getMonth()===2&&(n.getDate()===20||n.getDate()===21);},isSolstice=()=>{const n=new Date();return n.getMonth()===11&&(n.getDate()===21||n.getDate()===22);};
 const _gainXP_eg=gainXP;gainXP=function(n,wx,wy){if(S._hx&&M.field&&isEquinox())n=Math.round(n*1.2);return _gainXP_eg(n,wx,wy);};
@@ -5996,7 +6021,7 @@ for(const k of ['visitDays','lastLine'])if(!XKEYS.includes(k))XKEYS.push(k);
 
 /* ===== 장비 가변 능력치 (디아블로식) — 떨어지거나 보상으로 받는 장비는 기본 능력치가 ±15% 굴려지고,
    일정 확률로 추가 능력치(✦)가 1개(빛 머금은) 또는 2개(빛 서린) 붙는다. 상점에서 산 장비와 예전 장비는 그대로. ===== */
-const AFFIX={str:L=>rint(1,2+L*0.12),dex:L=>rint(1,2+L*0.12),int:L=>rint(1,2+L*0.12),luk:L=>rint(1,2+L*0.12),hp:L=>rint(Math.max(5,L*2),Math.max(10,L*5)),def:L=>rint(1,Math.max(2,1+L*0.3)),critx:L=>rint(1,3),skdmg:L=>rint(1,Math.max(2,Math.round(2+L/40)))};
+const AFFIX={str:L=>rint(1,2+L*0.12),dex:L=>rint(1,2+L*0.12),light:L=>rint(1,2+L*0.12),health:L=>rint(1,2+L*0.12),hp:L=>rint(Math.max(5,L*2),Math.max(10,L*5)),def:L=>rint(1,Math.max(2,1+L*0.3)),critx:L=>rint(1,3),skdmg:L=>rint(1,Math.max(2,Math.round(2+L/40)))};
 function rint(a,b){a=Math.round(a);b=Math.round(b);return a+Math.floor(Math.random()*(b-a+1));}
 const RARITY=[['',0],['빛 머금은 ',1],['빛 서린 ',2]];
 function rollEquip(id,ctx){const it=ITEMS[id];if(!it||!it.stats)return id;const r={};
@@ -6006,7 +6031,7 @@ function rollEquip(id,ctx){const it=ITEMS[id];if(!it||!it.stats)return id;const 
 /* 굴린 값이 있으면 그것을 바탕으로 강화를 얹고, 추가 능력치는 그 위에 더한다 */
 enStats=function(x){const it=ITEMS[iid(x)];if(!it||!it.stats)return {};const base=(x&&typeof x==='object'&&x.r)||it.stats,en=ien(x),m=enMul(en),lv=it.reqLv||1,o={};
   for(const k in base){const v=base[k];if(!en||k==='speed'||k==='awlv'||typeof v!=='number')o[k]=v;else if(k==='atk'&&it.slot==='weapon')o[k]=Math.round(v*(1+m)+en*Math.ceil(lv/20));else o[k]=Math.abs(v)>=5?Math.round(v*(1+m)):Math.round(v*(1+m)*10)/10;}
-  const ax=x&&typeof x==='object'&&x.ax;if(ax)for(const k in ax)o[k]=(o[k]||0)+ax[k];return o;};
+  const ax=x&&typeof x==='object'&&x.ax;if(ax)for(const k in ax)o[k]=(o[k]||0)+ax[k];if(o.int){o.light=(o.light||0)+o.int;delete o.int;}if(o.luk){o.health=(o.health||0)+o.luk;delete o.luk;}return o;};
 enName=function(x){const it=ITEMS[iid(x)];if(!it)return '';const q=(x&&typeof x==='object'&&x.q)||0;return RARITY[q][0]+it.name+(ien(x)?' +'+ien(x):'');};
 /* 강화 결과도 굴린 값·추가 능력치를 지킨다 */
 const _enSet_r=enSet;enSet=function(t,v){const old=enGet(t);if(old&&typeof old==='object'&&(old.r||old.ax)){v=typeof v==='string'?{id:v,en:0,fc:0}:v;v.r=old.r;if(old.ax){v.ax=old.ax;v.q=old.q;}}return _enSet_r(t,v);};
@@ -6327,8 +6352,8 @@ function toggleWin(w){if(S.state!=='play'&&S.state!=='pause')return;S.win=S.win=
 function panel(x,y,w,h,title){rr(x+3,y+4,w,h,10,'rgba(0,0,0,0.35)');rr(x,y,w,h,10,'#f6efdf','#7a5a2a');rr(x,y,w,30,10,'#5a6e9a');u.fillStyle='#5a6e9a';u.fillRect(x,y+20,w,10);
   hit(x,y,w,h,()=>{}); // Register the panel before its controls: pointer hits are checked in reverse order.
   txt(title,x+12,y+20,14,'#ffffff','left','800');btn(x+w-32,y+3,28,26,'×',()=>{S.win=null;S.keyCap=null;});}
-function itemTip(id0){const id=iid(id0),it=ITEMS[id];const l=[enName(id0)];if(it.stats){const es=enStats(id0),ax=(id0&&id0.ax)||{};for(const k in es){const nm={atk:'공격력',def:'방어',hp:'최대 HP',str:'STR',dex:'DEX',int:'INT',luk:'LUK',speed:'이동 속도',critx:'치명타',skdmg:'스킬 피해',awlv:'각성 스킬 레벨'}[k]||k;l.push(nm+' +'+es[k]+(k==='critx'||k==='skdmg'?'%':'')+(ax[k]?' ✦':''));}
-  if(it.reqLv)l.push('필요 레벨 '+it.reqLv);if(it.who!=='any')l.push(it.who==='seon'?'세온 전용':'브란 전용');}if(it.desc)l.push(it.desc);return l;}
+function itemTip(id0){const id=iid(id0),it=ITEMS[id];const l=[enName(id0)];if(it.stats){const es=enStats(id0),ax=(id0&&id0.ax)||{};for(const k in es){const nm={atk:'공격력',def:'방어',hp:'최대 HP',str:'힘',dex:'민첩',light:'광',health:'체력',speed:'이동 속도',critx:'치명타',skdmg:'스킬 피해',awlv:'각성 스킬 레벨'}[k]||k;l.push(nm+' +'+es[k]+(k==='critx'||k==='skdmg'?'%':'')+(ax[k]?' ✦':''));}
+  const req=gearRequirements(it);l.push('필요 레벨 '+req.lv,'필요 힘 '+req.str+' · 민첩 '+req.dex,'착용 조건: 기본 + 투자 스탯 (장비 보너스 제외)');const why=gearBlocked(A(),it);if(why)l.push('착용 불가 / 장착 중이면 효과 비활성: '+why);if(it.who!=='any')l.push(it.who==='seon'?'세온 전용':'브란 전용');}if(it.desc)l.push(it.desc);return l;}
 function drawWin(){if(!S.win)return;const ch=A();
   if(S.win==='inv'){const x=560,y=70,w=300,h=330;panel(x,y,w,h,'인벤토리');const tabs=[['equip','장비'],['use','소비'],['etc','기타']];
     tabs.forEach(([k,nm],i)=>{rr(x+10+i*68,y+36,64,22,5,S.winTab===k?'#f6c25a':'#d8ccb0');txt(nm,x+42+i*68,y+52,12,'#3a2a10','center','700');hit(x+10+i*68,y+36,64,22,()=>{S.winTab=k;});});
@@ -6340,16 +6365,18 @@ function drawWin(){if(!S.win)return;const ch=A();
   if(S.win==='equip'){const x=120,y=70,w=300,h=330;panel(x,y,w,h,'장비 · '+ch.name);
     EQ_SLOTS.forEach(([sl,nm],i)=>{const cx=x+16,cy=y+42+i*50;slotBox(cx,cy,44);const id=ch.eq[sl];txt(nm,cx+56,cy+16,12,'#7a6a50','left','700');
       if(id){drawIcon(id,cx+6,cy+6,2);txt(enName(id),cx+56,cy+34,13,'#3a2a10','left','800');hit(cx,cy,44,44,()=>unequip(sl),itemTip(id).concat(sl==='weapon'?[]:['클릭해서 벗기']));}else txt('비어 있음',cx+56,cy+34,12,'#a89a80','left','500');});
-    const st=ch.st;const lines=[['공격력',st.min+' ~ '+st.max],['방어',st.def],['최대 HP',st.hpMax],['크리티컬',st.crit.toFixed(1)+'%'],['이동 속도',Math.round(st.spd*100)+'%']];
+    const st=ch.st;const lines=[['공격력',st.min+' ~ '+st.max],['방어',st.def],['최대 HP',st.hpMax],['회피율',st.evasion.toFixed(2)+'%'],['크리티컬',st.crit.toFixed(1)+'%'],['이동 속도',Math.round(st.spd*100)+'%']];
     lines.forEach(([a,b],i)=>{txt(a,x+190,y+56+i*24,11,'#7a6a50','left','700');txt(String(b),x+288,y+56+i*24,12,'#3a2a10','right','800');});
     if(S.tagUnlocked)txt('Q로 교대하면 '+C[other()].name+' 장비',x+16,y+316,11,'#7a6a50','left','500');}
-  if(S.win==='stat'){const x=120,y=70,w=300,h=360;panel(x,y,w,h,'능력치 · '+ch.name);const st=ch.st;
-    const top=[['이름',ch.name],['레벨',S.lv],['HP',Math.ceil(ch.hp)+' / '+st.hpMax],['공격력',st.min+' ~ '+st.max],['빚 한도',ch.debtless?'없음 (경보)':ch.limit]];
-    top.forEach(([a,b],i)=>{txt(a,x+16,y+52+i*22,12,'#7a6a50','left','700');txt(String(b),x+150,y+52+i*22,12,'#3a2a10','left','800');});
-    rr(x+12,y+166,w-24,24,5,'#e2d6ba');txt('AP',x+20,y+183,13,'#7a3a10','left','900');txt(String(ch.apFree),x+56,y+183,14,'#c8341a','left','900');btn(x+w-90,y+168,76,20,'자동 배분',autoAP,false,ch.apFree<=0);
-    const info={str:'공격력 · 최대 HP',dex:'공격력 · 크리티컬',int:'스킬 위력 · 광 회복',luk:'드롭률 · 광닢'};
-    ['str','dex','int','luk'].forEach((k,i)=>{const cy=y+200+i*36;txt(k.toUpperCase(),x+20,cy+18,14,'#3a2a10','left','900');txt(String(ch.base[k]+ch.ap[k]),x+80,cy+18,14,'#3a2a10','left','800');
-      txt(info[k],x+120,cy+18,11,'#7a6a50','left','500');btn(x+w-44,cy+2,26,22,'+',()=>addAP(k),false,ch.apFree<=0);});}
+  if(S.win==='stat'){const x=120,y=40,w=430,h=452;panel(x,y,w,h,'능력치 · '+ch.name);const st=ch.st;
+    const top=[['레벨',S.lv],['HP',Math.ceil(ch.hp)+' / '+st.hpMax],['광',Math.floor(ch.L)+' / '+st.Lmax],['공격력',st.min+' ~ '+st.max],['회피율',st.evasion.toFixed(2)+'% (최대 40%)']];
+    top.forEach(([a,b],i)=>{txt(a,x+16,y+52+i*22,12,'#7a6a50');txt(String(b),x+150,y+52+i*22,12,'#3a2a10');});
+    rr(x+12,y+166,w-24,24,5,'#e2d6ba');txt('AP '+ch.apFree,x+20,y+183,14,'#c8341a');btn(x+w-178,y+168,76,20,'재분배 1회',resetAP,false,!ch.statRespec);btn(x+w-94,y+168,80,20,'자동 배분',autoAP,false,ch.apFree<=0);
+    const rows=[['str','힘','공격력 +2 · 장비 조건'],['dex','민첩','회피율 +0.15%p · 장비 조건'],['light','광','최대 광 +5'],['health','체력','최대 HP +20']];
+    rows.forEach(([k,nm,info],i)=>{const cy=y+200+i*42;txt(nm,x+20,cy+18,14,'#3a2a10','left','900');txt(String(innate(ch,k)),x+80,cy+18,14,'#3a2a10');txt(info,x+120,cy+18,11,'#7a6a50');btn(x+w-44,cy+2,26,22,'+',()=>addAP(k),false,ch.apFree<=0);});
+    txt('레벨업은 AP +5 · 최대 HP는 자동 증가하지 않습니다.',x+16,y+385,11,'#7a6a50');
+    txt('표시 스탯 = 기본 + 투자 · 장비 효과는 위 수치에 반영',x+16,y+405,11,'#7a6a50');
+    txt('조건 미달 장비는 효과 비활성 · 마을에서 무료 재분배 1회',x+16,y+425,11,'#7a6a50');}
   if(S.win==='skill')drawSkillWin();
   if(S.win==='keys')drawKeysWin();
   if(S.win==='quest'){const x=120,y=70,w=380,h=330;panel(x,y,w,h,'퀘스트');let cy=y+44;

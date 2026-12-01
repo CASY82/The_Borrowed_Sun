@@ -3,7 +3,7 @@ const fs=require('fs'),vm=require('vm');const images=[],calls=[],noop=()=>{};con
 const assert=require('node:assert/strict');
 const art=c.GameArt,entries=art.worldArt.entries;
 assert.equal(art.hasBackground('orma'),false);
-for(const im of images){const file=im.src.replace('./','');assert.ok(fs.existsSync(file),file);const data=fs.readFileSync(file);im.width=im.naturalWidth=data.readUInt32BE(16);im.height=im.naturalHeight=data.readUInt32BE(20);im.onload();}
+for(const im of images){const file=im.src.replace('./','').split('?')[0];assert.ok(fs.existsSync(file),file);const data=fs.readFileSync(file);im.width=im.naturalWidth=data.readUInt32BE(16);im.height=im.naturalHeight=data.readUInt32BE(20);im.complete=true;im.onload();}
 const maps=vm.runInContext('Object.values(MAPS)',c),themes=new Set(maps.map(m=>m.theme));
 assert.equal(Object.keys(entries).length,72);assert.equal(new Set(Object.values(entries).map(e=>e.sheet+':'+e.cell)).size,72);
 for(const m of maps){assert.ok(art.hasBackground(m.theme),m.id+':'+m.theme);for(const cam of [{x:0,y:0},{x:1e6,y:1e6},{x:-100,y:-100}]){calls.length=0;art.background(ctx,m.theme,cam,m.cols*16,m.rows*16,.5);const e=entries[m.theme];if(!e)continue;const [im,x,y,w,h]=calls[0],cw=im.width/3,ch=im.height/4,left=e.cell%3*cw,top=Math.floor(e.cell/3)*ch;assert.ok(x>=left-.001&&y>=top-.001&&x+w<=left+cw+.001&&y+h<=top+ch+.001,m.id+' crop');}}

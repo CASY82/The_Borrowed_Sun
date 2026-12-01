@@ -88,8 +88,8 @@ function toggleWin(w){if(S.state!=='play'&&S.state!=='pause')return;S.win=S.win=
 function panel(x,y,w,h,title){rr(x+3,y+4,w,h,10,'rgba(0,0,0,0.35)');rr(x,y,w,h,10,'#f6efdf','#7a5a2a');rr(x,y,w,30,10,'#5a6e9a');u.fillStyle='#5a6e9a';u.fillRect(x,y+20,w,10);
   hit(x,y,w,h,()=>{}); // Register the panel before its controls: pointer hits are checked in reverse order.
   txt(title,x+12,y+20,14,'#ffffff','left','800');btn(x+w-32,y+3,28,26,'×',()=>{S.win=null;S.keyCap=null;});}
-function itemTip(id0){const id=iid(id0),it=ITEMS[id];const l=[enName(id0)];if(it.stats){const es=enStats(id0),ax=(id0&&id0.ax)||{};for(const k in es){const nm={atk:'공격력',def:'방어',hp:'최대 HP',str:'STR',dex:'DEX',int:'INT',luk:'LUK',speed:'이동 속도',critx:'치명타',skdmg:'스킬 피해',awlv:'각성 스킬 레벨'}[k]||k;l.push(nm+' +'+es[k]+(k==='critx'||k==='skdmg'?'%':'')+(ax[k]?' ✦':''));}
-  if(it.reqLv)l.push('필요 레벨 '+it.reqLv);if(it.who!=='any')l.push(it.who==='seon'?'세온 전용':'브란 전용');}if(it.desc)l.push(it.desc);return l;}
+function itemTip(id0){const id=iid(id0),it=ITEMS[id];const l=[enName(id0)];if(it.stats){const es=enStats(id0),ax=(id0&&id0.ax)||{};for(const k in es){const nm={atk:'공격력',def:'방어',hp:'최대 HP',str:'힘',dex:'민첩',light:'광',health:'체력',speed:'이동 속도',critx:'치명타',skdmg:'스킬 피해',awlv:'각성 스킬 레벨'}[k]||k;l.push(nm+' +'+es[k]+(k==='critx'||k==='skdmg'?'%':'')+(ax[k]?' ✦':''));}
+  const req=gearRequirements(it);l.push('필요 레벨 '+req.lv,'필요 힘 '+req.str+' · 민첩 '+req.dex,'착용 조건: 기본 + 투자 스탯 (장비 보너스 제외)');const why=gearBlocked(A(),it);if(why)l.push('착용 불가 / 장착 중이면 효과 비활성: '+why);if(it.who!=='any')l.push(it.who==='seon'?'세온 전용':'브란 전용');}if(it.desc)l.push(it.desc);return l;}
 function drawWin(){if(!S.win)return;const ch=A();
   if(S.win==='inv'){const x=560,y=70,w=300,h=330;panel(x,y,w,h,'인벤토리');const tabs=[['equip','장비'],['use','소비'],['etc','기타']];
     tabs.forEach(([k,nm],i)=>{rr(x+10+i*68,y+36,64,22,5,S.winTab===k?'#f6c25a':'#d8ccb0');txt(nm,x+42+i*68,y+52,12,'#3a2a10','center','700');hit(x+10+i*68,y+36,64,22,()=>{S.winTab=k;});});
@@ -101,16 +101,18 @@ function drawWin(){if(!S.win)return;const ch=A();
   if(S.win==='equip'){const x=120,y=70,w=300,h=330;panel(x,y,w,h,'장비 · '+ch.name);
     EQ_SLOTS.forEach(([sl,nm],i)=>{const cx=x+16,cy=y+42+i*50;slotBox(cx,cy,44);const id=ch.eq[sl];txt(nm,cx+56,cy+16,12,'#7a6a50','left','700');
       if(id){drawIcon(id,cx+6,cy+6,2);txt(enName(id),cx+56,cy+34,13,'#3a2a10','left','800');hit(cx,cy,44,44,()=>unequip(sl),itemTip(id).concat(sl==='weapon'?[]:['클릭해서 벗기']));}else txt('비어 있음',cx+56,cy+34,12,'#a89a80','left','500');});
-    const st=ch.st;const lines=[['공격력',st.min+' ~ '+st.max],['방어',st.def],['최대 HP',st.hpMax],['크리티컬',st.crit.toFixed(1)+'%'],['이동 속도',Math.round(st.spd*100)+'%']];
+    const st=ch.st;const lines=[['공격력',st.min+' ~ '+st.max],['방어',st.def],['최대 HP',st.hpMax],['회피율',st.evasion.toFixed(2)+'%'],['크리티컬',st.crit.toFixed(1)+'%'],['이동 속도',Math.round(st.spd*100)+'%']];
     lines.forEach(([a,b],i)=>{txt(a,x+190,y+56+i*24,11,'#7a6a50','left','700');txt(String(b),x+288,y+56+i*24,12,'#3a2a10','right','800');});
     if(S.tagUnlocked)txt('Q로 교대하면 '+C[other()].name+' 장비',x+16,y+316,11,'#7a6a50','left','500');}
-  if(S.win==='stat'){const x=120,y=70,w=300,h=360;panel(x,y,w,h,'능력치 · '+ch.name);const st=ch.st;
-    const top=[['이름',ch.name],['레벨',S.lv],['HP',Math.ceil(ch.hp)+' / '+st.hpMax],['공격력',st.min+' ~ '+st.max],['빚 한도',ch.debtless?'없음 (경보)':ch.limit]];
-    top.forEach(([a,b],i)=>{txt(a,x+16,y+52+i*22,12,'#7a6a50','left','700');txt(String(b),x+150,y+52+i*22,12,'#3a2a10','left','800');});
-    rr(x+12,y+166,w-24,24,5,'#e2d6ba');txt('AP',x+20,y+183,13,'#7a3a10','left','900');txt(String(ch.apFree),x+56,y+183,14,'#c8341a','left','900');btn(x+w-90,y+168,76,20,'자동 배분',autoAP,false,ch.apFree<=0);
-    const info={str:'공격력 · 최대 HP',dex:'공격력 · 크리티컬',int:'스킬 위력 · 광 회복',luk:'드롭률 · 광닢'};
-    ['str','dex','int','luk'].forEach((k,i)=>{const cy=y+200+i*36;txt(k.toUpperCase(),x+20,cy+18,14,'#3a2a10','left','900');txt(String(ch.base[k]+ch.ap[k]),x+80,cy+18,14,'#3a2a10','left','800');
-      txt(info[k],x+120,cy+18,11,'#7a6a50','left','500');btn(x+w-44,cy+2,26,22,'+',()=>addAP(k),false,ch.apFree<=0);});}
+  if(S.win==='stat'){const x=120,y=40,w=430,h=452;panel(x,y,w,h,'능력치 · '+ch.name);const st=ch.st;
+    const top=[['레벨',S.lv],['HP',Math.ceil(ch.hp)+' / '+st.hpMax],['광',Math.floor(ch.L)+' / '+st.Lmax],['공격력',st.min+' ~ '+st.max],['회피율',st.evasion.toFixed(2)+'% (최대 40%)']];
+    top.forEach(([a,b],i)=>{txt(a,x+16,y+52+i*22,12,'#7a6a50');txt(String(b),x+150,y+52+i*22,12,'#3a2a10');});
+    rr(x+12,y+166,w-24,24,5,'#e2d6ba');txt('AP '+ch.apFree,x+20,y+183,14,'#c8341a');btn(x+w-178,y+168,76,20,'재분배 1회',resetAP,false,!ch.statRespec);btn(x+w-94,y+168,80,20,'자동 배분',autoAP,false,ch.apFree<=0);
+    const rows=[['str','힘','공격력 +2 · 장비 조건'],['dex','민첩','회피율 +0.15%p · 장비 조건'],['light','광','최대 광 +5'],['health','체력','최대 HP +20']];
+    rows.forEach(([k,nm,info],i)=>{const cy=y+200+i*42;txt(nm,x+20,cy+18,14,'#3a2a10','left','900');txt(String(innate(ch,k)),x+80,cy+18,14,'#3a2a10');txt(info,x+120,cy+18,11,'#7a6a50');btn(x+w-44,cy+2,26,22,'+',()=>addAP(k),false,ch.apFree<=0);});
+    txt('레벨업은 AP +5 · 최대 HP는 자동 증가하지 않습니다.',x+16,y+385,11,'#7a6a50');
+    txt('표시 스탯 = 기본 + 투자 · 장비 효과는 위 수치에 반영',x+16,y+405,11,'#7a6a50');
+    txt('조건 미달 장비는 효과 비활성 · 마을에서 무료 재분배 1회',x+16,y+425,11,'#7a6a50');}
   if(S.win==='skill')drawSkillWin();
   if(S.win==='keys')drawKeysWin();
   if(S.win==='quest'){const x=120,y=70,w=380,h=330;panel(x,y,w,h,'퀘스트');let cy=y+44;

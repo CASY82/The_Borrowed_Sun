@@ -1,6 +1,6 @@
 /* ===== 장비 가변 능력치 (디아블로식) — 떨어지거나 보상으로 받는 장비는 기본 능력치가 ±15% 굴려지고,
    일정 확률로 추가 능력치(✦)가 1개(빛 머금은) 또는 2개(빛 서린) 붙는다. 상점에서 산 장비와 예전 장비는 그대로. ===== */
-const AFFIX={str:L=>rint(1,2+L*0.12),dex:L=>rint(1,2+L*0.12),int:L=>rint(1,2+L*0.12),luk:L=>rint(1,2+L*0.12),hp:L=>rint(Math.max(5,L*2),Math.max(10,L*5)),def:L=>rint(1,Math.max(2,1+L*0.3)),critx:L=>rint(1,3),skdmg:L=>rint(1,Math.max(2,Math.round(2+L/40)))};
+const AFFIX={str:L=>rint(1,2+L*0.12),dex:L=>rint(1,2+L*0.12),light:L=>rint(1,2+L*0.12),health:L=>rint(1,2+L*0.12),hp:L=>rint(Math.max(5,L*2),Math.max(10,L*5)),def:L=>rint(1,Math.max(2,1+L*0.3)),critx:L=>rint(1,3),skdmg:L=>rint(1,Math.max(2,Math.round(2+L/40)))};
 function rint(a,b){a=Math.round(a);b=Math.round(b);return a+Math.floor(Math.random()*(b-a+1));}
 const RARITY=[['',0],['빛 머금은 ',1],['빛 서린 ',2]];
 function rollEquip(id,ctx){const it=ITEMS[id];if(!it||!it.stats)return id;const r={};
@@ -10,7 +10,7 @@ function rollEquip(id,ctx){const it=ITEMS[id];if(!it||!it.stats)return id;const 
 /* 굴린 값이 있으면 그것을 바탕으로 강화를 얹고, 추가 능력치는 그 위에 더한다 */
 enStats=function(x){const it=ITEMS[iid(x)];if(!it||!it.stats)return {};const base=(x&&typeof x==='object'&&x.r)||it.stats,en=ien(x),m=enMul(en),lv=it.reqLv||1,o={};
   for(const k in base){const v=base[k];if(!en||k==='speed'||k==='awlv'||typeof v!=='number')o[k]=v;else if(k==='atk'&&it.slot==='weapon')o[k]=Math.round(v*(1+m)+en*Math.ceil(lv/20));else o[k]=Math.abs(v)>=5?Math.round(v*(1+m)):Math.round(v*(1+m)*10)/10;}
-  const ax=x&&typeof x==='object'&&x.ax;if(ax)for(const k in ax)o[k]=(o[k]||0)+ax[k];return o;};
+  const ax=x&&typeof x==='object'&&x.ax;if(ax)for(const k in ax)o[k]=(o[k]||0)+ax[k];if(o.int){o.light=(o.light||0)+o.int;delete o.int;}if(o.luk){o.health=(o.health||0)+o.luk;delete o.luk;}return o;};
 enName=function(x){const it=ITEMS[iid(x)];if(!it)return '';const q=(x&&typeof x==='object'&&x.q)||0;return RARITY[q][0]+it.name+(ien(x)?' +'+ien(x):'');};
 /* 강화 결과도 굴린 값·추가 능력치를 지킨다 */
 const _enSet_r=enSet;enSet=function(t,v){const old=enGet(t);if(old&&typeof old==='object'&&(old.r||old.ax)){v=typeof v==='string'?{id:v,en:0,fc:0}:v;v.r=old.r;if(old.ax){v.ax=old.ax;v.q=old.q;}}return _enSet_r(t,v);};

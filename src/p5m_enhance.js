@@ -36,7 +36,7 @@ function drawEnhanceWin(){const x=100,y=36,w=560,h=448;panel(x,y,w,h,'빛 새김
   const dx=x+290,t=T[S.enSel];if(!t){txt('새길 장비가 없다',dx+10,y+80,12,'#a89a80','left','500');return;}
   const e=enGet(t),it=ITEMS[iid(e)],n=ien(e),cap=enCap(e);drawIcon(iid(e),dx+6,y+48,3);txt(enName(e),dx+64,y+66,15,'#3a2a10','left','900');txt('최대 +'+cap+(it.reqLv?' · 착용 Lv'+it.reqLv:''),dx+64,y+84,11,'#7a6a50','left','700');
   let ly=y+114;const L=(t2,col,b)=>{txt(t2,dx+8,ly,12,col||'#3a2a10','left',b||'700');ly+=19;};
-  const cur=enStats(e),nx=n<cap?enStats(typeof e==='object'?Object.assign({},e,{en:n+1}):{id:iid(e),en:n+1}):null,NM={atk:'공격력',def:'방어',hp:'최대 HP',str:'STR',dex:'DEX',int:'INT',luk:'LUK',speed:'이동 속도'};
+  const cur=enStats(e),nx=n<cap?enStats(typeof e==='object'?Object.assign({},e,{en:n+1}):{id:iid(e),en:n+1}):null,NM={atk:'공격력',def:'방어',hp:'최대 HP',str:'힘',dex:'민첩',light:'광',health:'체력',speed:'이동 속도'};
   for(const k in cur)L(NM[k]+' '+cur[k]+(nx?'  →  '+nx[k]:''),nx&&nx[k]!==cur[k]?'#3a6a8a':'#3a2a10');
   if(n>=cap){L('최고 단계에 닿았다','#5a7a3a','800');btn(dx+8,y+h-52,246,22,'새김 숫돌 1개 사기 (300 광닢)',()=>buy('whet'),false,S.coins<300);return;}
   const p=enChance(e,{bond:S.enOpt.bond&&etcN('bond')>0,glow:S.enOpt.glow&&etcN('glow')>0}),c=enCost(e);ly+=4;

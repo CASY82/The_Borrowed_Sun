@@ -70,7 +70,7 @@ chapter({id:'c9',num:'1부 「만기」 · 9장',title:'첫 장의 이름',short
       ['inkgirl','작은 녹틸',['이쪽.','(세온만 들을 수 있을 만큼 작게) 주인님이 기다리는 사람.']]],finish:true}],
   finish:{xp:11000,coin:4000,items:[['inkvial',8]],sub:'"주인님이 기다리는 사람."',info:'담보물 제1호를 보았다'},
   post(dt){const st=chs('c9');if(M.id==='c9canal'&&st.b.canal&&!st.b.pincer&&S.state==='play'){st.fireX=(st.fireX||-60)+26*dt;
-      if(P.x<st.fireX+12){hurtPlayer(60,st.fireX-20);P.x=Math.max(P.x,st.fireX+14);}}},
+      if(P.x<st.fireX+12){hurtPlayer(60,st.fireX-20,true);P.x=Math.max(P.x,st.fireX+14);}}},
   things(cam){const st=chs('c9');
     if(M.id==='c9origin'){const X=11*TS+8-cam.x,Y=11*TS-cam.y;g.fillStyle='#3a3028';g.fillRect(X-10,Y-24,20,24);g.fillStyle='#fff8d8';g.fillRect(X-16,Y-32,32,8);g.fillStyle='rgba(255,250,220,0.5)';
       for(let i=0;i<4;i++)g.fillRect(Math.round(X-12+i*7),Math.round(Y-40-((S.time*10+i*7)%24)),5,1);}

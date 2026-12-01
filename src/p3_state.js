@@ -13,7 +13,7 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 const SAVE_KEY='borrowed-sun-maple-1';
 let S,P,C,M,enemies,drops,proj,waves,parts,toasts,floats,dmgs,logs;
 function mkChar(id){return {id,name:id==='seon'?'세온':'브란',debtless:id==='seon',limit:id==='seon'?0:40,
-  base:{str:4,dex:4,int:4,luk:4},ap:{str:0,dex:0,int:0,luk:0},apFree:0,spFree:1,sk:id==='seon'?{lamp:1}:{chain:1},keys:{A:id==='seon'?'lamp':'chain',S:null,X:null,C:null},buf:{},
+  statVersion:2,statRespec:1,base:{str:4,dex:4,light:0,health:0},ap:{str:0,dex:0,light:0,health:0},apFree:0,spFree:1,sk:id==='seon'?{lamp:1}:{chain:1},keys:{A:id==='seon'?'lamp':'chain',S:null,X:null,C:null},buf:{},
   eq:{weapon:id==='seon'?'hook0':'chain0'},hp:1,L:40,D:0,stack:0,stackT:0,out:0,claimCD:0,cd:{},down:false,st:null};}
 function reset(){
   S={state:'title',time:0,cam:{x:0,y:0},shake:0,hs:0,flash:0,bright:0.28,brightT:0.28,H:0,spent:0,lastAlarm:0,alarmDecay:0,
@@ -35,14 +35,29 @@ const XP_OLD=L=>Math.round(18*Math.pow(L,1.65)+24);
 const MOB_XP=L=>Math.round(0.85*L*L);
 const XP_NEW=L=>Math.round(720*MOB_XP(L)*XP_MIN_PER_LV*Math.pow(L/52,1.2)/60);
 const needXP=L=>L<=52?XP_OLD(L):L<=60?Math.round(XP_OLD(L)+(XP_NEW(L)-XP_OLD(L))*((L-52)/8)**2):XP_NEW(L);
-function calc(ch){const st={str:ch.base.str+ch.ap.str,dex:ch.base.dex+ch.ap.dex,int:ch.base.int+ch.ap.int,luk:ch.base.luk+ch.ap.luk,atk:0,def:0,hp:0,speed:0};
-  for(const sl in ch.eq){const it=ITEMS[iid(ch.eq[sl])];if(!it||!it.stats)continue;const es=enStats(ch.eq[sl]);for(const k in es)st[k]=(st[k]||0)+es[k];}
-  const seon=ch.id==='seon';const R=id=>rank(ch,id);
+// Requirements deliberately use innate stats, never bonuses from the item being equipped.
+function innate(ch,k){return (ch.base[k]||0)+(ch.ap[k]||0);}
+function gearRequirements(it){const lv=Math.max(1,it.reqLv||1),n=lv-1;
+  if(it.reqStats)return {lv,...it.reqStats};
+  const dexHeavy=it.slot==='boots'||it.slot==='ring';
+  return {lv,str:4+Math.floor(n*(dexHeavy?.35:.8)),dex:4+Math.floor(n*(dexHeavy?.8:.35))};}
+function gearBlocked(ch,it){const r=gearRequirements(it);
+  if(it.who&&it.who!=='any'&&it.who!==ch.id)return '전용 캐릭터 조건 미달';
+  if(S.lv<r.lv)return '필요 레벨 '+r.lv;
+  for(const k of ['str','dex'])if(innate(ch,k)<r[k])return (k==='str'?'힘':'민첩')+' '+r[k]+' 필요 (현재 '+innate(ch,k)+')';return '';}
+function migrateStats(ch){if(ch.statVersion===2&&!('int' in ch.ap)&&!('luk' in ch.ap))return false;
+  const old=ch.ap||{};ch.apFree=(ch.apFree||0)+(old.int||0)+(old.luk||0);
+  ch.base={str:4,dex:4,light:0,health:0};ch.ap={str:old.str||0,dex:old.dex||0,light:old.light||0,health:old.health||0};ch.statVersion=2;ch.statRespec=1;return true;}
+function calc(ch){const st={str:innate(ch,'str'),dex:innate(ch,'dex'),light:innate(ch,'light'),health:innate(ch,'health'),atk:0,def:0,hp:0,speed:0};
+  for(const sl in ch.eq){const it=ITEMS[iid(ch.eq[sl])];if(!it||!it.stats||gearBlocked(ch,it))continue;const es=enStats(ch.eq[sl]);for(const k in es)st[k]=(st[k]||0)+es[k];}
+  const seon=ch.id==='seon',R=id=>rank(ch,id);
   st.def+=R('salt')*2+(ch.buf&&ch.buf.guard?ch.buf.guard.def:0);
-  st.hpMax=Math.round(((seon?70:92)+(S?S.lv-1:0)*(seon?14:18)+st.str*2+st.hp)*(1+(R('salt')*3+R('iron')*4+R('b3_nextyr'))/100));
-  const base=st.atk+st.str*1.3+st.dex*0.5+(S?S.lv:1)*1.2;st.min=Math.max(1,Math.round(base*0.85));st.max=Math.max(st.min+1,Math.round(base*1.12));
-  st.crit=clamp(5+st.dex*0.5+R('keen')*1.5,5,60);const intEff=st.int<=200?st.int:200+(st.int-200)*0.5;st.magic=1+intEff*0.025;st.aw=seon?st.magic:1+st.str*0.004+intEff*0.025;st.Lmax=60+R('s1_wick')*2;st.skdmg=st.skdmg||0;st.crit=Math.min(70,st.crit+(st.critx||0));st.regen=(1+st.int*0.02)*(1+R('wick')*0.06);if(!seon)ch.limit=40+R('credit')*2+R('b1_book');st.dropMul=1+st.luk*0.02;st.coinMul=1+st.luk*0.015;st.spd=1+(st.speed||0)/100;
-  ch.st=st;if(ch.hp>st.hpMax)ch.hp=st.hpMax;return st;}
+  st.hpMax=Math.round(((seon?78:100)+st.health*20+st.hp)*(1+(R('salt')*3+R('iron')*4+R('b3_nextyr'))/100));
+  const base=st.atk+st.str*2+(S?S.lv:1)*1.2;st.min=Math.max(1,Math.round(base*.85));st.max=Math.max(st.min+1,Math.round(base*1.12));
+  st.evasion=clamp(st.dex*.15,0,40);st.crit=Math.min(70,5+R('keen')*1.5+(st.critx||0));
+  st.magic=1;st.aw=1;st.Lmax=60+st.light*5+R('s1_wick')*2;st.skdmg=st.skdmg||0;
+  st.regen=1+R('wick')*.06;if(!seon)ch.limit=40+R('credit')*2+R('b1_book');st.dropMul=1;st.coinMul=1;st.spd=1+(st.speed||0)/100;
+  ch.st=st;ch.hp=Math.min(ch.hp,st.hpMax);ch.L=Math.min(ch.L,st.Lmax);return st;}
 const alarmTh=()=>60+rank(C.seon,'calm')*6+rank(C.seon,'s2_unlent')*3;
 const alarm=()=>Math.min(10,Math.floor(Math.max(0,S.spent-alarmTh())/10));
 

@@ -2,7 +2,7 @@ const fs=require('fs');
 const harness=fs.readFileSync('tools/test-world-art.cjs','utf8').split('const assert=')[0];
 eval(harness+`
 const assert=require('node:assert/strict');const run=s=>vm.runInContext(s,c);
-run("S.inv.equip=[];S.inv.use={};S.inv.etc={};S.coins=100000;S.lv=100");
+run("S.inv.equip=[];S.inv.use={};S.inv.etc={};S.coins=100000;S.lv=100;C.seon.ap.str=200;C.seon.ap.dex=200;calc(C.seon)");
 assert.equal(run("addItem('coat2',240)"),true);assert.equal(run("addItem('coat2',1)"),false);assert.equal(run('S.inv.equip.length'),240);
 run("S.win='inv';S.winTab='equip';S.bagPages={equip:9};S.hits=[];drawWin()");
 assert.ok(run('S.hits.length')>=24);const last=run('S.inv.equip[239]');run('S.hits.find(h=>h.x===800&&h.y===272).fn()');assert.equal(run('S.inv.equip.length'),239);

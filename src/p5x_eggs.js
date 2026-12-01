@@ -22,7 +22,7 @@ ITEMS.egg_ring2={name:'살구빛 두 줄',type:'equip',slot:'ring',who:'any',ico
 ITEMS.egg_ring3={name:'일곱 이름 반지',type:'equip',slot:'ring',who:'any',icon:'ring',color:['#fff4d8','#e0b860','#7a5a20'],stats:{str:7,dex:7,int:7,luk:7},price:0,reqLv:1,desc:'일곱 개의 이름'};
 ITEMS.dongji={name:'동짓밤 등잔',type:'use',icon:'potion',color:['#fff0c0','#e8a040','#7a4a10'],heal:{L:60},price:0,desc:'광 60 (빚을 먼저 갚음)'};
 /* 접속한 날 (E16) */
-const _continue_eg=continueGame;continueGame=function(){_continue_eg();const d=dayKey();S.visitDays=S.visitDays||[];if(!S.visitDays.includes(d))S.visitDays.push(d);
+const _continue_eg=continueGame;continueGame=function(){_continue_eg();if(S.statsMigrated){delete S.statsMigrated;save();}const d=dayKey();S.visitDays=S.visitDays||[];if(!S.visitDays.includes(d))S.visitDays.push(d);
   const n=new Date(),mo=n.getMonth()+1,da=n.getDate();if(mo===3&&(da===20||da===21))later(1,()=>toast(cleared()?'그해 춘분, 해는 제날에 왔다. · 사냥터 EXP +20%':'춘분 · 사냥터 EXP +20%',4));if(mo===12&&(da===21||da===22))later(1,()=>toast('긴 밤이다. 등잔을 켜자.',4));};
 const isEquinox=()=>{const n=new Date();return n.getMonth()===2&&(n.getDate()===20||n.getDate()===21);},isSolstice=()=>{const n=new Date();return n.getMonth()===11&&(n.getDate()===21||n.getDate()===22);};
 const _gainXP_eg=gainXP;gainXP=function(n,wx,wy){if(S._hx&&M.field&&isEquinox())n=Math.round(n*1.2);return _gainXP_eg(n,wx,wy);};
