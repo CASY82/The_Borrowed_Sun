@@ -25,9 +25,9 @@ function updateChars(dt){for(const id of ['seon','bran']){const ch=C[id],act=id=
 
 /* ====================== 성장 ====================== */
 function gainXP(n,wx,wy){if(n<=0)return;S.xp+=n;floats.push({x:wx==null?P.x+P.w/2:wx,y:wy==null?P.y-8:wy,t:'+'+n+' EXP',life:1.1,col:'#c8f0ff'});
-  while(S.xp>=needXP(S.lv)&&S.lv<LV_MAX){S.xp-=needXP(S.lv);S.lv++;const spUp=S.lv<=99?2:1+(S.lv%10===0?1:0);
+  while(S.xp>=needXP(S.lv)&&S.lv<LV_MAX){S.xp-=needXP(S.lv);S.lv++;const spUp=3;
     for(const id in C){const ch=C[id];ch.apFree+=5;ch.spFree+=spUp;calc(ch);ch.hp=ch.st.hpMax;ch.L=Math.max(ch.L,40);ch.down=false;}
-    S.lvFx=2;burst(P.x+5,P.y+8,'#ffe9a8',40,130);toast('레벨 업! Lv '+S.lv+' · AP +5 · SP +'+spUp+(spUp>1&&S.lv>=100?' (장부 결산)':'')+' (O 능력치, K 스킬)',3.4);}
+    S.lvFx=2;burst(P.x+5,P.y+8,'#ffe9a8',40,130);toast('레벨 업! Lv '+S.lv+' · AP +5 · SP +'+spUp+' (O 능력치, K 스킬)',3.4);}
   if(S.lv>=LV_MAX)S.xp=Math.min(S.xp,needXP(S.lv)-1);}
 function lvMul(dl){return dl<=-6?1.2:dl<=5?1:dl<=10?0.7:dl<=20?0.3:0.1;}
 const Lmx=ch=>(ch.st&&ch.st.Lmax)||60;
@@ -238,12 +238,12 @@ function sellEtc(id){const it=ITEMS[id];const n=S.inv.etc[id];if(!n)return;const
 /* ====================== 저장 ====================== */
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({map:S.map,visitedVillages:S.visitedVillages,bright:S.brightT,H:S.H,spent:S.spent,lv:S.lv,xp:S.xp,coins:S.coins,inv:S.inv,torches:S.torches,
   boss:S.bossDone,lamp:S.lampLit,c4:S.c4,c5:S.c5,c6:S.c6,c7:S.c7,c8:S.c8,chs:S.ch,clear:!!S.gameClear,tag:S.tagUnlocked,quests:S.quests,hints:S.hints,cur:P.cur,
-  ch:Object.fromEntries(['seon','bran'].map(id=>{const c=C[id];return [id,{statVersion:c.statVersion,statRespec:c.statRespec,ap:c.ap,apFree:c.apFree,spFree:c.spFree,sk:c.sk,keys:c.keys,eq:c.eq,hp:c.hp,L:c.L,D:c.D}];}))}));}catch(_){}refreshLoad();}
+  ch:Object.fromEntries(['seon','bran'].map(id=>{const c=C[id];return [id,{spVersion:c.spVersion,statVersion:c.statVersion,statRespec:c.statRespec,ap:c.ap,apFree:c.apFree,spFree:c.spFree,sk:c.sk,keys:c.keys,eq:c.eq,hp:c.hp,L:c.L,D:c.D}];}))}));}catch(_){}refreshLoad();}
 function loadData(){try{const s=localStorage.getItem(SAVE_KEY);return s?JSON.parse(s):null;}catch(_){return null;}}
 function refreshLoad(){const b=document.getElementById('b-load');if(b)b.hidden=!loadData();}
 function continueGame(){const d=loadData();if(!d){newGame();return;}reset();
   Object.assign(S,{visitedVillages:d.visitedVillages||{town:true},bright:d.bright,brightT:d.bright,H:d.H,spent:d.spent,lv:d.lv,xp:d.xp,coins:d.coins,inv:d.inv,torches:d.torches,bossDone:d.boss,lampLit:d.lamp,c4:Object.assign(newC4(),d.c4||{},{carry:false,inShade:false}),c5:Object.assign(newC5(),d.c5||{}),c6:Object.assign(newC6(),d.c6||{},{serafin:false,branBridge:false}),c7:Object.assign(newC7(),d.c7||{}),c8:Object.assign(newC8(),d.c8||{},{sus:0}),ch:d.chs||recoverChs(d),gameClear:!!d.clear,tagUnlocked:d.tag,quests:d.quests,hints:d.hints||{}});
-  let statsMigrated=false;for(const id of ['seon','bran']){Object.assign(C[id],d.ch[id]);C[id].statVersion=d.ch[id].statVersion||1;statsMigrated=migrateStats(C[id])||statsMigrated;C[id].buf={};if(!C[id].keys)C[id].keys={A:id==='seon'?'lamp':'chain',S:null,X:null,C:null};}for(const id in C){const hp=C[id].hp;calc(C[id]);C[id].hp=Math.max(1,Math.min(hp,C[id].st.hpMax));}
+  let statsMigrated=false;for(const id of ['seon','bran']){Object.assign(C[id],d.ch[id]);C[id].spVersion=d.ch[id].spVersion||1;migrateSkillPoints(C[id]);C[id].statVersion=d.ch[id].statVersion||1;statsMigrated=migrateStats(C[id])||statsMigrated;C[id].buf={};if(!C[id].keys)C[id].keys={A:id==='seon'?'lamp':'chain',S:null,X:null,C:null};}for(const id in C){const hp=C[id].hp;calc(C[id]);C[id].hp=Math.max(1,Math.min(hp,C[id].st.hpMax));}
   if(S.c5.started&&!S.c5.done){S.c5=newC5();d.map='hilltop';}if(S.c6.stage==='night'&&!S.c6.done)S.c6.sceneDone=false;P.cur=d.cur;loadMap(d.map==='shade'||d.map==='kingin'?'hilltop':d.map,null);if(S.c4.stage==='mia'&&d.map==='shade')P.x=12*TS;S.state='play';if(statsMigrated){toast('능력치 개편: INT·LUK AP 반환 · O에서 체력·광에 재투자하세요',6);S.statsMigrated=true;}else toast('이어서 합니다');}
 
 function hpPick(){const u=S.inv.use;return u.hp1?'hp1':u.hp2?'hp2':u.reedtea?'reedtea':'hp1';}

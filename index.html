@@ -595,7 +595,7 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 const SAVE_KEY='borrowed-sun-maple-1';
 let S,P,C,M,enemies,drops,proj,waves,parts,toasts,floats,dmgs,logs;
 function mkChar(id){return {id,name:id==='seon'?'세온':'브란',debtless:id==='seon',limit:id==='seon'?0:40,
-  statVersion:2,statRespec:1,base:{str:4,dex:4,light:0,health:0},ap:{str:0,dex:0,light:0,health:0},apFree:0,spFree:1,sk:id==='seon'?{lamp:1}:{chain:1},keys:{A:id==='seon'?'lamp':'chain',S:null,X:null,C:null},buf:{},
+  spVersion:3,statVersion:2,statRespec:1,base:{str:4,dex:4,light:0,health:0},ap:{str:0,dex:0,light:0,health:0},apFree:0,spFree:1,sk:id==='seon'?{lamp:1}:{chain:1},keys:{A:id==='seon'?'lamp':'chain',S:null,X:null,C:null},buf:{},
   eq:{weapon:id==='seon'?'hook0':'chain0'},hp:1,L:40,D:0,stack:0,stackT:0,out:0,claimCD:0,cd:{},down:false,st:null};}
 function reset(){
   S={state:'title',time:0,cam:{x:0,y:0},shake:0,hs:0,flash:0,bright:0.28,brightT:0.28,H:0,spent:0,lastAlarm:0,alarmDecay:0,
@@ -744,9 +744,9 @@ function updateChars(dt){for(const id of ['seon','bran']){const ch=C[id],act=id=
 
 /* ====================== 성장 ====================== */
 function gainXP(n,wx,wy){if(n<=0)return;S.xp+=n;floats.push({x:wx==null?P.x+P.w/2:wx,y:wy==null?P.y-8:wy,t:'+'+n+' EXP',life:1.1,col:'#c8f0ff'});
-  while(S.xp>=needXP(S.lv)&&S.lv<LV_MAX){S.xp-=needXP(S.lv);S.lv++;const spUp=S.lv<=99?2:1+(S.lv%10===0?1:0);
+  while(S.xp>=needXP(S.lv)&&S.lv<LV_MAX){S.xp-=needXP(S.lv);S.lv++;const spUp=3;
     for(const id in C){const ch=C[id];ch.apFree+=5;ch.spFree+=spUp;calc(ch);ch.hp=ch.st.hpMax;ch.L=Math.max(ch.L,40);ch.down=false;}
-    S.lvFx=2;burst(P.x+5,P.y+8,'#ffe9a8',40,130);toast('레벨 업! Lv '+S.lv+' · AP +5 · SP +'+spUp+(spUp>1&&S.lv>=100?' (장부 결산)':'')+' (O 능력치, K 스킬)',3.4);}
+    S.lvFx=2;burst(P.x+5,P.y+8,'#ffe9a8',40,130);toast('레벨 업! Lv '+S.lv+' · AP +5 · SP +'+spUp+' (O 능력치, K 스킬)',3.4);}
   if(S.lv>=LV_MAX)S.xp=Math.min(S.xp,needXP(S.lv)-1);}
 function lvMul(dl){return dl<=-6?1.2:dl<=5?1:dl<=10?0.7:dl<=20?0.3:0.1;}
 const Lmx=ch=>(ch.st&&ch.st.Lmax)||60;
@@ -957,18 +957,18 @@ function sellEtc(id){const it=ITEMS[id];const n=S.inv.etc[id];if(!n)return;const
 /* ====================== 저장 ====================== */
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({map:S.map,visitedVillages:S.visitedVillages,bright:S.brightT,H:S.H,spent:S.spent,lv:S.lv,xp:S.xp,coins:S.coins,inv:S.inv,torches:S.torches,
   boss:S.bossDone,lamp:S.lampLit,c4:S.c4,c5:S.c5,c6:S.c6,c7:S.c7,c8:S.c8,chs:S.ch,clear:!!S.gameClear,tag:S.tagUnlocked,quests:S.quests,hints:S.hints,cur:P.cur,
-  ch:Object.fromEntries(['seon','bran'].map(id=>{const c=C[id];return [id,{statVersion:c.statVersion,statRespec:c.statRespec,ap:c.ap,apFree:c.apFree,spFree:c.spFree,sk:c.sk,keys:c.keys,eq:c.eq,hp:c.hp,L:c.L,D:c.D}];}))}));}catch(_){}refreshLoad();}
+  ch:Object.fromEntries(['seon','bran'].map(id=>{const c=C[id];return [id,{spVersion:c.spVersion,statVersion:c.statVersion,statRespec:c.statRespec,ap:c.ap,apFree:c.apFree,spFree:c.spFree,sk:c.sk,keys:c.keys,eq:c.eq,hp:c.hp,L:c.L,D:c.D}];}))}));}catch(_){}refreshLoad();}
 function loadData(){try{const s=localStorage.getItem(SAVE_KEY);return s?JSON.parse(s):null;}catch(_){return null;}}
 function refreshLoad(){const b=document.getElementById('b-load');if(b)b.hidden=!loadData();}
 function continueGame(){const d=loadData();if(!d){newGame();return;}reset();
   Object.assign(S,{visitedVillages:d.visitedVillages||{town:true},bright:d.bright,brightT:d.bright,H:d.H,spent:d.spent,lv:d.lv,xp:d.xp,coins:d.coins,inv:d.inv,torches:d.torches,bossDone:d.boss,lampLit:d.lamp,c4:Object.assign(newC4(),d.c4||{},{carry:false,inShade:false}),c5:Object.assign(newC5(),d.c5||{}),c6:Object.assign(newC6(),d.c6||{},{serafin:false,branBridge:false}),c7:Object.assign(newC7(),d.c7||{}),c8:Object.assign(newC8(),d.c8||{},{sus:0}),ch:d.chs||recoverChs(d),gameClear:!!d.clear,tagUnlocked:d.tag,quests:d.quests,hints:d.hints||{}});
-  let statsMigrated=false;for(const id of ['seon','bran']){Object.assign(C[id],d.ch[id]);C[id].statVersion=d.ch[id].statVersion||1;statsMigrated=migrateStats(C[id])||statsMigrated;C[id].buf={};if(!C[id].keys)C[id].keys={A:id==='seon'?'lamp':'chain',S:null,X:null,C:null};}for(const id in C){const hp=C[id].hp;calc(C[id]);C[id].hp=Math.max(1,Math.min(hp,C[id].st.hpMax));}
+  let statsMigrated=false;for(const id of ['seon','bran']){Object.assign(C[id],d.ch[id]);C[id].spVersion=d.ch[id].spVersion||1;migrateSkillPoints(C[id]);C[id].statVersion=d.ch[id].statVersion||1;statsMigrated=migrateStats(C[id])||statsMigrated;C[id].buf={};if(!C[id].keys)C[id].keys={A:id==='seon'?'lamp':'chain',S:null,X:null,C:null};}for(const id in C){const hp=C[id].hp;calc(C[id]);C[id].hp=Math.max(1,Math.min(hp,C[id].st.hpMax));}
   if(S.c5.started&&!S.c5.done){S.c5=newC5();d.map='hilltop';}if(S.c6.stage==='night'&&!S.c6.done)S.c6.sceneDone=false;P.cur=d.cur;loadMap(d.map==='shade'||d.map==='kingin'?'hilltop':d.map,null);if(S.c4.stage==='mia'&&d.map==='shade')P.x=12*TS;S.state='play';if(statsMigrated){toast('능력치 개편: INT·LUK AP 반환 · O에서 체력·광에 재투자하세요',6);S.statsMigrated=true;}else toast('이어서 합니다');}
 
 function hpPick(){const u=S.inv.use;return u.hp1?'hp1':u.hp2?'hp2':u.reedtea?'reedtea':'hp1';}
 
 /* ====================== 스킬 트리 (디아블로2식: 3갈래 · 선행 스킬 · 시너지) ====================== */
-const TABS=[['atk','공격'],['def','방어'],['pas','패시브']];
+const TABS=[['atk','공격'],['def','방어'],['pas','스킬']];
 const ROW_LV=[1,3,6,9,12];
 const SLOT_KEYS=['A','S','X','C'];
 const pct=v=>Math.round(v)+'%';
@@ -1175,15 +1175,18 @@ function skIcon(s){const key=s.ic+s.tab;if(SKI[key])return SKI[key];const c=mkC(
 let skillDetailPage=0,skillDetailKey="";
 function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스킬 · '+ch.name);
   btn(x+526,y+38,120,26,'스킬 초기화',resetSkills);
-  const TB=S.skPage==='aw'?AW_TABS:TABS;if(!TB.some(t=>t[0]===S.skTab))S.skTab=TB[0][0];
-  btn(x+384,y+38,130,26,S.skPage==='aw'?'기본 트리 보기':'각성 트리 보기',()=>{S.skPage=S.skPage==='aw'?'base':'aw';S.skTab=null;S.skSel=null;});
-  TB.forEach(([k,nm],i)=>{const bx=x+14+i*94,on=S.skTab===k;rr(bx,y+38,90,26,6,on?TABCOL[k][1]:'#d8ccb0','#7a5a2a');txt(nm,bx+45,y+56,13,on?'#ffffff':'#4a3a20','center','800');hit(bx,y+38,90,26,()=>{S.skTab=k;});});
+  const stages=[['base','일반'],...AW_TABS],stage=S.skPage==='aw'?(S.skStage||'aw1'):'base';
+  stages.forEach(([id,label],i)=>btn(x+180+i*104,y+3,98,26,label,()=>{S.skPage=id==='base'?'base':'aw';S.skStage=id;S.skTab=id==='base'?'atk':id;S.skBranch='atk';S.skSel=null;},stage===id));
+  if(S.skPage==='aw')S.skTab=stage;else if(!TABS.some(t=>t[0]===S.skTab))S.skTab='atk';
+  const branch=S.skPage==='aw'?(S.skBranch||'atk'):S.skTab;
+  TABS.forEach(([k,nm],i)=>{const bx=x+14+i*94,on=branch===k;rr(bx,y+38,90,26,6,on?TABCOL[k][1]:'#d8ccb0','#7a5a2a');txt(nm,bx+45,y+56,13,on?'#ffffff':'#4a3a20','center','800');hit(bx,y+38,90,26,()=>{if(S.skPage==='aw')S.skBranch=k;else S.skTab=k;S.skSel=null;});});
+  txt('레벨업 SP +3',x+444,y+56,12,'#6a512c','center','700');
   rr(x+300,y+38,70,26,6,'#3a2a10');txt('SP '+ch.spFree,x+335,y+56,13,ch.spFree?'#ffd23a':'#a89a80','center','900');
   /* 트리 */
-  const gx=x+56,gy=y+82,cw=92,rh=70,list=SKILLS[ch.id].filter(s=>s.tab===S.skTab);rr(x+12,y+72,360,h-84,8,'#2a2420');
+  const gx=x+56,gy=y+82,cw=92,rh=70,list=SKILLS[ch.id].filter(s=>s.tab===S.skTab&&(S.skPage!=='aw'||s.branch===branch));rr(x+12,y+72,360,h-84,8,'#2a2420');
   (ROWS[S.skTab]||ROW_LV).forEach((lv,r)=>{txt('Lv'+lv,x+20,gy+r*rh+28,11,S.lv>=lv?'#ffd27a':'#7a6a58','left','800');});
   const pos=s=>({cx:gx+s.col*cw+50,cy:gy+s.row*rh+22});
-  for(const s of list)for(const p of s.pre){const a=pos(skDef(ch,p)),b=pos(s);const ok=rank(ch,p)>0;u.strokeStyle=ok?'#ffd27a':'#6a5a48';u.lineWidth=3;u.beginPath();u.moveTo(a.cx,a.cy+22);
+  for(const s of list)for(const p of s.pre.filter(id=>list.some(n=>n.id===id))){const a=pos(skDef(ch,p)),b=pos(s);const ok=rank(ch,p)>0;u.strokeStyle=ok?'#ffd27a':'#6a5a48';u.lineWidth=3;u.beginPath();u.moveTo(a.cx,a.cy+22);
     if(a.cx===b.cx)u.lineTo(b.cx,b.cy-22);else{u.lineTo(a.cx,(a.cy+b.cy)/2);u.lineTo(b.cx,(a.cy+b.cy)/2);u.lineTo(b.cx,b.cy-22);}u.stroke();
     u.fillStyle=ok?'#ffd27a':'#6a5a48';u.beginPath();u.moveTo(b.cx-6,b.cy-28);u.lineTo(b.cx+6,b.cy-28);u.lineTo(b.cx,b.cy-21);u.fill();u.lineWidth=1;}
   for(const s of list){const {cx,cy}=pos(s),r=rank(ch,s.id),why=canLearn(ch,s),sel=S.skSel===s.id;const avail=!why;
@@ -1197,10 +1200,10 @@ function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스�
     hit(cx-23,cy-23,46,46,()=>{if(S.skSel===s.id&&avail)addSP(s.id);else S.skSel=s.id;},[s.name+' '+r+'/'+s.max,why?why:'한 번 더 누르면 +1']);}
   /* 상세 */
   const dx=x+384,dw=w-396;rr(dx,y+72,dw,h-84,8,'#fff8ea','#c8b48a');
-  let s=S.skSel&&skDef(ch,S.skSel);if(!s||s.tab!==S.skTab)s=list[0];S.skSel=s.id;const r=rank(ch,s.id),why=canLearn(ch,s);
+  let s=S.skSel&&skDef(ch,S.skSel);if(!s||!list.includes(s))s=list[0];S.skSel=s.id;const r=rank(ch,s.id),why=canLearn(ch,s);
   rr(dx+12,y+84,52,52,8,TABCOL[s.tab][2]);u.drawImage(skIcon(s),dx+16,y+88,44,44);
   txtFit(s.name,dx+74,y+104,dw-86,16,'#3a2a10','900');
-  txtFit((s.active?'액티브':'패시브')+' · '+TABS.concat(AW_TABS).find(t=>t[0]===s.tab)[1]+' · 레벨 '+r+' / '+s.max,dx+14,y+151,dw-28,12,'#7a6a50','700');
+  txtFit((s.active?'액티브':'패시브')+' · '+TABS.concat(AW_TABS).find(t=>t[0]===s.tab)[1]+(s.branch?' · '+TABS.find(t=>t[0]===s.branch)[1]:'')+' · 레벨 '+r+' / '+s.max,dx+14,y+151,dw-28,12,'#7a6a50','700');
   const detail=[];const line=(t,col,b)=>{for(const l of wrap(t,dw-28,12))detail.push([l,col||'#3a2a10',b||'600']);};
   line('필요 레벨 '+skReq(s)+(s.pre.concat(s.xpre||[]).length?' · 선행: '+s.pre.concat(s.xpre||[]).map(p=>skDef(ch,p).name+(rank(ch,p)?' ✓':'')).join(', '):''),S.lv>=skReq(s)?'#5a7a3a':'#a8432a','700');
   if(s.active&&s.cost&&rank(ch,s.id)<s.max)line('다음 단계 광 '+skillCost(ch,s,rank(ch,s.id)+1),'#7a5a2a');
@@ -7677,6 +7680,28 @@ const HuntDensity=(()=>{
   }
  };
  return {localKind,templates};
+})();
+
+/* Four progression stages, each with attack, defence and skill/support branches.
+   Keep authored IDs, ranks, unlock levels, prerequisites and synergies intact. */
+const AW_BRANCHES={
+ seon:{atk:['s1_lens','s1_prism','s1_rings','s2_give','s2_reed','s2_ontime','s3_hand','s3_three','s3_pillar'],def:['s1_tower','s2_watch','s3_again'],pas:['s1_wick','s1_hone','s2_unlent','s2_equinox','s3_tag','s3_nokeep']},
+ bran:{atk:['b1_writ','b1_levy','b1_all','b2_clear','b2_forgive','b3_bond','b3_cosign','b3_sign'],def:['b1_seal','b2_joint','b3_back'],pas:['b1_tag','b1_book','b2_nofee','b2_offset','b2_settle','b3_nextyr','b3_names']}
+};
+for(const [who,branches] of Object.entries(AW_BRANCHES))for(const [branch,ids] of Object.entries(branches))for(const id of ids){const s=SKILLS[who].find(s=>s.id===id);if(!s)throw Error('Unknown branch skill '+id);s.branch=branch;}
+function migrateSkillPoints(ch){if(ch.spVersion===3)return 0;const lv=Math.max(1,S.lv),old=2*(Math.min(lv,99)-1)+Math.max(0,lv-99)+(lv>=100?Math.floor(lv/10)-9:0),extra=3*(lv-1)-old;ch.spFree+=extra;ch.spVersion=3;return extra;}
+
+/* Generated art for dynamically created merchants and field recorders. */
+(()=>{
+ const old=GameArt,im=new Image(),entries={},rects=[[73, 12, 220, 342], [419, 5, 249, 349], [803, 10, 194, 344], [1132, 10, 239, 344], [96, 367, 185, 349], [436, 371, 210, 345], [796, 373, 194, 343], [1127, 366, 255, 350], [64, 730, 239, 350], [419, 727, 234, 353], [803, 732, 193, 348], [1141, 727, 234, 353]];
+ const shops=['shop_burrow','shop_c10irene','shop_c11ern','shop_p2c5hall','shop_p2c7city','shop_p3c1kanon','shop_p3c4stair','shop_p3c6camp','shop_p3c8bay'];
+ shops.forEach((id,i)=>entries[id]=[3,2,8,0,1,0,8,9,2][i]);
+ for(let i=1;i<=25;i++)entries['fs'+String(i).padStart(2,'0')]=[4,5,6,7,10,11][(i-1)%6];
+ let ready=false;const loaded=new Promise(resolve=>{im.onload=()=>{ready=true;resolve();};im.onerror=()=>{old.errors.push('service-npcs-v1.png');resolve();};});im.src='./assets/service-npcs-v1.png';
+ for(const id in entries)old.heights[id]=38;
+ old.has=(previous=>id=>entries[id]!=null?ready:previous(id))(old.has);
+ old.draw=(previous=>function(ctx,id,x,y,key='idle',time=0,face=1,height){if(entries[id]==null||!ready)return previous(ctx,id,x,y,key,time,face,height);const r=rects[entries[id]],h=height||38,w=r[2]/r[3]*h;ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(face,1);ctx.imageSmoothingEnabled=false;ctx.drawImage(im,...r,-w/2,-h,w,h);ctx.restore();})(old.draw);
+ old.ready=Promise.all([old.ready,loaded]);old.serviceNPCs=entries;
 })();
 
 </script>

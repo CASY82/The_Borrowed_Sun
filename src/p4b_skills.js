@@ -1,5 +1,5 @@
 /* ====================== 스킬 트리 (디아블로2식: 3갈래 · 선행 스킬 · 시너지) ====================== */
-const TABS=[['atk','공격'],['def','방어'],['pas','패시브']];
+const TABS=[['atk','공격'],['def','방어'],['pas','스킬']];
 const ROW_LV=[1,3,6,9,12];
 const SLOT_KEYS=['A','S','X','C'];
 const pct=v=>Math.round(v)+'%';
@@ -206,15 +206,18 @@ function skIcon(s){const key=s.ic+s.tab;if(SKI[key])return SKI[key];const c=mkC(
 let skillDetailPage=0,skillDetailKey="";
 function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스킬 · '+ch.name);
   btn(x+526,y+38,120,26,'스킬 초기화',resetSkills);
-  const TB=S.skPage==='aw'?AW_TABS:TABS;if(!TB.some(t=>t[0]===S.skTab))S.skTab=TB[0][0];
-  btn(x+384,y+38,130,26,S.skPage==='aw'?'기본 트리 보기':'각성 트리 보기',()=>{S.skPage=S.skPage==='aw'?'base':'aw';S.skTab=null;S.skSel=null;});
-  TB.forEach(([k,nm],i)=>{const bx=x+14+i*94,on=S.skTab===k;rr(bx,y+38,90,26,6,on?TABCOL[k][1]:'#d8ccb0','#7a5a2a');txt(nm,bx+45,y+56,13,on?'#ffffff':'#4a3a20','center','800');hit(bx,y+38,90,26,()=>{S.skTab=k;});});
+  const stages=[['base','일반'],...AW_TABS],stage=S.skPage==='aw'?(S.skStage||'aw1'):'base';
+  stages.forEach(([id,label],i)=>btn(x+180+i*104,y+3,98,26,label,()=>{S.skPage=id==='base'?'base':'aw';S.skStage=id;S.skTab=id==='base'?'atk':id;S.skBranch='atk';S.skSel=null;},stage===id));
+  if(S.skPage==='aw')S.skTab=stage;else if(!TABS.some(t=>t[0]===S.skTab))S.skTab='atk';
+  const branch=S.skPage==='aw'?(S.skBranch||'atk'):S.skTab;
+  TABS.forEach(([k,nm],i)=>{const bx=x+14+i*94,on=branch===k;rr(bx,y+38,90,26,6,on?TABCOL[k][1]:'#d8ccb0','#7a5a2a');txt(nm,bx+45,y+56,13,on?'#ffffff':'#4a3a20','center','800');hit(bx,y+38,90,26,()=>{if(S.skPage==='aw')S.skBranch=k;else S.skTab=k;S.skSel=null;});});
+  txt('레벨업 SP +3',x+444,y+56,12,'#6a512c','center','700');
   rr(x+300,y+38,70,26,6,'#3a2a10');txt('SP '+ch.spFree,x+335,y+56,13,ch.spFree?'#ffd23a':'#a89a80','center','900');
   /* 트리 */
-  const gx=x+56,gy=y+82,cw=92,rh=70,list=SKILLS[ch.id].filter(s=>s.tab===S.skTab);rr(x+12,y+72,360,h-84,8,'#2a2420');
+  const gx=x+56,gy=y+82,cw=92,rh=70,list=SKILLS[ch.id].filter(s=>s.tab===S.skTab&&(S.skPage!=='aw'||s.branch===branch));rr(x+12,y+72,360,h-84,8,'#2a2420');
   (ROWS[S.skTab]||ROW_LV).forEach((lv,r)=>{txt('Lv'+lv,x+20,gy+r*rh+28,11,S.lv>=lv?'#ffd27a':'#7a6a58','left','800');});
   const pos=s=>({cx:gx+s.col*cw+50,cy:gy+s.row*rh+22});
-  for(const s of list)for(const p of s.pre){const a=pos(skDef(ch,p)),b=pos(s);const ok=rank(ch,p)>0;u.strokeStyle=ok?'#ffd27a':'#6a5a48';u.lineWidth=3;u.beginPath();u.moveTo(a.cx,a.cy+22);
+  for(const s of list)for(const p of s.pre.filter(id=>list.some(n=>n.id===id))){const a=pos(skDef(ch,p)),b=pos(s);const ok=rank(ch,p)>0;u.strokeStyle=ok?'#ffd27a':'#6a5a48';u.lineWidth=3;u.beginPath();u.moveTo(a.cx,a.cy+22);
     if(a.cx===b.cx)u.lineTo(b.cx,b.cy-22);else{u.lineTo(a.cx,(a.cy+b.cy)/2);u.lineTo(b.cx,(a.cy+b.cy)/2);u.lineTo(b.cx,b.cy-22);}u.stroke();
     u.fillStyle=ok?'#ffd27a':'#6a5a48';u.beginPath();u.moveTo(b.cx-6,b.cy-28);u.lineTo(b.cx+6,b.cy-28);u.lineTo(b.cx,b.cy-21);u.fill();u.lineWidth=1;}
   for(const s of list){const {cx,cy}=pos(s),r=rank(ch,s.id),why=canLearn(ch,s),sel=S.skSel===s.id;const avail=!why;
@@ -228,10 +231,10 @@ function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스�
     hit(cx-23,cy-23,46,46,()=>{if(S.skSel===s.id&&avail)addSP(s.id);else S.skSel=s.id;},[s.name+' '+r+'/'+s.max,why?why:'한 번 더 누르면 +1']);}
   /* 상세 */
   const dx=x+384,dw=w-396;rr(dx,y+72,dw,h-84,8,'#fff8ea','#c8b48a');
-  let s=S.skSel&&skDef(ch,S.skSel);if(!s||s.tab!==S.skTab)s=list[0];S.skSel=s.id;const r=rank(ch,s.id),why=canLearn(ch,s);
+  let s=S.skSel&&skDef(ch,S.skSel);if(!s||!list.includes(s))s=list[0];S.skSel=s.id;const r=rank(ch,s.id),why=canLearn(ch,s);
   rr(dx+12,y+84,52,52,8,TABCOL[s.tab][2]);u.drawImage(skIcon(s),dx+16,y+88,44,44);
   txtFit(s.name,dx+74,y+104,dw-86,16,'#3a2a10','900');
-  txtFit((s.active?'액티브':'패시브')+' · '+TABS.concat(AW_TABS).find(t=>t[0]===s.tab)[1]+' · 레벨 '+r+' / '+s.max,dx+14,y+151,dw-28,12,'#7a6a50','700');
+  txtFit((s.active?'액티브':'패시브')+' · '+TABS.concat(AW_TABS).find(t=>t[0]===s.tab)[1]+(s.branch?' · '+TABS.find(t=>t[0]===s.branch)[1]:'')+' · 레벨 '+r+' / '+s.max,dx+14,y+151,dw-28,12,'#7a6a50','700');
   const detail=[];const line=(t,col,b)=>{for(const l of wrap(t,dw-28,12))detail.push([l,col||'#3a2a10',b||'600']);};
   line('필요 레벨 '+skReq(s)+(s.pre.concat(s.xpre||[]).length?' · 선행: '+s.pre.concat(s.xpre||[]).map(p=>skDef(ch,p).name+(rank(ch,p)?' ✓':'')).join(', '):''),S.lv>=skReq(s)?'#5a7a3a':'#a8432a','700');
   if(s.active&&s.cost&&rank(ch,s.id)<s.max)line('다음 단계 광 '+skillCost(ch,s,rank(ch,s.id)+1),'#7a5a2a');
