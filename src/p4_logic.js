@@ -110,7 +110,7 @@ function updatePlayer(dt){
     if(P.climb){P.x=cx*TS+TS/2-P.w/2;P.vx=0;P.vy=0;}}
   if(P.climb){const vy=((keys.down?1:0)-(keys.up?1:0))*85;
     let top=Math.floor((P.y+P.h-1)/TS);while(top>=0&&isClimb(tileAt(cx,top)))top--;top++;
-    const oldFeet=P.y+P.h;if(vy)P.anim+=dt;moveY(P,vy*dt,true);
+    const oldFeet=P.y+P.h;if(vy){P.anim+=dt;P.climbAnim=(P.climbAnim||0)+(vy<0?dt:-dt);}moveY(P,vy*dt,true);
     if(vy<0&&oldFeet>=top*TS&&P.y+P.h<=top*TS+1){P.y=top*TS-P.h;P.vy=0;P.climb=false;P.onGround=true;P.coyote=0.1;return;}
     const ft=tileAt(cx,Math.floor((P.y+P.h-1)/TS));
     if(!isClimb(ft)){P.climb=false;if(vy<0){const r=Math.floor((P.y+P.h)/TS);if(isClimb(tileAt(cx,r))){P.y=r*TS-P.h;P.onGround=true;}}}

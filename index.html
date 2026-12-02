@@ -829,7 +829,7 @@ function updatePlayer(dt){
     if(P.climb){P.x=cx*TS+TS/2-P.w/2;P.vx=0;P.vy=0;}}
   if(P.climb){const vy=((keys.down?1:0)-(keys.up?1:0))*85;
     let top=Math.floor((P.y+P.h-1)/TS);while(top>=0&&isClimb(tileAt(cx,top)))top--;top++;
-    const oldFeet=P.y+P.h;if(vy)P.anim+=dt;moveY(P,vy*dt,true);
+    const oldFeet=P.y+P.h;if(vy){P.anim+=dt;P.climbAnim=(P.climbAnim||0)+(vy<0?dt:-dt);}moveY(P,vy*dt,true);
     if(vy<0&&oldFeet>=top*TS&&P.y+P.h<=top*TS+1){P.y=top*TS-P.h;P.vy=0;P.climb=false;P.onGround=true;P.coyote=0.1;return;}
     const ft=tileAt(cx,Math.floor((P.y+P.h-1)/TS));
     if(!isClimb(ft)){P.climb=false;if(vy<0){const r=Math.floor((P.y+P.h)/TS);if(isClimb(tileAt(cx,r))){P.y=r*TS-P.h;P.onGround=true;}}}
@@ -1929,7 +1929,7 @@ function ch6LevelDeco(x,px){const th=M.theme;
     for(let k=0;k<gr;k+=24)px('rgba(120,230,255,0.5)',X+Wd-10,k+4,2,12);
     px('#1a120c',X+Wd/2-10,gr-28,20,28);px('#5a3e2a',X+Wd/2-9,gr-27,18,27);px('#e8b060',X+Wd/2+5,gr-14,2,2);
     for(const wy of [gr-70,gr-140,gr-210,gr-290,gr-360])if(wy>8){px('#1a120c',X+12,wy,14,14);px('#8ae8ff',X+14,wy+2,10,10);px('#1a120c',X+18,wy+2,2,10);px('#1a120c',X+Wd-26,wy+6,14,14);px('#ffd8a0',X+Wd-24,wy+8,10,10);}}
-  if(M.stalls)for(const c of M.stalls){const X=c*TS,gr=31*TS;px('#5a3e2a',X,gr-30,3,30);px('#5a3e2a',X+45,gr-30,3,30);for(let i=0;i<48;i+=6)px(i%12?'#e8945a':'#ffd8a0',X+i,gr-34,6,6);px('#4e3424',X,gr-14,48,4);
+  if(M.stalls)for(const c of M.stalls){const X=c*TS,gr=31*TS;if(VillageArt.decor(x,7,X,gr,48))continue;px('#5a3e2a',X,gr-30,3,30);px('#5a3e2a',X+45,gr-30,3,30);for(let i=0;i<48;i+=6)px(i%12?'#e8945a':'#ffd8a0',X+i,gr-34,6,6);px('#4e3424',X,gr-14,48,4);
     px('#8ae8ff',X+6,gr-20,4,6);px('#ffd25a',X+16,gr-20,4,6);px('#c8fcff',X+28,gr-18,8,4);}
   if(th==='salgu'){for(let r=0;r<M.rows;r++)for(let c=0;c<M.cols;c++)if(M.grid[r][c]==='='){const X=c*TS,Y=r*TS;px('#c8a070',X,Y-9,TS,1);if(c%4===0){px('#6a4a2e',X+7,Y-10,2,10);}for(let i=0;i<TS;i+=4)px('#8a6a44',X+i,Y-8+Math.abs(Math.sin((c*TS+i)/22))*2,1,8);}}
   if(th==='mirur'){for(let r=3;r<11;r+=2)for(let c=1;c<25;c++){if(h2(c,r)<0.18)continue;const X=c*TS,Y=r*TS;px('#3a2a1a',X,Y+12,TS,2);for(let i=0;i<TS;i+=3)px(['#8a3a2a','#3a5a7a','#7a6a3a','#5a3a5a','#c8a050'][(c*7+i+r)%5],X+i,Y+3+(h2(c+i,r)*3|0),2,9-(h2(c+i,r)*3|0));}
@@ -2562,7 +2562,7 @@ function propDraw(px,kind,X,Y,T){const a=T.accent||'#ffd27a',dk=T.tiles.bodyDk,m
   else if(kind==='ship'){px(md,X-30,Y-18,80,14);px(dk,X-26,Y-6,72,6);px(dk,X+8,Y-70,3,52);px(lt,X+11,Y-64,26,30);}
   else if(kind==='door'){px(dk,X-4,Y-48,24,48);px(a,X+2,Y-40,12,10);}
   else if(kind==='fire'){px(dk,X,Y-6,16,6);const f=Math.floor(S.time*8)%3;px('#ff8a3a',X+3,Y-14-f,10,8+f);px('#ffe08a',X+5,Y-10-f,6,5);}}
-function engDeco(x,px){const T=THEMES[M.theme];if(!T)return;for(const [c,kind,r] of M.props||[]){let gy=(r!=null?r+1:0)*TS;if(r==null){for(let rr=1;rr<M.rows;rr++)if(M.grid[rr][c]==='#'&&M.grid[rr-1][c]!=='#'){gy=rr*TS;break;}}if(kind!=='fire')propDraw(px,kind,c*TS,gy,T);}
+function engDeco(x,px){const T=THEMES[M.theme];if(!T)return;for(const [c,kind,r] of M.props||[]){let gy=(r!=null?r+1:0)*TS;if(r==null){for(let rr=1;rr<M.rows;rr++)if(M.grid[rr][c]==='#'&&M.grid[rr-1][c]!=='#'){gy=rr*TS;break;}}if(kind!=='fire'&&!VillageArt.prop(x,kind,c*TS,gy))propDraw(px,kind,c*TS,gy,T);}
   if(T.grass)for(let r=1;r<M.rows;r++)for(let c=0;c<M.cols;c++){if((M.grid[r][c]==='#'||M.grid[r][c]==='=')&&M.grid[r-1][c]==='.'){for(let i=0;i<TS;i+=3)if(h2(c*5+i,r)<0.4)px(T.grass,c*TS+i,r*TS-2-(h2(c+i,r)*3|0),1,2+(h2(c+i,r)*3|0));}}}
 function engThings(cam){const T=THEMES[M.theme];if(!T)return;
   for(const [c,kind,r] of M.props||[]){if(kind!=='fire')continue;let gy=(r!=null?r+1:0)*TS;if(r==null){for(let rr=1;rr<M.rows;rr++)if(M.grid[rr][c]==='#'&&M.grid[rr-1][c]!=='#'){gy=rr*TS;break;}}
@@ -6130,6 +6130,7 @@ function renderLevel(){const b=wb(),key=M.id+':'+Math.round(b*20);if(key===lvKey
   const sol=(c,r)=>tileAt(c,r)==='#';
   /* 집과 나무 같은 장식(뒤) */
   if(th==='town')for(const [c0,wd,ht,rf] of [[6,8,5,0],[18,9,6,1],[29,8,5,0],[54,7,6,1]]){const X=c0*TS,Y=18*TS;const hh=ht*TS;
+    if(VillageArt.decor(x,rf?3:(c0===18?1:c0===29?2:0),X-8,Y,wd*TS+16,hh+32))continue;
     px(p.wall,X,Y-hh,wd*TS,hh);for(let i=0;i<wd*TS;i+=4)px(p.wallDk,X+i,Y-hh,1,hh);px(p.timber,X,Y-hh,wd*TS,3);px(p.timber,X,Y-hh/2,wd*TS,2);
     for(let i=0;i<=30;i++){const ww=wd*TS+16-i*(wd*TS+16)/34;px(i%6===0?p.roof:(rf?p.roofLt:p.roof),X-8+(wd*TS+16-ww)/2,Y-hh-i,ww,1);}px(p.timber,X-8,Y-hh-1,wd*TS+16,2);
     for(let k=1;k<wd-1;k+=3){const lit=b>0.3||h2(c0,k)<0.6;px(p.timber,X+k*TS-1,Y-hh+18,14,14);px(lit?'#ffd88a':'#2a3040',X+k*TS+1,Y-hh+20,10,10);px(p.timber,X+k*TS+5,Y-hh+20,1,10);}
@@ -6190,7 +6191,7 @@ function drawBG(cam){if(GameArt.hasBackground(M.theme)){GameArt.background(g,M.t
 
 /* ====================== 엔티티 그리기 ====================== */
 function charFrame(){const st=P;let k;
-  if(P.hurtT>0)k='hurt';else if(P.climb)k='climb'+(Math.floor(P.anim*6)%2);else if(P.dashT>0)k='dash';
+  if(P.hurtT>0)k='hurt';else if(P.climb)k='climb'+(((Math.floor((P.climbAnim||0)*8)%4)+4)%4);else if(P.dashT>0)k='dash';
   else if(P.atkT>0){const el=P.atkDur-P.atkT;k='a'+P.atkStep+(el<P.atkDur*0.3?'w':'s');}
   else if(P.slashT>0)k=P.slashT>0.15?'a2w':'a2s';else if(P.castT>0)k='cast';else if(!P.onGround)k=P.vy<0?'jump':'fall';else if(Math.abs(P.vx)>15)k='run'+(Math.floor(P.anim*6)%6);else k='idle'+(Math.floor(S.time*3)%4);
   return k;}
@@ -6836,6 +6837,29 @@ window.GameArt=(()=>{const old=window.GameArt,im=new Image(),bounds={},ids=Objec
  }};
 })();
 const _frames_civilian=frames,civilianFrames={};frames=function(id){if(!CIVILIANS[id]||!GameArt.has(id))return _frames_civilian(id);if(civilianFrames[id])return civilianFrames[id];const out={};for(let i=0;i<4;i++){const canvas=mkC(CW,CH);GameArt.draw(canvas.getContext('2d'),id,CGX,CGY,'idle',i*.3);out['idle'+i]=canvas;}return civilianFrames[id]=out;};
+
+/* Village-only decoration art. Tile geometry and ladder drawing stay in renderLevel. */
+const VillageArt=(()=>{
+ const props=new Image(),climb=new Image();let propsReady=false,climbReady=false;
+ props.onload=()=>{propsReady=true;lvKey=-1;};climb.onload=()=>{climbReady=true;};
+ props.onerror=()=>{propsReady=false;lvKey=-1;};climb.onerror=()=>{climbReady=false;};
+ props.src='./assets/village-props-v1.png';climb.src='./assets/climbing-v1.png';
+ const rects=[[45, 82, 355, 370], [468, 63, 380, 391], [910, 68, 414, 383], [1399, 16, 307, 441], [141, 511, 163, 344], [486, 604, 321, 239], [912, 602, 377, 249], [1348, 540, 372, 307]];
+ function isVillage(){return !!VILLAGE_SHOPS[M.id];}
+ function decor(ctx,cell,x,y,w,h){if(!propsReady||!isVillage())return false;
+  const [sx,sy,sw,sh]=rects[cell];h=h||w*sh/sw;ctx.save();ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(props,sx,sy,sw,sh,Math.round(x),Math.round(y-h),w,h);ctx.restore();return true;
+ }
+ function prop(ctx,kind,x,y){const spec={house:[Math.abs(Math.floor(x/16))%4,x-20,56],stall:[7,x,48],lamp:[4,x+1,18] }[kind];return !!spec&&decor(ctx,spec[0],spec[1],y,spec[2]);}
+ const oldDraw=GameArt.draw;
+ GameArt.draw=function(ctx,id,x,y,key='idle',time=0,face=1,height){
+  if(!climbReady||!['seon','bran'].includes(id)||!/^climb[0-3]$/.test(key))return oldDraw(ctx,id,x,y,key,time,face,height);
+  const i=Number(key.slice(-1)),row=id==='bran'?1:0,cw=climb.naturalWidth/4,ch=climb.naturalHeight/2,h=(height||GameArt.heights[id])+7,scale=h/425;
+  ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(i>=2?-1:1,1);ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(climb,i*cw,row*ch,cw,ch,-cw*scale/2,-430*scale,cw*scale,ch*scale);ctx.restore();
+ };
+ return {decor,prop,isVillage};
+})();
 
 </script>
 </body>

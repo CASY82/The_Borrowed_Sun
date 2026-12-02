@@ -10,6 +10,7 @@ function renderLevel(){const b=wb(),key=M.id+':'+Math.round(b*20);if(key===lvKey
   const sol=(c,r)=>tileAt(c,r)==='#';
   /* 집과 나무 같은 장식(뒤) */
   if(th==='town')for(const [c0,wd,ht,rf] of [[6,8,5,0],[18,9,6,1],[29,8,5,0],[54,7,6,1]]){const X=c0*TS,Y=18*TS;const hh=ht*TS;
+    if(VillageArt.decor(x,rf?3:(c0===18?1:c0===29?2:0),X-8,Y,wd*TS+16,hh+32))continue;
     px(p.wall,X,Y-hh,wd*TS,hh);for(let i=0;i<wd*TS;i+=4)px(p.wallDk,X+i,Y-hh,1,hh);px(p.timber,X,Y-hh,wd*TS,3);px(p.timber,X,Y-hh/2,wd*TS,2);
     for(let i=0;i<=30;i++){const ww=wd*TS+16-i*(wd*TS+16)/34;px(i%6===0?p.roof:(rf?p.roofLt:p.roof),X-8+(wd*TS+16-ww)/2,Y-hh-i,ww,1);}px(p.timber,X-8,Y-hh-1,wd*TS+16,2);
     for(let k=1;k<wd-1;k+=3){const lit=b>0.3||h2(c0,k)<0.6;px(p.timber,X+k*TS-1,Y-hh+18,14,14);px(lit?'#ffd88a':'#2a3040',X+k*TS+1,Y-hh+20,10,10);px(p.timber,X+k*TS+5,Y-hh+20,1,10);}
@@ -70,7 +71,7 @@ function drawBG(cam){if(GameArt.hasBackground(M.theme)){GameArt.background(g,M.t
 
 /* ====================== 엔티티 그리기 ====================== */
 function charFrame(){const st=P;let k;
-  if(P.hurtT>0)k='hurt';else if(P.climb)k='climb'+(Math.floor(P.anim*6)%2);else if(P.dashT>0)k='dash';
+  if(P.hurtT>0)k='hurt';else if(P.climb)k='climb'+(((Math.floor((P.climbAnim||0)*8)%4)+4)%4);else if(P.dashT>0)k='dash';
   else if(P.atkT>0){const el=P.atkDur-P.atkT;k='a'+P.atkStep+(el<P.atkDur*0.3?'w':'s');}
   else if(P.slashT>0)k=P.slashT>0.15?'a2w':'a2s';else if(P.castT>0)k='cast';else if(!P.onGround)k=P.vy<0?'jump':'fall';else if(Math.abs(P.vx)>15)k='run'+(Math.floor(P.anim*6)%6);else k='idle'+(Math.floor(S.time*3)%4);
   return k;}

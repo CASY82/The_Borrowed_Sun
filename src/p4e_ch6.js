@@ -230,7 +230,7 @@ function ch6LevelDeco(x,px){const th=M.theme;
     for(let k=0;k<gr;k+=24)px('rgba(120,230,255,0.5)',X+Wd-10,k+4,2,12);
     px('#1a120c',X+Wd/2-10,gr-28,20,28);px('#5a3e2a',X+Wd/2-9,gr-27,18,27);px('#e8b060',X+Wd/2+5,gr-14,2,2);
     for(const wy of [gr-70,gr-140,gr-210,gr-290,gr-360])if(wy>8){px('#1a120c',X+12,wy,14,14);px('#8ae8ff',X+14,wy+2,10,10);px('#1a120c',X+18,wy+2,2,10);px('#1a120c',X+Wd-26,wy+6,14,14);px('#ffd8a0',X+Wd-24,wy+8,10,10);}}
-  if(M.stalls)for(const c of M.stalls){const X=c*TS,gr=31*TS;px('#5a3e2a',X,gr-30,3,30);px('#5a3e2a',X+45,gr-30,3,30);for(let i=0;i<48;i+=6)px(i%12?'#e8945a':'#ffd8a0',X+i,gr-34,6,6);px('#4e3424',X,gr-14,48,4);
+  if(M.stalls)for(const c of M.stalls){const X=c*TS,gr=31*TS;if(VillageArt.decor(x,7,X,gr,48))continue;px('#5a3e2a',X,gr-30,3,30);px('#5a3e2a',X+45,gr-30,3,30);for(let i=0;i<48;i+=6)px(i%12?'#e8945a':'#ffd8a0',X+i,gr-34,6,6);px('#4e3424',X,gr-14,48,4);
     px('#8ae8ff',X+6,gr-20,4,6);px('#ffd25a',X+16,gr-20,4,6);px('#c8fcff',X+28,gr-18,8,4);}
   if(th==='salgu'){for(let r=0;r<M.rows;r++)for(let c=0;c<M.cols;c++)if(M.grid[r][c]==='='){const X=c*TS,Y=r*TS;px('#c8a070',X,Y-9,TS,1);if(c%4===0){px('#6a4a2e',X+7,Y-10,2,10);}for(let i=0;i<TS;i+=4)px('#8a6a44',X+i,Y-8+Math.abs(Math.sin((c*TS+i)/22))*2,1,8);}}
   if(th==='mirur'){for(let r=3;r<11;r+=2)for(let c=1;c<25;c++){if(h2(c,r)<0.18)continue;const X=c*TS,Y=r*TS;px('#3a2a1a',X,Y+12,TS,2);for(let i=0;i<TS;i+=3)px(['#8a3a2a','#3a5a7a','#7a6a3a','#5a3a5a','#c8a050'][(c*7+i+r)%5],X+i,Y+3+(h2(c+i,r)*3|0),2,9-(h2(c+i,r)*3|0));}
