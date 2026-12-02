@@ -6770,11 +6770,18 @@ function drawWaypoints(){const x=210,y=48,w=540,h=430;panel(x,y,w,h,'마을 이�
  txt('마을에 도착하면 자동 등록 · 미방문 마을은 이동할 수 없습니다.',x+18,y+414,12,'#7a6a50');
 }
 const _drawWin_waypoint=drawWin;drawWin=function(){if(S.win==='waypoints')return drawWaypoints();return _drawWin_waypoint();};
+// Render the landmark in the world layer, behind people, with its generated alpha intact.
+const waypointImage=new Image();let waypointImageReady=false;
+waypointImage.onload=()=>{waypointImageReady=true;};
+waypointImage.onerror=()=>{waypointImageReady=false;};
+waypointImage.src='./assets/village-waypoint.png';
+const _drawWorldThings_waypoint=drawWorldThings;drawWorldThings=function(cam){_drawWorldThings_waypoint(cam);const p=M.waypoint;if(!p||!waypointImageReady)return;
+ const h=58,w=h*971/1039,x=p.c*TS+8-cam.x,y=(p.r+1)*TS-cam.y+3;
+ g.save();g.imageSmoothingEnabled=false;g.drawImage(waypointImage,142,116,971,1039,Math.round(x-w/2),Math.round(y-h),w,h);g.restore();
+};
 const _drawWorldLabels_waypoint=drawWorldLabels;drawWorldLabels=function(cam){_drawWorldLabels_waypoint(cam);const p=M.waypoint;if(!p)return;
  const x=(p.c*TS+8-cam.x)*2,y=((p.r+1)*TS-cam.y)*2;
- u.save();u.strokeStyle='#8ce8ef';u.lineWidth=3;u.fillStyle='rgba(80,210,235,.18)';u.beginPath();u.ellipse(x,y-5,30,10,0,0,Math.PI*2);u.fill();u.stroke();
- u.beginPath();u.moveTo(x,y-56);u.lineTo(x+13,y-35);u.lineTo(x,y-14);u.lineTo(x-13,y-35);u.closePath();u.fill();u.stroke();u.restore();
- otxt('마을 이동진 · '+keyOf('up'),x,y-70,13,'#b7f7ff','#10202c','center','800');
+ otxt('마을 이동진 · '+keyOf('up'),x,y-124,13,'#ffe0a0','#201810','center','800');
 };
 markVillage(S.map);
 
