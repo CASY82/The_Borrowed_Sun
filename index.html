@@ -723,9 +723,9 @@ function trySpend(ch,cost){const b=Math.max(0,cost-ch.L);
   if(b>0&&ch.D+b>ch.limit){toast('발동 거부 · 빚 한도 '+ch.limit+' 초과');return false;}
   ch.L=Math.max(0,ch.L-cost);ch.D+=b;if(ch.id==='seon'){S.spent+=cost;checkAlarm();}return true;}
 function checkAlarm(){const a=alarm();while(S.lastAlarm<a){S.lastAlarm++;if(S.lastAlarm%3===0)redBell();}if(a<S.lastAlarm)S.lastAlarm=a;}
-function redBell(){if(M.safe)return;const orma=M.theme==='orma',bela=M.theme==='bela';toast(orma?'다른 불을 켜면 들개가 온다 · 들개 무리가 몰려온다':bela?'반딧족은 빛을 눈으로 잰다 · 빛나방 떼가 몰려온다':'붉은 종이 울린다 · 붉은 녹틸이 몰려온다',2.6);S.shake=4;
-  for(const side of [-1,1]){const x=P.x+side*120;const c=Math.floor(x/TS);if(c<2||c>=M.cols-2)continue;
-    for(let r=Math.floor(P.y/TS)-1;r<M.rows-1;r++){if(!isSolid(c,r)&&(isSolid(c,r+1)||isOneWay(c,r+1))){const e=mkMob(orma?'dogp':bela?'moth':'red',c,r,null);e.temp=true;e.hpShow=3;enemies.push(e);break;}}}}
+function redBell(){if(M.safe)return;const kind=HuntDensity.localKind();if(!kind)return;toast('붉은 종이 울린다 · '+MOBS[kind].name+' 무리가 몰려온다',2.6);S.shake=4;
+ for(const side of [-1,1]){if(enemies.filter(e=>!e.gone).length>=100)break;const c=Math.floor((P.x+side*120)/TS);if(c<2||c>=M.cols-2)continue;
+  for(let r=Math.max(1,Math.floor(P.y/TS)-1);r<M.rows-1;r++)if(!isSolid(c,r)&&(isSolid(c,r+1)||isOneWay(c,r+1))){const e=mkMob(kind,c,r,null);e.temp=true;e.hpShow=3;enemies.push(e);break;}}}
 function blackout(ch,act){ch.L=0;ch.D=0;ch.stack=0;ch.stackT=0;ch.out=2.5;
   if(act){S.shake=5;toast('소등! 2.5초 동안 스킬·청구 봉인',2.6);
     if(!S.shadowUsed&&!M.safe){S.shadowUsed=true;const e=mkMob('shadow',Math.floor(P.x/TS),Math.floor((P.y+P.h-1)/TS),null);e.temp=true;e.noReward=true;e.x=P.x-P.face*30;enemies.push(e);}}
@@ -903,7 +903,7 @@ function updateBoss(e,dt,dx){
   if(e.stun>0)e.stun=0;e.vy=Math.min(e.vy+1000*dt,520);moveX(e,e.vx*dt);moveY(e,e.vy*dt);
   if(overlap(P,e))hurtPlayer(e.state==='charge'?e.d.atk*1.4:e.d.atk,e.x+e.w/2);}
 function respawnTick(dt){for(const sp of M.spawns){if(sp.timer>0){sp.timer-=dt;if(sp.timer<=0){const alive=enemies.some(e=>e.sp===sp&&!e.gone);
-  if(!alive){if(Math.abs(P.x-sp.c*TS)<40&&Math.abs(P.y-sp.r*TS)<40){sp.timer=1.5;continue;}const e=mkMob(sp.mob,sp.c,sp.r,sp);e.spawnFx=0.5;enemies.push(e);}}}}
+  if(!alive){if(enemies.filter(e=>!e.gone).length>=100){sp.timer=1;continue;}if(Math.abs(P.x-sp.c*TS)<40&&Math.abs(P.y-sp.r*TS)<40){sp.timer=1.5;continue;}const e=mkMob(sp.mob,sp.c,sp.r,sp);e.spawnFx=0.5;enemies.push(e);}}}}
   enemies=enemies.filter(e=>!e.gone||e.dis>0);}
 
 /* ====================== 드롭 ====================== */
@@ -987,7 +987,7 @@ const SKILLS={
     SK({id:'beam',tab:'atk',row:3,col:0,ic:'beam',sh:'빛살',name:'빛살',active:true,cost:26,cd:4,pre:['arc'],syn:[['lamp',8],['arc',6]],
       desc:l=>'앞으로 긴 빛줄기를 쏘아 맞은 모두에게 '+pct(180+l*18)+' 피해'}),
     SK({id:'dawn',tab:'atk',row:4,col:1,ic:'rain',sh:'소나기',name:'새벽 소나기',active:true,cost:40,cd:9,pre:['beam','pull'],syn:[['arc',5],['beam',5]],
-      desc:l=>'앞쪽에 빛 '+(8+Math.floor(l/2))+'줄기를 내려 각각 '+pct(90+l*10)+' 피해'}),
+      desc:l=>'주변 적을 추적해 빛 '+(8+Math.floor(l/2))+'줄기를 내려 각각 '+pct(90+l*10)+' 피해'}),
     /* 방어 */
     SK({id:'ward',tab:'def',row:0,col:0,ic:'shield',sh:'방패',name:'등불 방패',active:true,cost:15,cd:12,
       desc:l=>'10초 동안 피해 '+(30+l*12)+'을 막는 빛 방패'}),
@@ -1092,9 +1092,14 @@ function useSkill(slot){const ch=A();const sid=ch.keys[slot];if(!sid){toast(slot
     case 'pull':proj.push({kind:'hook',x:c.x+f*8,y:P.y+8,vx:f*380,vy:0,life:(120+l*6)/380,mult:M2(150+l*15),hit:new Set(),pierce:1,ox:c.x,oy:P.y+8});break;
     case 'beam':{const len=200,hb={x:f>0?c.x:c.x-len,y:P.y+2,w:len,h:16};vfx.push({k:'beam',x:hb.x,y:hb.y,w:len,h:16,t:0.35,T:0.35});
       for(const e of live())if(overlap(hb,e))hitMob(e,M2(180+l*18),f*90);S.shake=3;break;}
-    case 'dawn':{const n=8+Math.floor(l/2);for(let i=0;i<n;i++)later(i*0.11,()=>{const x=P.x+P.w/2+f*(24+Math.random()*170);let gy=P.y+P.h;
-        const cc=Math.floor(x/TS);for(let r=Math.floor((P.y-40)/TS);r<M.rows;r++){if(isSolid(cc,r)||isOneWay(cc,r)){gy=r*TS;break;}}
-        vfx.push({k:'ray',x,y:gy,t:0.3,T:0.3});burst(x,gy-2,'#ffe7a8',6,70);for(const e of live())if(Math.abs(e.x+e.w/2-x)<22&&Math.abs(e.y+e.h-gy)<34)hitMob(e,M2(90+l*10),0);});S.shake=2;break;}
+    case 'dawn':{const n=8+Math.floor(l/2),origin={x:c.x,y:c.y},map=M.id;let previous=null;
+      for(let i=0;i<n;i++)later(i*0.11,()=>{if(M.id!==map)return;
+        const targets=live().filter(e=>Math.abs(e.x+e.w/2-origin.x)<=240&&Math.abs(e.y+e.h/2-origin.y)<=140).sort((a,b)=>Math.hypot(a.x-origin.x,a.y-origin.y)-Math.hypot(b.x-origin.x,b.y-origin.y));
+        const target=targets.find(e=>e!==previous)||targets[0];if(!target)return;previous=target;
+        const x=target.x+target.w/2,gy=target.y+target.h;
+        vfx.push({k:'ray',x,y:gy,t:0.3,T:0.3});burst(x,gy-2,'#ffe7a8',6,70);
+        for(const e of live())if(Math.abs(e.x+e.w/2-x)<24&&Math.abs(e.y+e.h-gy)<36)hitMob(e,M2(90+l*10),0);
+      });S.shake=2;break;}
     case 'ward':ch.buf.ward={t:10,amt:Math.round((30+l*12)*synergyScale(ch,s))};vfx.push({k:'ring',col:'255,230,150',r0:8,r1:30,t:0.4,T:0.4});break;
     case 'flare':S.flash=0.25;vfx.push({k:'ring',col:'255,255,240',r0:10,r1:84,t:0.35,T:0.35});for(const e of live())if(inRange(e,84,50)){hitMob(e,M2(60),0);stunE(e,1+l*0.15);}break;
     case 'mend':{const h=Math.round(ch.st.hpMax*(15+l*4)/100*synergyScale(ch,s));ch.hp=Math.min(ch.st.hpMax,ch.hp+h);floats.push({x:c.x,y:P.y-10,t:'+'+h+' HP',life:1,col:'#9cf29a'});burst(c.x,c.y,'#c8ffb0',18,60);break;}
@@ -6378,10 +6383,10 @@ function itemTip(id0,extra=[]){const it=ITEMS[iid(id0)],stats=[],requirements=[]
  const l=[enName(id0),...stats,...requirements,...(it.stats&&it.desc?[it.desc]:[]),...extra];
  l.itemCard={id:id0,name:enName(id0),stats,requirements,description:it.stats?it.desc:'',extra};return l;
 }
-function drawItemTip(card){
+function drawItemTip(card,position){
  const w=340,inner=w-40,stats=card.stats.flatMap(t=>wrap(t,inner,12)),req=card.requirements.flatMap(t=>wrap(t,inner,11)),notes=[card.description,...card.extra].filter(Boolean).flatMap(t=>wrap(t,w-24,11));
  const sh=32+stats.length*19,rh=32+req.length*17,h=70+sh+10+rh+notes.length*16+40;
- const x=clamp(mouse.x+14,4,UW-w-4),y=clamp(mouse.y+14,4,UH-h-4);
+ const x=position?position.x:clamp(mouse.x+14,4,UW-w-4),y=clamp(position?position.y:mouse.y+14,4,UH-h-4);
  rr(x,y,w,h,9,'rgba(16,20,36,0.98)','#e4ba67');
  txtFit(card.name,x+14,y+31,w-88,16,'#ffe09b','800');
  rr(x+w-62,y+10,48,48,6,'#2b344b','#b39864');drawIcon(card.id,x+w-54,y+18,2);
@@ -6429,8 +6434,8 @@ function drawWin(){if(!S.win)return;const ch=A();
     for(const [id,n] of Object.entries(S.inv.etc)){const cy=y+60+i*38;rr(x+286,cy,262,34,5,'#fff8ea','#c8b48a');drawIcon(id,x+290,cy+1,2);txt(ITEMS[id].name+' ×'+n,x+328,cy+15,12,'#3a2a10','left','800');txt(ITEMS[id].sell*n+' 광닢',x+328,cy+29,10,'#8a6a2a','left','600');btn(x+496,cy+7,46,20,'팔기',()=>sellEtc(id));i++;}
     S.inv.equip.forEach((id,idx)=>{if(i>8)return;const cy=y+60+i*38;rr(x+286,cy,262,34,5,'#fff8ea','#c8b48a');drawIcon(id,x+290,cy+1,2);txt(enName(id),x+328,cy+15,12,'#3a2a10','left','800');txt(Math.max(1,Math.round((ITEMS[iid(id)].price||100)*0.25*(1+0.1*ien(id))))+' 광닢',x+328,cy+29,10,'#8a6a2a','left','600');btn(x+496,cy+7,46,20,'팔기',()=>sellEquip(idx));hit(x+286,cy,200,34,null,itemTip(id));i++;});
     if(!i)txt('팔 물건이 없다',x+296,y+80,12,'#a89a80','left','500');drawIcon('coin',x+16,y+h-28,1);txt(S.coins.toLocaleString()+' 광닢',x+36,y+h-15,13,'#6a4a10','left','800');}}
-function drawTip(){if(!tip)return;if(tip.itemCard){drawItemTip(tip.itemCard);return;}const lines=Array.isArray(tip)?tip:[tip];u.font='600 12px '+F;const w=Math.max(...lines.map(l=>u.measureText(l).width))+20,h=lines.length*18+10;
-  const x=clamp(mouse.x+14,4,UW-w-4),y=clamp(mouse.y+14,4,UH-h-4);rr(x,y,w,h,6,'rgba(16,20,36,0.94)','#ffd27a');lines.forEach((l,i)=>txt(l,x+10,y+20+i*18,i?11:13,i?'#d8e0f0':'#ffd27a','left',i?'500':'800'));}
+function drawTip(){if(!tip)return;if(tip.itemCard){const card=tip.itemCard,it=ITEMS[iid(card.id)],ch=it.who==='bran'?C.bran:it.who==='seon'?C.seon:A(),equipped=it.type==='equip'?ch.eq[it.slot]:null;if(equipped&&equipped!==card.id){const x=clamp(mouse.x-340,4,UW-692),y=mouse.y+14;drawItemTip(card,{x,y});const other=itemTip(equipped,['현재 착용 중 · '+ch.name]).itemCard;other.name='[착용 중] '+other.name;drawItemTip(other,{x:x+348,y});}else drawItemTip(card);return;}const lines=Array.isArray(tip)?tip:[tip];u.font='600 12px '+F;const w=Math.max(...lines.map(l=>u.measureText(l).width))+20,h=lines.length*18+10;
+  const x=position?position.x:clamp(mouse.x+14,4,UW-w-4),y=clamp(position?position.y:mouse.y+14,4,UH-h-4);rr(x,y,w,h,6,'rgba(16,20,36,0.94)','#ffd27a');lines.forEach((l,i)=>txt(l,x+10,y+20+i*18,i?11:13,i?'#d8e0f0':'#ffd27a','left',i?'500':'800'));}
 
 /* ====================== 대화 ====================== */
 function wrap(t,max,size){u.font='500 '+size+'px '+F;const out=[];let line='';for(const ch of t){const tt=line+ch;if(u.measureText(tt).width>max&&line){out.push(line);line=ch.trim()?ch:'';}else line=tt;}if(line)out.push(line);return out;}
@@ -7653,6 +7658,25 @@ const LevelLoot=(()=>{
  }
  for(const d of Object.values(MOBS))apply(d);
  return {common:commonSet,pool,target,apply};
+})();
+
+/* Population grows with active time in the current hunting map; reset on entry. */
+const HuntDensity=(()=>{
+ let elapsed=0,tick=0;
+ function templates(){return (M.spawns||[]).filter(sp=>{const d=MOBS[sp.mob];return d&&d.xp>0&&!/boss|_e$/.test(sp.mob)&&!d.noReward;});}
+ function localKind(){const ts=templates();if(!ts.length)return null;return ts[Math.floor(Math.random()*ts.length)].mob;}
+ const oldLoad=loadMap;loadMap=function(...args){elapsed=0;tick=0;return oldLoad(...args);};
+ const oldTick=respawnTick;respawnTick=function(dt){oldTick(dt);
+  if(S.state!=='play'||M.safe||M.noRespawn||M.boss||S.bossActive)return;
+  const ts=templates();if(!ts.length)return;elapsed+=dt;tick+=dt;if(tick<5)return;tick=0;
+  const target=Math.min(100,ts.length+10+Math.floor(elapsed/15)*10),count=enemies.filter(e=>!e.gone).length;
+  for(let i=0;i<Math.min(10,target-count);i++){const sp=ts[Math.floor(Math.random()*ts.length)],c=clamp(sp.c+Math.floor(Math.random()*7)-3,2,M.cols-3);let r=sp.r;
+   if(!MOBS[sp.mob].fly){let found=false;for(let rr=Math.max(1,r-3);rr<Math.min(M.rows-1,r+5);rr++)if(!isSolid(c,rr)&&(isSolid(c,rr+1)||isOneWay(c,rr+1))){r=rr;found=true;break;}if(!found)continue;}
+   if(Math.abs(P.x-c*TS)<48&&Math.abs(P.y-r*TS)<48)continue;
+   const e=mkMob(sp.mob,c,r,null);e.spawnFx=.7;e.huntExtra=true;enemies.push(e);
+  }
+ };
+ return {localKind,templates};
 })();
 
 </script>

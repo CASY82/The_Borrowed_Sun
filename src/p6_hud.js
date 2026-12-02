@@ -97,10 +97,10 @@ function itemTip(id0,extra=[]){const it=ITEMS[iid(id0)],stats=[],requirements=[]
  const l=[enName(id0),...stats,...requirements,...(it.stats&&it.desc?[it.desc]:[]),...extra];
  l.itemCard={id:id0,name:enName(id0),stats,requirements,description:it.stats?it.desc:'',extra};return l;
 }
-function drawItemTip(card){
+function drawItemTip(card,position){
  const w=340,inner=w-40,stats=card.stats.flatMap(t=>wrap(t,inner,12)),req=card.requirements.flatMap(t=>wrap(t,inner,11)),notes=[card.description,...card.extra].filter(Boolean).flatMap(t=>wrap(t,w-24,11));
  const sh=32+stats.length*19,rh=32+req.length*17,h=70+sh+10+rh+notes.length*16+40;
- const x=clamp(mouse.x+14,4,UW-w-4),y=clamp(mouse.y+14,4,UH-h-4);
+ const x=position?position.x:clamp(mouse.x+14,4,UW-w-4),y=clamp(position?position.y:mouse.y+14,4,UH-h-4);
  rr(x,y,w,h,9,'rgba(16,20,36,0.98)','#e4ba67');
  txtFit(card.name,x+14,y+31,w-88,16,'#ffe09b','800');
  rr(x+w-62,y+10,48,48,6,'#2b344b','#b39864');drawIcon(card.id,x+w-54,y+18,2);
@@ -148,8 +148,8 @@ function drawWin(){if(!S.win)return;const ch=A();
     for(const [id,n] of Object.entries(S.inv.etc)){const cy=y+60+i*38;rr(x+286,cy,262,34,5,'#fff8ea','#c8b48a');drawIcon(id,x+290,cy+1,2);txt(ITEMS[id].name+' ×'+n,x+328,cy+15,12,'#3a2a10','left','800');txt(ITEMS[id].sell*n+' 광닢',x+328,cy+29,10,'#8a6a2a','left','600');btn(x+496,cy+7,46,20,'팔기',()=>sellEtc(id));i++;}
     S.inv.equip.forEach((id,idx)=>{if(i>8)return;const cy=y+60+i*38;rr(x+286,cy,262,34,5,'#fff8ea','#c8b48a');drawIcon(id,x+290,cy+1,2);txt(enName(id),x+328,cy+15,12,'#3a2a10','left','800');txt(Math.max(1,Math.round((ITEMS[iid(id)].price||100)*0.25*(1+0.1*ien(id))))+' 광닢',x+328,cy+29,10,'#8a6a2a','left','600');btn(x+496,cy+7,46,20,'팔기',()=>sellEquip(idx));hit(x+286,cy,200,34,null,itemTip(id));i++;});
     if(!i)txt('팔 물건이 없다',x+296,y+80,12,'#a89a80','left','500');drawIcon('coin',x+16,y+h-28,1);txt(S.coins.toLocaleString()+' 광닢',x+36,y+h-15,13,'#6a4a10','left','800');}}
-function drawTip(){if(!tip)return;if(tip.itemCard){drawItemTip(tip.itemCard);return;}const lines=Array.isArray(tip)?tip:[tip];u.font='600 12px '+F;const w=Math.max(...lines.map(l=>u.measureText(l).width))+20,h=lines.length*18+10;
-  const x=clamp(mouse.x+14,4,UW-w-4),y=clamp(mouse.y+14,4,UH-h-4);rr(x,y,w,h,6,'rgba(16,20,36,0.94)','#ffd27a');lines.forEach((l,i)=>txt(l,x+10,y+20+i*18,i?11:13,i?'#d8e0f0':'#ffd27a','left',i?'500':'800'));}
+function drawTip(){if(!tip)return;if(tip.itemCard){const card=tip.itemCard,it=ITEMS[iid(card.id)],ch=it.who==='bran'?C.bran:it.who==='seon'?C.seon:A(),equipped=it.type==='equip'?ch.eq[it.slot]:null;if(equipped&&equipped!==card.id){const x=clamp(mouse.x-340,4,UW-692),y=mouse.y+14;drawItemTip(card,{x,y});const other=itemTip(equipped,['현재 착용 중 · '+ch.name]).itemCard;other.name='[착용 중] '+other.name;drawItemTip(other,{x:x+348,y});}else drawItemTip(card);return;}const lines=Array.isArray(tip)?tip:[tip];u.font='600 12px '+F;const w=Math.max(...lines.map(l=>u.measureText(l).width))+20,h=lines.length*18+10;
+  const x=position?position.x:clamp(mouse.x+14,4,UW-w-4),y=clamp(position?position.y:mouse.y+14,4,UH-h-4);rr(x,y,w,h,6,'rgba(16,20,36,0.94)','#ffd27a');lines.forEach((l,i)=>txt(l,x+10,y+20+i*18,i?11:13,i?'#d8e0f0':'#ffd27a','left',i?'500':'800'));}
 
 /* ====================== 대화 ====================== */
 function wrap(t,max,size){u.font='500 '+size+'px '+F;const out=[];let line='';for(const ch of t){const tt=line+ch;if(u.measureText(tt).width>max&&line){out.push(line);line=ch.trim()?ch:'';}else line=tt;}if(line)out.push(line);return out;}

@@ -4,9 +4,9 @@ function trySpend(ch,cost){const b=Math.max(0,cost-ch.L);
   if(b>0&&ch.D+b>ch.limit){toast('발동 거부 · 빚 한도 '+ch.limit+' 초과');return false;}
   ch.L=Math.max(0,ch.L-cost);ch.D+=b;if(ch.id==='seon'){S.spent+=cost;checkAlarm();}return true;}
 function checkAlarm(){const a=alarm();while(S.lastAlarm<a){S.lastAlarm++;if(S.lastAlarm%3===0)redBell();}if(a<S.lastAlarm)S.lastAlarm=a;}
-function redBell(){if(M.safe)return;const orma=M.theme==='orma',bela=M.theme==='bela';toast(orma?'다른 불을 켜면 들개가 온다 · 들개 무리가 몰려온다':bela?'반딧족은 빛을 눈으로 잰다 · 빛나방 떼가 몰려온다':'붉은 종이 울린다 · 붉은 녹틸이 몰려온다',2.6);S.shake=4;
-  for(const side of [-1,1]){const x=P.x+side*120;const c=Math.floor(x/TS);if(c<2||c>=M.cols-2)continue;
-    for(let r=Math.floor(P.y/TS)-1;r<M.rows-1;r++){if(!isSolid(c,r)&&(isSolid(c,r+1)||isOneWay(c,r+1))){const e=mkMob(orma?'dogp':bela?'moth':'red',c,r,null);e.temp=true;e.hpShow=3;enemies.push(e);break;}}}}
+function redBell(){if(M.safe)return;const kind=HuntDensity.localKind();if(!kind)return;toast('붉은 종이 울린다 · '+MOBS[kind].name+' 무리가 몰려온다',2.6);S.shake=4;
+ for(const side of [-1,1]){if(enemies.filter(e=>!e.gone).length>=100)break;const c=Math.floor((P.x+side*120)/TS);if(c<2||c>=M.cols-2)continue;
+  for(let r=Math.max(1,Math.floor(P.y/TS)-1);r<M.rows-1;r++)if(!isSolid(c,r)&&(isSolid(c,r+1)||isOneWay(c,r+1))){const e=mkMob(kind,c,r,null);e.temp=true;e.hpShow=3;enemies.push(e);break;}}}
 function blackout(ch,act){ch.L=0;ch.D=0;ch.stack=0;ch.stackT=0;ch.out=2.5;
   if(act){S.shake=5;toast('소등! 2.5초 동안 스킬·청구 봉인',2.6);
     if(!S.shadowUsed&&!M.safe){S.shadowUsed=true;const e=mkMob('shadow',Math.floor(P.x/TS),Math.floor((P.y+P.h-1)/TS),null);e.temp=true;e.noReward=true;e.x=P.x-P.face*30;enemies.push(e);}}
@@ -184,7 +184,7 @@ function updateBoss(e,dt,dx){
   if(e.stun>0)e.stun=0;e.vy=Math.min(e.vy+1000*dt,520);moveX(e,e.vx*dt);moveY(e,e.vy*dt);
   if(overlap(P,e))hurtPlayer(e.state==='charge'?e.d.atk*1.4:e.d.atk,e.x+e.w/2);}
 function respawnTick(dt){for(const sp of M.spawns){if(sp.timer>0){sp.timer-=dt;if(sp.timer<=0){const alive=enemies.some(e=>e.sp===sp&&!e.gone);
-  if(!alive){if(Math.abs(P.x-sp.c*TS)<40&&Math.abs(P.y-sp.r*TS)<40){sp.timer=1.5;continue;}const e=mkMob(sp.mob,sp.c,sp.r,sp);e.spawnFx=0.5;enemies.push(e);}}}}
+  if(!alive){if(enemies.filter(e=>!e.gone).length>=100){sp.timer=1;continue;}if(Math.abs(P.x-sp.c*TS)<40&&Math.abs(P.y-sp.r*TS)<40){sp.timer=1.5;continue;}const e=mkMob(sp.mob,sp.c,sp.r,sp);e.spawnFx=0.5;enemies.push(e);}}}}
   enemies=enemies.filter(e=>!e.gone||e.dis>0);}
 
 /* ====================== 드롭 ====================== */

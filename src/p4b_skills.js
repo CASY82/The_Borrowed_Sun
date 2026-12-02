@@ -18,7 +18,7 @@ const SKILLS={
     SK({id:'beam',tab:'atk',row:3,col:0,ic:'beam',sh:'빛살',name:'빛살',active:true,cost:26,cd:4,pre:['arc'],syn:[['lamp',8],['arc',6]],
       desc:l=>'앞으로 긴 빛줄기를 쏘아 맞은 모두에게 '+pct(180+l*18)+' 피해'}),
     SK({id:'dawn',tab:'atk',row:4,col:1,ic:'rain',sh:'소나기',name:'새벽 소나기',active:true,cost:40,cd:9,pre:['beam','pull'],syn:[['arc',5],['beam',5]],
-      desc:l=>'앞쪽에 빛 '+(8+Math.floor(l/2))+'줄기를 내려 각각 '+pct(90+l*10)+' 피해'}),
+      desc:l=>'주변 적을 추적해 빛 '+(8+Math.floor(l/2))+'줄기를 내려 각각 '+pct(90+l*10)+' 피해'}),
     /* 방어 */
     SK({id:'ward',tab:'def',row:0,col:0,ic:'shield',sh:'방패',name:'등불 방패',active:true,cost:15,cd:12,
       desc:l=>'10초 동안 피해 '+(30+l*12)+'을 막는 빛 방패'}),
@@ -123,9 +123,14 @@ function useSkill(slot){const ch=A();const sid=ch.keys[slot];if(!sid){toast(slot
     case 'pull':proj.push({kind:'hook',x:c.x+f*8,y:P.y+8,vx:f*380,vy:0,life:(120+l*6)/380,mult:M2(150+l*15),hit:new Set(),pierce:1,ox:c.x,oy:P.y+8});break;
     case 'beam':{const len=200,hb={x:f>0?c.x:c.x-len,y:P.y+2,w:len,h:16};vfx.push({k:'beam',x:hb.x,y:hb.y,w:len,h:16,t:0.35,T:0.35});
       for(const e of live())if(overlap(hb,e))hitMob(e,M2(180+l*18),f*90);S.shake=3;break;}
-    case 'dawn':{const n=8+Math.floor(l/2);for(let i=0;i<n;i++)later(i*0.11,()=>{const x=P.x+P.w/2+f*(24+Math.random()*170);let gy=P.y+P.h;
-        const cc=Math.floor(x/TS);for(let r=Math.floor((P.y-40)/TS);r<M.rows;r++){if(isSolid(cc,r)||isOneWay(cc,r)){gy=r*TS;break;}}
-        vfx.push({k:'ray',x,y:gy,t:0.3,T:0.3});burst(x,gy-2,'#ffe7a8',6,70);for(const e of live())if(Math.abs(e.x+e.w/2-x)<22&&Math.abs(e.y+e.h-gy)<34)hitMob(e,M2(90+l*10),0);});S.shake=2;break;}
+    case 'dawn':{const n=8+Math.floor(l/2),origin={x:c.x,y:c.y},map=M.id;let previous=null;
+      for(let i=0;i<n;i++)later(i*0.11,()=>{if(M.id!==map)return;
+        const targets=live().filter(e=>Math.abs(e.x+e.w/2-origin.x)<=240&&Math.abs(e.y+e.h/2-origin.y)<=140).sort((a,b)=>Math.hypot(a.x-origin.x,a.y-origin.y)-Math.hypot(b.x-origin.x,b.y-origin.y));
+        const target=targets.find(e=>e!==previous)||targets[0];if(!target)return;previous=target;
+        const x=target.x+target.w/2,gy=target.y+target.h;
+        vfx.push({k:'ray',x,y:gy,t:0.3,T:0.3});burst(x,gy-2,'#ffe7a8',6,70);
+        for(const e of live())if(Math.abs(e.x+e.w/2-x)<24&&Math.abs(e.y+e.h-gy)<36)hitMob(e,M2(90+l*10),0);
+      });S.shake=2;break;}
     case 'ward':ch.buf.ward={t:10,amt:Math.round((30+l*12)*synergyScale(ch,s))};vfx.push({k:'ring',col:'255,230,150',r0:8,r1:30,t:0.4,T:0.4});break;
     case 'flare':S.flash=0.25;vfx.push({k:'ring',col:'255,255,240',r0:10,r1:84,t:0.35,T:0.35});for(const e of live())if(inRange(e,84,50)){hitMob(e,M2(60),0);stunE(e,1+l*0.15);}break;
     case 'mend':{const h=Math.round(ch.st.hpMax*(15+l*4)/100*synergyScale(ch,s));ch.hp=Math.min(ch.st.hpMax,ch.hp+h);floats.push({x:c.x,y:P.y-10,t:'+'+h+' HP',life:1,col:'#9cf29a'});burst(c.x,c.y,'#c8ffb0',18,60);break;}
