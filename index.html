@@ -7458,7 +7458,7 @@ function bagRows(tab){return tab==='equip'?S.inv.equip.map((id,i)=>({id,i})):Obj
 const _addItem_capacity=addItem;addItem=function(id,n=1){const it=ITEMS[id];if(!it)return false;const used=bagRows(it.type).length,extra=it.type==='equip'?n:(S.inv[it.type][id]?0:1);if(used+extra>BAG_CAPACITY){S._rq=0;toast('인벤토리 '+(it.type==='equip'?'장비':it.type==='use'?'소비':'기타')+' 240칸이 가득 찼다');return false;}return _addItem_capacity(id,n);};
 function pageControls(x,y,w,page,pages,set){btn(x,y,58,25,'이전',()=>set(page-1),false,page<=0);txt((page+1)+' / '+pages,x+w/2,y+18,14,'#5a4a30','center','700');btn(x+w-58,y,58,25,'다음',()=>set(page+1),false,page>=pages-1);}
 function drawPagedBag(){const x=540,y=48,w=330,h=400;panel(x,y,w,h,'인벤토리 · '+A().name);S.bagPages=S.bagPages||{};if(!['equip','use','etc'].includes(S.winTab))S.winTab='equip';
- [['equip','장비'],['use','소비'],['etc','기타']].forEach(([k,n],i)=>btn(x+14+i*100,y+38,94,28,n,()=>{S.winTab=k;},S.winTab===k));
+ [['equip','장비'],['use','소비'],['etc','기타']].forEach(([k,n],i)=>btn(x+14+i*100,y+38,94,28,n,()=>{S.winTab=k;S.bagPages[k]=0;},S.winTab===k));
  const tab=S.winTab,list=bagRows(tab),pages=Math.max(BAG_PAGES,Math.ceil(list.length/BAG_PAGE_SIZE)),page=S.bagPages[tab]=clamp(S.bagPages[tab]||0,0,pages-1);
  for(let i=0;i<BAG_PAGE_SIZE;i++){const cx=x+20+i%6*48,cy=y+80+Math.floor(i/6)*48,row=list[page*BAG_PAGE_SIZE+i];slotBox(cx,cy,44);if(!row)continue;drawIcon(row.id,cx+6,cy+5,2);if(row.n)otxt(String(row.n),cx+40,cy+40,11,'#fff','#000','right','800');hit(cx,cy,44,44,tab==='equip'?()=>{equipItem(row.i);save();}:tab==='use'?()=>{usePotion(row.id);save();}:null,itemTip(row.id,tab==='equip'?['클릭: 장착']:tab==='use'?['클릭: 사용']:['상점 판매 탭에서 판매']));}
  pageControls(x+20,y+282,w-40,page,pages,p=>{S.bagPages[tab]=p;});txt(list.length+' / '+BAG_CAPACITY+'칸 · 1페이지 24칸',x+20,y+330,14,'#7a6a50','left','600');txt(S.coins.toLocaleString()+' 광닢',x+20,y+360,15,'#6a4a10','left','800');}
@@ -7702,6 +7702,34 @@ function migrateSkillPoints(ch){if(ch.spVersion===3)return 0;const lv=Math.max(1
  old.has=(previous=>id=>entries[id]!=null?ready:previous(id))(old.has);
  old.draw=(previous=>function(ctx,id,x,y,key='idle',time=0,face=1,height){if(entries[id]==null||!ready)return previous(ctx,id,x,y,key,time,face,height);const r=rects[entries[id]],h=height||38,w=r[2]/r[3]*h;ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(face,1);ctx.imageSmoothingEnabled=false;ctx.drawImage(im,...r,-w/2,-h,w,h);ctx.restore();})(old.draw);
  old.ready=Promise.all([old.ready,loaded]);old.serviceNPCs=entries;
+})();
+
+/* Item-specific consumables and equipment families. Never cache an unloaded image. */
+(()=>{
+ const legacy=icon,cache={},sheets=[{file:'consumables-v2.png',cols:5,rows:4},{file:'equipment-variety-v1.png',cols:6,rows:4}];
+ const consumables=['hp1','hp2','mp1','mp2','reedtea','sapvial','rockbread','inkvial','bluevial','hp3','mp3','hp4','hp5','hp6','mp4','ret1','blank','hr_cake','dongji'];
+ const entries=Object.fromEntries(consumables.map((id,cell)=>[id,{sheet:0,cell}]));
+ const kinds=['hook','chain','hat','coat','boot','ring'];
+ for(const [id,it] of Object.entries(ITEMS)){if(it.type!=='equip'||!kinds.includes(it.icon))continue;
+  // Leave authored special items on their existing art; vary normal equipment by progression.
+  if(!/^(hook|chain|hat|coat|boots|ring)(\d+|t\d+(v[123])?)$/.test(id))continue;
+  const lv=it.reqLv||1,row=lv<9?0:lv<18?1:lv<55?2:3;entries[id]={sheet:1,cell:row*6+kinds.indexOf(it.icon),level:lv,variant:(id.match(/v([123])$/)||[])[1]};
+ }
+ const ready=Promise.all(sheets.map(sheet=>new Promise(resolve=>{let attempt=0;
+  const load=()=>{const im=sheet.image=new Image();sheet.loaded=false;
+   im.onload=()=>{sheet.loaded=im.naturalWidth>0&&im.naturalHeight>0;if(sheet.loaded){for(const k in cache)delete cache[k];resolve();}else fail();};
+   const fail=()=>{if(++attempt<3)setTimeout(load,attempt*700);else{GameArt.errors.push(sheet.file);resolve();}};im.onerror=fail;
+   im.src='./assets/'+sheet.file+'?v=2'+(attempt?'&retry='+attempt:'');};load();
+ })));
+ icon=function(id){id=iid(id);const e=entries[id];if(!e)return legacy(id);const sheet=sheets[e.sheet],im=sheet.image;
+  if(!sheet.loaded||!im.naturalWidth||!im.naturalHeight)return legacy(id);
+  if(cache[id])return cache[id];const out=mkC(64,64),ctx=out.getContext('2d'),cw=im.naturalWidth/sheet.cols,ch=im.naturalHeight/sheet.rows;
+  ctx.imageSmoothingEnabled=true;ctx.drawImage(im,e.cell%sheet.cols*cw,Math.floor(e.cell/sheet.cols)*ch,cw,ch,0,0,64,64);
+  if(e.level){const label=String(e.level);ctx.font='bold 15px sans-serif';ctx.fillStyle='rgba(10,16,26,.92)';ctx.fillRect(0,0,ctx.measureText(label).width+7,18);ctx.fillStyle='#fff0bb';ctx.fillText(label,3,14);
+   if(e.variant){ctx.fillStyle=['','#79dfff','#ed92ff','#ffdc76'][+e.variant];ctx.fillRect(51,0,13,18);ctx.fillStyle='#172235';ctx.fillText(e.variant,53,14);}}
+  return cache[id]=out;
+ };
+ GameArt.itemIcons={entries,files:sheets.map(s=>s.file)};GameArt.ready=Promise.all([GameArt.ready,ready]);
 })();
 
 </script>
