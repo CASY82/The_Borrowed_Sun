@@ -19,7 +19,7 @@ function splitNarr(npc,who,lines){const segs=[];const push=(n,w,l)=>{const last=
   for(const raw of lines){const t=String(raw).trim();let m;
     if(npc!==NARR&&(m=t.match(/^\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*(.*)$/s))){if(m[1].trim())push(NARR,'',narrSubj(who,m[1].trim()));if(m[2].trim())push(npc,who,m[2].trim());}
     else push(npc,who,t);}return segs;}
-const _talk_d=talk;talk=function(npc,who,lines,choices,after){lines=(lines||[]).map(String);
+const _talk_d=talk;talk=function(npc,who,lines,choices,after){lines=(lines||[]).map(String);if(typeof rewLines==='function')lines=rewLines(lines);
   const segs=(npc==='')?[{npc:NARR,who:'',lines:lines.map(l=>l.replace(/^\((.*)\)$/s,'$1'))}]:splitNarr(npc,who,lines);
   for(const s of segs){const W=s.npc===NARR?630:510;s.lines=s.lines.flatMap(l=>talkPages(l,W));}
   if(!segs.length)return _talk_d(npc,who,lines,choices,after);
