@@ -5,7 +5,7 @@ const AFFIX=Object.fromEntries(['str','dex','light','health','hp','def','critx',
 function itemStatRanges(x){
  if(!x||typeof x!=='object'||(!x.r&&!x.ax))return {};
  const it=ITEMS[iid(x)],ends=[0,1].map(i=>{const r={...(x.r||it.stats)},ax={...(x.ax||{})};
-  if(x.r)for(const k in r){const v=it.stats[k];if(typeof v==='number'&&v!==0&&k!=='speed'&&k!=='awlv'){const n=v*(i?1.15:.85);r[k]=Math.abs(v)>=1?Math.max(1,Math.round(n)):Math.round(n*100)/100;}}
+  if(x.r)for(const k in r){const v=it.stats[k];if(typeof v==='number'&&v!==0&&k!=='speed'&&k!=='awlv'&&k!=='sklv'){const n=v*(i?1.15:.85);r[k]=Math.abs(v)>=1?Math.max(1,Math.round(n)):Math.round(n*100)/100;}}
   for(const k in ax){const b=affixBounds(k==='int'?'light':k==='luk'?'health':k,it.reqLv||1);if(b)ax[k]=b[i];}
   return enStats({...x,r,ax});
  });const out={};for(const k in ends[0])if(ends[0][k]!==ends[1][k])out[k]={min:ends[0][k],max:ends[1][k]};return out;
@@ -13,12 +13,12 @@ function itemStatRanges(x){
 function rint(a,b){a=Math.round(a);b=Math.round(b);return a+Math.floor(Math.random()*(b-a+1));}
 const RARITY=[['',0],['빛 머금은 ',1],['빛 서린 ',2]];
 function rollEquip(id,ctx){const it=ITEMS[id];if(!it||!it.stats)return id;const r={};
-  for(const k in it.stats){const v=it.stats[k];if(k==='speed'||k==='awlv'||typeof v!=='number'||v===0){r[k]=v;continue;}const f=0.85+Math.random()*0.3;r[k]=Math.abs(v)>=1?Math.max(1,Math.round(v*f)):Math.round(v*f*100)/100;}
+  for(const k in it.stats){const v=it.stats[k];if(k==='speed'||k==='awlv'||k==='sklv'||typeof v!=='number'||v===0){r[k]=v;continue;}const f=0.85+Math.random()*0.3;r[k]=Math.abs(v)>=1?Math.max(1,Math.round(v*f)):Math.round(v*f*100)/100;}
   const pm=ctx===2?0.5:ctx===1?0.4:0.22,pr=ctx===2?0.25:ctx===1?0.12:0.05,x=Math.random();const q=x<pr?2:x<pr+pm?1:0;const o={id,r};
   if(q){const L=it.reqLv||1,pool=Object.keys(AFFIX).filter(k=>!(k in it.stats)||k==='hp'||k==='def');const ax={};for(let i=0;i<q&&pool.length;i++){const k=pool.splice(Math.floor(Math.random()*pool.length),1)[0];ax[k]=AFFIX[k](L);}o.ax=ax;o.q=q;}return o;}
 /* 굴린 값이 있으면 그것을 바탕으로 강화를 얹고, 추가 능력치는 그 위에 더한다 */
 enStats=function(x){const it=ITEMS[iid(x)];if(!it||!it.stats)return {};const base=(x&&typeof x==='object'&&x.r)||it.stats,en=ien(x),m=enMul(en),lv=it.reqLv||1,o={};
-  for(const k in base){const v=base[k];if(!en||k==='speed'||k==='awlv'||typeof v!=='number')o[k]=v;else if(k==='atk'&&it.slot==='weapon')o[k]=Math.round(v*(1+m)+en*Math.ceil(lv/20));else o[k]=Math.abs(v)>=5?Math.round(v*(1+m)):Math.round(v*(1+m)*10)/10;}
+  for(const k in base){const v=base[k];if(!en||k==='speed'||k==='awlv'||k==='sklv'||typeof v!=='number')o[k]=v;else if(k==='atk'&&it.slot==='weapon')o[k]=Math.round(v*(1+m)+en*Math.ceil(lv/20));else o[k]=Math.abs(v)>=5?Math.round(v*(1+m)):Math.round(v*(1+m)*10)/10;}
   const ax=x&&typeof x==='object'&&x.ax;if(ax)for(const k in ax)o[k]=(o[k]||0)+ax[k];if(o.int){o.light=(o.light||0)+o.int;delete o.int;}if(o.luk){o.health=(o.health||0)+o.luk;delete o.luk;}return o;};
 enName=function(x){const it=ITEMS[iid(x)];if(!it)return '';const q=(x&&typeof x==='object'&&x.q)||0;return RARITY[q][0]+it.name+(ien(x)?' +'+ien(x):'');};
 /* 강화 결과도 굴린 값·추가 능력치를 지킨다 */

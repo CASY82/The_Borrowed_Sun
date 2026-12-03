@@ -1,6 +1,6 @@
 /* ===== 각성 줄기 (원소·특수) =====
-   1·2·3차 각성마다 줄기 셋. 한 각성에서는 한 줄기만 고를 수 있다(일반 트리와 다른 점).
-   줄기마다 5개: 핵심(액티브) → 보조(액티브)·숙련(패시브) → 특성(패시브) → 궁극(액티브).
+   각성마다 공격·방어·패시브 탭은 그대로. 공격 탭에는 빌드(줄기) 셋이 세로로 나란히 있고, 그중 하나만 고른다.
+   빌드마다 5개(위에서 아래로): 핵심(액티브) → 보조(액티브) → 숙련(패시브) → 특성(패시브) → 궁극(액티브).
    원소 상태: 화상(지속 피해) · 냉기(둔화, 3중첩이면 빙결) · 감전(옆으로 튐) · 먹물(지속 피해 + 받는 피해 증가) · 표식(받는 피해 증가) · 기절 */
 
 /* ---------- 줄기 정보 ---------- */
@@ -8,31 +8,37 @@ const EL={fire:{n:'화염',c:['#ffe0b0','#ff8a3a','#8a2a08'],rgb:'255,150,70'},f
   shock:{n:'번개',c:['#fffbd0','#f0d84a','#6a5a10'],rgb:'255,240,120'},ink:{n:'먹물',c:['#d8d0f0','#6a5aa8','#1a1238'],rgb:'150,130,220'},
   shadow:{n:'그림자',c:['#d8d0e0','#6a5a7a','#1a1420'],rgb:'170,150,190'},guard:{n:'수호',c:['#f0f4ff','#a8b8e0','#3a4a7a'],rgb:'190,210,255'},
   crush:{n:'타격',c:['#f0e0c8','#b08858','#4a3018'],rgb:'220,190,150'},bind:{n:'속박',c:['#e8e8e8','#9aa4b0','#3a4048'],rgb:'200,210,220'},
-  sun:{n:'태양',c:['#fff8d0','#ffc840','#8a5a08'],rgb:'255,220,120'},water:{n:'물',c:['#d8f0ff','#4a9ad8','#103a6a'],rgb:'110,180,240'}};
+  sun:{n:'태양',c:['#fff8d0','#ffc840','#8a5a08'],rgb:'255,220,120'},water:{n:'물',c:['#d8f0ff','#4a9ad8','#103a6a'],rgb:'110,180,240'},
+  wind:{n:'바람',c:['#eafff6','#6ad8b0','#14584a'],rgb:'170,240,210'}};
 const AW_PATHS={
- seon:{aw1:[{k:'atk',n:'섬광',el:'shock',d:'튀는 빛과 번개. 여럿을 차례로 감전시킨다'},{k:'def',n:'등불',el:'fire',d:'심지불과 기름. 화상을 옮겨 붙인다'},{k:'pas',n:'서리',el:'frost',d:'바다 안개와 서리. 늦추고 얼린다'}],
-       aw2:[{k:'atk',n:'정오',el:'sun',d:'한낮의 빛살. 화상 입은 적을 태운다'},{k:'def',n:'썰물',el:'water',d:'밀어내고 끌어당기는 물결과 냉기'},{k:'pas',n:'파수',el:'guard',d:'지키며 되받아치는 등대지기의 밤'}],
-       aw3:[{k:'atk',n:'건네는 해',el:'sun',d:'작은 해를 던지고 돌린다. 몰아치는 폭발'},{k:'def',n:'별빛',el:'shock',d:'하늘에서 떨어지는 별똥과 번개'},{k:'pas',n:'에코',el:'shadow',d:'그림자 표식과 메아리. 특수 공격'}]},
- bran:{aw1:[{k:'atk',n:'사슬',el:'bind',d:'묶고 끌고 기절시킨다. 특수 공격'},{k:'def',n:'붉은 인장',el:'fire',d:'달군 인장으로 낙인을 찍고 터뜨린다'},{k:'pas',n:'철퇴',el:'crush',d:'무겁게 내려쳐 밀쳐 내고 기절시킨다'}],
-       aw2:[{k:'atk',n:'잉크',el:'ink',d:'먹물로 부식시키고 번지게 한다'},{k:'def',n:'열석',el:'fire',d:'달군 돌과 쇳물. 큰 화상'},{k:'pas',n:'저울',el:'guard',d:'빚을 피해로 바꾸고 되돌려 준다'}],
-       aw3:[{k:'atk',n:'서리 사슬',el:'frost',d:'에이라의 얼음으로 묶고 얼린다'},{k:'def',n:'천둥 인장',el:'shock',d:'벼락 같은 서명. 한 놈을 끝장낸다'},{k:'pas',n:'보증',el:'guard',d:'동료를 지키는 보증인의 사슬'}]}};
+ seon:{aw1:[{k:'b0',n:'섬광',el:'shock',d:'튀는 빛과 번개. 여럿을 차례로 감전시킨다'},{k:'b1',n:'등불',el:'fire',d:'심지불과 기름. 화상을 옮겨 붙인다'},{k:'b2',n:'서리',el:'frost',d:'바다 안개와 서리. 늦추고 얼린다'}],
+       aw2:[{k:'b0',n:'정오',el:'sun',d:'한낮의 빛살. 화상 입은 적을 태운다'},{k:'b1',n:'썰물',el:'water',d:'밀어내고 끌어당기는 물결과 냉기'},{k:'b2',n:'갯바람',el:'wind',d:'바닷바람으로 베고 날려 보낸다'}],
+       aw3:[{k:'b0',n:'건네는 해',el:'sun',d:'작은 해를 던지고 돌린다. 몰아치는 폭발'},{k:'b1',n:'별빛',el:'shock',d:'하늘에서 떨어지는 별똥과 번개'},{k:'b2',n:'에코',el:'shadow',d:'그림자 표식과 메아리. 특수 공격'}]},
+ bran:{aw1:[{k:'b0',n:'사슬',el:'bind',d:'묶고 끌고 기절시킨다. 특수 공격'},{k:'b1',n:'붉은 인장',el:'fire',d:'달군 인장으로 낙인을 찍고 터뜨린다'},{k:'b2',n:'철퇴',el:'crush',d:'무겁게 내려쳐 밀쳐 내고 기절시킨다'}],
+       aw2:[{k:'b0',n:'잉크',el:'ink',d:'먹물로 부식시키고 번지게 한다'},{k:'b1',n:'열석',el:'fire',d:'달군 돌과 쇳물. 큰 화상'},{k:'b2',n:'저울',el:'guard',d:'빚을 피해로 바꿔 내려친다'}],
+       aw3:[{k:'b0',n:'서리 사슬',el:'frost',d:'에이라의 얼음으로 묶고 얼린다'},{k:'b1',n:'천둥 인장',el:'shock',d:'벼락 같은 서명. 한 놈을 끝장낸다'},{k:'b2',n:'연대',el:'bind',d:'여럿을 한 사슬로 묶어 함께 갚게 한다'}]}};
 
 /* ---------- 스킬 정의 ----------
    f: 효과 종류, m/ml: 피해 % (기본/레벨당), el: 원소, 그 밖은 종류별 값. old: 기존 효과 그대로 쓰는 스킬 */
 const AWP={};
-function P5(who,tab,pi,list){const path=AW_PATHS[who][tab][pi];const pos=[[0,1],[1,0],[1,2],[2,1],[3,1]];
+function P5(who,tab,pi,list){const path=AW_PATHS[who][tab][pi];
   list.forEach((o,i)=>{const id=o.id;const old=SKILLS[who].find(s=>s.id===id);const col=EL[o.el||path.el].c;
-    const base={id,max:20,tab,branch:path.k,row:pos[i][0],col:pos[i][1],path:path.n,el:o.el||path.el,col0:col,pre:i===0?[]:i<3?[list[0].id]:i===3?[list[1].id]:[list[3].id],xpre:[],syn:[],
+    const base={id,max:20,tab,branch:'atk',bk:path.k,row:i,col:pi,path:path.n,drawn:1,el:o.el||path.el,col0:col,pre:i===0?[]:[list[i-1].id],xpre:[],syn:[],
       sh:o.sh,name:o.name,ic:o.ic,active:!!o.cd,cost:o.cost||0,cd:o.cd||0,desc:o.desc};
-    if(old){Object.assign(old,base,{syn:[]});if(!o.desc)base.desc=old.desc;old.desc=o.desc||old.desc;}
+    if(old){Object.assign(old,base,{syn:[]});old.desc=o.desc||old.desc;}
     else SKILLS[who].push(SK(base));
-    AWP[id]=Object.assign({who,tab,pi,slot:['core','act','mas','sig','ult'][i]},o);});}
+    AWP[id]=Object.assign({who,tab,pi,bk:path.k,slot:['core','act','mas','sig','ult'][i]},o);});}
+/* 방어·패시브 탭: 자리와 선행을 직접 정한다. 새 스킬은 o.name 이 있고, 옛 스킬은 id 만 */
+function PL(who,tab,branch,list){for(const o of list){const old=SKILLS[who].find(s=>s.id===o.id);
+  const base={tab,branch,row:o.row,col:o.col,pre:o.pre||[],xpre:[]};
+  if(old){Object.assign(old,base);delete old.path;delete old.bk;if(o.el){old.el=o.el;}continue;}
+  const el=o.el||'guard';SKILLS[who].push(SK(Object.assign(base,{id:o.id,max:20,drawn:1,el,col0:EL[el].c,sh:o.sh,name:o.name,ic:o.ic,active:!!o.cd,cost:o.cost||0,cd:o.cd||0,desc:o.desc,syn:[]})));
+  AWP[o.id]=Object.assign({who,tab,slot:'side'},o);}}
 const pc2=v=>Math.round(v)+'%';
 const OLD_AW=['s1_lens','s1_wick','s1_prism','s1_tower','s1_hone','s1_rings','s2_give','s2_reed','s2_unlent','s2_watch','s2_equinox','s2_ontime','s3_hand','s3_tag','s3_three','s3_pillar','s3_nokeep','s3_again',
   'b1_writ','b1_seal','b1_levy','b1_tag','b1_book','b1_all','b2_clear','b2_nofee','b2_offset','b2_joint','b2_settle','b2_forgive','b3_bond','b3_back','b3_cosign','b3_sign','b3_nextyr','b3_names'];
-/* 새 줄기에서 다시 쓰는 옛 스킬(효과 코드 그대로) — 나머지 옛 스킬은 트리에서 빠진다 */
-const KEEP_OLD=['s1_lens','s1_prism','s1_rings','s2_give','s2_watch','s2_ontime','s3_hand','s3_three','s3_again','b1_writ','b1_levy','b1_all','b1_tag','b2_clear','b2_forgive','b3_bond','b3_cosign','b3_back','b3_names','b3_sign'];
-for(const who of ['seon','bran'])SKILLS[who]=SKILLS[who].filter(s=>!OLD_AW.includes(s.id)||KEEP_OLD.includes(s.id));
+/* 옛 스킬은 모두 남긴다(갈대불만 빠짐). 공격 빌드에 들어간 옛 스킬은 효과 코드를 그대로 쓴다 */
+for(const who of ['seon','bran'])SKILLS[who]=SKILLS[who].filter(s=>s.id!=='s2_reed');
 const MAS=(nm,el)=>({name:nm+' 숙련',ic:'star',desc:l=>'이 줄기 스킬 피해 +'+(l*2)+'% · '+EL[el].n+' 효과 +'+(l*2)+'%'});
 
 /* ===== 세온 ===== */
@@ -67,11 +73,11 @@ P5('seon','aw2',1,[
  {id:'s2b_sig',name:'이빨들',ic:'wave',desc:l=>'냉기에 걸린 적이 받는 피해 +'+(10+l)+'%'},
  {id:'s2b_ult',name:'만조',sh:'만조',ic:'wave',cost:58,cd:22,f:'screen',m:800,ml:55,freeze:1.5,el:'water',desc:l=>'화면 전체에 밀물 '+pc2(800+l*55)+' · 1.5초 빙결'}]);
 P5('seon','aw2',2,[
- {id:'s2c_core',name:'파수 빛살',sh:'파수',ic:'guardx',cost:16,cd:0.9,f:'proj',m:330,ml:20,len:200,shield:5,el:'guard',desc:l=>'빛살 '+pc2(330+l*20)+' · 3초 동안 최대 HP 5% 보호막'},
- {id:'s2_watch',name:'긴 밤의 파수',sh:'긴밤',ic:'bell',cost:30,cd:30,old:1,desc:l=>'15초 동안 기본 공격 3타째마다 빛살 '+pc2(150+l*10)+' · 받는 피해 -'+(10+l*0.5).toFixed(1)+'%'},
- Object.assign({id:'s2c_mas'},MAS('파수','guard')),
- {id:'s2c_sig',name:'되돌려 줌',ic:'guardx',desc:l=>'맞을 때 '+(15+l)+'% 확률로 둘레에 반격 '+pc2(200+l*10)},
- {id:'s2c_ult',name:'등대지기의 밤',sh:'밤',ic:'tower',cost:55,cd:28,f:'aura',m:200,ml:12,dur:10,tick:1,r:130,dr:30,el:'guard',desc:l=>'10초 동안 받는 피해 -30% · 1초마다 둘레 '+pc2(200+l*12)}]);
+ {id:'s2w_core',name:'갯바람 베기',sh:'갯바람',ic:'fan',cost:18,cd:0.8,f:'proj',m:360,ml:21,len:190,h:40,kb:180,el:'wind',desc:l=>'앞을 바람으로 베어 '+pc2(360+l*21)+' · 밀쳐 냄 · 바람'},
+ {id:'s2w_act',name:'회오리',sh:'회오리',ic:'swirl',cost:28,cd:6,f:'field',m:110,ml:8,dur:3,tick:0.3,w:140,pull:1,el:'wind',desc:l=>'3초 동안 회오리가 적을 끌어모으며 0.3초마다 '+pc2(110+l*8)},
+ Object.assign({id:'s2w_mas'},MAS('갯바람','wind')),
+ {id:'s2w_sig',name:'순풍',ic:'wave',desc:l=>'바람에 휩쓸린 적이 받는 피해 +'+(10+l)+'%'},
+ {id:'s2w_ult',name:'폭풍 바다',sh:'폭풍',ic:'swirl',cost:58,cd:22,f:'screen',m:850,ml:58,el:'wind',desc:l=>'화면 전체에 폭풍 '+pc2(850+l*58)+' · 바람'}]);
 P5('seon','aw3',0,[
  {id:'s3_hand',name:'건네는 해',sh:'건넴',ic:'orb',cost:24,cd:1.0,old:1,desc:l=>'작은 해를 던져 '+pc2(600+l*34)+' 피해 · 주변에 그 절반'},
  {id:'s3_three',name:'세 세계를 도는 해',sh:'세 해',ic:'swirl',cost:36,cd:7,old:1,desc:l=>'6초 동안 해 3개가 주위를 돌며 0.4초마다 '+pc2(140+l*9)+' 피해'},
@@ -124,7 +130,7 @@ P5('bran','aw2',1,[
  {id:'b2b_ult',name:'용광로',sh:'용광로',ic:'flame',cost:58,cd:22,f:'field',m:220,ml:14,dur:6,tick:0.5,w:240,el:'fire',desc:l=>'6초 동안 앞 넓은 바닥이 끓는다 · 0.5초마다 '+pc2(220+l*14)+' · 화상'}]);
 P5('bran','aw2',2,[
  {id:'b2_clear',name:'저울질',sh:'저울',ic:'scale',cost:16,cd:0.9,old:1,desc:l=>'앞을 내려쳐 '+pc2(420+l*24)+' 피해 · 빚이 있으면 빚 -2'},
- {id:'b2c_act',name:'반사 장부',sh:'반사',ic:'guardx',cost:24,cd:14,f:'aura',m:0,ml:0,dur:6,tick:0,dr:20,reflect:60,el:'guard',desc:l=>'6초 동안 받는 피해 -20% · 맞으면 둘레에 받은 피해의 '+(60+l*3)+'%를 되돌림'},
+ {id:'b2_offset',name:'상계',sh:'상계',ic:'scale',cost:0,cd:8,old:1,desc:l=>'빚을 최대 30 덜어 앞에 빚 1당 '+pc2(25+l*2)+' 피해'},
  Object.assign({id:'b2c_mas'},MAS('저울','guard')),
  {id:'b2c_sig',name:'균형',ic:'scale',desc:l=>'빚 10마다 이 줄기 스킬 피해 +'+(1+l*0.1).toFixed(1)+'%'},
  {id:'b2_forgive',name:'장부 탕감',sh:'탕감',ic:'ledgerx',cost:50,cd:22,old:1,desc:l=>'화면 전체에 '+pc2(950+l*60)+' 피해 · 빚·덧빛 0 · 3초 동안 받는 피해 -30%'}]);
@@ -141,23 +147,48 @@ P5('bran','aw3',1,[
  {id:'b3b_sig',name:'잔뢰',ic:'spark',desc:l=>'감전된 적이 쓰러지면 옆의 2명에게 번개 '+pc2(150+l*8)},
  {id:'b3b_ult',name:'뇌우',sh:'뇌우',ic:'starfall',cost:62,cd:26,f:'rain',m:380,ml:24,n:20,dur:3,el:'shock',desc:l=>'3초 동안 벼락 20번 · 각 '+pc2(380+l*24)}]);
 P5('bran','aw3',2,[
- {id:'b3c_core',name:'보증의 사슬',sh:'보증',ic:'chainx',cost:20,cd:1.0,f:'proj',m:600,ml:34,len:170,shield:6,el:'guard',desc:l=>'사슬 '+pc2(600+l*34)+' · 3초 동안 최대 HP 6% 보호막'},
+ {id:'b3e_core',name:'한 줄 사슬',sh:'한줄',ic:'chainx',cost:20,cd:1.0,f:'proj',m:600,ml:34,len:200,stun:0.4,pull:1,el:'bind',desc:l=>'앞 적들을 한 사슬로 꿰어 '+pc2(600+l*34)+' · 끌어옴 · 0.4초 기절'},
  {id:'b3_cosign',name:'연대보증',sh:'연대',ic:'loop',cost:34,cd:8,old:1,desc:l=>'주변 적 최대 10을 4초 묶어 '+pc2(300+l*18)+' 피해 · 받은 피해의 '+(20+l)+'%를 나눠 줌'},
- Object.assign({id:'b3c_mas'},MAS('보증','guard')),
- {id:'b3_back',name:'등을 지키는 자',ic:'guardx',desc:l=>'세온이 쓰러질 피해를 받으면 대신 교대해 '+(60-l*1.5).toFixed(1)+'%만 받음 · 재사용 '+(120-l*2)+'초'},
+ Object.assign({id:'b3c_mas'},MAS('연대','bind')),
+ {id:'b3c_sig',name:'함께 진 빚',ic:'chainx',desc:l=>'기절한 적이 받는 피해 +'+(12+l)+'% · 이 빌드 스킬이 맞힌 적 '+(10+l)+'% 확률로 0.5초 기절'},
  {id:'b3_names',name:'세 사람의 이름',sh:'세 이름',ic:'scale',cost:60,cd:30,old:1,desc:l=>'8초 동안 0.8초마다 화면 안 최대 12명에게 '+pc2(260+l*16)+' · 끝에 '+pc2(1300+l*85)+' 피해'}]);
+
+/* ===== 방어 · 패시브 탭 ===== */
+PL('seon','aw1','def',[{id:'s1_tower',row:0,col:1},
+ {id:'s1d_veil',row:2,col:0,pre:['s1_tower'],name:'안개 장막',sh:'장막',ic:'snow',cost:26,cd:20,f:'aura',m:80,ml:6,dur:8,tick:1,r:110,dr:20,el:'frost',desc:l=>'8초 동안 받는 피해 -20% · 1초마다 둘레 '+pc2(80+l*6)+' · 냉기'},
+ {id:'s1d_lens',row:2,col:2,pre:['s1_tower'],name:'단단한 렌즈',ic:'guardx',drp:0.75,desc:l=>'받는 피해 -'+(l*0.75).toFixed(1)+'%'}]);
+PL('seon','aw1','pas',[{id:'s1_wick',row:0,col:1},{id:'s1_hone',row:2,col:1,pre:['s1_wick']}]);
+PL('seon','aw2','def',[{id:'s2c_core',row:0,col:1,name:'파수 빛살',sh:'파수',ic:'guardx',cost:16,cd:0.9,f:'proj',m:330,ml:20,len:200,shield:5,el:'guard',desc:l=>'빛살 '+pc2(330+l*20)+' · 3초 동안 최대 HP 5% 보호막'},
+ {id:'s2_watch',row:1,col:0,pre:['s2c_core']},
+ {id:'s2c_sig',row:2,col:2,pre:['s2c_core'],name:'되돌려 줌',ic:'guardx',el:'guard',desc:l=>'맞을 때 '+(15+l)+'% 확률로 둘레에 반격 '+pc2(200+l*10)},
+ {id:'s2c_ult',row:4,col:1,pre:['s2_watch','s2c_sig'],name:'등대지기의 밤',sh:'밤',ic:'tower',cost:55,cd:28,f:'aura',m:200,ml:12,dur:10,tick:1,r:130,dr:30,el:'guard',desc:l=>'10초 동안 받는 피해 -30% · 1초마다 둘레 '+pc2(200+l*12)}]);
+PL('seon','aw2','pas',[{id:'s2_unlent',row:0,col:1},{id:'s2_equinox',row:2,col:1,pre:['s2_unlent']}]);
+PL('seon','aw3','def',[{id:'s3_tag',row:0,col:1},{id:'s3_pillar',row:2,col:0,pre:['s3_tag']},
+ {id:'s3d_hug',row:3,col:2,pre:['s3_tag'],name:'해의 품',sh:'해품',ic:'sun',cost:40,cd:30,f:'aura',m:150,ml:10,dur:10,tick:1,r:120,dr:25,heal:2,el:'sun',desc:l=>'10초 동안 받는 피해 -25% · 1초마다 HP 2% 회복 · 둘레 '+pc2(150+l*10)}]);
+PL('seon','aw3','pas',[{id:'s3_nokeep',row:0,col:1}]);
+PL('bran','aw1','def',[{id:'b1_seal',row:0,col:1},
+ {id:'b1d_coat',row:2,col:0,pre:['b1_seal'],name:'철갑 외투',sh:'철갑',ic:'guardx',cost:22,cd:20,f:'aura',m:0,ml:0,dur:8,tick:0,dr:30,el:'guard',desc:l=>'8초 동안 받는 피해 -'+(30+Math.floor(l/2))+'%'},
+ {id:'b1d_hold',row:2,col:2,pre:['b1_seal'],name:'버티는 셈',ic:'scale',drp:0.75,desc:l=>'받는 피해 -'+(l*0.75).toFixed(1)+'%'}]);
+PL('bran','aw1','pas',[{id:'b1_book',row:0,col:1}]);
+PL('bran','aw2','def',[{id:'b2_joint',row:0,col:1},
+ {id:'b2c_act',row:2,col:1,pre:['b2_joint'],name:'반사 장부',sh:'반사',ic:'guardx',cost:24,cd:14,f:'aura',m:0,ml:0,dur:6,tick:0,dr:20,reflect:60,el:'guard',desc:l=>'6초 동안 받는 피해 -20% · 맞으면 둘레에 받은 피해의 '+(60+l*3)+'%를 되돌림'}]);
+PL('bran','aw2','pas',[{id:'b2_nofee',row:0,col:1},{id:'b2_settle',row:2,col:1,pre:['b2_nofee']}]);
+PL('bran','aw3','def',[{id:'b3_back',row:0,col:1},
+ {id:'b3c_core',row:2,col:1,pre:['b3_back'],name:'보증의 사슬',sh:'보증',ic:'chainx',cost:20,cd:1.0,f:'proj',m:600,ml:34,len:170,shield:6,el:'guard',desc:l=>'사슬 '+pc2(600+l*34)+' · 3초 동안 최대 HP 6% 보호막'}]);
+PL('bran','aw3','pas',[{id:'b3_nextyr',row:0,col:1}]);
+/* 철갑 외투: 레벨에 따라 감소율 */
+AWP.b1d_coat.drL=0.5;
+/* 다른 스킬의 시너지 목록에서 없어진 스킬 지우기 */
+for(const who of ['seon','bran'])for(const s of SKILLS[who])s.syn=(s.syn||[]).filter(([id])=>SKILLS[who].some(o=>o.id===id));
 /* 옛 효과를 그대로 쓰지만 새 속성을 입힌 스킬: 원소 상태만 덧붙임 */
 for(const id of ['s1_lens','s1_prism','s1_rings','s2_give','b1_writ','b3_bond'])AWP[id].remap=1;
 
-/* ---------- 줄기 고르기: 한 각성에 한 줄기 ---------- */
-function awPathOf(ch,tab){for(const p of AW_PATHS[ch.id][tab]){if(SKILLS[ch.id].some(s=>s.tab===tab&&s.branch===p.k&&rank(ch,s.id)>0))return p;}return null;}
-const _canLearn_p=canLearn;canLearn=function(ch,s){if(s.path){const p=awPathOf(ch,s.tab);if(p&&p.k!==s.branch)return '「'+p.n+'」 줄기를 골랐다 · 스킬 초기화로 바꿀 수 있다';}return _canLearn_p(ch,s);};
-/* 탭 이름·색: 각성 페이지는 줄기 이름 */
-skTabLabel=function(k){if(S.skPage==='aw'){const p=(AW_PATHS[A().id][S.skStage||'aw1']||[]).find(p=>p.k===k);if(p)return p.n;}return (TABS.find(t=>t[0]===k)||[k,k])[1];};
-skTabCol=function(k){if(S.skPage==='aw'){const p=(AW_PATHS[A().id][S.skStage||'aw1']||[]).find(p=>p.k===k);if(p)return EL[p.el].c[1];}return TABCOL[k][1];};
-/* 숙련 = 줄기 피해 보너스 */
-tabBonus=function(ch,s){if(!s.path)return 0;const mas=SKILLS[ch.id].find(o=>o.tab===s.tab&&o.branch===s.branch&&AWP[o.id]&&AWP[o.id].slot==='mas');return mas?rank(ch,mas.id)*2:0;};
-const masOf=(ch,el)=>{let v=0;for(const s of SKILLS[ch.id])if(s.path&&AWP[s.id]&&AWP[s.id].slot==='mas'&&s.el===el)v=Math.max(v,rank(ch,s.id));return v;};
+/* ---------- 빌드 고르기: 각성마다 공격 탭에서 한 빌드만 ---------- */
+function awPathOf(ch,tab){for(const p of AW_PATHS[ch.id][tab]){if(SKILLS[ch.id].some(s=>s.tab===tab&&s.bk===p.k&&rank(ch,s.id)>0))return p;}return null;}
+const _canLearn_p=canLearn;canLearn=function(ch,s){if(s.bk){const p=awPathOf(ch,s.tab);if(p&&p.k!==s.bk)return '「'+p.n+'」 빌드를 골랐다 · 스킬 초기화로 바꿀 수 있다';}return _canLearn_p(ch,s);};
+/* 옛 각성 보너스(렌즈 연마·춘분·결산 등) + 빌드 숙련 */
+const _tabBonus_old=tabBonus;tabBonus=function(ch,s){let v=_tabBonus_old(ch,s);if(s.bk){const mas=SKILLS[ch.id].find(o=>o.tab===s.tab&&o.bk===s.bk&&AWP[o.id]&&AWP[o.id].slot==='mas');if(mas)v+=rank(ch,mas.id)*2;}return v;};
+const masOf=(ch,el)=>{let v=0;for(const s of SKILLS[ch.id])if(s.bk&&AWP[s.id]&&AWP[s.id].slot==='mas'&&s.el===el)v=Math.max(v,rank(ch,s.id));return v;};
 const sigR=id=>Math.max(rank(C.seon,id)||0,rank(C.bran,id)||0);
 
 /* ---------- 원소 상태 ---------- */
@@ -166,6 +197,8 @@ function applyEl(e,el,m,o){if(e.gone)return;const ch=A(),mas=masOf(ch,el)*2/100;
   if(el==='frost'||el==='water'){e.chill=(e.chill||0)+(o.stacks||1);e.chillT=2.5;if(e.chill>=3){e.chill=0;freezeE(e,1.2*(1+mas));}}
   if(el==='shock'){e.shockT=2;if(!o.noArc&&Math.random()<0.2+mas){const near=live().filter(x=>x!==e&&Math.hypot(x.x-e.x,x.y-e.y)<120).slice(0,2);for(const x of near){vfxLine(e,x,EL.shock.rgb);dotHit(x,m*0.4);x.shockT=2;}}}
   if(el==='ink'){e.inkT=5;e.inkM=m*0.08*(1+mas+(sigR('b2a_sig')*3)/100);e.inkTick=e.inkTick||0.5;}
+  if(el==='wind'){e.windT=2.5;if(!e.boss&&!e.fboss&&!e.gb)e.x+=(e.x+e.w/2>pc().x?1:-1)*14;}
+  if(el==='bind'&&rank(ch,'b3c_sig')&&Math.random()<(10+rank(ch,'b3c_sig'))/100)o=Object.assign({},o,{stun:Math.max(o.stun||0,0.5)});
   if(o.mark)e.markT=S.time+o.mark;
   if(o.stun)stunE(e,o.stun);if(o.freeze)freezeE(e,o.freeze);}
 function freezeE(e,t){if(e.boss||e.state==='bound')return;e.frozenT=S.time+t;stunE(e,t);burst(e.x+e.w/2,e.y+e.h/2,'#c8f0ff',8,60);}
@@ -176,13 +209,15 @@ const _updateMob_el=updateMob;updateMob=function(e,dt){const x0=e.x;_updateMob_e
   if(e.chillT>0){e.chillT-=dt;if(!e.boss)e.x=x0+(e.x-x0)*0.55;if(e.chillT<=0)e.chill=0;if(Math.random()<dt*3)burst(e.x+e.w/2,e.y+4,'#c8f0ff',1,20);}
   if(e.burnT>0){e.burnT-=dt;e.burnTick-=dt;if(e.burnTick<=0){e.burnTick=0.5;dotHit(e,e.burnM);burst(e.x+e.w/2,e.y+e.h/2,'#ff9a4a',3,40);}}
   if(e.inkT>0){e.inkT-=dt;e.inkTick-=dt;if(e.inkTick<=0){e.inkTick=0.5;dotHit(e,e.inkM);burst(e.x+e.w/2,e.y+e.h/2,'#7a6ab8',3,30);}}
-  if(e.shockT>0)e.shockT-=dt;};
+  if(e.shockT>0)e.shockT-=dt;if(e.windT>0)e.windT-=dt;};
 /* 받는 피해 증가 */
 const _hitMob_el=hitMob;hitMob=function(e,m,kb,tag){if(e&&!e.gone){let a=0;const now=S.time;
   if(e.frozenT>now)a+=Math.max(sigR('s1c_sig')?15+sigR('s1c_sig'):0,sigR('b3a_sig')?15+sigR('b3a_sig'):0);
   if(e.burnT>0)a+=Math.max(sigR('s2a_sig')?10+sigR('s2a_sig'):0,sigR('b2b_sig')?10+sigR('b2b_sig'):0);
   if(e.chillT>0&&sigR('s2b_sig'))a+=10+sigR('s2b_sig');
   if(e.inkT>0)a+=10;if(e.markT>now)a+=15;
+  if(e.windT>0&&sigR('s2w_sig'))a+=10+sigR('s2w_sig');
+  if(e.stun>0.3&&sigR('b3c_sig'))a+=12+sigR('b3c_sig');
   if(e.stun>0.3&&sigR('b1a_sig'))a+=10+sigR('b1a_sig');
   if(e.hp<e.hpMax*0.5&&rank(A(),'b1c_sig'))a+=10+rank(A(),'b1c_sig');
   if(a)m*=1+a/100;}return _hitMob_el(e,m,kb,tag);};
@@ -197,7 +232,7 @@ const _harvest_el=harvest;harvest=function(e,full){const was=e.gone;_harvest_el(
 
 /* ---------- 효과 실행 ---------- */
 const awRgb=el=>EL[el].rgb;
-function awCast(ch,s,d,l){const M2=b=>skMult(ch,s,b)*(ch.id==='bran'&&s.branch==='pas'&&s.tab==='aw2'&&rank(ch,'b2c_sig')?1+Math.floor((ch.D||0)/10)*(1+rank(ch,'b2c_sig')*0.1)/100:1);
+function awCast(ch,s,d,l){const M2=b=>skMult(ch,s,b)*(ch.id==='bran'&&s.bk==='b2'&&s.tab==='aw2'&&rank(ch,'b2c_sig')?1+Math.floor((ch.D||0)/10)*(1+rank(ch,'b2c_sig')*0.1)/100:1);
   const m=M2(d.m+d.ml*l),f=P.face,c=pc(),el=d.el||s.el,o={stacks:d.stacks,mark:d.mark,stun:d.stun,freeze:d.freeze},rgb=awRgb(el),col=EL[el].c[1];
   const hit=(e,mm,kb)=>{hitMob(e,mm,kb||0);if(d.pull&&!e.boss&&!e.fboss&&!e.gb)e.x+=(c.x+f*24-e.x)*0.6;applyEl(e,el,mm,o);};
   switch(d.f){
@@ -219,12 +254,12 @@ function awCast(ch,s,d,l){const M2=b=>skMult(ch,s,b)*(ch.id==='bran'&&s.branch==
       for(const e of live())if(Math.abs(e.x+e.w/2-x)<38&&Math.abs(e.y+e.h-gy)<70)hit(e,m,0);});break;}
     case 'screen':{S.flash=0.35;S.shake=5;for(const e of screenAll()){if(d.pullAll&&!e.boss&&!e.fboss&&!e.gb)e.x+=(c.x+f*60-e.x)*0.5;hit(e,m,0);burst(e.x+e.w/2,e.y+e.h/2,col,6,60);}break;}
     case 'summon':{const n=Math.round(d.dur/d.tick);for(let i=0;i<n;i++)later(i*d.tick,()=>{const t=nearest(1,220)[0];if(!t)return;hit(t,m,0);vfx.push({k:'line',x:t.x+t.w/2,y:t.y+t.h/2,t:0.25,T:0.25});burst(t.x+t.w/2,t.y+t.h/2,col,6,50);});toast(s.name,1);break;}
-    case 'aura':{ch.buf.awAura={t:d.dur,dr:d.dr||0,reflect:d.reflect?d.reflect+l*3:0,m,el};vfx.push({k:'ring',col:rgb,r0:8,r1:50,t:0.5,T:0.5});
-      if(d.tick){const n=Math.round(d.dur/d.tick);for(let i=1;i<=n;i++)later(i*d.tick,()=>{if(!ch.buf.awAura)return;const cc=pc();vfx.push({k:'ring',col:rgb,r0:10,r1:d.r||120,t:0.35,T:0.35});for(const e of live())if(Math.hypot(e.x+e.w/2-cc.x,e.y+e.h/2-cc.y)<(d.r||120))hit(e,m,0);});}
+    case 'aura':{ch.buf.awAura={t:d.dur,dr:(d.dr||0)+(d.drL?Math.floor(l*d.drL):0),reflect:d.reflect?d.reflect+l*3:0,m,el};vfx.push({k:'ring',col:rgb,r0:8,r1:50,t:0.5,T:0.5});
+      if(d.tick){const n=Math.round(d.dur/d.tick);for(let i=1;i<=n;i++)later(i*d.tick,()=>{if(!ch.buf.awAura)return;if(d.heal){ch.hp=Math.min(ch.st.hpMax,ch.hp+ch.st.hpMax*d.heal/100);}const cc=pc();vfx.push({k:'ring',col:rgb,r0:10,r1:d.r||120,t:0.35,T:0.35});for(const e of live())if(Math.hypot(e.x+e.w/2-cc.x,e.y+e.h/2-cc.y)<(d.r||120))hit(e,m,0);});}
       toast(s.name,1.2);break;}
   }
   /* 작은 해 */
-  if(s.tab==='aw3'&&s.branch==='atk'&&ch.id==='seon'&&rank(ch,'s3a_sig')&&Math.random()<(5+rank(ch,'s3a_sig')*0.5)/100){const t=nearest(1,240)[0];if(t){const x=t.x+t.w/2,y=t.y+t.h/2;later(0.2,()=>{vfx.push({k:'ring',col:EL.sun.rgb,r0:6,r1:70,t:0.35,T:0.35});for(const e of live())if(Math.hypot(e.x+e.w/2-x,e.y+e.h/2-y)<70){hitMob(e,skMult(ch,s,300),0);applyEl(e,'sun',skMult(ch,s,300),{});}});}}}
+  if(s.tab==='aw3'&&s.bk==='b0'&&ch.id==='seon'&&rank(ch,'s3a_sig')&&Math.random()<(5+rank(ch,'s3a_sig')*0.5)/100){const t=nearest(1,240)[0];if(t){const x=t.x+t.w/2,y=t.y+t.h/2;later(0.2,()=>{vfx.push({k:'ring',col:EL.sun.rgb,r0:6,r1:70,t:0.35,T:0.35});for(const e of live())if(Math.hypot(e.x+e.w/2-x,e.y+e.h/2-y)<70){hitMob(e,skMult(ch,s,300),0);applyEl(e,'sun',skMult(ch,s,300),{});}});}}}
 /* 옛 효과 스킬에도 원소 상태를 입힌다 (맞은 적에게) */
 const _awEffect_p=awEffect;awEffect=function(ch,sid,l){const d=AWP[sid],s=skDef(ch,sid);if(d&&d.f&&!d.remap)return awCast(ch,s,d,l);
   if(d&&d.remap){return awCast(ch,s,d,l);}
@@ -232,28 +267,30 @@ const _awEffect_p=awEffect;awEffect=function(ch,sid,l){const d=AWP[sid],s=skDef(
   return _awEffect_p(ch,sid,l);};
 /* 보호막 · 오라(받는 피해 감소·되돌림) · 되돌려 줌 */
 const _hurtPlayer_p=hurtPlayer;hurtPlayer=function(dmg,x,unavoidable,inner){if(P.inv>0||P.dashT>0||S.state!=='play')return _hurtPlayer_p(dmg,x,unavoidable,inner);const ch=A();
+  {let drp=0;for(const sk of SKILLS[ch.id]){const a=AWP[sk.id];if(a&&a.drp)drp+=rank(ch,sk.id)*a.drp;}if(drp)dmg*=1-Math.min(30,drp)/100;}
   const au=ch.buf.awAura;if(au){if(au.dr)dmg*=1-au.dr/100;if(au.reflect){const v=dmg*au.reflect/100,cc=pc();for(const e of live())if(Math.hypot(e.x+e.w/2-cc.x,e.y+e.h/2-cc.y)<110){e.hp-=v;e.hpShow=3;if(e.hp<=0)defeatEnemy(e);}}}
   if(ch.shield>0&&ch.shieldT>S.time){const a=Math.min(ch.shield,dmg);ch.shield-=a;dmg-=a;if(dmg<=0){floats.push({x:P.x+5,y:P.y-6,t:'보호막',life:0.5,col:'#c8d8ff'});return;}}
   if(P.cur==='seon'&&rank(C.seon,'s2c_sig')&&Math.random()<(15+rank(C.seon,'s2c_sig'))/100){const l=rank(C.seon,'s2c_sig'),cc=pc(),s=skDef(C.seon,'s2c_sig');vfx.push({k:'ring',col:EL.guard.rgb,r0:8,r1:90,t:0.3,T:0.3});for(const e of live())if(Math.hypot(e.x+e.w/2-cc.x,e.y+e.h/2-cc.y)<90)hitMob(e,skMult(C.seon,s,200+l*10),0);}
   return _hurtPlayer_p(dmg,x,unavoidable,inner);};
 
 /* ---------- 옛 각성 스킬 점수 돌려주기 (한 번) ---------- */
-function awPathMigrate(){for(const id of ['seon','bran']){const ch=C[id];if(!ch||ch.awpv===1)continue;let n=0;
-  for(const k of OLD_AW)if(ch.sk[k]){n+=ch.sk[k];delete ch.sk[k];}
-  for(const k of Object.keys(ch.keys||{}))if(ch.keys[k]&&OLD_AW.includes(ch.keys[k]))ch.keys[k]=null;
-  ch.spFree+=n;ch.awpv=1;if(n)logMsg(ch.name+' · 각성 트리가 줄기 방식으로 바뀌어 SP '+n+'을 돌려받았다','#ffe08a');}}
+XKEYS.push('awpv','qTrack');
+function awPathMigrate(){if(S.state==='title')return;S.awpv=S.awpv||{};for(const id of ['seon','bran']){const ch=C[id];if(!ch||S.awpv[id]===2)continue;let n=0;
+  const aw=new Set(SKILLS[id].filter(s=>/^aw/.test(s.tab)).map(s=>s.id)),known=new Set(SKILLS[id].map(s=>s.id));
+  for(const k of Object.keys(ch.sk))if(aw.has(k)||(!known.has(k)&&/^[sb][123]/.test(k))){n+=ch.sk[k];delete ch.sk[k];}
+  for(const k of Object.keys(ch.keys||{}))if(ch.keys[k]&&(aw.has(ch.keys[k])||!known.has(ch.keys[k])))ch.keys[k]=null;
+  ch.spFree+=n;S.awpv[id]=2;if(n)logMsg(ch.name+' · 각성 트리가 공격 빌드 3갈래로 바뀌어 SP '+n+'을 돌려받았다','#ffe08a');}}
 const _updateTQ_p=updateTQ;updateTQ=function(dt){awPathMigrate();_updateTQ_p(dt);};
 
-/* ---------- 각성 페이지 안내 ---------- */
-const _drawSkillWin_p=drawSkillWin;drawSkillWin=function(){_drawSkillWin_p();if(S.skPage!=='aw')return;const ch=A(),tab=S.skStage||'aw1';if(!awDone(ch.id,+tab[2]))return;
-  const x=150,y=40,p=awPathOf(ch,tab),cur=(AW_PATHS[ch.id][tab]||[]).find(q=>q.k===(S.skBranch||'atk'));
-  rr(x+12,y+h0(),360,40,6,'rgba(20,16,12,0.85)','#8a6a3a');
-  txtFit((p?'고른 줄기: 「'+p.n+'」 · 다른 줄기는 스킬 초기화 뒤에':'줄기는 하나만 고를 수 있다 · 첫 점수를 넣는 순간 결정')+'',x+22,y+h0()+16,340,11,p?'#ffe08a':'#ffb88a','800');
-  if(cur)txtFit('「'+cur.n+'」 '+EL[cur.el].n+' · '+cur.d,x+22,y+h0()+32,340,11,'#d8ccb0','700');};
-function h0(){return 444-56;}
-
+/* ---------- 각성 공격 탭: 빌드 이름 (열 아래) ---------- */
+const _drawSkillWin_p=drawSkillWin;drawSkillWin=function(){_drawSkillWin_p();if(S.skPage!=='aw'||(S.skBranch||'atk')!=='atk')return;const ch=A(),tab=S.skStage||'aw1';
+  const x=150,y=40,p=awPathOf(ch,tab);
+  (AW_PATHS[ch.id][tab]||[]).forEach((b,i)=>{const cx=x+56+i*92+50,on=p&&p.k===b.k,off=p&&!on;
+    rr(cx-44,y+411,88,18,5,on?EL[b.el].c[1]:'rgba(20,16,12,0.85)',on?'#ffe08a':'#6a5a48');
+    txt('「'+b.n+'」',cx,y+424,11,on?'#1a1208':off?'#6a5a48':EL[b.el].c[0],'center','900');
+    hit(cx-44,y+411,88,18,null,['「'+b.n+'」 빌드 · '+EL[b.el].n,b.d,p?(on?'고른 빌드':'다른 빌드는 스킬 초기화 뒤에'):'첫 점수를 넣는 빌드 하나만 배울 수 있다']);});};
 /* ---------- 간단한 아이콘 (원소 색) ---------- */
-const _skIcon_p=skIcon;skIcon=function(s){if(!s.path||(GameArt.skillIcons&&GameArt.skillIcons.ids.includes(s.id)&&!AWP[s.id].f))return _skIcon_p(s);
+const _skIcon_p=skIcon;skIcon=function(s){if(!s.drawn||(GameArt.skillIcons&&GameArt.skillIcons.ids.includes(s.id)&&!AWP[s.id].f))return _skIcon_p(s);
   const key='p_'+s.id;if(SKI[key])return SKI[key];const c=mkC(16,16),x=c.getContext('2d'),[L,M1,D]=s.col0;
   const px=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a,b,w||1,h||1);};const disc=(cx,cy,r,col)=>{x.fillStyle=col;for(let dy=-r;dy<=r;dy++){const w=Math.floor(Math.sqrt(r*r-dy*dy+.5));x.fillRect(cx-w,cy+dy,w*2+1,1);}};
   const line=(x0,y0,x1,y1,col,w)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))||1;for(let i=0;i<=n;i++)px(col,Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),w||1,w||1);};

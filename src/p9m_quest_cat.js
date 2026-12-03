@@ -30,6 +30,6 @@ drawQuestWin=function(){const x=65,y=42,w=830,h=456;panel(x,y,w,h,'퀘스트 · 
   pageControls(x+14,y+402,308,S.qPage,pages,p=>{S.qPage=p;});if(!ids.length)txt('해당 퀘스트가 없습니다.',x+25,y+130,14,'#7a6a50');
   rr(x+338,y+39,478,395,8,'#fff8ea','#c8b48a');const id=ids.includes(S.qGuide)?S.qGuide:null;if(!id){txt('왼쪽 퀘스트를 클릭하세요.',x+358,y+85,16,'#7a6a50');return;}
   const c=QCAT[qCat(id)];rr(x+358,y+52,40,20,4,c.tag);txt(c.n,x+378,y+67,11,'#ffffff','center','900');
-  txtFit(id==='__main'?'메인 이야기':QUESTS[id].name,x+406,y+68,388,18,'#3a2a10','800');
+  txtFit(id==='__main'?'메인 이야기':QUESTS[id].name,x+406,y+68,276,18,'#3a2a10','800');
   const lines=questGuidance(id).flatMap(t=>wrap(String(t),430,15).concat([''])),dp=Math.max(1,Math.ceil(lines.length/15));S.qGuidePage=clamp(S.qGuidePage||0,0,dp-1);
   lines.slice(S.qGuidePage*15,S.qGuidePage*15+15).forEach((t,i)=>txt(t,x+358,y+102+i*19,15,'#5a4a30','left','500'));pageControls(x+358,y+402,438,S.qGuidePage,dp,p=>{S.qGuidePage=p;});};
