@@ -114,7 +114,7 @@ function useSkill(slot){const ch=A();const sid=ch.keys[slot];if(!sid){toast(slot
   if(ch.out>0){toast('소등 중 · 스킬 봉인');return;}const s=skDef(ch,sid),l=rank(ch,sid);if(!l)return;if((ch.cd[sid]||0)>0)return;
   if(sid==='collat'){if(S.H<1){toast('거둔 빛이 없다');return;}}
   let cost=skillCost(ch,s);if(ch.id==='seon'&&cost>0&&Math.random()*100<Math.min(30,2+rank(ch,'free')*2+rank(ch,'s2_unlent')*0.5)){cost=0;floats.push({x:P.x+5,y:P.y-14,t:'빌리지 않은 빛!',life:0.8,col:'#fff2c8'});}
-  if(cost>0&&!trySpend(ch,cost))return;ch.cd[sid]=s.cd;P.castT=0.24;const f=P.face,c=pc();
+  if(cost>0&&!trySpend(ch,cost))return;ch.cd[sid]=skCdAt(ch,s);P.castT=0.24;const f=P.face,c=pc();
   const M2=b=>skMult(ch,s,b);
   switch(sid){
     case 'chain':case 'strike':case 'bind':case 'whirl':case 'collect':case 'fore':
@@ -239,7 +239,7 @@ function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스�
   const detail=[];const line=(t,col,b)=>{for(const l of wrap(t,dw-28,12))detail.push([l,col||'#3a2a10',b||'600']);};
   line('필요 레벨 '+skReq(s)+(s.pre.concat(s.xpre||[]).length?' · 선행: '+s.pre.concat(s.xpre||[]).map(p=>skDef(ch,p).name+(rank(ch,p)?' ✓':'')).join(', '):''),S.lv>=skReq(s)?'#5a7a3a':'#a8432a','700');
   if(s.active&&s.cost&&rank(ch,s.id)<s.max)line('다음 단계 광 '+skillCost(ch,s,rank(ch,s.id)+1),'#7a5a2a');
-  if(s.active)line(s.cost?('광 '+skillCost(ch,s)+' · 재사용 '+s.cd+'초'):('재사용 '+s.cd+'초'),'#7a5a2a','700');
+  if(s.active)line(s.cost?('광 '+skillCost(ch,s)+' · 재사용 '+skCdAt(ch,s)+'초'):('재사용 '+skCdAt(ch,s)+'초'),'#7a5a2a','700');
   if(s.syn.length)line('시너지 '+(s.synEffect||'피해')+' +'+synBonus(ch,s).toFixed(1)+'%','#3a6a8a','800');
   line('현재','#a8943a','900');line(r?s.desc(r):'아직 배우지 않음',r?'#3a2a10':'#a89a80');
   if(r<s.max){line('다음 레벨','#a8943a','900');line(s.desc(r+1),'#5a4a30');}
