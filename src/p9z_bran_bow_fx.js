@@ -8,8 +8,8 @@
 let BOW_DEPTH=0,BOW_COL=null;
 function bowScope(col,fn){const n0=vfx.length,prevCol=BOW_COL;BOW_DEPTH++;BOW_COL=col||BOW_COL;
   try{return fn();}finally{BOW_DEPTH--;const c=pc();
-    for(let i=n0;i<vfx.length;i++){const v=vfx[i];if(v.k==='bow'||!['beam','ray','line','stamp','slam','ring','spriteArt'].includes(v.k))continue;if(v.k==='ring'&&(v.r1||0)<70)continue;
-      v.bowk=v.k;v.k='bow';v.f=P.face;v.sx=c.x;v.sy=c.y;v.col=BOW_COL||['#fff8d0','#ffe08a','#7a5a10'];}
+    for(let i=n0;i<vfx.length;i++){const v=vfx[i];if(v.k==='bow'||v.bowk||!['beam','ray','line','stamp','slam','ring','spriteArt'].includes(v.k))continue;if(v.k==='ring'&&(v.r1||0)<70)continue;
+      v.bowk=v.k;if(v.k!=='spriteArt')v.k='bow';v.f=P.face;v.sx=c.x;v.sy=c.y;v.col=BOW_COL||['#fff8d0','#ffe08a','#7a5a10'];}
     BOW_COL=prevCol;}}
 /* 나중에 터지는 효과도 같은 화살 연출로 */
 const _later_bow=later;later=function(t,fn){if(BOW_DEPTH>0){const col=BOW_COL;return _later_bow(t,()=>bowScope(col,fn));}return _later_bow(t,fn);};
@@ -42,4 +42,4 @@ function drawBowVfx(v,cam){const a=v.T?v.t/v.T:1,p=1-a,col=v.col;
       g.globalAlpha=Math.max(0,a*1.5-0.3);g.fillStyle=col[0];g.beginPath();g.arc(X+f*14,Y,6+10*p,0,7);g.fill();g.restore();
       if(p>0.3)drawArrowG(X+f*(14+(p-0.3)*260),Y,f>0?0:Math.PI,24,col,Math.min(1,a*1.6),true);break;}
     case 'ring':{const cx=v.sx-cam.x,cy=v.sy-cam.y,r=v.r0+(v.r1-v.r0)*p,n=10;for(let i=0;i<n;i++){const an=i/n*Math.PI*2+0.3;drawArrowG(cx+Math.cos(an)*r,cy+Math.sin(an)*r*0.7,Math.atan2(Math.sin(an)*0.7,Math.cos(an)),16,col,a,i%2===0);}break;}}}
-const _drawVFX_bow=drawVFX;drawVFX=function(cam){_drawVFX_bow(cam);for(const v of vfx)if(v.k==='bow')drawBowVfx(v,cam);};
+const _drawVFX_bow=drawVFX;drawVFX=function(cam){_drawVFX_bow(cam);for(const v of vfx)if(v.k==='bow'||v.bowk==='spriteArt')drawBowVfx(v,cam);};

@@ -10,4 +10,4 @@ useSkill=function(slot){const ch=A(),sid=ch.keys[slot],s=sid&&skDef(ch,sid),befo
  vfx.push({k:'spriteArt',row,x:P.x+P.w/2+(directional?P.face*24:0),y:P.y+P.h/2,face:P.face,w:row===5?128:directional?88:76,h:row===5?112:directional?54:76,t:T,T});
 };
 const _drawVFXArt=drawVFX;
-drawVFX=function(cam){_drawVFXArt(cam);for(const v of vfx)if(v.k==='spriteArt'){const p=1-v.t/v.T;GameArt.effect(g,v.row,p,v.x-cam.x,v.y-cam.y,v.w,v.h,v.face,Math.min(.85,v.t/v.T*3));}};
+drawVFX=function(cam){_drawVFXArt(cam);for(const v of vfx)if(v.k==='spriteArt'&&!v.bowk){const p=1-v.t/v.T;GameArt.effect(g,v.row,p,v.x-cam.x,v.y-cam.y,v.w,v.h,v.face,Math.min(.85,v.t/v.T*3));}};
