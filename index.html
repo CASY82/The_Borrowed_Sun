@@ -5417,7 +5417,7 @@ const AW_TRIAL={seon:{1:'aw1s',2:'aw2s',3:'aw3s'},bran:{1:'aw1b',2:'aw2b',3:'aw3
 /* 시험 퀘스트 (J 창에도 나온다). 받기·각성은 K 창 각성 페이지에서, 쉬는 곳에서만 */
 Object.assign(QUESTS,{
   aw1s:{kind:'awaken',name:'렌즈지기의 시험',npc:'@seon',who:'seon',lvl:1,preLv:30,preCh:'c10',blurb:'세온 1차 각성',
-    steps:[{need:{type:'harvest',who:'seon',n:40},prog:'세온으로 녹틸 40마리를 처치하자'},{need:{type:'cond',n:1,fn:()=>(awSt().prog.aw1s_l||0)>=300},prog:'경보 3단계를 넘기지 않고 광 300을 쓰자 (붉은 종이 울리면 처음부터)'}],
+    steps:[{need:{type:'harvest',who:'seon',n:40},prog:'세온으로 녹틸 40마리를 처치하자'},{need:{type:'cond',n:1,fn:()=>(awSt().prog.aw1s_l||0)>=300},prog:'경보 2 이하일 때 광 300을 쓰자 (경보 3부터는 세지 않는다 · 잠시 쉬거나 마을에 들르면 경보가 내려간다)'}],
     start:'(등대 렌즈의 고리는 안쪽부터 하나씩 켜진다.)',prog:'',done:['(등대 렌즈의 고리는 안쪽부터 하나씩 켜진다. 바깥부터 켜면 빛이 새어 나간다.)','빌린 빛을 다 쓰지 않는 법. 남겨 두는 법.'],reward:{xp:0,coin:0,items:[]}},
   aw1b:{kind:'awaken',name:'집행관 승급',npc:'@bran',who:'bran',lvl:1,preLv:30,preCh:'c10',open:()=>S.tagUnlocked,blurb:'브란 1차 각성',
     steps:[{need:{type:'awk',key:'b_debt',n:20},prog:'빚 30 이상인 채로 브란이 녹틸 20마리를 처치하자'},{need:{type:'cond',n:1,fn:()=>(awSt().prog.aw1b_r||0)>=200},prog:'R 갚기로 빚을 합계 200 갚자 (소등하면 처음부터)'}],
@@ -5445,7 +5445,7 @@ function awFinish(who,n){const id=AW_TRIAL[who][n];if(!qReady(id))return;if(!M.s
     vfx.push({k:'ring',col:'255,240,200',r0:6,r1:90,t:0.8,T:0.8});toast(C[who].name+' '+n+'차 각성 · 「'+AW_NAME[who][n]+'」 · SP +3 · K 스킬 창 각성 트리',4);logMsg(n+'차 각성 「'+AW_NAME[who][n]+'」','#ffe08a');save();});}
 /* 시험 진행 카운트 */
 const _trySpend_aw=trySpend;trySpend=function(ch,cost){if(ch.id==='seon'&&rank(ch,'s3_nokeep'))cost=Math.round(cost*(1-rank(ch,'s3_nokeep')*0.005));const ok=_trySpend_aw(ch,cost);
-  if(ok&&ch.id==='seon'&&qActive('aw1s')&&qSt('aw1s').step===1){const p=awSt().prog;p.aw1s_l=(p.aw1s_l||0)+cost;}return ok;};
+  if(ok&&ch.id==='seon'&&qActive('aw1s')&&qSt('aw1s').step===1&&alarm()<3){const p=awSt().prog;p.aw1s_l=(p.aw1s_l||0)+cost;}return ok;};
 const _harvest_aw=harvest;harvest=function(e,full){const was=e.gone;_harvest_aw(e,full);if(was||e.noReward)return;
   if(P.cur==='bran'){if(qActive('aw1b')&&qSt('aw1b').step===0&&C.bran.D>=30)qBump('awk',1,{key:'b_debt'});if(qActive('aw2b'))qBump('awk',1,{key:'b_nostack'});}
   if(qActive('aw2s')&&(e.elite&&Math.random()<0.2||e.fboss)&&['hf_lavastair','hf_whalebone','hf_seedfield'].includes(M.id))addItem('ember',1);};
@@ -5453,7 +5453,7 @@ const _qMatch_aw=qMatch;qMatch=function(need,ctx){if(need.type==='awk')return ne
 let awPrevD=0,awAlarm=0;
 const _updateTQ_aw=updateTQ;updateTQ=function(dt){_updateTQ_aw(dt);const b=C.bran;
   if(qActive('aw1b')&&qSt('aw1b').step===1){if(b.D<awPrevD&&P.cur==='bran'){awSt().prog.aw1b_r=(S.aw.prog.aw1b_r||0)+(awPrevD-b.D);}if(b.out>0)S.aw.prog.aw1b_r=0;}awPrevD=b.D;
-  if(qActive('aw1s')&&alarm()>=3&&S.aw.prog.aw1s_l){S.aw.prog.aw1s_l=0;toast('붉은 종이 울렸다 · 렌즈지기의 시험 광 사용이 처음부터',2.4);}
+  {const hot=qActive('aw1s')&&qSt('aw1s').step===1&&alarm()>=3;if(hot&&!awAlarm)toast('경보 3 · 렌즈지기의 시험은 경보가 2 이하로 내려갈 때까지 광 사용을 세지 않는다',3.2);awAlarm=hot?1:0;}
   if(qActive('aw2b')&&b.stack>0&&qSt('aw2b').n){qSt('aw2b').n=0;toast('덧빛이 붙었다 · 덧빛 없는 장부가 처음부터',2.4);}
   if(pressed.slotPage)swapSlotPage();
   if(S.lv>=30&&!S.awHint&&!(awDone('seon',1)&&awDone('bran',1))&&chs('c10').done){S.awHint=1;toast('1부 12장으로 가려면 두 사람 모두 1차 각성을 마쳐야 한다 · K 스킬 창 → 각성 트리',4.5);}};
