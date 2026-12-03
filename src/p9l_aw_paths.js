@@ -275,7 +275,7 @@ const _hurtPlayer_p=hurtPlayer;hurtPlayer=function(dmg,x,unavoidable,inner){if(P
 
 /* ---------- 옛 각성 스킬 점수 돌려주기 (한 번) ---------- */
 XKEYS.push('awpv','qTrack');
-function awPathMigrate(){if(S.state==='title')return;S.awpv=S.awpv||{};for(const id of ['seon','bran']){const ch=C[id];if(!ch||S.awpv[id]===2)continue;let n=0;
+function awPathMigrate(){if(S.state==='title')return;S.awpv=S.awpv||{};for(const id of ['seon','bran']){const ch=C[id];if(!ch||S.awpv[id]>=2)continue;let n=0;
   const aw=new Set(SKILLS[id].filter(s=>/^aw/.test(s.tab)).map(s=>s.id)),known=new Set(SKILLS[id].map(s=>s.id));
   for(const k of Object.keys(ch.sk))if(aw.has(k)||(!known.has(k)&&/^[sb][123]/.test(k))){n+=ch.sk[k];delete ch.sk[k];}
   for(const k of Object.keys(ch.keys||{}))if(ch.keys[k]&&(aw.has(ch.keys[k])||!known.has(ch.keys[k])))ch.keys[k]=null;

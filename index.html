@@ -1208,7 +1208,6 @@ function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스�
     if(!s.active){rr(cx-23,cy-23,15,11,3,'rgba(20,30,10,0.85)');txt('P',cx-15.5,cy-14,9,'#c8f0a0','center','900');}
     const kb=SLOT_KEYS.find(k=>ch.keys[k]===s.id);if(kb){const kl=slotKey(kb);u.font='900 10px '+F;const kw=Math.max(15,u.measureText(kl).width+6);rr(cx-23,cy-23,kw,13,3,'rgba(10,12,20,0.9)');txt(kl,cx-23+kw/2,cy-13,10,'#ffffff','center','900');}
     rr(cx+8,cy+10,20,16,4,r?'#1a1208':'rgba(26,18,8,0.6)','#c8a050');txt(String(r),cx+18,cy+23,11,r?'#ffe08a':'#8a7a62','center','900');
-    if(avail){u.fillStyle='#ff4a4a';u.beginPath();u.arc(cx+22,cy-22,4,0,7);u.fill();}
     hit(cx-23,cy-23,46,46,()=>{if(S.skSel===s.id&&avail)addSP(s.id);else S.skSel=s.id;},[s.name+' '+r+'/'+s.max,why?why:'한 번 더 누르면 +1']);}
   /* 상세 */
   const dx=x+384,dw=w-396;rr(dx,y+72,dw,h-84,8,'#fff8ea','#c8b48a');
@@ -1233,7 +1232,7 @@ function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스�
   if(s.active&&r){txt('스킬 단축키',dx+14,y+h-92,11,'#7a6a50','left','800');btn(dx+dw-78,y+h-108,64,22,'키 설정',()=>toggleWin('keys'));
     const keyW=(dw-40)/4;SLOT_KEYS.forEach((k,i)=>{const bx=dx+14+i*(keyW+4);btn(bx,y+h-82,keyW,24,'',()=>bindKey(s.id,k),ch.keys[k]===s.id);txtFit(slotKey(k),bx+5,y+h-65,keyW-10,12,'#3a220a','700');});}
   const by=y+h-48;btn(dx+14,by,100,28,r?'+1 올리기':'배우기',()=>addSP(s.id),false,!!why);if(why){txtFit(why,dx+122,by+19,dw-136,11,'#a8432a','700');hit(dx+122,by,dw-136,28,null,why);}
-  txt('아이콘 재클릭 +1 · 초기화: 마을의 넬',dx+14,y+h-6,10,'#8a7a62','left','600');}
+}
 
 /* =====================================================================
    1부 4장 「긁힌 손의 언덕」 — 오르마 들판 · 굴마을 · 횃대 언덕 · 그늘계
@@ -8067,7 +8066,7 @@ const _hurtPlayer_p=hurtPlayer;hurtPlayer=function(dmg,x,unavoidable,inner){if(P
 
 /* ---------- 옛 각성 스킬 점수 돌려주기 (한 번) ---------- */
 XKEYS.push('awpv','qTrack');
-function awPathMigrate(){if(S.state==='title')return;S.awpv=S.awpv||{};for(const id of ['seon','bran']){const ch=C[id];if(!ch||S.awpv[id]===2)continue;let n=0;
+function awPathMigrate(){if(S.state==='title')return;S.awpv=S.awpv||{};for(const id of ['seon','bran']){const ch=C[id];if(!ch||S.awpv[id]>=2)continue;let n=0;
   const aw=new Set(SKILLS[id].filter(s=>/^aw/.test(s.tab)).map(s=>s.id)),known=new Set(SKILLS[id].map(s=>s.id));
   for(const k of Object.keys(ch.sk))if(aw.has(k)||(!known.has(k)&&/^[sb][123]/.test(k))){n+=ch.sk[k];delete ch.sk[k];}
   for(const k of Object.keys(ch.keys||{}))if(ch.keys[k]&&(aw.has(ch.keys[k])||!known.has(ch.keys[k])))ch.keys[k]=null;
