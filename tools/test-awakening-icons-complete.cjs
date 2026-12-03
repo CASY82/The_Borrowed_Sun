@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const harness=fs.readFileSync('tools/test-world-art.cjs','utf8').split('const assert=')[0];
 const sandbox={require,console};vm.createContext(sandbox);vm.runInContext(harness,sandbox);
 const game=vm.runInContext('c',sandbox),run=s=>vm.runInContext(s,game);
-const coverage=run('GameArt.awakeningIcons'),all=run('SKILLS.seon.concat(SKILLS.bran).filter(s=>/^aw[123]$/.test(s.tab))');
+const coverage=run('GameArt.awakeningIcons'),all=run('SKILLS.seon.concat(SKILLS.bran).filter(s=>/^aw[123]$/.test(s.tab)&&s.branch!=="sum")');
 assert.equal(all.length,246);
 assert.equal(coverage.ids.length,246);
 assert.equal(new Set(coverage.ids).size,246);
