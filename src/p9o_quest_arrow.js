@@ -42,6 +42,11 @@ function mainTarget(){
   if(!S.lampLit){for(const q of ['q1','q2','q4']){const st=qSt(q);if(st&&st.st==='done')continue;if(!st&&!qAvail(q))continue;const t=qTarget(q);if(t)return t;}
     return {maps:['tower'],label:'꺼진 등대',pt:()=>MAPS.tower.lamp?tileP(MAPS.tower.lamp.c,MAPS.tower.lamp.r):null};}
   const o=oldGuide();if(o)return o;if(OLD_CH.some(([k])=>!(S[k]&&S[k].done)))return null;
+  /* 12장 문은 두 사람 모두 1차 각성 뒤에 열린다 → 각성 시험으로 안내 */
+  if(chDone('c11')&&!chDone('c12')&&typeof aw1Both==='function'&&!aw1Both()){
+    for(const w of ['seon','bran']){if(awDone(w,1))continue;const q=AW_TRIAL[w][1],st=qSt(q);
+      if(!st||st.st!=='on'){const why=awCanStart(w,1);return here(S.map,C[w].name+' 1차 각성 · '+(why||'K 스킬 창 → 각성 트리에서 시험 시작'));}
+      const t=qTarget(q);if(t)return Object.assign({},t,{label:C[w].name+' 1차 각성 시험 · '+t.label});}}
   for(const ch of CHAPTERS){const st=chs(ch.id);if(st.done)continue;
     const b=ch.beats.find(b=>!st.b[b.id]&&beatReady(ch,b))||ch.beats.find(b=>!st.b[b.id]);const w=b&&b.when;
     if(!w||!w.map||!MAPS[w.map])return here(S.map,(b&&b.hint)||'이야기를 이어 가자');
