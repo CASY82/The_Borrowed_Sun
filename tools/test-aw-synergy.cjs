@@ -2,6 +2,19 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const sandbox={require,console};vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync('tools/test-world-art.cjs','utf8').split('const assert=')[0],sandbox);
 const game=vm.runInContext('c',sandbox),run=s=>vm.runInContext(s,game);
+game.calls=vm.runInContext('calls',sandbox);
+const image=fs.readFileSync('assets/awakening-combo-v1.png');
+assert.equal(image.readUInt32BE(16),768);
+assert.equal(image.readUInt32BE(20),384);
+assert.equal(run('GameArt.awakeningIcons.combo.file'),'awakening-combo-v1.png');
+assert.equal(run('Object.keys(GameArt.awakeningIcons.lookup).filter(id=>id.endsWith("_combo")).length'),18);
+run('GameArt.awakeningIcons.combo.im.complete=true;GameArt.awakeningIcons.combo.im.naturalWidth=768;GameArt.awakeningIcons.combo.im.naturalHeight=384;GameArt.awakeningIcons.combo.im.onload()');
+run('calls.length=0;skIcon(SKILLS.seon.find(s=>s.id==="s1b0_combo"))');
+assert.equal(run('calls.length'),1,'the new skill icon draws from the dedicated image');
+assert.equal(run('calls[0][1]'),0,'first cell is top left');
+run('calls.length=0;skIcon(SKILLS.bran.find(s=>s.id==="b3b2_combo"))');
+assert.equal(run('calls[0][1]'),640,'last cell is the sixth column');
+assert.equal(run('calls[0][2]'),256,'last cell is the third row');
 run('newGame();S.state="play";S.lv=150;S.aw={seon:{1:"done",2:"done",3:"done"},bran:{1:"done",2:"done",3:"done"}}');
 for(const who of ['seon','bran'])for(let stage=1;stage<=3;stage++){
   const branches=run(`SKILLS.${who}.filter(s=>s.tab==='aw${stage}'&&s.branch.startsWith('atk'))`);
