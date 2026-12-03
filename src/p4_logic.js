@@ -154,10 +154,13 @@ function updatePlayer(dt){
 
 /* ====================== 적 ====================== */
 function edgeAhead(e){const fx=e.face>0?e.x+e.w+1:e.x-1;const c=Math.floor(fx/TS),r=Math.floor((e.y+e.h+2)/TS);return !isSolid(c,r)&&!isOneWay(c,r);}
+/* Lv30 이상 녹틸은 먼저 덤빈다: 가까이(같은 높이 160px) 오면 쫓아오고, 벗어나도 3초는 따라온다 */
+const AGGRO_LV=30,AGGRO_R=160;
+function mobSense(e,dist,same,dt){if((e.d.lv||0)<AGGRO_LV)return false;if(same&&dist<AGGRO_R)e.agT=3;else if(e.agT>0)e.agT-=dt;return e.agT>0;}
 function updateMob(e,dt){if(e.d.shade){updateShadeDog(e,dt);return;}
   if(e.state==='bound'){defeatEnemy(e);return;}
   e.flash-=dt;e.hpShow=Math.max(0,e.hpShow-dt);e.dmgStack=e.hpShow>3.6?e.dmgStack:0;e.breath-=dt;if(e.breath<=0){e.breath=4+Math.random()*4;e.say=1.2;}if(e.say>0)e.say-=dt;
-  const dx=(P.x+P.w/2)-(e.x+e.w/2),dist=Math.abs(dx),same=Math.abs((P.y+P.h)-(e.y+e.h))<30,aggro=e.hpShow>0||e.kind==='red'||e.kind==='burnt'&&dist<90||(e.d.vk==='dog'||e.d.vk==='dogp')&&dist<130;
+  const dx=(P.x+P.w/2)-(e.x+e.w/2),dist=Math.abs(dx),same=Math.abs((P.y+P.h)-(e.y+e.h))<30,aggro=e.hpShow>0||e.kind==='red'||e.kind==='burnt'&&dist<90||(e.d.vk==='dog'||e.d.vk==='dogp')&&dist<130||mobSense(e,dist,same,dt);
   e.cd-=dt;
   if(e.boss){updateBoss(e,dt,dx);return;}
   if(e.stun>0){e.stun-=dt;e.vx*=0.85;}
