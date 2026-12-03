@@ -26,7 +26,7 @@ drawQuestWin=function(){const x=65,y=42,w=830,h=456;panel(x,y,w,h,'퀘스트 · 
     rr(x+14,yy,308,66,6,sel?'#ffe5a3':c.bg,sel?'#c8962a':c.bd);rr(x+20,yy+8,40,18,4,c.tag);txt(c.n,x+40,yy+21,11,'#ffffff','center','900');
     const name=id==='__main'?'메인 이야기 · '+mainStory().t:QUESTS[id].name;txtFit(name,x+66,yy+22,250,14,'#3a2a10','800');
     const sub=id==='__main'?(mainStory().lines[0]||''):qSt(id)?.st==='done'?'완료':qActive(id)?'진행 '+qProgress(id)+' / '+qNeedN(id):'수락 가능';
-    txtFit(sub,x+24,yy+50,290,13,'#7a6a50','600');hit(x+14,yy,308,66,()=>{S.qGuide=id;S.qGuidePage=0;});});
+    txtFit(sub,x+24,yy+50,S.qTrack===id?200:290,13,'#7a6a50','600');if(S.qTrack===id){rr(x+232,yy+38,84,20,5,'#ffd23a','#6a3a08');txt('➤ 가이던스',x+274,yy+52,11,'#3a2008','center','900');}hit(x+14,yy,308,66,()=>{S.qGuide=id;S.qGuidePage=0;});});
   pageControls(x+14,y+402,308,S.qPage,pages,p=>{S.qPage=p;});if(!ids.length)txt('해당 퀘스트가 없습니다.',x+25,y+130,14,'#7a6a50');
   rr(x+338,y+39,478,395,8,'#fff8ea','#c8b48a');const id=ids.includes(S.qGuide)?S.qGuide:null;if(!id){txt('왼쪽 퀘스트를 클릭하세요.',x+358,y+85,16,'#7a6a50');return;}
   const c=QCAT[qCat(id)];rr(x+358,y+52,40,20,4,c.tag);txt(c.n,x+378,y+67,11,'#ffffff','center','900');

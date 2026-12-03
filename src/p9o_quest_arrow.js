@@ -45,7 +45,7 @@ function mainTarget(){
   for(const ch of CHAPTERS){const st=chs(ch.id);if(st.done)continue;
     const b=ch.beats.find(b=>!st.b[b.id]&&beatReady(ch,b))||ch.beats.find(b=>!st.b[b.id]);const w=b&&b.when;
     if(!w||!w.map||!MAPS[w.map])return here(S.map,(b&&b.hint)||'이야기를 이어 가자');
-    const lab=(b.hint&&b.hint.length<24?b.hint:MAPS[w.map].name);
+    const pv=ch.beats[ch.beats.indexOf(b)-1],ph=pv&&pv.hint&&pv.hint.split(' · ')[0];const lab=(w.at&&w.at.label)||(!pv?ch.short+' 「'+ch.title+'」':ph&&ph.length<=26?ph:MAPS[w.map].name);
     if(w.talk){const n=(MAPS[w.map].npcs||[]).find(n=>n.id===w.talk);if(n)return {maps:[w.map],label:lab,pt:()=>tileP(n.c,n.r)};}
     return {maps:[w.map],label:lab,pt:()=>w.at?tileP(w.at.c,w.at.r):w.x?{x:(w.x[0]+Math.min(w.x[1],MAPS[w.map].cols-3))/2*TS,y:P.y}:null};}
   return null;}
@@ -86,14 +86,17 @@ function routeNext(from,goals){const goal=new Set(goals);if(goal.has(from))retur
     if(goal.has(e.to)){let k=e.to,step=prev[k];while(step.m!==from){k=step.m;step=prev[k];}return {edge:step.e,dest:e.to,first:k};}q.push(e.to);}}
   return null;}
 let qArrowCache={t:-9,key:'',r:null};
+function routeInfo(t){if(!t||!t.maps.length)return null;const nx=routeNext(S.map,t.maps);
+  if(nx&&nx.here)return {pt:t.pt(S.map),label:t.label,here:true};
+  if(nx){const e=nx.edge,via=e.how==='보스를 쓰러뜨린 뒤 출구'?'보스를 쓰러뜨리고 '+MAPS[e.to].name+'(으)로':e.how==='출구'?(e.to===nx.dest?MAPS[e.to].name+'(으)로':MAPS[e.to].name+' 쪽 출구'):e.how+' → '+MAPS[e.to].name;return {pt:e.pt,label:t.label+' · '+via,here:false};}
+  return {pt:null,label:t.label,here:false,blocked:true};}
 function qArrowInfo(){const id=S.qTrack;if(!id)return null;
   if(id!=='__main'&&(!QUESTS[id]||qSt(id)?.st==='done')){S.qTrack=null;return null;}
   const key=id+'|'+S.map;if(qArrowCache.key===key&&S.time-qArrowCache.t<0.5)return qArrowCache.r;
-  const t=qTarget(id);let r=null;
-  if(t&&t.maps.length){const nx=routeNext(S.map,t.maps);
-    if(nx&&nx.here)r={pt:t.pt(S.map),label:t.label,here:true};
-    else if(nx){const e=nx.edge,via=e.how==='보스를 쓰러뜨린 뒤 출구'?'보스를 쓰러뜨리고 '+MAPS[e.to].name+'(으)로':e.how==='출구'?(e.to===nx.dest?MAPS[e.to].name+'(으)로':MAPS[e.to].name+' 쪽 출구'):e.how+' → '+MAPS[e.to].name;r={pt:e.pt,label:t.label+' · '+via,here:false};}
-    else r={pt:null,label:t.label+' · 아직 길이 열리지 않았다',here:false};}
+  let r=routeInfo(qTarget(id));
+  /* 지금 있는 곳에서 갈 수 없으면(이야기 구간 등) 메인 이야기 쪽을 대신 가리킨다 */
+  if(r&&r.blocked){const nm=id==='__main'?'메인 이야기':'「'+QUESTS[id].name+'」';const m=id==='__main'?null:routeInfo(mainTarget());
+    r=m&&!m.blocked?Object.assign(m,{label:nm+'는 지금 갈 수 없다 → 메인: '+m.label}):{pt:null,label:nm+' · 지금 있는 곳에서는 갈 수 없다 · 이야기를 먼저 진행하자',here:false};}
   qArrowCache={t:S.time,key,r};return r;}
 function drawQuestArrow(cam){if(S.state!=='play'||!S.qTrack)return;const info=qArrowInfo();if(!info)return;
   const px=(P.x+P.w/2-cam.x)*2,py=(P.y-cam.y)*2-58+Math.sin(S.time*4)*4;
