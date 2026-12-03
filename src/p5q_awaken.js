@@ -74,7 +74,7 @@ Object.assign(QUESTS,{
     steps:[{need:{type:'harvest',who:'seon',n:40},prog:'세온으로 녹틸 40마리를 처치하자'},{need:{type:'awk',key:'s_multi',n:15},prog:'세온으로 녹틸 3마리 이상을 한꺼번에 쓰러뜨리자 · 15번 (스킬 한 방에 셋 이상)'}],
     start:'(등대 렌즈의 고리는 안쪽부터 하나씩 켜진다. 한 점에 모인 빛이 고리를 거치며 넓게 퍼진다.)',prog:'',done:['(등대 렌즈의 고리는 안쪽부터 하나씩 켜진다. 한 점에 모은 빛이 바다 끝까지 간다.)','한 번의 빛으로 여럿을. 렌즈지기의 빛이다.'],reward:{xp:0,coin:0,items:[]}},
   aw1b:{kind:'awaken',name:'집행관 승급',npc:'@bran',who:'bran',lvl:1,preLv:30,preCh:'c10',open:()=>S.tagUnlocked,blurb:'브란 1차 각성',
-    steps:[{need:{type:'awk',key:'b_debt',n:20},prog:'빚을 진 채로 브란이 녹틸 20마리를 처치하자 (빚 10 이상 · 빚이 줄어든 뒤 4초까지 인정) · 광보다 비싼 스킬을 쓰면 빚이 생긴다'},{need:{type:'cond',n:1,fn:()=>(awSt().prog.aw1b_r||0)>=200},prog:'R 갚기로 빚을 합계 200 갚자 (소등하면 처음부터)'}],
+    steps:[{need:{type:'awk',key:'b_debt',n:20},prog:'빚을 진 채로 브란이 녹틸 20마리를 처치하자 (빚 10 이상 · 빚이 줄어든 뒤 4초까지 인정) · 광보다 비싼 스킬을 쓰면 빚이 생긴다'},{need:{type:'cond',n:1,fn:()=>(awSt().prog.aw1b_r||0)>=100},prog:'빚을 합계 100 갚자 · 광이 차오르며 저절로 갚아지는 빚도 센다 (R 갚기로 더 빨리)'}],
     start:'추심관의 셈은 정확해야 한다.',prog:'',done:['추심관의 셈은 정확해야 한다. 빌린 만큼, 갚은 만큼. 덧빛 하나까지.','(장부에 붉은 인장이 찍힌다.)'],reward:{xp:0,coin:0,items:[]}},
   aw2s:{kind:'awaken',name:'돌려주는 빛',npc:'@seon',who:'seon',lvl:2,preLv:70,preClear:true,blurb:'세온 2차 각성',
     steps:[{need:{type:'item',item:'ember',n:3},prog:'아래불·고래뼈 해안·씨앗 들판의 필드 보스나 짙은 녹틸에게서 「빌린 불씨」 3개'}],
@@ -107,7 +107,7 @@ const _harvest_aw=harvest;harvest=function(e,full){const was=e.gone;_harvest_aw(
 const _qMatch_aw=qMatch;qMatch=function(need,ctx){if(need.type==='awk')return need.key===(ctx||{}).key;return _qMatch_aw(need,ctx);};
 let awPrevD=0,awAlarm=0;const awMulti={t:-9,n:0,hit:false};
 const _updateTQ_aw=updateTQ;updateTQ=function(dt){_updateTQ_aw(dt);const b=C.bran;
-  if(qActive('aw1b')&&qSt('aw1b').step===1){if(b.D<awPrevD&&P.cur==='bran'){awSt().prog.aw1b_r=(S.aw.prog.aw1b_r||0)+(awPrevD-b.D);}if(b.out>0)S.aw.prog.aw1b_r=0;}awPrevD=b.D;if(b.D>=10)S.awDebtT=S.time;
+  if(qActive('aw1b')&&qSt('aw1b').step===1){if(b.D<awPrevD&&b.out<=0){awSt().prog.aw1b_r=(S.aw.prog.aw1b_r||0)+(awPrevD-b.D);}}awPrevD=b.D;if(b.D>=10)S.awDebtT=S.time;
   if(qActive('aw2b')&&b.stack>0&&qSt('aw2b').n){qSt('aw2b').n=0;toast('덧빛이 붙었다 · 덧빛 없는 장부가 처음부터',2.4);}
   if(pressed.slotPage)swapSlotPage();
   if(S.lv>=30&&!S.awHint&&!(awDone('seon',1)&&awDone('bran',1))&&chs('c10').done){S.awHint=1;toast('1부 12장으로 가려면 두 사람 모두 1차 각성을 마쳐야 한다 · K 스킬 창 → 각성 트리',4.5);}};
@@ -175,7 +175,7 @@ const _drawSkillWin_aw=drawSkillWin;drawSkillWin=function(){_drawSkillWin_aw();i
   rr(x+12,y+72,360,h-84,8,'rgba(30,24,20,0.92)');const id=AW_TRIAL[ch.id][n],q=QUESTS[id],why=awCanStart(ch.id,n);let ly=y+110;
   txt(n+'차 각성 · 「'+AW_NAME[ch.id][n]+'」',x+192,ly,17,'#ffe08a','center','900');ly+=26;txt('시험 「'+q.name+'」',x+192,ly,13,'#e8dcc0','center','700');ly+=30;
   if(qActive(id)){for(const [i,st] of qSteps(q).entries()){const cur=i===(qSt(id).step||0),dn=i<(qSt(id).step||0)||(cur&&qStepDone(id));for(const L of wrap((dn?'✓ ':cur?'▶ ':'· ')+st.prog,330,12)){txt(L,x+26,ly,12,dn?'#a8d890':cur?'#fff0c8':'#9a8e7a','left','700');ly+=18;}ly+=4;}
-    if(qSt(id).step===1&&id==='aw1s')txt('한꺼번에 쓰러뜨린 횟수 '+qProgress(id)+' / 15',x+26,ly+4,12,'#ffd27a','left','800');if(qSt(id).step===1&&id==='aw1b')txt('갚은 빚 '+Math.floor(S.aw.prog.aw1b_r||0)+' / 200',x+26,ly+4,12,'#ffd27a','left','800');
+    if(qSt(id).step===1&&id==='aw1s')txt('한꺼번에 쓰러뜨린 횟수 '+qProgress(id)+' / 15',x+26,ly+4,12,'#ffd27a','left','800');if(qSt(id).step===1&&id==='aw1b')txt('갚은 빚 '+Math.floor(S.aw.prog.aw1b_r||0)+' / 100',x+26,ly+4,12,'#ffd27a','left','800');
     btn(x+122,y+h-70,140,30,'각성하기',()=>awFinish(ch.id,n),false,!qReady(id)||!M.safe);if(!M.safe&&qReady(id))txt('쉬는 곳(마을)에서 각성할 수 있다',x+192,y+h-80,11,'#ffb0a0','center','700');}
   else{const L=wrap('「'+[].concat(q.start)[0]+'」',330,12);for(const t of L){txt(t,x+192,ly,12,'#c8bca4','center','600');ly+=18;}ly+=10;
     btn(x+122,y+h-70,140,30,'시험 받기',()=>awStart(ch.id,n),false,!!why);if(why)txt(why,x+192,y+h-80,11,'#ffb0a0','center','700');}};
