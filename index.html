@@ -640,7 +640,7 @@ function calc(ch){const st={str:innate(ch,'str'),dex:innate(ch,'dex'),light:inna
   const base=st.atk+st.str*2+(S?S.lv:1)*1.2;st.min=Math.max(1,Math.round(base*.85));st.max=Math.max(st.min+1,Math.round(base*1.12));
   st.evasion=clamp(st.dex*.15,0,40);st.crit=Math.min(70,5+R('keen')*1.5+(st.critx||0));
   st.magic=1;st.aw=1;st.Lmax=60+st.light*5+R('s1_wick')*2;st.skdmg=st.skdmg||0;
-  st.lightRegen=st.light*.02+(st.lightRegen||0);st.regen=1+R('wick')*.06;if(!seon)ch.limit=40+R('credit')*2+R('b1_book');st.dropMul=1;st.coinMul=1;st.spd=1+(st.speed||0)/100;
+  st.lightRegen=st.light*.02+(st.lightRegen||0);st.regen=1+R('wick')*.06;if(!seon)ch.limit=100+R('credit')*2+R('b1_book');st.dropMul=1;st.coinMul=1;st.spd=1+(st.speed||0)/100;
   ch.st=st;ch.hp=Math.min(ch.hp,st.hpMax);ch.L=Math.min(ch.L,st.Lmax);return st;}
 const alarmTh=()=>60+rank(C.seon,'calm')*6+rank(C.seon,'s2_unlent')*3;
 const alarm=()=>Math.min(10,Math.floor(Math.max(0,S.spent-alarmTh())/10));
@@ -720,10 +720,12 @@ function drawKeysWin(){const x=70,y=34,w=820,h=450;panel(x,y,w,h,'키 설정');
   btn(x+w-170,y+h-40,150,28,'처음 설정으로',resetKeys);btn(x+w-330,y+h-40,150,28,'닫기',()=>{S.win=null;S.keyCap=null;});}
 
 /* ====================== 빛과 빚 ====================== */
+const CLAIM_DEBT=5;/* 브란: 청구 한 번에 빚 +5 (광은 최대 20) */
 function trySpend(ch,cost){const b=Math.max(0,cost-ch.L);
   if(b>0&&ch.debtless){toast('광이 모자랍니다 · D로 청구하거나 2로 빛병');return false;}
-  if(b>0&&ch.D+b>ch.limit){toast('발동 거부 · 빚 한도 '+ch.limit+' 초과');return false;}
-  ch.L=Math.max(0,ch.L-cost);ch.D+=b;if(ch.id==='seon'){S.spent+=cost;checkAlarm();}return true;}
+  /* 빚은 청구할 때만 는다: 광이 모자라면 스킬이 나가지 않는다 */
+  if(b>0){toast('광이 모자라다 · D 청구로 광을 빌리자');return false;}
+  ch.L=Math.max(0,ch.L-cost);if(ch.id==='seon'){S.spent+=cost;checkAlarm();}return true;}
 function checkAlarm(){const a=alarm();while(S.lastAlarm<a){S.lastAlarm++;if(S.lastAlarm%3===0)redBell();}if(a<S.lastAlarm)S.lastAlarm=a;}
 function redBell(){if(M.safe)return;const kind=HuntDensity.localKind();if(!kind)return;toast('붉은 종이 울린다 · '+MOBS[kind].name+' 무리가 몰려온다',2.6);S.shake=4;
  for(const side of [-1,1]){if(enemies.filter(e=>!e.gone).length>=100)break;const c=Math.floor((P.x+side*120)/TS);if(c<2||c>=M.cols-2)continue;
@@ -740,7 +742,7 @@ function updateChars(dt){for(const id of ['seon','bran']){const ch=C[id],act=id=
   let reg=lightRecoveryRate(ch,act)*dt;
   /* 브란의 빚은 저절로 줄지 않는다 · R 갚기와 D 청구로 직접 조절 */
   ch.L=Math.min(Lmx(ch),ch.L+reg);if(ch.D===0){ch.stack=0;ch.stackT=0;}
-  if(!ch.debtless){const lim=4+rank(ch,'ledger')*0.3+rank(ch,'b2_nofee')*0.1;if(ch.D>20+rank(ch,'b2_nofee')){ch.stackT+=dt;if(ch.stackT>=lim){ch.stackT-=lim;ch.D+=2;ch.stack=Math.min(5,ch.stack+1);
+  if(!ch.debtless){const lim=4+rank(ch,'ledger')*0.3+rank(ch,'b2_nofee')*0.1;if(ch.D>=60+rank(ch,'b2_nofee')){ch.stackT+=dt;if(ch.stackT>=lim){ch.stackT-=lim;ch.D+=2;ch.stack=Math.min(5,ch.stack+1);
       if(act)toast('덧빛 +1 · 빚 '+Math.round(ch.D)+' · 회복 -'+ch.stack*10+'%');if(ch.D>ch.limit)blackout(ch,act);}}else ch.stackT=0;}
   if(!act&&ch.hp<ch.st.hpMax)ch.hp=Math.min(ch.st.hpMax,ch.hp+dt*1.5);}
   S.alarmDecay+=dt;if(S.alarmDecay>15){S.alarmDecay=0;if(S.spent>alarmTh())S.spent=Math.max(alarmTh(),S.spent-10);S.lastAlarm=Math.min(S.lastAlarm,alarm());}}
@@ -800,7 +802,7 @@ function dropLoot(e){const d=e.d,st=A().st;const n=Math.round(rnd(d.coin[0],d.co
 function startAttack(step){P.atkStep=step;P.atkDur=step===3?0.36:0.27;P.atkT=P.atkDur;P.atkHit.clear();P.atkShot=false;P.comboT=0;P.atkQ=false;}
 function usePotion(id){const n=S.inv.use[id]||0;if(!n){toast(ITEMS[id].name+'이 없다 · 바르트 잡화점');return;}const it=ITEMS[id],ch=A();
   if(it.heal.hp){if(ch.hp>=ch.st.hpMax){toast('HP가 가득하다');return;}ch.hp=Math.min(ch.st.hpMax,ch.hp+it.heal.hp);floats.push({x:P.x+5,y:P.y-8,t:'+'+it.heal.hp+' HP',life:0.9,col:'#9cf29a'});}
-  if(it.heal.L){let r=it.heal.L;const pay=Math.min(ch.D,r);ch.D-=pay;r-=pay;ch.L=Math.min(Lmx(ch),ch.L+r);floats.push({x:P.x+5,y:P.y-8,t:pay>0?'빚 -'+Math.round(pay):'+'+it.heal.L+' 광',life:0.9,col:'#ffe08a'});}
+  if(it.heal.L){ch.L=Math.min(Lmx(ch),ch.L+it.heal.L);floats.push({x:P.x+5,y:P.y-8,t:'+'+it.heal.L+' 광',life:0.9,col:'#ffe08a'});}
   S.inv.use[id]=n-1;if(S.inv.use[id]<=0)delete S.inv.use[id];}
 function nearThings(){const cx=P.x+P.w/2,cy=P.y+P.h/2,l=[];
   for(const n of visNPCs())l.push({k:'npc',id:n.id,x:n.c*TS+8,y:(n.r+1)*TS-14});
@@ -867,8 +869,8 @@ function updatePlayer(dt){
   if(pressed.sk1)useSkill('A');if(pressed.sk2)useSkill('S');if(pressed.sk3)useSkill('X');if(pressed.sk4)useSkill('C');
   if(pressed.pot1)usePotion(hpPick());if(pressed.pot2)usePotion('mp1'in S.inv.use||!S.inv.use.mp2?'mp1':'mp2');
   if(pressed.claim){if(out)toast('소등 중 · 청구 봉인');else if(ch.claimCD>0.05)toast('청구 대기 '+ch.claimCD.toFixed(1)+'초');else{const a=Math.min(20,Lmx(ch)-ch.L);
-    if(a<=0)toast('광이 가득 찼다');else if(!ch.debtless&&ch.D+a>ch.limit)toast('청구 거부 · 빚 한도 '+ch.limit+' 초과');
-    else{ch.L+=a;if(!ch.debtless)ch.D+=a;ch.claimCD=6-rank(ch,'s1_wick')*0.1;burst(P.x+5,P.y+6,'#fff2c8',18,70);floats.push({x:P.x+5,y:P.y-8,t:'청구 +'+Math.round(a)+(ch.debtless?'':' · 빚 '+Math.round(ch.D)),life:1,col:'#ffe08a'});}}}
+    if(a<=0)toast('광이 가득 찼다');else if(!ch.debtless&&ch.D+CLAIM_DEBT>ch.limit)toast('청구 거부 · 빚 한도 '+ch.limit+' 초과');
+    else{ch.L+=a;if(!ch.debtless)ch.D+=CLAIM_DEBT;ch.claimCD=ch.debtless?6-rank(ch,'s1_wick')*0.1:1.5;burst(P.x+5,P.y+6,'#fff2c8',18,70);floats.push({x:P.x+5,y:P.y-8,t:'청구 +'+Math.round(a)+(ch.debtless?'':' · 빚 '+Math.round(ch.D)),life:1,col:'#ffe08a'});}}}
   if(pressed.repay){const _o=C[ch.id==='seon'?'bran':'seon'];if(S.H<=0&&!(ch.D>0&&ch.L>0))toast(ch.D>0||(_o&&_o.D>0)?'갚을 빛이 없다 · 녹틸을 쓰러뜨려 빛을 거두자':'거둔 빛이 없다');else if(P.repayCD<=0){
     /* 빚이 있으면 거둔 빛으로 한 번에 갚는다(지금 캐릭터 → 없으면 대기 중인 동료). 빚이 없으면 일부를 광으로 바꾼다 */
     const other=C[ch.id==='seon'?'bran':'seon'],who=ch.D>0?ch:(other&&other.D>0?other:null);
@@ -5450,7 +5452,7 @@ Object.assign(QUESTS,{
     steps:[{need:{type:'harvest',who:'seon',n:40},prog:'세온으로 녹틸 40마리를 처치하자'},{need:{type:'awk',key:'s_multi',n:15},prog:'세온으로 녹틸 3마리 이상을 한꺼번에 쓰러뜨리자 · 15번 (스킬 한 방에 셋 이상)'}],
     start:'(등대 렌즈의 고리는 안쪽부터 하나씩 켜진다. 한 점에 모인 빛이 고리를 거치며 넓게 퍼진다.)',prog:'',done:['(등대 렌즈의 고리는 안쪽부터 하나씩 켜진다. 한 점에 모은 빛이 바다 끝까지 간다.)','한 번의 빛으로 여럿을. 렌즈지기의 빛이다.'],reward:{xp:0,coin:0,items:[]}},
   aw1b:{kind:'awaken',name:'집행관 승급',npc:'@bran',who:'bran',lvl:1,preLv:30,preCh:'c10',open:()=>S.tagUnlocked,blurb:'브란 1차 각성',
-    steps:[{need:{type:'awk',key:'b_debt',n:20},prog:'빚을 진 채로 브란이 녹틸 20마리를 처치하자 (빚 10 이상 · 빚이 줄어든 뒤 4초까지 인정) · 광보다 비싼 스킬을 쓰면 빚이 생긴다'},{need:{type:'cond',n:1,fn:()=>(awSt().prog.aw1b_r||0)>=100},prog:'R 갚기로 빚을 합계 100 갚자 (거둔 빛 → 모자라면 광으로 갚는다)'}],
+    steps:[{need:{type:'awk',key:'b_debt',n:20},prog:'빚을 진 채로 브란이 녹틸 20마리를 처치하자 (빚 10 이상 · 빚이 줄어든 뒤 4초까지 인정) · D 청구로 빚을 진다'},{need:{type:'cond',n:1,fn:()=>(awSt().prog.aw1b_r||0)>=100},prog:'R 갚기로 빚을 합계 100 갚자 (거둔 빛 → 모자라면 광으로 갚는다)'}],
     start:'추심관의 셈은 정확해야 한다.',prog:'',done:['추심관의 셈은 정확해야 한다. 빌린 만큼, 갚은 만큼. 덧빛 하나까지.','(장부에 붉은 인장이 찍힌다.)'],reward:{xp:0,coin:0,items:[]}},
   aw2s:{kind:'awaken',name:'돌려주는 빛',npc:'@seon',who:'seon',lvl:2,preLv:70,preClear:true,blurb:'세온 2차 각성',
     steps:[{need:{type:'item',item:'ember',n:3},prog:'아래불·고래뼈 해안·씨앗 들판의 필드 보스나 짙은 녹틸에게서 「빌린 불씨」 3개'}],
@@ -5478,7 +5480,7 @@ const _trySpend_aw=trySpend;trySpend=function(ch,cost){if(ch.id==='seon'&&rank(c
   return ok;};
 const _harvest_aw=harvest;harvest=function(e,full){const was=e.gone;_harvest_aw(e,full);if(was||e.noReward)return;
   if(P.cur==='seon'&&qActive('aw1s')&&qSt('aw1s').step===1){const t=S.time;if(t-awMulti.t>0.35){awMulti.n=0;awMulti.hit=false;}awMulti.t=t;awMulti.n++;if(awMulti.n>=3&&!awMulti.hit){awMulti.hit=true;qBump('awk',1,{key:'s_multi'});const c=qProgress('aw1s');if(c<15)toast('한꺼번에 '+awMulti.n+' · 렌즈지기의 시험 '+c+' / 15',1.4);}}
-  if(P.cur==='bran'){if(qActive('aw1b')&&qSt('aw1b').step===0){if(C.bran.D>=10||S.time-(S.awDebtT??-99)<=4)qBump('awk',1,{key:'b_debt'});else if(S.time-(S.awDebtTip??-99)>8){S.awDebtTip=S.time;toast('빚이 없어 인정되지 않았다 · 광이 바닥난 채 스킬을 써서 빚을 지자 (빚 10 이상)',3);}}if(qActive('aw2b'))qBump('awk',1,{key:'b_nostack'});}
+  if(P.cur==='bran'){if(qActive('aw1b')&&qSt('aw1b').step===0){if(C.bran.D>=10||S.time-(S.awDebtT??-99)<=4)qBump('awk',1,{key:'b_debt'});else if(S.time-(S.awDebtTip??-99)>8){S.awDebtTip=S.time;toast('빚이 없어 인정되지 않았다 · D 청구로 빚을 지자 (빚 10 이상)',3);}}if(qActive('aw2b'))qBump('awk',1,{key:'b_nostack'});}
   if(qActive('aw2s')&&(e.elite&&Math.random()<0.2||e.fboss)&&['hf_lavastair','hf_whalebone','hf_seedfield'].includes(M.id))addItem('ember',1);};
 const _qMatch_aw=qMatch;qMatch=function(need,ctx){if(need.type==='awk')return need.key===(ctx||{}).key;return _qMatch_aw(need,ctx);};
 let awPrevD=0,awAlarm=0;const awMulti={t:-9,n:0,hit:false};
@@ -6377,7 +6379,7 @@ function drawBottom(){const y=490,ch=A();const gr=u.createLinearGradient(0,y,0,U
   txt('광',hx,y+36,11,'#ffd27a','left','800');bar(hx+22,y+25,bw,14,ch.L,Lmx(ch),'#fff0a0','#e8a020','['+Math.floor(ch.L)+'/'+Lmx(ch)+']');
   if(ch.D>0){const lim=ch.limit||40,dw=(bw-2)*Math.min(1,ch.D/Lmx(ch));u.save();u.beginPath();u.roundRect(hx+23+bw-2-dw,y+26,dw,12,6);u.clip();u.fillStyle='rgba(150,80,200,0.75)';u.fillRect(hx+23+bw-2-dw,y+26,dw,12);
     u.strokeStyle='rgba(230,200,255,0.6)';for(let i=-12;i<dw;i+=5){u.beginPath();u.moveTo(hx+23+bw-2-dw+i,y+38);u.lineTo(hx+23+bw-2-dw+i+12,y+26);u.stroke();}u.restore();
-    otxt('빚 '+Math.round(ch.D)+'/'+ch.limit+(ch.stack?' · 덧'+ch.stack:''),hx+bw+18,y+36,11,ch.D>20?'#e0a0ff':'#c8b4e8','#1a0a28','right','800');}
+    otxt('빚 '+Math.round(ch.D)+'/'+ch.limit+(ch.stack?' · 덧'+ch.stack:''),hx+bw+18,y+36,11,ch.D>=60?'#e0a0ff':'#c8b4e8','#1a0a28','right','800');}
   if(ch.out>0)otxt('소등 '+ch.out.toFixed(1)+'초 · 스킬 봉인',hx+bw/2+22,y-6,14,'#ffd0f0','#2a0a28','center','800');
   /* 단축키 */
   const hpId=hpPick(),mpId=S.inv.use.mp1||!S.inv.use.mp2?'mp1':'mp2';
@@ -9041,12 +9043,16 @@ const _drawVFX_bow=drawVFX;drawVFX=function(cam){_drawVFX_bow(cam);for(const v o
 
 /* ===== 브란: 빚은 직접 조절, 빚이 힘이 된다 =====
    빚은 저절로 줄지 않는다(p4_logic). D 청구로 빌리고 R 갚기로 갚는다.
-   브란의 모든 공격 피해 +20%, 그리고 빚 1당 피해 +1% (최대 +40%). 빚이 20을 넘으면 덧빛(이자)이 붙으니 적당히 갚아 가며 싸운다. */
-const _hitMob_debt=hitMob;hitMob=function(e,m,kb,tag){if(P.cur==='bran'){const D=Math.min(40,C.bran.D||0);m*=1.2*(1+D/100);}return _hitMob_debt(e,m,kb,tag);};
-const _updateTQ_debtTip=updateTQ;updateTQ=function(dt){_updateTQ_debtTip(dt);if(S.state==='play'&&P.cur==='bran'&&!S.debtTip2){S.debtTip2=1;toast('브란의 빚은 저절로 줄지 않는다 · D 청구로 빌리고 R 갚기로 갚는다 · 빚 1당 피해 +1% (최대 +40%) · 빚 20을 넘으면 이자(덧빛)',6);}};
-XKEYS.push('debtTip2');
+   청구 한 번에 빚 +5(광 최대 +20), 맞을 때마다 빚 +1, 갚기로 줄인다. 빚 60부터 덧빛(이자)이 붙어 저절로 늘고, 한도 100을 넘으면 소등.
+   브란의 모든 공격 피해 +20%, 그리고 빚 1당 피해 +0.5% (최대 +50%). */
+const _hitMob_debt=hitMob;hitMob=function(e,m,kb,tag){if(P.cur==='bran'){const D=Math.min(100,C.bran.D||0);m*=1.2*(1+D/200);}return _hitMob_debt(e,m,kb,tag);};
+const _updateTQ_debtTip=updateTQ;updateTQ=function(dt){_updateTQ_debtTip(dt);if(S.state==='play'&&P.cur==='bran'&&!S.debtTip3){S.debtTip3=1;toast('브란 · D 청구: 광 +20 · 빚 +5 / 맞으면 빚 +1 · R 갚기: 빚을 줄인다 · 빚 1당 피해 +0.5% · 빚 60부터 이자(덧빛) · 100 넘으면 소등',7);}};
+XKEYS.push('debtTip3');
 /* 브란 기본 화살도 원소·빚에 따라 색이 바뀐다 */
-const _branArrow_c=branArrow;branArrow=function(mult,spread,pierce,mark){const p=_branArrow_c(mult,spread,pierce,mark);const D=C.bran.D||0;p.col=D>=20?['#ffe0d0','#ff7a4a','#5a1a08']:D>0?['#fff0c8','#ffb040','#6a3a08']:['#fff8d0','#ffe08a','#7a5a10'];return p;};
+const _branArrow_c=branArrow;branArrow=function(mult,spread,pierce,mark){const p=_branArrow_c(mult,spread,pierce,mark);const D=C.bran.D||0;p.col=D>=60?['#ffe0d0','#ff7a4a','#5a1a08']:D>0?['#fff0c8','#ffb040','#6a3a08']:['#fff8d0','#ffe08a','#7a5a10'];return p;};
+/* 브란이 맞을 때마다 빚 +1 (한도를 넘으면 소등) */
+const _hurtPlayer_debt=hurtPlayer;hurtPlayer=function(dmg,x,un,inner){const ch=A(),hp0=ch&&ch.hp;const r=_hurtPlayer_debt(dmg,x,un,inner);
+  if(ch&&ch.id==='bran'&&ch.hp<hp0&&!ch.down&&!(ch.out>0)){ch.D+=1;if(ch.D>ch.limit)blackout(ch,true);}return r;};
 
 </script>
 </body>

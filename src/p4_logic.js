@@ -1,8 +1,10 @@
 /* ====================== 빛과 빚 ====================== */
+const CLAIM_DEBT=5;/* 브란: 청구 한 번에 빚 +5 (광은 최대 20) */
 function trySpend(ch,cost){const b=Math.max(0,cost-ch.L);
   if(b>0&&ch.debtless){toast('광이 모자랍니다 · D로 청구하거나 2로 빛병');return false;}
-  if(b>0&&ch.D+b>ch.limit){toast('발동 거부 · 빚 한도 '+ch.limit+' 초과');return false;}
-  ch.L=Math.max(0,ch.L-cost);ch.D+=b;if(ch.id==='seon'){S.spent+=cost;checkAlarm();}return true;}
+  /* 빚은 청구할 때만 는다: 광이 모자라면 스킬이 나가지 않는다 */
+  if(b>0){toast('광이 모자라다 · D 청구로 광을 빌리자');return false;}
+  ch.L=Math.max(0,ch.L-cost);if(ch.id==='seon'){S.spent+=cost;checkAlarm();}return true;}
 function checkAlarm(){const a=alarm();while(S.lastAlarm<a){S.lastAlarm++;if(S.lastAlarm%3===0)redBell();}if(a<S.lastAlarm)S.lastAlarm=a;}
 function redBell(){if(M.safe)return;const kind=HuntDensity.localKind();if(!kind)return;toast('붉은 종이 울린다 · '+MOBS[kind].name+' 무리가 몰려온다',2.6);S.shake=4;
  for(const side of [-1,1]){if(enemies.filter(e=>!e.gone).length>=100)break;const c=Math.floor((P.x+side*120)/TS);if(c<2||c>=M.cols-2)continue;
@@ -19,7 +21,7 @@ function updateChars(dt){for(const id of ['seon','bran']){const ch=C[id],act=id=
   let reg=lightRecoveryRate(ch,act)*dt;
   /* 브란의 빚은 저절로 줄지 않는다 · R 갚기와 D 청구로 직접 조절 */
   ch.L=Math.min(Lmx(ch),ch.L+reg);if(ch.D===0){ch.stack=0;ch.stackT=0;}
-  if(!ch.debtless){const lim=4+rank(ch,'ledger')*0.3+rank(ch,'b2_nofee')*0.1;if(ch.D>20+rank(ch,'b2_nofee')){ch.stackT+=dt;if(ch.stackT>=lim){ch.stackT-=lim;ch.D+=2;ch.stack=Math.min(5,ch.stack+1);
+  if(!ch.debtless){const lim=4+rank(ch,'ledger')*0.3+rank(ch,'b2_nofee')*0.1;if(ch.D>=60+rank(ch,'b2_nofee')){ch.stackT+=dt;if(ch.stackT>=lim){ch.stackT-=lim;ch.D+=2;ch.stack=Math.min(5,ch.stack+1);
       if(act)toast('덧빛 +1 · 빚 '+Math.round(ch.D)+' · 회복 -'+ch.stack*10+'%');if(ch.D>ch.limit)blackout(ch,act);}}else ch.stackT=0;}
   if(!act&&ch.hp<ch.st.hpMax)ch.hp=Math.min(ch.st.hpMax,ch.hp+dt*1.5);}
   S.alarmDecay+=dt;if(S.alarmDecay>15){S.alarmDecay=0;if(S.spent>alarmTh())S.spent=Math.max(alarmTh(),S.spent-10);S.lastAlarm=Math.min(S.lastAlarm,alarm());}}
@@ -79,7 +81,7 @@ function dropLoot(e){const d=e.d,st=A().st;const n=Math.round(rnd(d.coin[0],d.co
 function startAttack(step){P.atkStep=step;P.atkDur=step===3?0.36:0.27;P.atkT=P.atkDur;P.atkHit.clear();P.atkShot=false;P.comboT=0;P.atkQ=false;}
 function usePotion(id){const n=S.inv.use[id]||0;if(!n){toast(ITEMS[id].name+'이 없다 · 바르트 잡화점');return;}const it=ITEMS[id],ch=A();
   if(it.heal.hp){if(ch.hp>=ch.st.hpMax){toast('HP가 가득하다');return;}ch.hp=Math.min(ch.st.hpMax,ch.hp+it.heal.hp);floats.push({x:P.x+5,y:P.y-8,t:'+'+it.heal.hp+' HP',life:0.9,col:'#9cf29a'});}
-  if(it.heal.L){let r=it.heal.L;const pay=Math.min(ch.D,r);ch.D-=pay;r-=pay;ch.L=Math.min(Lmx(ch),ch.L+r);floats.push({x:P.x+5,y:P.y-8,t:pay>0?'빚 -'+Math.round(pay):'+'+it.heal.L+' 광',life:0.9,col:'#ffe08a'});}
+  if(it.heal.L){ch.L=Math.min(Lmx(ch),ch.L+it.heal.L);floats.push({x:P.x+5,y:P.y-8,t:'+'+it.heal.L+' 광',life:0.9,col:'#ffe08a'});}
   S.inv.use[id]=n-1;if(S.inv.use[id]<=0)delete S.inv.use[id];}
 function nearThings(){const cx=P.x+P.w/2,cy=P.y+P.h/2,l=[];
   for(const n of visNPCs())l.push({k:'npc',id:n.id,x:n.c*TS+8,y:(n.r+1)*TS-14});
@@ -146,8 +148,8 @@ function updatePlayer(dt){
   if(pressed.sk1)useSkill('A');if(pressed.sk2)useSkill('S');if(pressed.sk3)useSkill('X');if(pressed.sk4)useSkill('C');
   if(pressed.pot1)usePotion(hpPick());if(pressed.pot2)usePotion('mp1'in S.inv.use||!S.inv.use.mp2?'mp1':'mp2');
   if(pressed.claim){if(out)toast('소등 중 · 청구 봉인');else if(ch.claimCD>0.05)toast('청구 대기 '+ch.claimCD.toFixed(1)+'초');else{const a=Math.min(20,Lmx(ch)-ch.L);
-    if(a<=0)toast('광이 가득 찼다');else if(!ch.debtless&&ch.D+a>ch.limit)toast('청구 거부 · 빚 한도 '+ch.limit+' 초과');
-    else{ch.L+=a;if(!ch.debtless)ch.D+=a;ch.claimCD=6-rank(ch,'s1_wick')*0.1;burst(P.x+5,P.y+6,'#fff2c8',18,70);floats.push({x:P.x+5,y:P.y-8,t:'청구 +'+Math.round(a)+(ch.debtless?'':' · 빚 '+Math.round(ch.D)),life:1,col:'#ffe08a'});}}}
+    if(a<=0)toast('광이 가득 찼다');else if(!ch.debtless&&ch.D+CLAIM_DEBT>ch.limit)toast('청구 거부 · 빚 한도 '+ch.limit+' 초과');
+    else{ch.L+=a;if(!ch.debtless)ch.D+=CLAIM_DEBT;ch.claimCD=ch.debtless?6-rank(ch,'s1_wick')*0.1:1.5;burst(P.x+5,P.y+6,'#fff2c8',18,70);floats.push({x:P.x+5,y:P.y-8,t:'청구 +'+Math.round(a)+(ch.debtless?'':' · 빚 '+Math.round(ch.D)),life:1,col:'#ffe08a'});}}}
   if(pressed.repay){const _o=C[ch.id==='seon'?'bran':'seon'];if(S.H<=0&&!(ch.D>0&&ch.L>0))toast(ch.D>0||(_o&&_o.D>0)?'갚을 빛이 없다 · 녹틸을 쓰러뜨려 빛을 거두자':'거둔 빛이 없다');else if(P.repayCD<=0){
     /* 빚이 있으면 거둔 빛으로 한 번에 갚는다(지금 캐릭터 → 없으면 대기 중인 동료). 빚이 없으면 일부를 광으로 바꾼다 */
     const other=C[ch.id==='seon'?'bran':'seon'],who=ch.D>0?ch:(other&&other.D>0?other:null);

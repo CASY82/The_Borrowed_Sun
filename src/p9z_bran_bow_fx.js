@@ -50,9 +50,13 @@ const _drawVFX_bow=drawVFX;drawVFX=function(cam){_drawVFX_bow(cam);for(const v o
 
 /* ===== 브란: 빚은 직접 조절, 빚이 힘이 된다 =====
    빚은 저절로 줄지 않는다(p4_logic). D 청구로 빌리고 R 갚기로 갚는다.
-   브란의 모든 공격 피해 +20%, 그리고 빚 1당 피해 +1% (최대 +40%). 빚이 20을 넘으면 덧빛(이자)이 붙으니 적당히 갚아 가며 싸운다. */
-const _hitMob_debt=hitMob;hitMob=function(e,m,kb,tag){if(P.cur==='bran'){const D=Math.min(40,C.bran.D||0);m*=1.2*(1+D/100);}return _hitMob_debt(e,m,kb,tag);};
-const _updateTQ_debtTip=updateTQ;updateTQ=function(dt){_updateTQ_debtTip(dt);if(S.state==='play'&&P.cur==='bran'&&!S.debtTip2){S.debtTip2=1;toast('브란의 빚은 저절로 줄지 않는다 · D 청구로 빌리고 R 갚기로 갚는다 · 빚 1당 피해 +1% (최대 +40%) · 빚 20을 넘으면 이자(덧빛)',6);}};
-XKEYS.push('debtTip2');
+   청구 한 번에 빚 +5(광 최대 +20), 맞을 때마다 빚 +1, 갚기로 줄인다. 빚 60부터 덧빛(이자)이 붙어 저절로 늘고, 한도 100을 넘으면 소등.
+   브란의 모든 공격 피해 +20%, 그리고 빚 1당 피해 +0.5% (최대 +50%). */
+const _hitMob_debt=hitMob;hitMob=function(e,m,kb,tag){if(P.cur==='bran'){const D=Math.min(100,C.bran.D||0);m*=1.2*(1+D/200);}return _hitMob_debt(e,m,kb,tag);};
+const _updateTQ_debtTip=updateTQ;updateTQ=function(dt){_updateTQ_debtTip(dt);if(S.state==='play'&&P.cur==='bran'&&!S.debtTip3){S.debtTip3=1;toast('브란 · D 청구: 광 +20 · 빚 +5 / 맞으면 빚 +1 · R 갚기: 빚을 줄인다 · 빚 1당 피해 +0.5% · 빚 60부터 이자(덧빛) · 100 넘으면 소등',7);}};
+XKEYS.push('debtTip3');
 /* 브란 기본 화살도 원소·빚에 따라 색이 바뀐다 */
-const _branArrow_c=branArrow;branArrow=function(mult,spread,pierce,mark){const p=_branArrow_c(mult,spread,pierce,mark);const D=C.bran.D||0;p.col=D>=20?['#ffe0d0','#ff7a4a','#5a1a08']:D>0?['#fff0c8','#ffb040','#6a3a08']:['#fff8d0','#ffe08a','#7a5a10'];return p;};
+const _branArrow_c=branArrow;branArrow=function(mult,spread,pierce,mark){const p=_branArrow_c(mult,spread,pierce,mark);const D=C.bran.D||0;p.col=D>=60?['#ffe0d0','#ff7a4a','#5a1a08']:D>0?['#fff0c8','#ffb040','#6a3a08']:['#fff8d0','#ffe08a','#7a5a10'];return p;};
+/* 브란이 맞을 때마다 빚 +1 (한도를 넘으면 소등) */
+const _hurtPlayer_debt=hurtPlayer;hurtPlayer=function(dmg,x,un,inner){const ch=A(),hp0=ch&&ch.hp;const r=_hurtPlayer_debt(dmg,x,un,inner);
+  if(ch&&ch.id==='bran'&&ch.hp<hp0&&!ch.down&&!(ch.out>0)){ch.D+=1;if(ch.D>ch.limit)blackout(ch,true);}return r;};

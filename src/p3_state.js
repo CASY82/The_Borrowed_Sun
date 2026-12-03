@@ -58,7 +58,7 @@ function calc(ch){const st={str:innate(ch,'str'),dex:innate(ch,'dex'),light:inna
   const base=st.atk+st.str*2+(S?S.lv:1)*1.2;st.min=Math.max(1,Math.round(base*.85));st.max=Math.max(st.min+1,Math.round(base*1.12));
   st.evasion=clamp(st.dex*.15,0,40);st.crit=Math.min(70,5+R('keen')*1.5+(st.critx||0));
   st.magic=1;st.aw=1;st.Lmax=60+st.light*5+R('s1_wick')*2;st.skdmg=st.skdmg||0;
-  st.lightRegen=st.light*.02+(st.lightRegen||0);st.regen=1+R('wick')*.06;if(!seon)ch.limit=40+R('credit')*2+R('b1_book');st.dropMul=1;st.coinMul=1;st.spd=1+(st.speed||0)/100;
+  st.lightRegen=st.light*.02+(st.lightRegen||0);st.regen=1+R('wick')*.06;if(!seon)ch.limit=100+R('credit')*2+R('b1_book');st.dropMul=1;st.coinMul=1;st.spd=1+(st.speed||0)/100;
   ch.st=st;ch.hp=Math.min(ch.hp,st.hpMax);ch.L=Math.min(ch.L,st.Lmax);return st;}
 const alarmTh=()=>60+rank(C.seon,'calm')*6+rank(C.seon,'s2_unlent')*3;
 const alarm=()=>Math.min(10,Math.floor(Math.max(0,S.spent-alarmTh())/10));

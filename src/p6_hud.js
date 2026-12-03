@@ -50,7 +50,7 @@ function drawBottom(){const y=490,ch=A();const gr=u.createLinearGradient(0,y,0,U
   txt('광',hx,y+36,11,'#ffd27a','left','800');bar(hx+22,y+25,bw,14,ch.L,Lmx(ch),'#fff0a0','#e8a020','['+Math.floor(ch.L)+'/'+Lmx(ch)+']');
   if(ch.D>0){const lim=ch.limit||40,dw=(bw-2)*Math.min(1,ch.D/Lmx(ch));u.save();u.beginPath();u.roundRect(hx+23+bw-2-dw,y+26,dw,12,6);u.clip();u.fillStyle='rgba(150,80,200,0.75)';u.fillRect(hx+23+bw-2-dw,y+26,dw,12);
     u.strokeStyle='rgba(230,200,255,0.6)';for(let i=-12;i<dw;i+=5){u.beginPath();u.moveTo(hx+23+bw-2-dw+i,y+38);u.lineTo(hx+23+bw-2-dw+i+12,y+26);u.stroke();}u.restore();
-    otxt('빚 '+Math.round(ch.D)+'/'+ch.limit+(ch.stack?' · 덧'+ch.stack:''),hx+bw+18,y+36,11,ch.D>20?'#e0a0ff':'#c8b4e8','#1a0a28','right','800');}
+    otxt('빚 '+Math.round(ch.D)+'/'+ch.limit+(ch.stack?' · 덧'+ch.stack:''),hx+bw+18,y+36,11,ch.D>=60?'#e0a0ff':'#c8b4e8','#1a0a28','right','800');}
   if(ch.out>0)otxt('소등 '+ch.out.toFixed(1)+'초 · 스킬 봉인',hx+bw/2+22,y-6,14,'#ffd0f0','#2a0a28','center','800');
   /* 단축키 */
   const hpId=hpPick(),mpId=S.inv.use.mp1||!S.inv.use.mp2?'mp1':'mp2';
