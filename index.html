@@ -5671,7 +5671,8 @@ const cleared=()=>chDone('p3c12');
 MAPS.town.npcs.push({id:'miru',c:18,r:17,show:cleared},{id:'ina',c:56,r:17,show:cleared});
 MAPS.town.portals.push({c:7,r:17,to:'p3c12lusen',label:'첫 등대',hidden:()=>!cleared()});
 MAPS.p3c12lusen.npcs.push({id:'echo',c:54,r:8,show:cleared});
-MAPS.gordin.npcs.push({id:'goram',c:30,r:26,sc:1.25,show:cleared});
+const goramHome=MAPS.gordin.npcs.find(n=>n.id==='goram');
+const goramStoryShow=goramHome.show;goramHome.show=()=>goramStoryShow()||cleared();
 for(const m of ['p3c12eira','p3c12first','gordin'])addEntry(m,{c:3,r:MAPS[m].rows-4,to:'town',label:'뱃길 · 루센 마을로',hidden:()=>!cleared()});
 const _respawn_h=respawn;respawn=function(){_respawn_h();if(cleared()&&M.id!=='town'){loadMap('town',null);}};
 /* 바르트: 엔딩 후 고레벨 소모품 · 귀환 쪽지 */
@@ -8666,6 +8667,28 @@ const _drawWin_m=drawWin;drawWin=function(){
 const _drawKeysWin_m=drawKeysWin;drawKeysWin=function(){_drawKeysWin_m();const x=70,y=34,h=450;
   txt('설정',x+18,y+h-21,12,'#a8743a','left','900');
   btn(x+56,y+h-40,260,28,'인벤토리·장비 창 통합: '+(OPTS.mergeInv?'켜짐':'꺼짐'),toggleMergeInv,OPTS.mergeInv);};
+
+/* Distinct artwork for eight legendary sets and eight mythic weapons.
+   The rarity border stays in drawIcon (p9q), after the image is drawn. */
+(()=>{
+ const sheets=[{file:'legendary-sets-v1.png',cols:5,rows:8},{file:'mythic-weapons-v1.png',cols:4,rows:2}],entries={},cache={},fallback=icon;
+ for(let set=1;set<=8;set++)['hook','chain','coat','boots','ring'].forEach((slot,col)=>entries['lg'+set+'_'+slot]={sheet:0,cell:(set-1)*5+col});
+ ['my_s1','my_s2','my_s3','my_s4','my_b1','my_b2','my_b3','my_b4'].forEach((id,cell)=>entries[id]={sheet:1,cell});
+ const ready=Promise.all(sheets.map(sheet=>new Promise(resolve=>{let attempt=0;
+  function load(){const im=sheet.image=new Image();sheet.loaded=false;
+   im.onload=()=>{sheet.loaded=im.naturalWidth>0&&im.naturalHeight>0;if(sheet.loaded)resolve();else retry();};
+   im.onerror=retry;im.src='./assets/'+sheet.file+'?v=1'+(attempt?'&retry='+attempt:'');}
+  function retry(){if(++attempt<3)setTimeout(load,attempt*700);else{GameArt.errors.push(sheet.file);resolve();}}
+  load();
+ })));
+ icon=function(id){id=iid(id);const entry=entries[id];if(!entry)return fallback(id);
+  const sheet=sheets[entry.sheet],im=sheet.image;if(!sheet.loaded||!im.naturalWidth||!im.naturalHeight)return fallback(id);
+  if(cache[id])return cache[id];const c=mkC(64,64),ctx=c.getContext('2d'),w=im.naturalWidth/sheet.cols,h=im.naturalHeight/sheet.rows;
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(im,entry.cell%sheet.cols*w,Math.floor(entry.cell/sheet.cols)*h,w,h,0,0,64,64);
+  return cache[id]=c;
+ };
+ GameArt.rareItemIcons={entries,files:sheets.map(s=>s.file)};GameArt.ready=Promise.all([GameArt.ready,ready]);
+})();
 
 </script>
 </body>
