@@ -34,7 +34,9 @@ const LV_MAX=250,XP_MIN_PER_LV=12;
 const XP_OLD=L=>Math.round(18*Math.pow(L,1.65)+24);
 const MOB_XP=L=>Math.round(0.85*L*L);
 const XP_NEW=L=>Math.round(720*MOB_XP(L)*XP_MIN_PER_LV*Math.pow(L/52,1.2)/60);
-const needXP=L=>L<=52?XP_OLD(L):L<=60?Math.round(XP_OLD(L)+(XP_NEW(L)-XP_OLD(L))*((L-52)/8)**2):XP_NEW(L);
+const baseNeedXP=L=>L<=52?XP_OLD(L):L<=60?Math.round(XP_OLD(L)+(XP_NEW(L)-XP_OLD(L))*((L-52)/8)**2):XP_NEW(L);
+// Smooth additional growth: +0.05% of the original requirement per level after Lv1.
+const needXP=L=>Math.round(baseNeedXP(L)*(1+.0005*Math.max(0,L-1)));
 // Requirements deliberately use innate stats, never bonuses from the item being equipped.
 function innate(ch,k){return (ch.base[k]||0)+(ch.ap[k]||0);}
 function gearRequirements(it){const lv=Math.max(1,it.reqLv||1),n=lv-1;
