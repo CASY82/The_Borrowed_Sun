@@ -8269,9 +8269,9 @@ function qTarget(id){
   if(id==='__main')return mainTarget();
   const q=QUESTS[id],s=qSt(id);if(!q)return null;
   const toNpc=(npc,why)=>{const ms=npcMaps(npc);return ms.length?{maps:ms,label:NAMEOF(npc)+(why?' · '+why:''),pt:npcPt(npc)}:null;};
-  if(!s)return toNpc(q.npc,'퀘스트 받기');
+  if(!s)return toNpc(q.npc,'「'+q.name+'」 받기');
   if(s.st==='done')return null;
-  if(qReady(id))return q.kind==='awaken'?{maps:[S.map],label:'K 스킬 창에서 각성하자',pt:()=>null}:toNpc(q.npc,'보상 받기');
+  if(qReady(id))return q.kind==='awaken'?{maps:[S.map],label:'K 스킬 창에서 각성하자',pt:()=>null}:toNpc(q.npc,'「'+q.name+'」 완료 보고 (보상)');
   const n=qNeed(id)||{};
   switch(n.type){
     case 'harvest':case 'elite':case 'litkill':case 'light':{
