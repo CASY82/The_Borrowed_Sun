@@ -28,9 +28,7 @@ LEG_SETS.forEach(([set,names,col],i)=>{const T=i+1,L=30*T,ref=sl=>{const c=[...L
   mk('lg'+T+'_coat',{name:names[2],slot:'coat',icon:'coat',base:co,stats:Object.assign(up(co.stats,1.35),{cdr:4+T}),desc:'「'+set+'」 전설 · 상의'});
   mk('lg'+T+'_boots',{name:names[3],slot:'boots',icon:'boots',base:bo,stats:Object.assign(up(bo.stats,1.35),{amp:3+T,speed:25}),desc:'「'+set+'」 전설 · 하의 (신발 칸)'});
   mk('lg'+T+'_ring',{name:names[4],slot:'ring',icon:'ring',base:ri,stats:Object.assign(up(ri.stats,1.35),{sklv:1,cdr:3+T,critx:3+T}),desc:'「'+set+'」 전설 · 반지'});});
-/* 드랍: 세트 레벨 ~ +29 레벨 녹틸이 아주 드물게. 짙은 녹틸·필드 보스는 8배 */
-(()=>{const RATE=0.0007,FB=new Set(FIELDS.filter(F=>F.boss).map(F=>F.boss.id));for(const d of Object.values(MOBS)){if(!(d.lv>0)||!(d.xp>0))continue;const T=Math.min(8,Math.floor(d.lv/30));if(T<1)continue;
-  const mul=/_e$/.test(d.id||'')||FB.has(d.id)||d.boss?8:1;for(const p of ['hook','chain','coat','boots','ring'])d.drops.push(['lg'+T+'_'+p,RATE*mul]);}})();
+/* 드랍은 p9q: 필드 보스·지역 보스·장 보스에게서만 */
 Object.assign(ITEM_STAT_NAMES,{sklv:'모든 스킬 레벨',cdr:'재사용 대기 감소',amp:'피해 증폭'});
 /* 이름·안내 */
 const _enName_lg=enName;enName=function(x){const it=ITEMS[iid(x)];const n=_enName_lg(x);return it&&it.legend?'【전설】'+n:n;};
