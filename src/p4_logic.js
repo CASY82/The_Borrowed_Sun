@@ -11,11 +11,12 @@ function blackout(ch,act){ch.L=0;ch.D=0;ch.stack=0;ch.stackT=0;ch.out=2.5;
   if(act){S.shake=5;toast('소등! 2.5초 동안 스킬·청구 봉인',2.6);
     if(!S.shadowUsed&&!M.safe){S.shadowUsed=true;const e=mkMob('shadow',Math.floor(P.x/TS),Math.floor((P.y+P.h-1)/TS),null);e.temp=true;e.noReward=true;e.x=P.x-P.face*30;enemies.push(e);}}
   else toast(ch.name+'이 대기 중에 소등됐다');}
+function lightRecoveryRate(ch,active=true){if(ch.down||ch.out>0)return 0;return ((active?(2+4*wb()):(1.5+1.5*wb()))+(ch.st.lightRegen||0))*(1-0.1*ch.stack)*ch.st.regen;}
 function updateChars(dt){for(const id of ['seon','bran']){const ch=C[id],act=id===P.cur;
   updateBuffs(ch,dt);if(ch.buf.guard||ch._g){const g=!!ch.buf.guard;if(g!==ch._g){ch._g=g;calc(ch);}}
   ch.claimCD=Math.max(0,ch.claimCD-dt);for(const k in ch.cd)ch.cd[k]=Math.max(0,ch.cd[k]-dt);
   if(ch.down)continue;if(ch.out>0){ch.out-=dt;continue;}
-  let reg=(act?(2+4*wb()):(1.5+1.5*wb()))*(1-0.1*ch.stack)*ch.st.regen*dt;
+  let reg=lightRecoveryRate(ch,act)*dt;
   if(ch.D>0){const pay=Math.min(ch.D,reg);ch.D-=pay;reg-=pay;if(ch.D<0.001)ch.D=0;}
   ch.L=Math.min(Lmx(ch),ch.L+reg);if(ch.D===0){ch.stack=0;ch.stackT=0;}
   if(!ch.debtless){const lim=4+rank(ch,'ledger')*0.3+rank(ch,'b2_nofee')*0.1;if(ch.D>20+rank(ch,'b2_nofee')){ch.stackT+=dt;if(ch.stackT>=lim){ch.stackT-=lim;ch.D+=2;ch.stack=Math.min(5,ch.stack+1);
