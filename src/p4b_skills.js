@@ -214,7 +214,6 @@ function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스�
   if(S.skPage==='aw')S.skTab=stage;else if(!TABS.some(t=>t[0]===S.skTab))S.skTab='atk';
   const branch=S.skPage==='aw'?(S.skBranch||'atk'):S.skTab;
   TABS.forEach(([k,nm],i)=>{const bx=x+14+i*94,on=branch===k;rr(bx,y+38,90,26,6,on?skTabCol(k):'#d8ccb0','#7a5a2a');txt(skTabLabel(k),bx+45,y+56,13,on?'#ffffff':'#4a3a20','center','800');hit(bx,y+38,90,26,()=>{if(S.skPage==='aw')S.skBranch=k;else S.skTab=k;S.skSel=null;});});
-  txt('레벨업 SP +3',x+490,y+56,12,'#6a512c','center','700');
   rr(x+390,y+38,70,26,6,'#3a2a10');txt('SP '+ch.spFree,x+425,y+56,13,ch.spFree?'#ffd23a':'#a89a80','center','900');
   /* 트리 */
   const gx=x+56,gy=y+82,cw=92,rh=70,list=SKILLS[ch.id].filter(s=>s.tab===S.skTab&&(S.skPage!=='aw'||s.branch===branch));rr(x+12,y+72,360,h-84,8,'#2a2420');
