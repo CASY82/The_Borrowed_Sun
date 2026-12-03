@@ -114,7 +114,7 @@ function drawWorldThings(cam){
     g.fillStyle=lit?'#fff4c0':'#33404c';g.fillRect(X-3,Y-15,22,18);g.fillStyle=lit?'#ffd25a':'#24303a';for(let i=0;i<4;i++)g.fillRect(X-3,Y-13+i*4,22,1);g.fillStyle='#c8343a';g.fillRect(X-8,Y-24,32,6);g.fillRect(X+6,Y-30,4,6);}}
   for(const w of waves){g.fillStyle='#a6bcff';g.fillRect(Math.round(w.x-cam.x),Math.round(w.y-cam.y+4),w.w,6);g.fillStyle='#e8ffff';g.fillRect(Math.round(w.x-cam.x+2),Math.round(w.y-cam.y+2),w.w-4,3);}
   for(const p of proj){const X=Math.round(p.x-cam.x),Y=Math.round(p.y-cam.y);
-    if(p.kind==='lightArrow'){g.strokeStyle='#fff4b0';g.lineWidth=2;g.beginPath();g.moveTo(X-sign(p.vx)*12,Y);g.lineTo(X+sign(p.vx)*4,Y);g.stroke();g.fillStyle='#ffffff';g.fillRect(X-1,Y-1,3,2);g.lineWidth=1;continue;}
+    if(p.kind==='lightArrow'){if(typeof drawArrowG==='function')drawArrowG(X+sign(p.vx)*6,Y,Math.atan2(p.vy||0,p.vx),18,p.col||['#fff8d0','#ffd25a','#7a5a10'],1,true,30);else{g.strokeStyle='#fff4b0';g.lineWidth=2;g.beginPath();g.moveTo(X-sign(p.vx)*12,Y);g.lineTo(X+sign(p.vx)*4,Y);g.stroke();}continue;}
     if(p.kind==='hook'){const sx=P.x+P.w/2-cam.x,sy=P.y+8-cam.y,n=Math.max(1,Math.floor(Math.abs(X-sx)/4));for(let i=0;i<n;i++){g.fillStyle=i%2?'#8a6a44':'#c8a070';g.fillRect(Math.round(sx+(X-sx)*i/n),Math.round(sy+(Y-sy)*i/n),2,2);}
       g.fillStyle='#e0e8f0';g.fillRect(X-2,Y-3,4,2);g.fillRect(X+(p.vx>0?1:-3),Y-3,2,6);g.fillRect(X+(p.vx>0?-2:0),Y+2,4,1);continue;}
     g.fillStyle='rgba(255,220,120,0.35)';g.fillRect(X-5,Y-5,10,10);g.fillStyle='#ffd25a';g.fillRect(X-3,Y-3,6,6);g.fillStyle='#fff8d8';g.fillRect(X-1,Y-2,3,3);}}

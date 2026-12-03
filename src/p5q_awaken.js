@@ -74,7 +74,7 @@ Object.assign(QUESTS,{
     steps:[{need:{type:'harvest',who:'seon',n:40},prog:'세온으로 녹틸 40마리를 처치하자'},{need:{type:'awk',key:'s_multi',n:15},prog:'세온으로 녹틸 3마리 이상을 한꺼번에 쓰러뜨리자 · 15번 (스킬 한 방에 셋 이상)'}],
     start:'(등대 렌즈의 고리는 안쪽부터 하나씩 켜진다. 한 점에 모인 빛이 고리를 거치며 넓게 퍼진다.)',prog:'',done:['(등대 렌즈의 고리는 안쪽부터 하나씩 켜진다. 한 점에 모은 빛이 바다 끝까지 간다.)','한 번의 빛으로 여럿을. 렌즈지기의 빛이다.'],reward:{xp:0,coin:0,items:[]}},
   aw1b:{kind:'awaken',name:'집행관 승급',npc:'@bran',who:'bran',lvl:1,preLv:30,preCh:'c10',open:()=>S.tagUnlocked,blurb:'브란 1차 각성',
-    steps:[{need:{type:'awk',key:'b_debt',n:20},prog:'빚을 진 채로 브란이 녹틸 20마리를 처치하자 (빚 10 이상 · 빚이 줄어든 뒤 4초까지 인정) · 광보다 비싼 스킬을 쓰면 빚이 생긴다'},{need:{type:'cond',n:1,fn:()=>(awSt().prog.aw1b_r||0)>=100},prog:'빚을 합계 100 갚자 · 광이 차오르며 저절로 갚아지는 빚도 센다 (R 갚기로 더 빨리)'}],
+    steps:[{need:{type:'awk',key:'b_debt',n:20},prog:'빚을 진 채로 브란이 녹틸 20마리를 처치하자 (빚 10 이상 · 빚이 줄어든 뒤 4초까지 인정) · 광보다 비싼 스킬을 쓰면 빚이 생긴다'},{need:{type:'cond',n:1,fn:()=>(awSt().prog.aw1b_r||0)>=100},prog:'R 갚기로 빚을 합계 100 갚자 (거둔 빛 → 모자라면 광으로 갚는다)'}],
     start:'추심관의 셈은 정확해야 한다.',prog:'',done:['추심관의 셈은 정확해야 한다. 빌린 만큼, 갚은 만큼. 덧빛 하나까지.','(장부에 붉은 인장이 찍힌다.)'],reward:{xp:0,coin:0,items:[]}},
   aw2s:{kind:'awaken',name:'돌려주는 빛',npc:'@seon',who:'seon',lvl:2,preLv:70,preClear:true,blurb:'세온 2차 각성',
     steps:[{need:{type:'item',item:'ember',n:3},prog:'아래불·고래뼈 해안·씨앗 들판의 필드 보스나 짙은 녹틸에게서 「빌린 불씨」 3개'}],

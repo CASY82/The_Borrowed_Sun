@@ -15,31 +15,44 @@ function bowScope(col,fn){const n0=vfx.length,prevCol=BOW_COL;BOW_DEPTH++;BOW_CO
 const _later_bow=later;later=function(t,fn){if(BOW_DEPTH>0){const col=BOW_COL;return _later_bow(t,()=>bowScope(col,fn));}return _later_bow(t,fn);};
 const _useSkill_bow=useSkill;useSkill=function(slot){if(P.cur!=='bran')return _useSkill_bow(slot);const ch=A(),s=skDef(ch,ch.keys[slot]);
   const col=s&&s.el&&EL[s.el]?EL[s.el].c:null;return bowScope(col,()=>_useSkill_bow(slot));};
-/* 화살 하나 그리기 (X,Y = 화살촉) */
-function drawArrowG(X,Y,ang,len,col,alpha,glow){const dx=Math.cos(ang),dy=Math.sin(ang),tx=X-dx*len,ty=Y-dy*len;g.save();g.globalAlpha=alpha;
-  if(glow){g.strokeStyle=col[1];g.globalAlpha=alpha*0.4;g.lineWidth=7;g.beginPath();g.moveTo(tx,ty);g.lineTo(X,Y);g.stroke();g.globalAlpha=alpha;}
-  g.strokeStyle=col[0];g.lineWidth=2.5;g.beginPath();g.moveTo(tx,ty);g.lineTo(X,Y);g.stroke();
-  g.fillStyle='#ffffff';g.beginPath();g.moveTo(X+dx*5,Y+dy*5);g.lineTo(X-dx*3-dy*4,Y-dy*3+dx*4);g.lineTo(X-dx*3+dy*4,Y-dy*3-dx*4);g.closePath();g.fill();
-  g.strokeStyle=col[1];g.lineWidth=1.5;for(const sgn of [-1,1]){g.beginPath();g.moveTo(tx+dx*3,ty+dy*3);g.lineTo(tx-dx*1+sgn*dy*3,ty-dy*1-sgn*dx*3);g.stroke();}
+/* 화살 하나 그리기 (X,Y = 화살촉). trail = 뒤로 남는 빛 꼬리 길이 */
+function drawArrowG(X,Y,ang,len,col,alpha,glow,trail){const dx=Math.cos(ang),dy=Math.sin(ang),tx=X-dx*len,ty=Y-dy*len;g.save();
+  if(trail){const gr=g.createLinearGradient(tx-dx*trail,ty-dy*trail,X,Y);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,col[1]);g.globalAlpha=alpha*0.55;g.strokeStyle=gr;g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(tx-dx*trail,ty-dy*trail);g.lineTo(X,Y);g.stroke();}
+  if(glow){g.globalCompositeOperation='lighter';g.globalAlpha=alpha*0.45;g.fillStyle=col[1];g.beginPath();g.arc(X,Y,6,0,7);g.fill();g.globalAlpha=alpha*0.3;g.strokeStyle=col[1];g.lineWidth=8;g.beginPath();g.moveTo(tx,ty);g.lineTo(X,Y);g.stroke();g.globalCompositeOperation='source-over';}
+  g.globalAlpha=alpha;g.lineCap='butt';g.strokeStyle=col[2]||'#5a3a10';g.lineWidth=3.5;g.beginPath();g.moveTo(tx,ty);g.lineTo(X-dx*3,Y-dy*3);g.stroke();
+  g.strokeStyle=col[0];g.lineWidth=2;g.beginPath();g.moveTo(tx,ty);g.lineTo(X-dx*3,Y-dy*3);g.stroke();
+  g.fillStyle='#ffffff';g.strokeStyle=col[2]||'#5a3a10';g.lineWidth=1;g.beginPath();g.moveTo(X+dx*5,Y+dy*5);g.lineTo(X-dx*4-dy*4.5,Y-dy*4+dx*4.5);g.lineTo(X-dx*2,Y-dy*2);g.lineTo(X-dx*4+dy*4.5,Y-dy*4-dx*4.5);g.closePath();g.fill();g.stroke();
+  g.fillStyle=col[1];for(const sgn of [-1,1]){g.beginPath();g.moveTo(tx+dx*6,ty+dy*6);g.lineTo(tx-dx*1+sgn*dy*4.5,ty-dy*1-sgn*dx*4.5);g.lineTo(tx+dx*1,ty+dy*1);g.closePath();g.fill();}
   g.restore();}
+/* 화살이 닿는 순간 한 번 반짝 */
+function bowImpact(v,x,y){if(v.hitFx)return;v.hitFx=1;burst(x,y,v.col[1],8,80);burst(x,y,'#ffffff',3,40);}
 function drawBowVfx(v,cam){const a=v.T?v.t/v.T:1,p=1-a,col=v.col;
   switch(v.bowk){
     case 'beam':{const x0=v.f>0?v.x:v.x+v.w,x1=v.f>0?v.x+v.w:v.x,Y=v.y+Math.min(v.h,18)/2-cam.y;
       g.save();g.globalAlpha=0.35*a;g.strokeStyle=col[1];g.lineWidth=2;g.beginPath();g.moveTo(x0-cam.x,Y);g.lineTo(x0+(x1-x0)*Math.min(1,p*1.4)-cam.x,Y);g.stroke();g.restore();
-      [-4,0,4].forEach((o,i)=>{const q=Math.min(1,p*1.6-i*0.12);if(q<=0)return;drawArrowG(x0+(x1-x0)*q-cam.x,Y+o,v.f>0?0:Math.PI,20,col,Math.min(1,a*1.6),i===1);});break;}
+      [-7,-2,3,8,0].forEach((o,i)=>{const q=Math.min(1,p*1.6-i*0.1);if(q<=0)return;drawArrowG(x0+(x1-x0)*q-cam.x,Y+o,v.f>0?0:Math.PI,20,col,Math.min(1,a*1.6),i===1,40);if(q>=0.98&&i===1)bowImpact(v,x1,v.y+9);});break;}
     case 'ray':{const X=v.x-cam.x,Yg=v.y-cam.y,q=Math.min(1,p*2.2),Y=Yg-110+110*q;
-      if(q<1)drawArrowG(X+(1-q)*8*v.f,Y,Math.PI/2+0.08*v.f,22,col,1,true);
-      else{drawArrowG(X,Yg-2,Math.PI/2,12,col,a*1.4,false);g.save();g.globalAlpha=a;g.strokeStyle=col[0];g.beginPath();g.arc(X,Yg,10*(1.3-a),Math.PI,0);g.stroke();g.restore();}break;}
+      if(q<1)drawArrowG(X+(1-q)*8*v.f,Y,Math.PI/2+0.08*v.f,22,col,1,true,50);
+      else{bowImpact(v,v.x,v.y-4);drawArrowG(X,Yg-2,Math.PI/2,12,col,a*1.4,false);g.save();g.globalAlpha=a;g.strokeStyle=col[0];g.beginPath();g.arc(X,Yg,10*(1.3-a),Math.PI,0);g.stroke();g.restore();}break;}
     case 'line':{const sx=v.sx-cam.x,sy=v.sy-cam.y,X=v.x-cam.x,Y=v.y-cam.y,q=Math.min(1,p*2.5),ang=Math.atan2(Y-sy,X-sx);
       g.save();g.globalAlpha=0.3*a;g.strokeStyle=col[1];g.lineWidth=1;g.beginPath();g.moveTo(sx,sy);g.lineTo(sx+(X-sx)*q,sy+(Y-sy)*q);g.stroke();g.restore();
-      drawArrowG(sx+(X-sx)*q,sy+(Y-sy)*q,ang,20,col,Math.min(1,a*1.8),true);break;}
-    case 'stamp':{const X=v.x-cam.x,Y=v.y-cam.y,q=Math.min(1,p*3),top=Y-60+52*q;drawArrowG(X,top,Math.PI/2,30,col,Math.min(1,a*1.5),true);
+      drawArrowG(sx+(X-sx)*q,sy+(Y-sy)*q,ang,20,col,Math.min(1,a*1.8),true,36);if(q>=1)bowImpact(v,v.x,v.y);break;}
+    case 'stamp':{const X=v.x-cam.x,Y=v.y-cam.y,q=Math.min(1,p*3),top=Y-60+52*q;drawArrowG(X,top,Math.PI/2,30,col,Math.min(1,a*1.5),true,q<1?60:0);if(q>=1)bowImpact(v,v.x,v.y);
       if(q>=1){g.save();g.globalAlpha=a;g.strokeStyle=col[0];g.lineWidth=2;g.beginPath();g.arc(X,top,8+12*(p-0.33),0,7);g.stroke();g.restore();}break;}
     case 'slam':{const X=v.x-cam.x,Y=v.y-cam.y;drawArrowG(X,Y,Math.PI/2,12,col,a,false);g.save();g.globalAlpha=a;g.fillStyle=col[1];g.fillRect(X-14*(1.3-a),Y-1,28*(1.3-a),2);g.restore();break;}
     case 'spriteArt':{/* 빛 활: 활대가 휘었다 펴지며 화살이 떠난다 */const X=v.x-cam.x,Y=v.y-cam.y,f=v.face||v.f,bend=Math.sin(Math.min(1,p*2)*Math.PI)*6;
       g.save();g.globalAlpha=Math.min(1,a*2);g.strokeStyle=col[1];g.lineWidth=3;g.beginPath();g.moveTo(X-f*4,Y-18);g.quadraticCurveTo(X+f*(10+bend),Y,X-f*4,Y+18);g.stroke();
       g.strokeStyle='#fffbe8';g.lineWidth=1;g.beginPath();g.moveTo(X-f*4,Y-18);g.lineTo(X-f*(4+(p<0.35?12*(p/0.35):0)),Y);g.lineTo(X-f*4,Y+18);g.stroke();
       g.globalAlpha=Math.max(0,a*1.5-0.3);g.fillStyle=col[0];g.beginPath();g.arc(X+f*14,Y,6+10*p,0,7);g.fill();g.restore();
-      if(p>0.3)drawArrowG(X+f*(14+(p-0.3)*260),Y,f>0?0:Math.PI,24,col,Math.min(1,a*1.6),true);break;}
-    case 'ring':{const cx=v.sx-cam.x,cy=v.sy-cam.y,r=v.r0+(v.r1-v.r0)*p,n=10;for(let i=0;i<n;i++){const an=i/n*Math.PI*2+0.3;drawArrowG(cx+Math.cos(an)*r,cy+Math.sin(an)*r*0.7,Math.atan2(Math.sin(an)*0.7,Math.cos(an)),16,col,a,i%2===0);}break;}}}
+      if(p>0.3)drawArrowG(X+f*(14+(p-0.3)*260),Y,f>0?0:Math.PI,24,col,Math.min(1,a*1.6),true,60);break;}
+    case 'ring':{const cx=v.sx-cam.x,cy=v.sy-cam.y,r=v.r0+(v.r1-v.r0)*p,n=10;for(let i=0;i<n;i++){const an=i/n*Math.PI*2+0.3;drawArrowG(cx+Math.cos(an)*r,cy+Math.sin(an)*r*0.7,Math.atan2(Math.sin(an)*0.7,Math.cos(an)),16,col,a,i%2===0,22);}break;}}}
 const _drawVFX_bow=drawVFX;drawVFX=function(cam){_drawVFX_bow(cam);for(const v of vfx)if(v.k==='bow'||v.bowk==='spriteArt')drawBowVfx(v,cam);};
+
+/* ===== 브란: 빚은 직접 조절, 빚이 힘이 된다 =====
+   빚은 저절로 줄지 않는다(p4_logic). D 청구로 빌리고 R 갚기로 갚는다.
+   브란의 모든 공격 피해 +20%, 그리고 빚 1당 피해 +1% (최대 +40%). 빚이 20을 넘으면 덧빛(이자)이 붙으니 적당히 갚아 가며 싸운다. */
+const _hitMob_debt=hitMob;hitMob=function(e,m,kb,tag){if(P.cur==='bran'){const D=Math.min(40,C.bran.D||0);m*=1.2*(1+D/100);}return _hitMob_debt(e,m,kb,tag);};
+const _updateTQ_debtTip=updateTQ;updateTQ=function(dt){_updateTQ_debtTip(dt);if(S.state==='play'&&P.cur==='bran'&&!S.debtTip2){S.debtTip2=1;toast('브란의 빚은 저절로 줄지 않는다 · D 청구로 빌리고 R 갚기로 갚는다 · 빚 1당 피해 +1% (최대 +40%) · 빚 20을 넘으면 이자(덧빛)',6);}};
+XKEYS.push('debtTip2');
+/* 브란 기본 화살도 원소·빚에 따라 색이 바뀐다 */
+const _branArrow_c=branArrow;branArrow=function(mult,spread,pierce,mark){const p=_branArrow_c(mult,spread,pierce,mark);const D=C.bran.D||0;p.col=D>=20?['#ffe0d0','#ff7a4a','#5a1a08']:D>0?['#fff0c8','#ffb040','#6a3a08']:['#fff8d0','#ffe08a','#7a5a10'];return p;};
