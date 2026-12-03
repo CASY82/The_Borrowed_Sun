@@ -869,8 +869,14 @@ function updatePlayer(dt){
   if(pressed.claim){if(out)toast('소등 중 · 청구 봉인');else if(ch.claimCD>0.05)toast('청구 대기 '+ch.claimCD.toFixed(1)+'초');else{const a=Math.min(20,Lmx(ch)-ch.L);
     if(a<=0)toast('광이 가득 찼다');else if(!ch.debtless&&ch.D+a>ch.limit)toast('청구 거부 · 빚 한도 '+ch.limit+' 초과');
     else{ch.L+=a;if(!ch.debtless)ch.D+=a;ch.claimCD=6-rank(ch,'s1_wick')*0.1;burst(P.x+5,P.y+6,'#fff2c8',18,70);floats.push({x:P.x+5,y:P.y-8,t:'청구 +'+Math.round(a)+(ch.debtless?'':' · 빚 '+Math.round(ch.D)),life:1,col:'#ffe08a'});}}}
-  if(pressed.repay){if(S.H<=0)toast('거둔 빛이 없다');else if(P.repayCD<=0){const amt=Math.min(20+(ch.id==='bran'?rank(ch,'settle')*2:0),S.H);if(ch.id==='bran'&&rank(ch,'settle'))ch.buf.settle={t:5,pct:10+rank(ch,'settle')*2};S.H-=amt;let r=amt;const pay=Math.min(ch.D,r);ch.D-=pay;r-=pay;ch.L=Math.min(Lmx(ch),ch.L+r);
-    if(ch.D===0){ch.stack=0;ch.stackT=0;}P.repayCD=1;floats.push({x:P.x+5,y:P.y-8,t:pay>0?'갚음 · 빚 -'+Math.round(pay):'갚음 · 광 +'+Math.round(r),life:1,col:'#ffe7a8'});}}
+  if(pressed.repay){if(S.H<=0)toast('거둔 빛이 없다');else if(P.repayCD<=0){
+    /* 빚이 있으면 거둔 빛으로 한 번에 갚는다(지금 캐릭터 → 없으면 대기 중인 동료). 빚이 없으면 일부를 광으로 바꾼다 */
+    const other=C[ch.id==='seon'?'bran':'seon'],who=ch.D>0?ch:(other&&other.D>0?other:null);
+    if(ch.id==='bran'&&rank(ch,'settle'))ch.buf.settle={t:5,pct:10+rank(ch,'settle')*2};
+    if(who){const pay=Math.min(who.D,S.H);S.H-=pay;who.D-=pay;if(who.D<0.001){who.D=0;who.stack=0;who.stackT=0;}
+      floats.push({x:P.x+5,y:P.y-8,t:'갚음 · '+(who===ch?'':who.name+' ')+'빚 -'+Math.round(pay)+(who.D>0?' (남은 빚 '+Math.round(who.D)+')':' · 다 갚았다'),life:1.2,col:'#ffe7a8'});}
+    else{const amt=Math.min(20+(ch.id==='bran'?rank(ch,'settle')*2:0),S.H);S.H-=amt;ch.L=Math.min(Lmx(ch),ch.L+amt);floats.push({x:P.x+5,y:P.y-8,t:'갚을 빚이 없다 · 광 +'+Math.round(amt),life:1.2,col:'#ffe7a8'});}
+    P.repayCD=1;}}
   if(pressed.tag){if(!S.tagUnlocked)toast('아직 함께할 동료가 없다 · 마을의 브란');else if(P.tagCD<=0){const o=C[other()];
     if(o.down)toast(o.name+'이 쓰러져 있다 · 마을에서 쉬자');else{P.tagCD=out?3:1.5-rank(C.seon,'s3_tag')*0.03;P.cur=other();P.inv=Math.max(P.inv,0.3);P.tagBuff=1;burst(P.x+5,P.y+12,'#ffd76a',16,80);}}}
   if(pressed.use||(pressed.up&&near&&!P.climb)){if(near)useThing(near);}
