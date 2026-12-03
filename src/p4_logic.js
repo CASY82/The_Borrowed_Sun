@@ -76,7 +76,7 @@ function harvest(e,full){if(e.gone)return;e.gone=true;e.dis=0.6;const d=e.d;
 function dropLoot(e){const d=e.d,st=A().st;const n=Math.round(rnd(d.coin[0],d.coin[1])*st.coinMul);
   const spawn=(id,amt)=>{drops.push({id,amt,x:e.x+e.w/2-4,y:e.y,vx:rnd(-50,50),vy:-170-Math.random()*60,life:60,t:0,onGround:false,w:10,h:10,pick:0.4});};
   if(n>0)spawn('coin',n);for(const [id,p] of d.drops){if(Math.random()<p*st.dropMul)spawn(id,1);}}
-function startAttack(step){P.atkStep=step;P.atkDur=step===3?0.36:0.27;P.atkT=P.atkDur;P.atkHit.clear();P.comboT=0;P.atkQ=false;}
+function startAttack(step){P.atkStep=step;P.atkDur=step===3?0.36:0.27;P.atkT=P.atkDur;P.atkHit.clear();P.atkShot=false;P.comboT=0;P.atkQ=false;}
 function usePotion(id){const n=S.inv.use[id]||0;if(!n){toast(ITEMS[id].name+'이 없다 · 바르트 잡화점');return;}const it=ITEMS[id],ch=A();
   if(it.heal.hp){if(ch.hp>=ch.st.hpMax){toast('HP가 가득하다');return;}ch.hp=Math.min(ch.st.hpMax,ch.hp+it.heal.hp);floats.push({x:P.x+5,y:P.y-8,t:'+'+it.heal.hp+' HP',life:0.9,col:'#9cf29a'});}
   if(it.heal.L){let r=it.heal.L;const pay=Math.min(ch.D,r);ch.D-=pay;r-=pay;ch.L=Math.min(Lmx(ch),ch.L+r);floats.push({x:P.x+5,y:P.y-8,t:pay>0?'빚 -'+Math.round(pay):'+'+it.heal.L+' 광',life:0.9,col:'#ffe08a'});}
@@ -138,7 +138,10 @@ function updatePlayer(dt){
   if(P.atkT>0){P.atkT-=dt;const el=P.atkDur-P.atkT;
     if(el>P.atkDur*0.3&&el<P.atkDur*0.78){const w=P.atkStep===3?32:28,hb={x:P.face>0?P.x+P.w-4:P.x-w+4,y:P.y-2,w,h:24};
       const mult=[1,1,1.6][P.atkStep-1]*(P.cur==='seon'?1+rank(C.seon,'hookm')*0.05:1+rank(C.bran,'heavy')*0.05);
-      for(const e of enemies){if(e.gone||P.atkHit.has(e))continue;if(overlap(hb,e)){P.atkHit.add(e);hitMob(e,mult,P.face*(P.atkStep===3?170:90));}}}
+      if(P.cur==='bran'){if(!P.atkShot){P.atkShot=true;const close=enemies.filter(e=>!e.gone&&overlap(hb,e));
+        if(close.length){for(const e of close){P.atkHit.add(e);hitMob(e,mult*1.15,P.face*120);e.branMarkUntil=S.time+3;}P.slashT=0.16;}
+        else branArrow(mult*(P.atkStep===3?1.45:1),0,1);}}
+      else for(const e of enemies){if(e.gone||P.atkHit.has(e))continue;if(overlap(hb,e)){P.atkHit.add(e);hitMob(e,mult,P.face*(P.atkStep===3?170:90));}}}
     if(P.atkT<=0){P.comboT=0.35;if(P.atkQ)startAttack(P.atkStep%3+1);}}
   if(pressed.sk1)useSkill('A');if(pressed.sk2)useSkill('S');if(pressed.sk3)useSkill('X');if(pressed.sk4)useSkill('C');
   if(pressed.pot1)usePotion(hpPick());if(pressed.pot2)usePotion('mp1'in S.inv.use||!S.inv.use.mp2?'mp1':'mp2');

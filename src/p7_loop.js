@@ -35,7 +35,7 @@ function step(dt){S.time+=dt;
   ch4Pre(dt);if(S.state!=='play')return true;updatePlayer(dt);updateChars(dt);updateTQ(dt);
   for(const e of enemies){if(e.gone){e.dis-=dt;continue;}if(e.spawnFx>0){e.spawnFx-=dt;continue;}updateMob(e,dt);}respawnTick(dt);
   for(const p of proj){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=60*dt;if(isSolid(Math.floor(p.x/TS),Math.floor(p.y/TS)))p.life=0;
-    if(!p.hostile)for(const e of enemies){if(e.gone||p.hit.has(e))continue;if(p.x>e.x-3&&p.x<e.x+e.w+3&&p.y>e.y-3&&p.y<e.y+e.h+3){p.hit.add(e);if(p.kind==='hook'){if(!e.boss&&e.state!=='bound'){e.x=P.x+P.w/2+P.face*(P.w/2+4)-(P.face>0?0:e.w);stunE(e,0.8);}hitMob(e,p.mult,0);p.life=0;break;}hitMob(e,p.mult,sign(p.vx)*120);burst(p.x,p.y,'#ffd25a',10,80);if(p.hit.size>=p.pierce){p.life=0;break;}}}}
+    if(!p.hostile)for(const e of enemies){if(e.gone||p.hit.has(e))continue;if(p.x>e.x-3&&p.x<e.x+e.w+3&&p.y>e.y-3&&p.y<e.y+e.h+3){p.hit.add(e);if(p.kind==='lightArrow'){e.branMarkUntil=S.time+3;}if(p.kind==='hook'){if(!e.boss&&e.state!=='bound'){e.x=P.x+P.w/2+P.face*(P.w/2+4)-(P.face>0?0:e.w);stunE(e,0.8);}hitMob(e,p.mult,0);p.life=0;break;}hitMob(e,p.mult,sign(p.vx)*120);burst(p.x,p.y,'#ffd25a',10,80);if(p.hit.size>=p.pierce){p.life=0;break;}}}}
   proj=proj.filter(p=>p.life>0);
   for(const w of waves){w.life-=dt;w.x+=w.vx*dt;if(isSolid(Math.floor((w.x+w.w/2)/TS),Math.floor((w.y+4)/TS)))w.life=0;if(overlap(P,w))hurtPlayer(18,w.x);}waves=waves.filter(w=>w.life>0);
   updateDrops(dt);ch4Post(dt);fx(dt);

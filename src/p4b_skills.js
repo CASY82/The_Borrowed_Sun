@@ -117,6 +117,8 @@ function useSkill(slot){const ch=A();const sid=ch.keys[slot];if(!sid){toast(slot
   if(cost>0&&!trySpend(ch,cost))return;ch.cd[sid]=s.cd;P.castT=0.24;const f=P.face,c=pc();
   const M2=b=>skMult(ch,s,b);
   switch(sid){
+    case 'chain':case 'strike':case 'bind':case 'whirl':case 'collect':case 'fore':
+      if(ch.id==='bran'){branBowSkill(sid,ch,s,l,M2,f,c);break;}
     case 'lamp':proj.push({x:c.x+f*8,y:P.y+8,vx:f*250,vy:-20,life:0.9,mult:M2(160+l*14),hit:new Set(),pierce:1+Math.floor(l/5)});break;
     case 'slash':P.slashT=0.3;for(const k of [0,0.13])later(k,()=>{const hb={x:f>0?P.x+P.w-4:P.x-38,y:P.y-4,w:42,h:28};vfx.push({k:'slash',x:hb.x,y:hb.y,w:42,f,t:0.16,k2:k});
       for(const e of live())if(overlap(hb,e))hitMob(e,M2(110+l*10),f*70);});break;

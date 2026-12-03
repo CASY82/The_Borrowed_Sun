@@ -797,7 +797,7 @@ function harvest(e,full){if(e.gone)return;e.gone=true;e.dis=0.6;const d=e.d;
 function dropLoot(e){const d=e.d,st=A().st;const n=Math.round(rnd(d.coin[0],d.coin[1])*st.coinMul);
   const spawn=(id,amt)=>{drops.push({id,amt,x:e.x+e.w/2-4,y:e.y,vx:rnd(-50,50),vy:-170-Math.random()*60,life:60,t:0,onGround:false,w:10,h:10,pick:0.4});};
   if(n>0)spawn('coin',n);for(const [id,p] of d.drops){if(Math.random()<p*st.dropMul)spawn(id,1);}}
-function startAttack(step){P.atkStep=step;P.atkDur=step===3?0.36:0.27;P.atkT=P.atkDur;P.atkHit.clear();P.comboT=0;P.atkQ=false;}
+function startAttack(step){P.atkStep=step;P.atkDur=step===3?0.36:0.27;P.atkT=P.atkDur;P.atkHit.clear();P.atkShot=false;P.comboT=0;P.atkQ=false;}
 function usePotion(id){const n=S.inv.use[id]||0;if(!n){toast(ITEMS[id].name+'이 없다 · 바르트 잡화점');return;}const it=ITEMS[id],ch=A();
   if(it.heal.hp){if(ch.hp>=ch.st.hpMax){toast('HP가 가득하다');return;}ch.hp=Math.min(ch.st.hpMax,ch.hp+it.heal.hp);floats.push({x:P.x+5,y:P.y-8,t:'+'+it.heal.hp+' HP',life:0.9,col:'#9cf29a'});}
   if(it.heal.L){let r=it.heal.L;const pay=Math.min(ch.D,r);ch.D-=pay;r-=pay;ch.L=Math.min(Lmx(ch),ch.L+r);floats.push({x:P.x+5,y:P.y-8,t:pay>0?'빚 -'+Math.round(pay):'+'+it.heal.L+' 광',life:0.9,col:'#ffe08a'});}
@@ -859,7 +859,10 @@ function updatePlayer(dt){
   if(P.atkT>0){P.atkT-=dt;const el=P.atkDur-P.atkT;
     if(el>P.atkDur*0.3&&el<P.atkDur*0.78){const w=P.atkStep===3?32:28,hb={x:P.face>0?P.x+P.w-4:P.x-w+4,y:P.y-2,w,h:24};
       const mult=[1,1,1.6][P.atkStep-1]*(P.cur==='seon'?1+rank(C.seon,'hookm')*0.05:1+rank(C.bran,'heavy')*0.05);
-      for(const e of enemies){if(e.gone||P.atkHit.has(e))continue;if(overlap(hb,e)){P.atkHit.add(e);hitMob(e,mult,P.face*(P.atkStep===3?170:90));}}}
+      if(P.cur==='bran'){if(!P.atkShot){P.atkShot=true;const close=enemies.filter(e=>!e.gone&&overlap(hb,e));
+        if(close.length){for(const e of close){P.atkHit.add(e);hitMob(e,mult*1.15,P.face*120);e.branMarkUntil=S.time+3;}P.slashT=0.16;}
+        else branArrow(mult*(P.atkStep===3?1.45:1),0,1);}}
+      else for(const e of enemies){if(e.gone||P.atkHit.has(e))continue;if(overlap(hb,e)){P.atkHit.add(e);hitMob(e,mult,P.face*(P.atkStep===3?170:90));}}}
     if(P.atkT<=0){P.comboT=0.35;if(P.atkQ)startAttack(P.atkStep%3+1);}}
   if(pressed.sk1)useSkill('A');if(pressed.sk2)useSkill('S');if(pressed.sk3)useSkill('X');if(pressed.sk4)useSkill('C');
   if(pressed.pot1)usePotion(hpPick());if(pressed.pot2)usePotion('mp1'in S.inv.use||!S.inv.use.mp2?'mp1':'mp2');
@@ -1093,6 +1096,8 @@ function useSkill(slot){const ch=A();const sid=ch.keys[slot];if(!sid){toast(slot
   if(cost>0&&!trySpend(ch,cost))return;ch.cd[sid]=s.cd;P.castT=0.24;const f=P.face,c=pc();
   const M2=b=>skMult(ch,s,b);
   switch(sid){
+    case 'chain':case 'strike':case 'bind':case 'whirl':case 'collect':case 'fore':
+      if(ch.id==='bran'){branBowSkill(sid,ch,s,l,M2,f,c);break;}
     case 'lamp':proj.push({x:c.x+f*8,y:P.y+8,vx:f*250,vy:-20,life:0.9,mult:M2(160+l*14),hit:new Set(),pierce:1+Math.floor(l/5)});break;
     case 'slash':P.slashT=0.3;for(const k of [0,0.13])later(k,()=>{const hb={x:f>0?P.x+P.w-4:P.x-38,y:P.y-4,w:42,h:28};vfx.push({k:'slash',x:hb.x,y:hb.y,w:42,f,t:0.16,k2:k});
       for(const e of live())if(overlap(hb,e))hitMob(e,M2(110+l*10),f*70);});break;
@@ -6217,6 +6222,7 @@ function drawPlayer(cam){const F=frames(P.cur),k=charFrame();const blink=P.inv>0
   const img=F[k+(P.hurtT>0.2?'_w':'')]||F[k];const x=P.x+P.w/2-CGX-cam.x,y=P.y+P.h-CGY-cam.y+1;
   g.fillStyle='rgba(0,0,0,0.25)';if(P.onGround||P.climb)g.fillRect(Math.round(P.x-2-cam.x),Math.round(P.y+P.h-cam.y),P.w+4,2);
   if(!blink){if(GameArt.has(P.cur))GameArt.draw(g,P.cur,P.x+P.w/2-cam.x,P.y+P.h-cam.y+1,k,S.time,P.face);else draw(g,img,x,y,P.face<0);}
+  if(P.cur==='bran'&&P.atkT>0){const bx=Math.round(P.x+P.w/2+P.face*10-cam.x),by=Math.round(P.y+10-cam.y);g.strokeStyle='#e9c875';g.lineWidth=2;g.beginPath();g.arc(bx,by,9,P.face>0?-1.3:1.8,P.face>0?1.3:4.5);g.stroke();g.strokeStyle='#fff4ba';g.lineWidth=1;}
   if(P.chainT>0){const len=P.chainLen*(1-P.chainT/0.22*0.3),y0=Math.round(P.y+10-cam.y);for(let i=0;i<len;i+=4){const xx=P.face>0?P.x+P.w+i:P.x-i-3;g.fillStyle=i%8?'#8a96a8':'#d0dae4';g.fillRect(Math.round(xx-cam.x),y0+Math.round(Math.sin(i*0.2)*1),3,2);}}
   if(P.arcT>0){const r=70*(1-P.arcT/0.35*0.6),a=P.arcT/0.35;g.strokeStyle=P.bindT>0?`rgba(200,214,230,${a})`:`rgba(255,226,140,${a})`;g.lineWidth=2;g.beginPath();g.arc(Math.round(P.x+P.w/2-cam.x),Math.round(P.y+P.h/2-cam.y),r,0,7);g.stroke();g.lineWidth=1;}
   if(S.lvFx>0){const a=Math.min(1,S.lvFx);for(let i=0;i<10;i++){const xx=P.x+P.w/2-cam.x+Math.sin(i*0.63+S.time*4)*14,yy=P.y+P.h-cam.y-(2-S.lvFx)*50-i*5;g.fillStyle=`rgba(255,236,150,${a*(1-i/10)})`;g.fillRect(Math.round(xx),Math.round(yy),2,2);}}}
@@ -6250,6 +6256,7 @@ function drawWorldThings(cam){
     g.fillStyle=lit?'#fff4c0':'#33404c';g.fillRect(X-3,Y-15,22,18);g.fillStyle=lit?'#ffd25a':'#24303a';for(let i=0;i<4;i++)g.fillRect(X-3,Y-13+i*4,22,1);g.fillStyle='#c8343a';g.fillRect(X-8,Y-24,32,6);g.fillRect(X+6,Y-30,4,6);}}
   for(const w of waves){g.fillStyle='#a6bcff';g.fillRect(Math.round(w.x-cam.x),Math.round(w.y-cam.y+4),w.w,6);g.fillStyle='#e8ffff';g.fillRect(Math.round(w.x-cam.x+2),Math.round(w.y-cam.y+2),w.w-4,3);}
   for(const p of proj){const X=Math.round(p.x-cam.x),Y=Math.round(p.y-cam.y);
+    if(p.kind==='lightArrow'){g.strokeStyle='#fff4b0';g.lineWidth=2;g.beginPath();g.moveTo(X-sign(p.vx)*12,Y);g.lineTo(X+sign(p.vx)*4,Y);g.stroke();g.fillStyle='#ffffff';g.fillRect(X-1,Y-1,3,2);g.lineWidth=1;continue;}
     if(p.kind==='hook'){const sx=P.x+P.w/2-cam.x,sy=P.y+8-cam.y,n=Math.max(1,Math.floor(Math.abs(X-sx)/4));for(let i=0;i<n;i++){g.fillStyle=i%2?'#8a6a44':'#c8a070';g.fillRect(Math.round(sx+(X-sx)*i/n),Math.round(sy+(Y-sy)*i/n),2,2);}
       g.fillStyle='#e0e8f0';g.fillRect(X-2,Y-3,4,2);g.fillRect(X+(p.vx>0?1:-3),Y-3,2,6);g.fillRect(X+(p.vx>0?-2:0),Y+2,4,1);continue;}
     g.fillStyle='rgba(255,220,120,0.35)';g.fillRect(X-5,Y-5,10,10);g.fillStyle='#ffd25a';g.fillRect(X-3,Y-3,6,6);g.fillStyle='#fff8d8';g.fillRect(X-1,Y-2,3,3);}}
@@ -7379,7 +7386,7 @@ function step(dt){S.time+=dt;
   ch4Pre(dt);if(S.state!=='play')return true;updatePlayer(dt);updateChars(dt);updateTQ(dt);
   for(const e of enemies){if(e.gone){e.dis-=dt;continue;}if(e.spawnFx>0){e.spawnFx-=dt;continue;}updateMob(e,dt);}respawnTick(dt);
   for(const p of proj){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=60*dt;if(isSolid(Math.floor(p.x/TS),Math.floor(p.y/TS)))p.life=0;
-    if(!p.hostile)for(const e of enemies){if(e.gone||p.hit.has(e))continue;if(p.x>e.x-3&&p.x<e.x+e.w+3&&p.y>e.y-3&&p.y<e.y+e.h+3){p.hit.add(e);if(p.kind==='hook'){if(!e.boss&&e.state!=='bound'){e.x=P.x+P.w/2+P.face*(P.w/2+4)-(P.face>0?0:e.w);stunE(e,0.8);}hitMob(e,p.mult,0);p.life=0;break;}hitMob(e,p.mult,sign(p.vx)*120);burst(p.x,p.y,'#ffd25a',10,80);if(p.hit.size>=p.pierce){p.life=0;break;}}}}
+    if(!p.hostile)for(const e of enemies){if(e.gone||p.hit.has(e))continue;if(p.x>e.x-3&&p.x<e.x+e.w+3&&p.y>e.y-3&&p.y<e.y+e.h+3){p.hit.add(e);if(p.kind==='lightArrow'){e.branMarkUntil=S.time+3;}if(p.kind==='hook'){if(!e.boss&&e.state!=='bound'){e.x=P.x+P.w/2+P.face*(P.w/2+4)-(P.face>0?0:e.w);stunE(e,0.8);}hitMob(e,p.mult,0);p.life=0;break;}hitMob(e,p.mult,sign(p.vx)*120);burst(p.x,p.y,'#ffd25a',10,80);if(p.hit.size>=p.pierce){p.life=0;break;}}}}
   proj=proj.filter(p=>p.life>0);
   for(const w of waves){w.life-=dt;w.x+=w.vx*dt;if(isSolid(Math.floor((w.x+w.w/2)/TS),Math.floor((w.y+4)/TS)))w.life=0;if(overlap(P,w))hurtPlayer(18,w.x);}waves=waves.filter(w=>w.life>0);
   updateDrops(dt);ch4Post(dt);fx(dt);
@@ -8711,6 +8718,39 @@ const SceneryArt=(()=>{
  function prop(ctx,kind,x,ground){if(!(kind in kinds))return false;const [w,h]=dimensions[kind];return cell(ctx,0,kinds[kind],x+8,ground,w,h);}
  function interact(ctx,kind,x,ground,w,h){const cellId={portal:0,locked:1,torch:2,torchOff:3,beacon:4,beaconOff:5,brazier:6,lighthouse:7}[kind];return cellId!=null&&cell(ctx,1,cellId,x,ground,w,h);}
  GameArt.ready=Promise.all([GameArt.ready,ready]);return {prop,interact,kinds,dimensions,files};
+})();
+
+/* Bran: a light-arrow archer with a short-range bow strike, while keeping chain weapon IDs/save slots. */
+function branArrow(mult,spread=0,pierce=1,mark=false){const f=P.face,c=pc();const p={kind:'lightArrow',x:c.x+f*10,y:c.y+spread,vx:f*390,vy:spread*0.5,life:0.86,mult,hit:new Set(),pierce};
+ proj.push(p);vfx.push({k:'line',x:c.x+f*22,y:c.y+spread,t:0.12,T:0.12});return p;}
+function branBowSkill(sid,ch,s,l,M2,f,c){
+ const target=(range=250)=>live().filter(e=>{const dx=(e.x+e.w/2-c.x)*f;return dx>=-4&&dx<range&&Math.abs(e.y+e.h/2-c.y)<65;}).sort((a,b)=>Math.abs(a.x-c.x)-Math.abs(b.x-c.x));
+ switch(sid){
+  case 'chain':branArrow(M2(140+l*12),0,2);break;
+  case 'strike':{const hb={x:f>0?P.x+P.w-4:P.x-34,y:P.y-2,w:38,h:26};P.slashT=.28;
+   for(const e of live())if(overlap(hb,e)){hitMob(e,M2(190+l*16),f*180);e.branMarkUntil=S.time+4;}break;}
+  case 'bind':{const ts=target(240);if(ts.length){const e=ts[0];hitMob(e,M2(100+l*10),0);stunE(e,1.2);e.branMarkUntil=S.time+5;vfx.push({k:'line',x:e.x+e.w/2,y:e.y+e.h/2,t:.3,T:.3});}else branArrow(M2(100+l*10),0,1);break;}
+  case 'whirl':for(const spread of [-18,-6,6,18])branArrow(M2(70+l*8),spread,1);break;
+  case 'collect':{const ts=target(260).slice(0,8);for(const [i,e] of ts.entries())later(i*.07,()=>{if(e.gone||M.id!==map)return;hitMob(e,M2(130+l*12)*(1+ch.D/100),0);e.branMarkUntil=S.time+4;vfx.push({k:'line',x:e.x+e.w/2,y:e.y+e.h/2,t:.24,T:.24});});const map=M.id;if(!ts.length)toast('사정거리 안에 적이 없다');break;}
+  case 'fore':{const e=target(270)[0];if(!e){toast('조준할 적이 없다');ch.cd[sid]=1;break;}
+   hitMob(e,M2(400+l*40)*(e.branMarkUntil>S.time?1.2:1),f*120);e.branMarkUntil=S.time+5;vfx.push({k:'line',x:e.x+e.w/2,y:e.y+e.h/2,t:.4,T:.4});break;}
+ }
+}
+const BRAN_BASE_NAMES={chain:['빛 화살','광으로 만든 화살을 앞으로 쏘아 2명까지 관통 · 피해 '],strike:['활등 타격','가까운 적을 활등으로 쳐 밀치고 빛 표식을 남김 · 피해 '],bind:['속박 화살','앞쪽 적에게 속박 화살을 쏘아 기절·표식 · 피해 '],whirl:['사방 사격','전방에 빛 화살 4발을 퍼뜨림 · 발당 피해 '],collect:['연쇄 조준','전방 최대 8명에게 연속 조준 사격 · 발당 피해 '],fore:['낙일 저격','전방 표식 대상을 저격 · 표식 대상 추가 피해 · 피해 ']};
+for(const [id,it] of Object.entries(ITEMS))if(it.who==='bran'&&it.slot==='weapon'&&it.icon==='chain'&&!it.bowFlavor){it.desc=(it.desc?it.desc+' · ':'')+'사슬을 활시위로 삼아 빛의 화살을 만든다.';it.bowFlavor=true;}
+for(const s of SKILLS.bran){const base=BRAN_BASE_NAMES[s.id];if(base){s.name=base[0];s.sh=base[0].slice(0,2);const old=s.desc;s.desc=l=>base[1]+old(l).match(/\d+%/)?.[0];}}
+for(const [id,name] of Object.entries({guard:'광막 방어',steady:'안정된 자세',intim:'눈부신 경고',iron:'강인한 궁수',collat:'여분의 빛',last:'마지막 한 발',reap:'빛 회수',ledger:'차분한 조준',interest:'축적된 광',heavy:'힘껏 당기기',credit:'광 저장량',settle:'호흡 정리'})){
+ const s=SKILLS.bran.find(s=>s.id===id);if(s)s.name=name;
+}
+// Existing elemental awakening builds stay mechanically distinct; ranged skills now
+// read as bow techniques and retain their prerequisite graph, ranks, and save IDs.
+const bowPaths={aw1:['포박궁','홍염 화살','철갑 사격'],aw2:['먹물 사격','열석 화살','저울 조준'],aw3:['서리 화살','천둥 화살','연대 사격']};
+for(const [stage,names] of Object.entries(bowPaths))names.forEach((name,i)=>{AW_PATHS.bran[stage][i].n=name;for(const s of SKILLS.bran.filter(s=>s.tab===stage&&s.bk==='b'+i)){s.path=name;const d=AWP[s.id];if(d&&s.active&&d.f&&['proj','chain','fan','nearest','multi','rain','screen','summon'].includes(d.f)){s.name=name+' · '+s.name;}}});
+const _awCastBow=awCast;awCast=function(ch,s,d,l){if(ch.id==='bran'&&s.branch&&s.branch.startsWith('atk')&&d.f){vfx.push({k:'line',x:pc().x+P.face*90,y:pc().y,t:.23,T:.23});}return _awCastBow(ch,s,d,l);};
+(()=>{const ids=['chain','strike','bind','whirl','collect','fore','guard','steady','intim','iron','collat','last','reap','ledger','interest','heavy','credit','settle'];const im=new Image(),cache={},previous=skIcon;let loaded=false;
+ im.onload=()=>{loaded=im.naturalWidth>0&&im.naturalHeight>0;};im.onerror=()=>GameArt.errors.push('bran-archer-skills-v1.png');im.src='./assets/bran-archer-skills-v1.png?v=1';
+ skIcon=function(s){if(s.tab&&s.tab.startsWith('aw')&&s.id.startsWith('b')&&s.active){const old=previous(s),canvas=mkC(64,64),ctx=canvas.getContext('2d');ctx.drawImage(old,0,0,64,64);ctx.strokeStyle='#fff2a8';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(37,52);ctx.lineTo(55,34);ctx.moveTo(51,34);ctx.lineTo(56,33);ctx.lineTo(55,39);ctx.stroke();return canvas;}if(!loaded||!ids.includes(s.id))return previous(s);if(cache[s.id])return cache[s.id];const cell=ids.indexOf(s.id),w=im.naturalWidth/6,h=im.naturalHeight/3,c=mkC(64,64),ctx=c.getContext('2d');ctx.drawImage(im,cell%6*w,Math.floor(cell/6)*h,w,h,0,0,64,64);return cache[s.id]=c;};
+ GameArt.branArcherIcons=ids;
 })();
 
 </script>
