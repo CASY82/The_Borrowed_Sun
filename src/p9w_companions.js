@@ -19,7 +19,8 @@ for(const [who,rows] of Object.entries(SUMMON_ROWS))rows.forEach((d,i)=>{
   l=>`강화된 ${d.ult} 소환 · ${28+Math.floor(l/4)}초 · 공격 피해 ${Math.round(170+l*14)}%`];
  const names=[d.name,d.attack,d.pair,d.guard,d.focus,d.ult],spots=[[0,1],[1,0],[1,2],[2,1],[3,1],[4,1]];
  ids.forEach((id,n)=>{const [row,col]=spots[n],active=[0,1,3,5].includes(n),pre=n===0?[]:n===1||n===2?[call]:n===3?[strike,pair]:n===4?[guard]:[focus];
-  const s=SK({id,tab:stage,branch:'sum',row,col,ic:'orb',sh:names[n].slice(0,3),name:names[n],active,cost:active?[22,16,0,20,0,52][n]:0,cd:active?[32,5,0,18,0,38][n]:0,max:20,pre,syn:[],drawn:1,el:d.el,col0:EL[d.el].c,desc:desc[n]});
+  const syn=n===0?[[strike,2]]:n===1?[[call,3],[focus,2]]:n===5?[[strike,2],[focus,2]]:[];
+  const s=SK({id,tab:stage,branch:'sum',row,col,ic:'orb',sh:names[n].slice(0,3),name:names[n],active,cost:active?[22,16,0,20,0,52][n]:0,cd:active?[32,5,0,18,0,38][n]:0,max:20,pre,syn,drawn:1,el:d.el,col0:EL[d.el].c,desc:desc[n]});
   SKILLS[who].push(s);SUMMON_SKILLS[id]={who,stage,cell,kind:n,el:d.el,color:d.color};});
 });
 (()=>{const im=SUMMON_SHEET.im=new Image();let tries=0;function load(){im.onload=()=>{SUMMON_SHEET.loaded=im.complete&&im.naturalWidth>0&&im.naturalHeight>0;};

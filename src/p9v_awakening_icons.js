@@ -3,7 +3,8 @@
  const stages=['aw1','aw2','aw3'],sheets={},lookup={},cache={},previous=skIcon;
  for(const who of ['seon','bran'])for(const stage of stages){
   const key=who+'-'+stage,file='awakening-'+key+'-v3.png';
-  const ids=SKILLS[who].filter(s=>s.tab===stage).map(s=>s.id);
+  // The three new combo skills reuse their branch icon. Keep existing atlas cells stable.
+  const ids=SKILLS[who].filter(s=>s.tab===stage&&!s.id.endsWith('_combo')).map(s=>s.id);
   if(ids.length!==41)throw Error('Awakening atlas expected 41 skills: '+key+' has '+ids.length);
   ids.forEach((id,cell)=>{if(lookup[id])throw Error('Duplicate awakening icon '+id);lookup[id]={key,cell};});
   sheets[key]={file,loaded:false};

@@ -136,6 +136,25 @@ for(const who of ['seon','bran'])for(const tab of ['aw1','aw2','aw3'])AW_PATHS[w
   place(who,ids.sig,3,0,[ids.act2],ext);place(who,ids.sig2,3,2,[ids.elp],ext);
   place(who,ids.ult,4,1,[ids.mas],ext);});
 
+/* 공격 줄기마다 한 번 더 직접 사용할 수 있는 연계기. 5 액티브 / 5 패시브. */
+const AW_COMBO_NAMES={seon:[['잔광 폭발','불씨 파동','서리 폭발'],['정오의 파문','포말 폭발','돌풍의 눈'],['해의 파문','별무리','그림자 파동']],
+ bran:[['사슬 파문','달군 파문','진동파'],['먹물 파문','용암 파동','저울 파문'],['빙하 파문','낙뢰 파문','서약 파문']]};
+for(const who of ['seon','bran'])for(const tab of ['aw1','aw2','aw3'])AW_PATHS[who][tab].forEach((b,pi)=>{
+  const list=SKILLS[who].filter(s=>s.tab===tab&&s.bk===b.k&&s.branch==='atk'+pi),at=(row,col)=>list.find(s=>s.row===row&&s.col===col);
+  const core=at(0,1),mas=at(2,1),act2=at(2,0),elp=at(2,2),ult=at(4,1);
+  const name=AW_COMBO_NAMES[who][+tab[2]-1][pi],id=who[0]+tab[2]+b.k+'_combo';
+  const combo=NEWSK(who,tab,'atk'+pi,{id,name,sh:name.slice(0,3),ic:act2.ic,el:b.el,cost:26+(+tab[2]-1)*8,cd:7,
+    f:'nova',m:240+(+tab[2]-1)*180,ml:15+(+tab[2]-1)*9,r:105+(+tab[2]-1)*10,
+    desc:l=>'주변 적에게 '+pc2(240+(+tab[2]-1)*180+l*(15+(+tab[2]-1)*9))+' 피해 · '+EL[b.el].n+' 효과'},
+    {bk:b.k,path:b.n});place(who,id,3,1,[act2.id,mas.id],{bk:b.k,path:b.n});
+  AWP[id].slot='combo';AWP[id].bk=b.k;AWP[id].pi=pi;
+  core.syn=[[act2.id,2],[mas.id,1]];
+  const act=at(1,0);act.syn=[[core.id,3],[at(1,2).id,1]];
+  act2.syn=[[act.id,3],[elp.id,1]];
+  combo.syn=[[core.id,2],[mas.id,2]];
+  ult.syn=[[act2.id,2],[combo.id,2]];
+});
+
 /* ---------- 방어 · 패시브 탭 채우기 ---------- */
 const HP=l=>l*1,REG=l=>l*0.03,DEF=l=>l*3;
 function SIDE(who,tab,branch,rows){/* rows: [id or def, row, col, pre] */
