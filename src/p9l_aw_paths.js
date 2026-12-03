@@ -192,7 +192,7 @@ const masOf=(ch,el)=>{let v=0;for(const s of SKILLS[ch.id])if(s.bk&&AWP[s.id]&&A
 const sigR=id=>Math.max(rank(C.seon,id)||0,rank(C.bran,id)||0);
 
 /* ---------- 원소 상태 ---------- */
-function applyEl(e,el,m,o){if(e.gone)return;const ch=A(),mas=masOf(ch,el)*2/100;o=o||{};
+function applyEl(e,el,m,o){if(e.gone)return;const ch=A(),mas=masOf(ch,el)*2/100+(typeof elB==='function'?elB(ch,el):0);o=o||{};
   if(el==='fire'||el==='sun'){e.burnT=3;e.burnM=m*0.12*(1+mas+(sigR('s1b_sig')*3)/100);e.burnTick=e.burnTick||0.5;}
   if(el==='frost'||el==='water'){e.chill=(e.chill||0)+(o.stacks||1);e.chillT=2.5;if(e.chill>=3){e.chill=0;freezeE(e,1.2*(1+mas));}}
   if(el==='shock'){e.shockT=2;if(!o.noArc&&Math.random()<0.2+mas){const near=live().filter(x=>x!==e&&Math.hypot(x.x-e.x,x.y-e.y)<120).slice(0,2);for(const x of near){vfxLine(e,x,EL.shock.rgb);dotHit(x,m*0.4);x.shockT=2;}}}
@@ -254,7 +254,7 @@ function awCast(ch,s,d,l){const M2=b=>skMult(ch,s,b)*(ch.id==='bran'&&s.bk==='b2
       for(const e of live())if(Math.abs(e.x+e.w/2-x)<38&&Math.abs(e.y+e.h-gy)<70)hit(e,m,0);});break;}
     case 'screen':{S.flash=0.35;S.shake=5;for(const e of screenAll()){if(d.pullAll&&!e.boss&&!e.fboss&&!e.gb)e.x+=(c.x+f*60-e.x)*0.5;hit(e,m,0);burst(e.x+e.w/2,e.y+e.h/2,col,6,60);}break;}
     case 'summon':{const n=Math.round(d.dur/d.tick);for(let i=0;i<n;i++)later(i*d.tick,()=>{const t=nearest(1,220)[0];if(!t)return;hit(t,m,0);vfx.push({k:'line',x:t.x+t.w/2,y:t.y+t.h/2,t:0.25,T:0.25});burst(t.x+t.w/2,t.y+t.h/2,col,6,50);});toast(s.name,1);break;}
-    case 'aura':{ch.buf.awAura={t:d.dur,dr:(d.dr||0)+(d.drL?Math.floor(l*d.drL):0),reflect:d.reflect?d.reflect+l*3:0,m,el};vfx.push({k:'ring',col:rgb,r0:8,r1:50,t:0.5,T:0.5});
+    case 'aura':{ch.buf.awAura={t:d.dur,dr:(d.dr||0)+(d.drL?Math.floor(l*d.drL):0),reflect:d.reflect?d.reflect+l*3:0,m,el};if(d.shieldP){ch.shield=Math.max(ch.shield||0,ch.st.hpMax*(d.shieldP+(d.shieldL||0)*l)/100);ch.shieldT=S.time+d.dur;}vfx.push({k:'ring',col:rgb,r0:8,r1:50,t:0.5,T:0.5});
       if(d.tick){const n=Math.round(d.dur/d.tick);for(let i=1;i<=n;i++)later(i*d.tick,()=>{if(!ch.buf.awAura)return;if(d.heal){ch.hp=Math.min(ch.st.hpMax,ch.hp+ch.st.hpMax*d.heal/100);}const cc=pc();vfx.push({k:'ring',col:rgb,r0:10,r1:d.r||120,t:0.35,T:0.35});for(const e of live())if(Math.hypot(e.x+e.w/2-cc.x,e.y+e.h/2-cc.y)<(d.r||120))hit(e,m,0);});}
       toast(s.name,1.2);break;}
   }
