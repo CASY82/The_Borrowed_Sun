@@ -221,7 +221,7 @@ function ch7LevelDeco(x,px){const th=M.theme;
   if(th==='haran'){for(let r=1;r<M.rows;r++)for(let c=0;c<M.cols;c++){if(M.grid[r][c]==='#'&&M.grid[r-1][c]!=='#'){const X=c*TS,Y=r*TS;for(let i=0;i<TS;i+=3)if(h2(c*3+i,r)<0.35)px('#f8fbff',X+i,Y-1-(h2(i,c)*2|0),2,1+(h2(i,c)*2|0));}}
     if(M.lake){const Y=27*TS;for(let c=M.lake[0];c<M.lake[1];c++){const X=c*TS;px('#b8d0e4',X,Y-2,TS,4);px('#d8e8f4',X,Y-2,TS,1);if(c%4===0)px('#ffffff',X+4,Y,6,1);}}
     if(M.pit){const X=M.pit.c*TS,Y=27*TS;px('#1a1a20',X-6,Y,30,10);px('#30303a',X-6,Y,30,2);}
-    if(M.carts)for(const c of M.carts){const X=c*TS,Y=27*TS;px('#6a4a30',X,Y-14,28,10);px('#8a6a44',X,Y-14,28,2);px('#2a1e14',X+4,Y-5,6,6);px('#2a1e14',X+18,Y-5,6,6);px('#ffffff',X+2,Y-18,24,4);}}
+    if(M.carts)for(const c of M.carts){const X=c*TS,Y=27*TS;if(SceneryArt.prop(x,'cart',X,Y))continue;px('#6a4a30',X,Y-14,28,10);px('#8a6a44',X,Y-14,28,2);px('#2a1e14',X+4,Y-5,6,6);px('#2a1e14',X+18,Y-5,6,6);px('#ffffff',X+2,Y-18,24,4);}}
   if(th==='stair'&&M.marks){for(let r=0;r<M.rows;r++)for(let c=1;c<M.cols-1;c++){if(M.grid[r][c]!=='.'||h2(c,r)>0.06)continue;px('#24242a',c*TS+4,r*TS+4,6+(h2(r,c)*4|0),2);px('#3a3a42',c*TS+4,r*TS+4,1,2);}
     for(const mk of M.marks){const X=mk.c*TS,Y=mk.r*TS;px('#18181c',X+2,Y+2,12,10);px('#3a3a44',X+3,Y+3,10,8);px('#18181c',X+5,Y+5,6,4);}}
   if(th==='gordin'){if(M.pillars)for(const [c,w] of M.pillars){const X=c*TS,Wd=w*TS,gr=27*TS;px('#3a2a24',X,0,Wd,gr);px('#4e3830',X+4,0,5,gr);
@@ -230,7 +230,7 @@ function ch7LevelDeco(x,px){const th=M.theme;
     if(M.crack){const X=M.crack.c*TS,Y=(M.crack.r+1)*TS;for(let i=0;i<40;i++)px(i%3?'#ff5a1a':'#ffb04a',X-20+i,Y-1+(i%5===0?1:0),1,2);}
     if(S.c7&&S.c7.scorch)px('#0e0806',84*TS+4,24*TS+2,8,10);}
   if(th==='rail'){for(let r=1;r<M.rows;r++)for(let c=0;c<M.cols;c++){if(M.grid[r][c]==='#'&&M.grid[r-1][c]!=='#'){const X=c*TS,Y=r*TS;px('#8a8a90',X,Y-2,TS,1);px('#8a8a90',X,Y-5,TS,1);if(c%2===0)px('#4a3220',X+2,Y-6,4,6);}}
-    for(let i=0;i<6;i++){const c=12+i*24,r=27-Math.floor(c/30);const X=c*TS,Y=r*TS;px('#5a3a26',X,Y-22,30,14);px('#ff7a3a',X+3,Y-24,24,4);px('#2a1a10',X+4,Y-9,6,6);px('#2a1a10',X+20,Y-9,6,6);}
+    for(let i=0;i<6;i++){const c=12+i*24,r=27-Math.floor(c/30);const X=c*TS,Y=r*TS;if(SceneryArt.prop(x,'cart',X,Y))continue;px('#5a3a26',X,Y-22,30,14);px('#ff7a3a',X+3,Y-24,24,4);px('#2a1a10',X+4,Y-9,6,6);px('#2a1a10',X+20,Y-9,6,6);}
     if(M.rest){const X=M.rest[0]*TS,Y=(27-2)*TS;px('#2a1a12',X,Y-60,(M.rest[1]-M.rest[0])*TS,4);px('#ff8a3a',(M.rest[0]+6)*TS,Y-14,10,6);}}}
 function drawCh7Things(cam){if(M.lake){const X0=M.lake[0]*TS-cam.x,Y=27*TS-cam.y,Wd=(M.lake[1]-M.lake[0])*TS;g.fillStyle='rgba(200,170,90,0.5)';g.beginPath();g.ellipse(W*0.72*1+0,Y+8,6,2,0,0,7);
     const rx=W*0.72;if(rx>X0&&rx<X0+Wd){g.strokeStyle='rgba(200,170,90,0.7)';g.beginPath();g.ellipse(rx,Y+1,10,1.5,0,0,7);g.stroke();}}}

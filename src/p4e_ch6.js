@@ -224,7 +224,7 @@ function drawCh6BG(cam){const th=M.theme;if(!['bela','salgu','oldtree','mirur'].
   return true;}
 function ch6LevelDeco(x,px){const th=M.theme;
   if(M.trees)for(const c of M.trees){const X=c*TS,top=(M.rows-3)*TS;let gr=0;for(let r=1;r<M.rows;r++)if(M.grid[r][c]==='#'&&M.grid[r-1][c]!=='#'){gr=r*TS;break;}
-    const hh=gr-20;px('#16303a',X,gr-hh,12,hh);px('#22485a',X+2,gr-hh,3,hh);for(let k=0;k<hh;k+=7){px('#7ae8ff',X+4+((k/7)%3)*2,gr-hh+k,1,5);px('#bdf6ff',X+5,gr-hh+k+2,1,1);}
+    if(SceneryArt.prop(x,'tree',X,gr))continue;const hh=gr-20;px('#16303a',X,gr-hh,12,hh);px('#22485a',X+2,gr-hh,3,hh);for(let k=0;k<hh;k+=7){px('#7ae8ff',X+4+((k/7)%3)*2,gr-hh+k,1,5);px('#bdf6ff',X+5,gr-hh+k+2,1,1);}
     for(let b=0;b<5;b++){const by=gr-hh+20+b*28;px('#16303a',X-14+(b%2)*26,by,16,3);px('#7ae8ff',X-12+(b%2)*26,by+1,10,1);}}
   if(M.trunks)for(const [c,w] of M.trunks){const X=c*TS,Wd=w*TS,gr=31*TS;px('#3a2c22',X,0,Wd,gr);px('#4e3c2e',X+4,0,6,gr);for(let k=0;k<gr;k+=9)px('#2a2018',X+((k*7)%(Wd-4)),k,3,5);
     for(let k=0;k<gr;k+=24)px('rgba(120,230,255,0.5)',X+Wd-10,k+4,2,12);

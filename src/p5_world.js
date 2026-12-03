@@ -17,6 +17,7 @@ function renderLevel(){const b=wb(),key=M.id+':'+Math.round(b*20);if(key===lvKey
     px(p.woodDk,X+wd*TS/2-7,Y-26,14,26);px(p.wood,X+wd*TS/2-6,Y-25,12,25);px('#e8c060',X+wd*TS/2+3,Y-14,2,2);}
   if(th==='hill'||th==='burnt'){for(let i=0;i<M.cols/5;i++){const c=Math.floor(h2(i,7)*M.cols),gr=M.rows-3-Math.floor(h2(i,9)*3);let r=0;
       for(let rr=1;rr<M.rows;rr++)if(sol(c,rr)&&!sol(c,rr-1)){r=rr;break;}if(!r)continue;const X=c*TS+8,Y=r*TS,hgt=30+h2(i,3)*26;
+      if(SceneryArt.prop(x,th==='hill'?'tree':'burnt',X-8,Y))continue;
       if(th==='hill'){px(p.woodDk,X-2,Y-12,4,12);for(let k=0;k<5;k++){const ww=6+(5-k)*4;px(k%2?p.pineLt:p.pine,X-ww/2,Y-12-k*hgt/6-hgt/6,ww,hgt/6+2);}px(p.pineLt,X-1,Y-12-hgt,2,4);}
       else{px(p.burntDk,X-2,Y-hgt*0.7,4,hgt*0.7);px(p.burntDk,X-8,Y-hgt*0.55,7,2);px(p.burntDk,X+2,Y-hgt*0.45,8,2);px(p.burntDk,X-9,Y-hgt*0.55-4,2,4);}}}
   if(th==='arena')for(const c of [5,15,27,37]){px(p.tileDk,c*TS,4*TS,TS*1.5,13*TS);px(p.tile,c*TS+2,4*TS,TS*1.5-6,13*TS);for(let r=4;r<17;r+=2)px(p.tileDk,c*TS,r*TS,TS*1.5,1);px(p.tileLt,c*TS-4,4*TS-6,TS*1.5+8,6);}
@@ -102,13 +103,14 @@ function drawDrops(cam){for(const d of drops){const ic=icon(d.id);const bob=d.on
 function drawWorldThings(cam){
   drawCh4Things(cam);
   for(const pt of visPortals()){const X=pt.c*TS+8-cam.x,Y=(pt.r+1)*TS-cam.y;const lock=pt.needBoss&&!S.bossDone;
+    if(SceneryArt.interact(g,lock?'locked':'portal',X,Y,38,46))continue;
     for(let i=0;i<14;i++){const a=S.time*3+i*0.45,rr=6+(i%4)*2;const xx=X+Math.cos(a)*rr,yy=Y-16+Math.sin(a)*rr*1.6;g.fillStyle=lock?(i%2?'#7a5a6a':'#3a2a34'):(i%3?'#8fe4ff':'#e8fbff');g.fillRect(Math.round(xx),Math.round(yy),2,2);}
     g.fillStyle=lock?'rgba(120,80,100,0.25)':'rgba(140,220,255,0.25)';g.beginPath();g.ellipse(X,Y-16,9,15,0,0,7);g.fill();}
-  for(const t of M.torches){const X=t.c*TS-cam.x,Y=t.r*TS-cam.y,lit=S.torches[t.id];g.fillStyle='#3a2818';g.fillRect(X+7,Y+4,3,12);g.fillStyle='#6a4a2e';g.fillRect(X+4,Y+2,9,3);
+  for(const t of M.torches){const X=t.c*TS-cam.x,Y=t.r*TS-cam.y,lit=S.torches[t.id];if(SceneryArt.interact(g,lit?'torch':'torchOff',X+8,Y+16,18,27))continue;g.fillStyle='#3a2818';g.fillRect(X+7,Y+4,3,12);g.fillStyle='#6a4a2e';g.fillRect(X+4,Y+2,9,3);
     if(lit){const f=Math.floor(S.time*10)%3;g.fillStyle='#ff8a2a';g.fillRect(X+5,Y-4-f,7,6+f);g.fillStyle='#ffd25a';g.fillRect(X+6,Y-2-f,5,4+f);g.fillStyle='#fff6c8';g.fillRect(X+7,Y,3,2);}
     else{g.fillStyle='#2a2422';g.fillRect(X+5,Y-1,7,3);if(Math.floor(S.time*2)%2){g.fillStyle='#ffe7a8';g.fillRect(X+8,Y-10,1,4);g.fillRect(X+8,Y-5,1,1);}}}
-  if(M.lamp){const X=M.lamp.c*TS-cam.x,Y=M.lamp.r*TS-cam.y,lit=S.lampLit;g.fillStyle='#4a5262';g.fillRect(X-10,Y+6,36,10);g.fillStyle='#2e3440';g.fillRect(X-6,Y-18,28,24);
-    g.fillStyle=lit?'#fff4c0':'#33404c';g.fillRect(X-3,Y-15,22,18);g.fillStyle=lit?'#ffd25a':'#24303a';for(let i=0;i<4;i++)g.fillRect(X-3,Y-13+i*4,22,1);g.fillStyle='#c8343a';g.fillRect(X-8,Y-24,32,6);g.fillRect(X+6,Y-30,4,6);}
+  if(M.lamp){const X=M.lamp.c*TS-cam.x,Y=M.lamp.r*TS-cam.y,lit=S.lampLit;if(!SceneryArt.interact(g,'lighthouse',X+8,Y+16,42,52)){g.fillStyle='#4a5262';g.fillRect(X-10,Y+6,36,10);g.fillStyle='#2e3440';g.fillRect(X-6,Y-18,28,24);
+    g.fillStyle=lit?'#fff4c0':'#33404c';g.fillRect(X-3,Y-15,22,18);g.fillStyle=lit?'#ffd25a':'#24303a';for(let i=0;i<4;i++)g.fillRect(X-3,Y-13+i*4,22,1);g.fillStyle='#c8343a';g.fillRect(X-8,Y-24,32,6);g.fillRect(X+6,Y-30,4,6);}}
   for(const w of waves){g.fillStyle='#a6bcff';g.fillRect(Math.round(w.x-cam.x),Math.round(w.y-cam.y+4),w.w,6);g.fillStyle='#e8ffff';g.fillRect(Math.round(w.x-cam.x+2),Math.round(w.y-cam.y+2),w.w-4,3);}
   for(const p of proj){const X=Math.round(p.x-cam.x),Y=Math.round(p.y-cam.y);
     if(p.kind==='hook'){const sx=P.x+P.w/2-cam.x,sy=P.y+8-cam.y,n=Math.max(1,Math.floor(Math.abs(X-sx)/4));for(let i=0;i<n;i++){g.fillStyle=i%2?'#8a6a44':'#c8a070';g.fillRect(Math.round(sx+(X-sx)*i/n),Math.round(sy+(Y-sy)*i/n),2,2);}

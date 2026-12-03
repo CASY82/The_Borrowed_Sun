@@ -144,11 +144,11 @@ function propDraw(px,kind,X,Y,T){const a=T.accent||'#ffd27a',dk=T.tiles.bodyDk,m
   else if(kind==='ship'){px(md,X-30,Y-18,80,14);px(dk,X-26,Y-6,72,6);px(dk,X+8,Y-70,3,52);px(lt,X+11,Y-64,26,30);}
   else if(kind==='door'){px(dk,X-4,Y-48,24,48);px(a,X+2,Y-40,12,10);}
   else if(kind==='fire'){px(dk,X,Y-6,16,6);const f=Math.floor(S.time*8)%3;px('#ff8a3a',X+3,Y-14-f,10,8+f);px('#ffe08a',X+5,Y-10-f,6,5);}}
-function engDeco(x,px){const T=THEMES[M.theme];if(!T)return;for(const [c,kind,r] of M.props||[]){let gy=(r!=null?r+1:0)*TS;if(r==null){for(let rr=1;rr<M.rows;rr++)if(M.grid[rr][c]==='#'&&M.grid[rr-1][c]!=='#'){gy=rr*TS;break;}}if(kind!=='fire'&&!VillageArt.prop(x,kind,c*TS,gy))propDraw(px,kind,c*TS,gy,T);}
+function engDeco(x,px){const T=THEMES[M.theme];if(!T)return;for(const [c,kind,r] of M.props||[]){let gy=(r!=null?r+1:0)*TS;if(r==null){for(let rr=1;rr<M.rows;rr++)if(M.grid[rr][c]==='#'&&M.grid[rr-1][c]!=='#'){gy=rr*TS;break;}}if(kind!=='fire'&&!VillageArt.prop(x,kind,c*TS,gy)&&!SceneryArt.prop(x,kind,c*TS,gy))propDraw(px,kind,c*TS,gy,T);}
   if(T.grass)for(let r=1;r<M.rows;r++)for(let c=0;c<M.cols;c++){if((M.grid[r][c]==='#'||M.grid[r][c]==='=')&&M.grid[r-1][c]==='.'){for(let i=0;i<TS;i+=3)if(h2(c*5+i,r)<0.4)px(T.grass,c*TS+i,r*TS-2-(h2(c+i,r)*3|0),1,2+(h2(c+i,r)*3|0));}}}
 function engThings(cam){const T=THEMES[M.theme];if(!T)return;
   for(const [c,kind,r] of M.props||[]){if(kind!=='fire')continue;let gy=(r!=null?r+1:0)*TS;if(r==null){for(let rr=1;rr<M.rows;rr++)if(M.grid[rr][c]==='#'&&M.grid[rr-1][c]!=='#'){gy=rr*TS;break;}}
-    const X=c*TS-cam.x,Y=gy-cam.y,f=Math.floor(S.time*8)%3;g.fillStyle='#3a2a1e';g.fillRect(X,Y-6,16,6);g.fillStyle='#ff8a3a';g.fillRect(X+3,Y-14-f,10,8+f);g.fillStyle='#ffe08a';g.fillRect(X+5,Y-10-f,6,5);}
+    const X=c*TS-cam.x,Y=gy-cam.y,f=Math.floor(S.time*8)%3;if(SceneryArt.prop(g,'fire',X,Y))continue;g.fillStyle='#3a2a1e';g.fillRect(X,Y-6,16,6);g.fillStyle='#ff8a3a';g.fillRect(X+3,Y-14-f,10,8+f);g.fillStyle='#ffe08a';g.fillRect(X+5,Y-10-f,6,5);}
   const ch=chOf(M.id);if(!ch)return;if(ch.things)ch.things(cam);for(const bt of ch.beats){const w=bt.when||{};if(!w.at||(w.map&&w.map!==M.id)||!beatReady(ch,bt))continue;const X=w.at.c*TS+8-cam.x,Y=w.at.r*TS-cam.y,a=0.6+0.4*Math.sin(S.time*5);
     g.fillStyle=`rgba(255,240,190,${a})`;g.fillRect(Math.round(X-1),Math.round(Y-6),3,8);g.fillRect(Math.round(X-4),Math.round(Y-3),9,2);}}
 function engLabels(cam){const ch=chOf(M.id);if(!ch)return;for(const bt of ch.beats){const w=bt.when||{};if(!w.at||(w.map&&w.map!==M.id)||!beatReady(ch,bt))continue;

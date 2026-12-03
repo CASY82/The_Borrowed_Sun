@@ -205,8 +205,8 @@ function ch8LevelDeco(x,px){const th=M.theme;
     if(M.posters)for(const c of M.posters){const X=c*TS,Y=21*TS-46;px('#d8d0b8',X,Y,16,20);px('#2a2a3a',X+5,Y+4,6,7);px('#2a2a3a',X+3,Y+13,10,1);px('#2a2a3a',X+3,Y+16,8,1);px('#c8a040',X+6,Y+1,4,2);}
     if(M.grate){const X=M.grate.c*TS-24,Y=21*TS;px('#0c0c18',X,Y-1,64,3);for(let i=0;i<64;i+=6)px('#5a5a6a',X+i,Y-2,2,4);}}
   if(th==='canal'&&M.years){for(const [c,yr] of M.years){const X=c*TS,Y=8*TS;px('#2a2a36',X-2,Y-2,36,14);const s=String(yr);for(let i=0;i<s.length;i++){const d=+s[i];for(let k=0;k<5;k++)if((d+k)%3!==0)px('#6a6a8a',X+2+i*10,Y+1+k*2,6,1);}}}
-  if(th==='archive'){if(M.shelves)for(const c of M.shelves){const X=c*TS,Y=19*TS;px('#2a1e14',X,Y-96,32,96);for(let r=0;r<6;r++){px('#1a120c',X+2,Y-92+r*16,28,2);for(let i=0;i<28;i+=3)px(['#5a3a2a','#3a2a4a','#4a4a2a','#2a3a4a'][(c+i+r)%4],X+2+i,Y-90+r*16,2,12);px('#c8a040',X+4+((c+r)%5)*4,Y-86+r*16,2,1);}}
-    if(M.door){const X=M.door.c*TS-8,Y=19*TS;px('#0a0a0e',X,Y-64,32,64);px('#c8a040',X+10,Y-44,12,14);px('#0a0a0e',X+13,Y-40,6,6);}
+  if(th==='archive'){if(M.shelves)for(const c of M.shelves){const X=c*TS,Y=19*TS;if(SceneryArt.prop(x,'shelf',X,Y))continue;px('#2a1e14',X,Y-96,32,96);for(let r=0;r<6;r++){px('#1a120c',X+2,Y-92+r*16,28,2);for(let i=0;i<28;i+=3)px(['#5a3a2a','#3a2a4a','#4a4a2a','#2a3a4a'][(c+i+r)%4],X+2+i,Y-90+r*16,2,12);px('#c8a040',X+4+((c+r)%5)*4,Y-86+r*16,2,1);}}
+    if(M.door){const X=M.door.c*TS-8,Y=19*TS;if(!SceneryArt.prop(x,'door',X,Y)){px('#0a0a0e',X,Y-64,32,64);px('#c8a040',X+10,Y-44,12,14);px('#0a0a0e',X+13,Y-40,6,6);}}
     if(M.shelf721){const X=M.shelf721.c*TS,Y=19*TS;px('#c8a040',X+2,Y-6,12,2);}}
   if(th==='council'){const X=13*TS,Y=11*TS;px('#3a2a1e',X-40,Y-14,96,4);px('#2a1e14',X-30,Y-10,4,10);px('#2a1e14',X+42,Y-10,4,10);
     for(let i=0;i<12;i++){const cx=X-46+i*9;px('#4a3a2a',cx,Y-18,6,18);px('#6a5a44',cx,Y-18,6,2);}
