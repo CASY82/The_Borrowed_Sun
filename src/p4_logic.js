@@ -37,7 +37,8 @@ function addItem(id,n){const it=ITEMS[id];n=n||1;
   else{const b=S.inv[it.type];b[id]=(b[id]||0)+n;}return true;}
 function qActive(id){return S.quests[id]&&S.quests[id].st==='on';}
 function qProgress(id){const q=QUESTS[id],s=S.quests[id];if(!q||!s)return 0;if(q.need.type==='torch'){const ids=new Set(Object.values(MAPS).flatMap(m=>(m.torches||[]).map(t=>t.id)));return Math.min(q.need.n,[...ids].filter(id=>S.torches?.[id]).length);}if(q.need.type==='lamp')return S.lampLit?q.need.n:0;if(q.need.type==='item')return Math.min(q.need.n,S.inv.etc[q.need.item]||0);return Math.min(q.need.n,s.n||0);}
-function qBump(type,n){for(const id in QUESTS){const q=QUESTS[id];if(qActive(id)&&q.need.type===type){S.quests[id].n=(S.quests[id].n||0)+(n||1);if(qProgress(id)>=q.need.n)toast('퀘스트 「'+q.name+'」 완료 조건 달성 · '+NPCNAME[q.npc]+'에게 가자',3);}}}
+function qGoMsg(q){return q.kind==='awaken'?'마을에서 K 스킬 창 → 각성 페이지에서 각성하자':(NPCNAME[q.npc]||'의뢰인')+'에게 가자';}
+function qBump(type,n){for(const id in QUESTS){const q=QUESTS[id];if(qActive(id)&&q.need.type===type){S.quests[id].n=(S.quests[id].n||0)+(n||1);if(qProgress(id)>=q.need.n)toast('퀘스트 「'+q.name+'」 완료 조건 달성 · '+qGoMsg(q),3);}}}
 
 /* ====================== 플레이어 ====================== */
 function tryEvade(ch,unavoidable){if(unavoidable||Math.random()*100>=ch.st.evasion)return false;P.inv=.35;floats.push({x:P.x+P.w/2,y:P.y-12,t:'회피!',life:.7,col:'#b6efff'});return true;}

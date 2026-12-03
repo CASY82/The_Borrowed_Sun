@@ -11,6 +11,7 @@ function drawPagedBag(){const x=540,y=48,w=330,h=400;panel(x,y,w,h,'인벤토리
 function npcPlaces(id){return Object.values(MAPS).filter(m=>(m.npcs||[]).some(n=>n.id===id)).map(m=>m.name);}
 function questGuidance(id){const q=QUESTS[id],s=qSt(id),up=keyOf('up');if(!q)return [];
  if(s&&s.st==='done')return ['완료한 퀘스트야.',q.done||q.prog||''];
+ if(q.kind==='awaken'){if(!s)return ['각성 시험 받기','마을(쉬는 곳)에서 K 스킬 창 → 각성 페이지 → 시험 받기'];if(qReady(id))return ['현재 목표: 각성하기','마을(쉬는 곳)에서 K 스킬 창 → 각성 페이지 → 「각성하기」 버튼'];return ['현재 목표: '+(qStep(id).prog||q.name),'진행: '+qProgress(id)+' / '+qNeedN(id),'조건을 채우면 마을에서 K 스킬 창 → 각성 페이지에서 각성한다'];}
  if(!s)return ['퀘스트 받기',...(npcPlaces(q.npc).slice(0,3).map(n=>'장소: '+n)),(NPCNAME[q.npc]||q.npc)+' 옆에서 '+up+' · 대화에서 수락',...[].concat(q.start||q.prog||'')];
  if(id==='q8'){if(S.c4.inShade)return ['현재 목표: 미아와 그늘계 탈출','오른쪽 끝의 하얀 출구까지 계속 걸어가세요.','점프·대시·정지는 그늘 게이지를 높입니다. 그늘이 차면 구간을 다시 시작합니다.'];
  if(S.c4.stage==='mia')return ['현재 목표: 미아 따라가기','언덕 꼭대기에서 왼쪽 비탈 끝으로 이동하세요. 미아가 있는 쪽으로 계속 걸으면 다음 구간이 시작됩니다.'];

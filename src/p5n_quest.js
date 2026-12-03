@@ -29,10 +29,10 @@ function qMatch(need,ctx){ctx=ctx||{};const m=need.mob;if(m&&m!=='any'&&!(Array.
   if(need.npc&&need.npc!==ctx.npc)return false;if(need.dungeon&&need.dungeon!==ctx.dungeon)return false;return true;}
 let QCTX=null;
 qBump=function(type,n,ctx){ctx=ctx||QCTX||{};for(const id in QUESTS){if(!qActive(id))continue;const q=QUESTS[id],s=qSt(id);
-  if(!qNew(id)&&!q.steps){if(q.need.type===type&&qMatch(q.need,ctx)){s.n=(s.n||0)+(n||1);if(qProgress(id)>=q.need.n&&s.n-(n||1)<q.need.n)toast('퀘스트 「'+q.name+'」 완료 조건 달성 · '+NPCNAME[q.npc]+'에게 가자',3);}continue;}
+  if(!qNew(id)&&!q.steps){if(q.need.type===type&&qMatch(q.need,ctx)){s.n=(s.n||0)+(n||1);if(qProgress(id)>=q.need.n&&s.n-(n||1)<q.need.n)toast('퀘스트 「'+q.name+'」 완료 조건 달성 · '+qGoMsg(q),3);}continue;}
   const need=qNeed(id);if(need.type!==type||!qMatch(need,ctx))continue;const before=qStepDone(id);
   if(type==='floor')s.n=Math.max(s.n||0,n||1);else s.n=(s.n||0)+(n||1);
-  if(!before&&qStepDone(id)){if(!qAdvance(id)&&qLast(id))toast('퀘스트 「'+q.name+'」 완료 조건 달성 · '+NPCNAME[q.npc]+'에게 가자',3);}}};
+  if(!before&&qStepDone(id)){if(!qAdvance(id)&&qLast(id))toast('퀘스트 「'+q.name+'」 완료 조건 달성 · '+qGoMsg(q),3);}}};
 /* 받을 수 있는지 */
 function qPreOk(q){const pre=q.pre==null?[]:Array.isArray(q.pre)?q.pre:[q.pre];for(const p of pre)if(!(S.quests[p]&&(S.quests[p].st==='done'||S.quests[p].cnt)))return false;
   if(q.preLv&&S.lv<q.preLv)return false;if(q.preCh&&!chDone(q.preCh))return false;if(q.preClear&&!chDone('p3c12'))return false;
@@ -61,8 +61,8 @@ completeQuest=function(qid){const q=QUESTS[qid];if(!qNew(qid)&&!q.steps)return _
 /* 대화: 새 퀘스트는 여기서 처리, 아니면 기존 흐름 */
 const _npcTalk_q=npcTalk;npcTalk=function(id){
   for(const qid in QUESTS){if(!qActive(qid))continue;const need=qNeed(qid);
-    if(need.type==='talk'&&need.npc===id&&!qStepDone(qid)){const st=qStep(qid);qSt(qid).n=1;const lines=st.say||[QUESTS[qid].prog||'…'];if(!qAdvance(qid)&&qLast(qid))toast('퀘스트 「'+QUESTS[qid].name+'」 완료 조건 달성 · '+NPCNAME[QUESTS[qid].npc]+'에게 가자',3);talk(id,NPCNAME[id],lines);return;}
-    if(need.type==='deliver'&&need.to===id&&!qStepDone(qid)&&(S.inv.etc[need.item]||0)>=qN(need)){etcTake(need.item,qN(need));qSt(qid).n=qN(need);const st=qStep(qid);if(!qAdvance(qid)&&qLast(qid))toast('퀘스트 「'+QUESTS[qid].name+'」 전달 완료 · '+NPCNAME[QUESTS[qid].npc]+'에게 가자',3);talk(id,NPCNAME[id],st.say||['고마워요.']);return;}}
+    if(need.type==='talk'&&need.npc===id&&!qStepDone(qid)){const st=qStep(qid);qSt(qid).n=1;const lines=st.say||[QUESTS[qid].prog||'…'];if(!qAdvance(qid)&&qLast(qid))toast('퀘스트 「'+QUESTS[qid].name+'」 완료 조건 달성 · '+qGoMsg(QUESTS[qid]),3);talk(id,NPCNAME[id],lines);return;}
+    if(need.type==='deliver'&&need.to===id&&!qStepDone(qid)&&(S.inv.etc[need.item]||0)>=qN(need)){etcTake(need.item,qN(need));qSt(qid).n=qN(need);const st=qStep(qid);if(!qAdvance(qid)&&qLast(qid))toast('퀘스트 「'+QUESTS[qid].name+'」 전달 완료 · '+qGoMsg(QUESTS[qid]),3);talk(id,NPCNAME[id],st.say||['고마워요.']);return;}}
   const qs=npcQuestState(id);
   if(qs&&qNew(qs.q)){const q=QUESTS[qs.q];
     if(qs.mark==='?'){talk(id,NPCNAME[id],[].concat(q.done),[{label:'보상 받기',fn:()=>completeQuest(qs.q)}]);return;}
@@ -76,7 +76,7 @@ const _harvest_q=harvest;harvest=function(e,full){const was=e.gone;QCTX={mob:e.k
   if(!was&&!e.noReward){const ctx={mob:e.kind||(e.d&&e.d.id),map:M.id,region:M.region,who:P.cur};if(e.elite)qBump('elite',1,ctx);if(e.fboss||e.rboss)qBump('boss',1,ctx);}};
 const _loadMap_q=loadMap;loadMap=function(id,from){_loadMap_q(id,from);qBump('visit',1,{map:id,region:M.region});};
 let qTick=0;const _updateTQ_q=updateTQ;updateTQ=function(dt){_updateTQ_q(dt);qTick+=dt;if(qTick<0.5)return;qTick=0;
-  for(const qid in QUESTS)if(qActive(qid)&&(qNew(qid)||QUESTS[qid].steps)){const t=qNeed(qid).type;if(['item','cond','enhance','level','aw','collect'].includes(t)){const was=qSt(qid).rd;const ok=qStepDone(qid);if(ok&&!qAdvance(qid)&&qLast(qid)&&!was){qSt(qid).rd=1;toast('퀘스트 「'+QUESTS[qid].name+'」 완료 조건 달성 · '+NPCNAME[QUESTS[qid].npc]+'에게 가자',3);}if(!ok)qSt(qid).rd=0;}}};
+  for(const qid in QUESTS)if(qActive(qid)&&(qNew(qid)||QUESTS[qid].steps)){const t=qNeed(qid).type;if(['item','cond','enhance','level','aw','collect'].includes(t)){const was=qSt(qid).rd;const ok=qStepDone(qid);if(ok&&!qAdvance(qid)&&qLast(qid)&&!was){qSt(qid).rd=1;toast('퀘스트 「'+QUESTS[qid].name+'」 완료 조건 달성 · '+qGoMsg(QUESTS[qid]),3);}if(!ok)qSt(qid).rd=0;}}};
 /* J 퀘스트 창: 기존 창과 같은 모양에 탭 3개와 쪽 넘김 */
 function drawQuestWin(){const x=120,y=70,w=380,h=330;panel(x,y,w,h,'퀘스트');S.qTab=S.qTab||'on';S.qPage=S.qPage||0;
   const tabs=[['on','진행'],['can','받을 수 있음'],['done','완료']];

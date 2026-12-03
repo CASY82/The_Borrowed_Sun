@@ -1,5 +1,6 @@
 /* ====================== 스킬 트리 (디아블로2식: 3갈래 · 선행 스킬 · 시너지) ====================== */
-const TABS=[['atk','공격'],['def','방어'],['pas','스킬']];
+const TABS=[['atk','공격'],['def','방어'],['pas','패시브']];
+let skTabLabel=k=>(TABS.find(t=>t[0]===k)||[k,k])[1],skTabCol=k=>TABCOL[k][1];
 const ROW_LV=[1,3,6,9,12];
 const SLOT_KEYS=['A','S','X','C'];
 const pct=v=>Math.round(v)+'%';
@@ -210,7 +211,7 @@ function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스�
   stages.forEach(([id,label],i)=>btn(x+180+i*104,y+3,98,26,label,()=>{S.skPage=id==='base'?'base':'aw';S.skStage=id;S.skTab=id==='base'?'atk':id;S.skBranch='atk';S.skSel=null;},stage===id));
   if(S.skPage==='aw')S.skTab=stage;else if(!TABS.some(t=>t[0]===S.skTab))S.skTab='atk';
   const branch=S.skPage==='aw'?(S.skBranch||'atk'):S.skTab;
-  TABS.forEach(([k,nm],i)=>{const bx=x+14+i*94,on=branch===k;rr(bx,y+38,90,26,6,on?TABCOL[k][1]:'#d8ccb0','#7a5a2a');txt(nm,bx+45,y+56,13,on?'#ffffff':'#4a3a20','center','800');hit(bx,y+38,90,26,()=>{if(S.skPage==='aw')S.skBranch=k;else S.skTab=k;S.skSel=null;});});
+  TABS.forEach(([k,nm],i)=>{const bx=x+14+i*94,on=branch===k;rr(bx,y+38,90,26,6,on?skTabCol(k):'#d8ccb0','#7a5a2a');txt(skTabLabel(k),bx+45,y+56,13,on?'#ffffff':'#4a3a20','center','800');hit(bx,y+38,90,26,()=>{if(S.skPage==='aw')S.skBranch=k;else S.skTab=k;S.skSel=null;});});
   txt('레벨업 SP +3',x+444,y+56,12,'#6a512c','center','700');
   rr(x+300,y+38,70,26,6,'#3a2a10');txt('SP '+ch.spFree,x+335,y+56,13,ch.spFree?'#ffd23a':'#a89a80','center','900');
   /* 트리 */
@@ -234,7 +235,7 @@ function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스�
   let s=S.skSel&&skDef(ch,S.skSel);if(!s||!list.includes(s))s=list[0];S.skSel=s.id;const r=rank(ch,s.id),why=canLearn(ch,s);
   rr(dx+12,y+84,52,52,8,TABCOL[s.tab][2]);u.drawImage(skIcon(s),dx+16,y+88,44,44);
   txtFit(s.name,dx+74,y+104,dw-86,16,'#3a2a10','900');
-  txtFit((s.active?'액티브':'패시브')+' · '+TABS.concat(AW_TABS).find(t=>t[0]===s.tab)[1]+(s.branch?' · '+TABS.find(t=>t[0]===s.branch)[1]:'')+' · 레벨 '+r+' / '+s.max,dx+14,y+151,dw-28,12,'#7a6a50','700');
+  txtFit((s.active?'액티브':'패시브')+' · '+TABS.concat(AW_TABS).find(t=>t[0]===s.tab)[1]+(s.path?' · 「'+s.path+'」 줄기':s.branch?' · '+TABS.find(t=>t[0]===s.branch)[1]:'')+' · 레벨 '+r+' / '+s.max,dx+14,y+151,dw-28,12,'#7a6a50','700');
   const detail=[];const line=(t,col,b)=>{for(const l of wrap(t,dw-28,12))detail.push([l,col||'#3a2a10',b||'600']);};
   line('필요 레벨 '+skReq(s)+(s.pre.concat(s.xpre||[]).length?' · 선행: '+s.pre.concat(s.xpre||[]).map(p=>skDef(ch,p).name+(rank(ch,p)?' ✓':'')).join(', '):''),S.lv>=skReq(s)?'#5a7a3a':'#a8432a','700');
   if(s.active&&s.cost&&rank(ch,s.id)<s.max)line('다음 단계 광 '+skillCost(ch,s,rank(ch,s.id)+1),'#7a5a2a');
