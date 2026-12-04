@@ -117,11 +117,11 @@ function drawWin(){if(!S.win)return;const ch=A();
       if(it.n)otxt(String(it.n),cx+39,cy+39,11,'#fff','#000','right','800');const I=ITEMS[it.id];
       const fn=S.winTab==='equip'?()=>equipItem(it.i):S.winTab==='use'?()=>usePotion(it.id):null;hit(cx,cy,42,42,fn,itemTip(it.id,S.winTab==='equip'?['클릭해서 장착']:S.winTab==='use'?['클릭해서 사용']:['판매가 '+I.sell+' 광닢'])); }
     drawIcon('coin',x+14,y+258,1);txt(S.coins.toLocaleString()+' 광닢',x+34,y+271,13,'#6a4a10','left','800');txt('Lv 확인 후 장착 · 장착은 지금 캐릭터('+ch.name+')',x+14,y+296,11,'#7a6a50','left','500');}
-  if(S.win==='equip'){const x=120,y=70,w=300,h=330;panel(x,y,w,h,'장비 · '+ch.name);
+  if(S.win==='equip'){const x=100,y=70,w=440,h=330;panel(x,y,w,h,'장비 · '+ch.name);
     EQ_SLOTS.forEach(([sl,nm],i)=>{const cx=x+16,cy=y+42+i*50;slotBox(cx,cy,44);const id=ch.eq[sl];txt(nm,cx+56,cy+16,12,'#7a6a50','left','700');
-      if(id){drawIcon(id,cx+6,cy+6,2);txt(enName(id),cx+56,cy+34,13,'#3a2a10','left','800');hit(cx,cy,44,44,()=>unequip(sl),itemTip(id,sl==='weapon'?[]:['클릭해서 벗기']));}else txt('비어 있음',cx+56,cy+34,12,'#a89a80','left','500');});
+      if(id){drawIcon(id,cx+6,cy+6,2);txtFit(enName(id),cx+56,cy+34,196,13,'#3a2a10','800');hit(cx,cy,44,44,()=>unequip(sl),itemTip(id,sl==='weapon'?[]:['클릭해서 벗기']));}else txt('비어 있음',cx+56,cy+34,12,'#a89a80','left','500');});
     const st=ch.st;const lines=[['공격력',st.min+' ~ '+st.max],['방어',st.def],['최대 HP',st.hpMax],['회피율',st.evasion.toFixed(2)+'%'],['크리티컬',st.crit.toFixed(1)+'%'],['이동 속도',Math.round(st.spd*100)+'%']];
-    lines.forEach(([a,b],i)=>{txt(a,x+190,y+56+i*24,11,'#7a6a50','left','700');txt(String(b),x+288,y+56+i*24,12,'#3a2a10','right','800');});
+    lines.forEach(([a,b],i)=>{txt(a,x+296,y+56+i*24,11,'#7a6a50','left','700');txt(String(b),x+w-18,y+56+i*24,12,'#3a2a10','right','800');});
     if(S.tagUnlocked)txt('Q로 교대하면 '+C[other()].name+' 장비',x+16,y+316,11,'#7a6a50','left','500');}
   if(S.win==='stat'){const x=120,y=40,w=430,h=452;panel(x,y,w,h,'능력치 · '+ch.name);const st=ch.st;
     const top=[['레벨',S.lv],['HP',Math.ceil(ch.hp)+' / '+st.hpMax],['광',Math.floor(ch.L)+' / '+st.Lmax],['광 회복',lightRecoveryRate(ch,true).toFixed(2)+' / 초'],['공격력',st.min+' ~ '+st.max],['회피율',st.evasion.toFixed(2)+'% (최대 40%)']];

@@ -14,7 +14,7 @@ const _drawWin_m=drawWin;drawWin=function(){
   /* 제목줄 토글 버튼 */
   const lab='통합 '+(OPTS.mergeInv?'켜짐':'꺼짐');
   if(OPTS.mergeInv||w0==='inv')btn(540+330-120,48+3,86,26,lab,toggleMergeInv,OPTS.mergeInv);
-  if(OPTS.mergeInv||w0==='equip')btn(120+300-120,70+3,86,26,lab,toggleMergeInv,OPTS.mergeInv);};
+  if(OPTS.mergeInv||w0==='equip')btn(100+440-120,70+3,86,26,lab,toggleMergeInv,OPTS.mergeInv);};
 const _drawKeysWin_m=drawKeysWin;drawKeysWin=function(){_drawKeysWin_m();const x=70,y=34,h=450;
   txt('설정',x+18,y+h-21,12,'#a8743a','left','900');
   btn(x+56,y+h-40,260,28,'인벤토리·장비 창 통합: '+(OPTS.mergeInv?'켜짐':'꺼짐'),toggleMergeInv,OPTS.mergeInv);};
