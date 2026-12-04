@@ -1226,7 +1226,7 @@ function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스�
   const detail=[];const line=(t,col,b)=>{for(const l of wrap(t,dw-28,12))detail.push([l,col||'#3a2a10',b||'600']);};
   line('필요 레벨 '+skReq(s)+(s.pre.concat(s.xpre||[]).length?' · 선행: '+s.pre.concat(s.xpre||[]).map(p=>skDef(ch,p).name+(rank(ch,p)?' ✓':'')).join(', '):''),S.lv>=skReq(s)?'#5a7a3a':'#a8432a','700');
   if(s.active&&s.cost&&rank(ch,s.id)<s.max)line('다음 단계 광 '+skillCost(ch,s,rank(ch,s.id)+1),'#7a5a2a');
-  if(s.active)line(s.cost?('광 '+skillCost(ch,s)+' · 재사용 '+skCdAt(ch,s)+'초'):('재사용 '+skCdAt(ch,s)+'초'),'#7a5a2a','700');
+  if(s.active){const r=Math.min(40,(ch.st&&ch.st.cdr)||0),cdT=r?+(skCdAt(ch,s)*(1-r/100)).toFixed(2)+'초 (재사용 감소 '+(+r.toFixed(1))+'%)':skCdAt(ch,s)+'초';line(s.cost?('광 '+skillCost(ch,s)+' · 재사용 '+cdT):('재사용 '+cdT),'#7a5a2a','700');}
   if(s.syn.length)line('시너지 '+(s.synEffect||'피해')+' +'+synBonus(ch,s).toFixed(1)+'%','#3a6a8a','800');
   line('현재','#a8943a','900');line(r?s.desc(r):'아직 배우지 않음',r?'#3a2a10':'#a89a80');
   if(r<s.max){line('다음 레벨','#a8943a','900');line(s.desc(r+1),'#5a4a30');}
