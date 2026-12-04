@@ -11,7 +11,7 @@ assert.ok(run('P.y+P.h')<=6*16+1,'bottom-to-top ladder is traversable');
 run("keys.up=false;P.x=4*TS+3;P.y=6*TS-P.h");assert.equal(run('nearThings().p.to'),'haran');
 run("P.x=5*TS+3;P.y=89*TS-P.h;useThing(nearThings())");assert.equal(run('S.fadeTo'),'haran','bottom return lift');
 run("reset();S.state='play';loadMap('town');S.fade=0");
-assert.equal(run('VILLAGE_IDS.length'),18);
+assert.equal(run('VILLAGE_IDS.length'),18+5+22,'18 villages + 5 hunting hubs + 22 level-band fields');
 for(const id of run('VILLAGE_IDS')){
  run('loadMap('+JSON.stringify(id)+')');assert.ok(run('S.visitedVillages[S.map]'));assert.equal(run('M.grid[M.waypoint.r+1][M.waypoint.c]'),'#');
  assert.equal(run('M.grid[M.waypoint.r][M.waypoint.c]'),'.');
