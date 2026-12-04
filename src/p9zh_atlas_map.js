@@ -72,3 +72,6 @@ drawAtlas=function(){const x=50,y=30,w=860,h=460,mx=x+14,my=y+70,SC=2;panel(x,y,
     const can=near&&MAPS[n.id]&&MAPS[n.id].waypoint&&vis[n.id]&&n.id!==S.map,tip=atInfo(n).concat(can?['클릭: 이동']:[]);
     hit(X-r-4,Y-r-4,(r+4)*2,(r+4)*2,can?()=>{if(travelVillage(n.id))S.win=null;}:null,tip);}
   if(!hunt&&M&&!AT_STORY.some(([id])=>id===S.map)&&!atHuntNodes().some(n=>n.id===S.map))txt('지금 있는 맵은 마을이 아니라 지도에 점이 없다 · '+M.name,x+14,y+h-12,11,'#7a5a3a','left','700');};
+/* 위쪽 버튼 줄(모바일에서도 보이는 줄)의 지도 버튼 */
+{const b=typeof document!=='undefined'&&document.getElementById&&document.getElementById('b-map');
+ if(b&&b.addEventListener)b.addEventListener('click',e=>{e.currentTarget.blur();if(S.state!=='play'&&S.state!=='pause')return;S.win=S.win==='atlas'?null:'atlas';S.atlasTab=S.atlasTab||'hunt';S.winSel=null;});}
