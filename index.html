@@ -9593,7 +9593,7 @@ function atInfo(n){const m=MAPS[n.id];if(!m)return ['?'];const vis=(S.visitedVil
   else if(n.kind==='dun'){const D=HUNT_DUN['hd'+(n.hub+1)];lines.push('던전 · 10층 · 최고 '+(((S.floorBest||{})['hd'+(n.hub+1)])||0)+'층','10층 주인: '+MOBS[D.boss].name,'허브의 던전지기에게 말을 걸어 들어간다');}
   else if(n.kind==='evt'){const ev=evtToday();lines.push('사냥 축제장 · 입장권 1장 · 5분','오늘: '+ev[0]+' — '+ev[1],'허브의 축제지기에게 말을 걸어 들어간다');}
   else{const lv=typeof villageMobLv==='function'?villageMobLv(n.id):null;lines.push('마을'+(lv?' · 주변 몬스터 Lv'+lv:''));}
-  if(m.waypoint)lines.push(vis?'이동진 등록됨':'이동진 미등록 (가 보면 등록)');
+  if(m.waypoint)lines.push(vis?'이동진 등록됨':'이동진 미등록');
   if(n.id===S.map)lines.push('▶ 지금 여기');return lines;}
 function atReco(n){return n.band?S.lv>=n.L&&S.lv<n.L+10:n.kind==='hub'?S.lv>=HUNT_HUBS[n.hub].lv[0]&&S.lv<=HUNT_HUBS[n.hub].lv[1]:false;}
 /* ---------- 그리기 ---------- */
