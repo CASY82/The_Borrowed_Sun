@@ -43,14 +43,12 @@ function drawMinimap(){const sc=Math.min(150/M.cols,70/M.rows),w=M.cols*sc,h=M.r
   u.fillStyle='#ffe23a';u.fillRect(x+P.x/TS*sc-2,oy+P.y/TS*sc-1,4,4);return oy+h+10;}
 
 function drawBottom(){const y=490,ch=A();const gr=u.createLinearGradient(0,y,0,UH);gr.addColorStop(0,'#3a4258');gr.addColorStop(1,'#1c2030');u.fillStyle=gr;u.fillRect(0,y,UW,UH-y);u.fillStyle='#6a7898';u.fillRect(0,y,UW,1);
+  if(ch.id==='bran'){const dx=114,dy=y-20,dw=200;rr(dx-6,dy-3,dw+48,19,5,'rgba(22,14,34,0.88)','#785b94');txt('빚',dx,dy+10,11,'#dcc4f4','left','800');bar(dx+22,dy+1,dw,11,ch.D,ch.limit,'#d5a4ff','#7543a4');otxt(Math.round(ch.D)+'/'+ch.limit+(ch.stack?' · 덧'+ch.stack:''),dx+22+dw/2,dy+10,10,'#fff0ff','#24102f','center','800');}
   /* 레벨·이름 */
   rr(8,y+6,96,32,6,'#141824');otxt('Lv.'+S.lv,16,y+30,20,'#ffd23a','#3a2200','left','900');txt(ch.name,104-8,y+30,12,'#e8ecf6','right','700');
   /* HP·광 */
   const hx=114,bw=200;txt('HP',hx,y+18,11,'#ff9a8a','left','800');bar(hx+22,y+7,bw,14,ch.hp,ch.st.hpMax,'#ff8a7a','#c8283a','['+Math.ceil(ch.hp)+'/'+ch.st.hpMax+']');
   txt('광',hx,y+36,11,'#ffd27a','left','800');bar(hx+22,y+25,bw,14,ch.L,Lmx(ch),'#fff0a0','#e8a020','['+Math.floor(ch.L)+'/'+Lmx(ch)+']');
-  if(ch.D>0){const lim=ch.limit||40,dw=(bw-2)*Math.min(1,ch.D/Lmx(ch));u.save();u.beginPath();u.roundRect(hx+23+bw-2-dw,y+26,dw,12,6);u.clip();u.fillStyle='rgba(150,80,200,0.75)';u.fillRect(hx+23+bw-2-dw,y+26,dw,12);
-    u.strokeStyle='rgba(230,200,255,0.6)';for(let i=-12;i<dw;i+=5){u.beginPath();u.moveTo(hx+23+bw-2-dw+i,y+38);u.lineTo(hx+23+bw-2-dw+i+12,y+26);u.stroke();}u.restore();
-    otxt('빚 '+Math.round(ch.D)+'/'+ch.limit+(ch.stack?' · 덧'+ch.stack:''),hx+bw+18,y+36,11,ch.D>=60?'#e0a0ff':'#c8b4e8','#1a0a28','right','800');}
   if(ch.out>0)otxt('소등 '+ch.out.toFixed(1)+'초 · 스킬 봉인',hx+bw/2+22,y-6,14,'#ffd0f0','#2a0a28','center','800');
   /* 단축키 */
   const hpId=hpPick(),mpId=S.inv.use.mp1||!S.inv.use.mp2?'mp1':'mp2';
@@ -72,8 +70,8 @@ function drawBottom(){const y=490,ch=A();const gr=u.createLinearGradient(0,y,0,U
   for(let i=1;i<10;i++){u.fillStyle='rgba(0,0,0,0.35)';u.fillRect(UW*i/10,ey,1,10);}otxt('EXP '+S.xp+' / '+need+' ['+(f*100).toFixed(2)+'%]',UW/2,UH-1,10,'#ffffff','#2a1a00','center','800');}
 function drawTopRight(ty){/* 동료·H·경보·밝기 */
   let y=ty;const x=8;
-  if(S.tagUnlocked){const o=C[other()];rr(x-2,y,154,40,6,'rgba(12,16,30,0.78)','#5a6a8a');txt('Q 교대 · '+o.name+(o.down?' (쓰러짐)':''),x+4,y+13,11,o.down?'#ff8a8a':'#c8d4ec','left','700');
-    bar(x+4,y+18,144,8,o.hp,o.st.hpMax,'#ff8a7a','#c8283a');bar(x+4,y+28,144,8,o.L,Lmx(o),'#fff0a0','#e8a020');if(o.D>0)txt('빚 '+Math.round(o.D),x+148,y+36,9,'#e0a0ff','right','700');y+=46;}
+  if(S.tagUnlocked){const o=C[other()],debt=o.id==='bran';rr(x-2,y,154,debt?55:40,6,'rgba(12,16,30,0.78)','#5a6a8a');txt('Q 교대 · '+o.name+(o.down?' (쓰러짐)':''),x+4,y+13,11,o.down?'#ff8a8a':'#c8d4ec','left','700');
+    bar(x+4,y+18,144,8,o.hp,o.st.hpMax,'#ff8a7a','#c8283a');bar(x+4,y+28,144,8,o.L,Lmx(o),'#fff0a0','#e8a020');if(debt){txt('빚',x+4,y+49,9,'#e0a0ff','left','700');bar(x+25,y+40,123,9,o.D,o.limit,'#d5a4ff','#7543a4',Math.round(o.D)+'/'+o.limit);}y+=debt?61:46;}
   rr(x-2,y,154,26,6,'rgba(12,16,30,0.78)','#5a6a8a');txt('거둔 빛 H',x+4,y+17,11,'#ffe7a8','left','700');bar(x+62,y+7,86,12,S.H,60,'#fff8d0','#e8c060',Math.floor(S.H)+'');y+=32;
   const al=alarm();if(al>0){rr(x-2,y,154,22,6,'rgba(60,10,16,0.8)','#ff6a6a');txt('경보 '+al+' · 마을에 가면 풀린다',x+4,y+15,10,'#ffb0a8','left','700');y+=28;}
   if(M.bright!=null)return;rr(x-2,y,154,22,6,'rgba(12,16,30,0.78)','#5a6a8a');txt('루센 밝기',x+4,y+15,10,'#c8d4ec','left','700');bar(x+60,y+6,88,10,S.bright,1,'#fff0b8','#f0a050');}
