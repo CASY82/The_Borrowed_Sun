@@ -19,7 +19,7 @@ for(const it of Object.values(ITEMS))if(it&&it.type==='use'&&it.heal&&it.heal.L&
 /* 그 레벨에 맞는 빛병 */
 function vialsForLv(L){const ok=LIGHT_VIALS.filter(v=>v[4]<=L);return ok.slice(-2).map(v=>v[0]);}
 const _tradeRows_lv=tradeRows;tradeRows=function(tab){const rows=_tradeRows_lv(tab);if(tab!=='buy'||S.win!=='shop'||!M)return rows;
-  const L=(typeof villageMobLv==='function'?villageMobLv(M.id):null)??S.lv;const have=new Set(rows.map(r=>r.id));
+  const L=(typeof isHuntHub==='function'&&isHuntHub(M.id))?S.lv:((typeof villageMobLv==='function'?villageMobLv(M.id):null)??S.lv);const have=new Set(rows.map(r=>r.id));
   /* 물약 줄 바로 뒤(장비 앞)에 끼운다 */
   let at=0;rows.forEach((r,i)=>{const it=ITEMS[r.id];if(it&&it.heal)at=i+1;});
   const add=vialsForLv(L).filter(id=>!have.has(id)).map(id=>({id}));rows.splice(at,0,...add);return rows;};

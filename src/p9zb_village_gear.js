@@ -10,7 +10,9 @@ function villageMobLv(m){if(m in VG_CACHE)return VG_CACHE[m];const lvOf=k=>{cons
   if(best==null){/* 이야기 마을: 그 장, 없으면 앞 장들의 몬스터 레벨 */const i0=CHAPTERS.findIndex(c=>(c.maps||[]).some(x=>(x.id||x)===m));
     for(let i=i0;i>=0&&best==null;i--){let mx=null;for(const x of CHAPTERS[i].maps||[]){const k=x.id||x,l=MAPS[k]&&!MAPS[k].safe&&lvOf(k);if(l)mx=mx==null?l:Math.max(mx,l);}best=mx;}}
   return VG_CACHE[m]=best;}
-function villageGear(m){const L=villageMobLv(m);if(L==null)return [];const t=Math.max(1,L-5),pool=[...LevelLoot.common].filter(id=>ITEMS[id]&&ITEMS[id].type==='equip'&&Number.isFinite(ITEMS[id].price));
+/* 사냥 허브(레벨업 모드 마을)는 몬스터 레벨 대신 내 레벨 -10 */
+const isHuntHub=m=>typeof HUNT_HUBS!=='undefined'&&HUNT_HUBS.some(h=>h.id===m);
+function villageGear(m){const hub=isHuntHub(m),L=hub?S.lv:villageMobLv(m);if(L==null)return [];const t=Math.max(1,L-(hub?10:5)),pool=[...LevelLoot.common].filter(id=>ITEMS[id]&&ITEMS[id].type==='equip'&&Number.isFinite(ITEMS[id].price));
   const pick=(slot,who)=>{const c=pool.filter(id=>ITEMS[id].slot===slot&&(!who||ITEMS[id].who===who));const ok=c.filter(id=>ITEMS[id].reqLv<=t).sort((a,b)=>ITEMS[b].reqLv-ITEMS[a].reqLv);return ok[0]||c.sort((a,b)=>ITEMS[a].reqLv-ITEMS[b].reqLv)[0];};
   return [pick('weapon','seon'),pick('weapon','bran'),pick('hat'),pick('coat'),pick('boots'),pick('ring')].filter(Boolean);}
 const _tradeRows_vg=tradeRows;tradeRows=function(tab){const rows=_tradeRows_vg(tab);if(tab!=='buy'||S.win!=='shop'||!M)return rows;
