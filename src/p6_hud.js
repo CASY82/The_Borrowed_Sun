@@ -50,7 +50,7 @@ function drawBottom(){const y=490,ch=A();const gr=u.createLinearGradient(0,y,0,U
   txt('광',hx,y+36,11,'#ffd27a','left','800');bar(hx+22,y+25,bw,14,ch.L,Lmx(ch),'#fff0a0','#e8a020','['+Math.floor(ch.L)+'/'+Lmx(ch)+']');
   if(ch.out>0)otxt('소등 '+ch.out.toFixed(1)+'초 · 스킬 봉인',hx+bw/2+22,y-6,14,'#ffd0f0','#2a0a28','center','800');
   /* 단축키 */
-  const hpId=hpPick(),mpId=S.inv.use.mp1||!S.inv.use.mp2?'mp1':'mp2';
+  const hpId=hpPick(),mpId=typeof mpPick==='function'?mpPick():(S.inv.use.mp1||!S.inv.use.mp2?'mp1':'mp2');
   const slots=[{k:'Z',act:'attack',nm:'공격'}];for(const k of SLOT_KEYS){const sid=ch.keys[k],s=sid&&skDef(ch,sid);slots.push(s?{k,act:SLOT_ACT[k],s,nm:s.sh||s.name,cd:ch.cd[sid]||0,cdm:s.cd}:{k,act:SLOT_ACT[k],nm:'',empty:true});}
   slots.push({k:'D',act:'claim',nm:'청구',cd:ch.claimCD,cdm:6},{k:'R',act:'repay',nm:'갚음',cd:P.repayCD,cdm:1},{k:'1',act:'pot1',item:hpId},{k:'2',act:'pot2',item:mpId});
   let sx=368;for(const o of slots){const sz=34;rr(sx,y+6,sz,sz,5,o.empty?'#2a2e3a':'#454e66','#7a88a8');

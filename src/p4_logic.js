@@ -146,7 +146,7 @@ function updatePlayer(dt){
       else for(const e of enemies){if(e.gone||P.atkHit.has(e))continue;if(overlap(hb,e)){P.atkHit.add(e);hitMob(e,mult,P.face*(P.atkStep===3?170:90));}}}
     if(P.atkT<=0){P.comboT=0.35;if(P.atkQ)startAttack(P.atkStep%3+1);}}
   if(pressed.sk1)useSkill('A');if(pressed.sk2)useSkill('S');if(pressed.sk3)useSkill('X');if(pressed.sk4)useSkill('C');
-  if(pressed.pot1)usePotion(hpPick());if(pressed.pot2)usePotion('mp1'in S.inv.use||!S.inv.use.mp2?'mp1':'mp2');
+  if(pressed.pot1)usePotion(hpPick());if(pressed.pot2)usePotion(typeof mpPick==='function'?mpPick():('mp1'in S.inv.use||!S.inv.use.mp2?'mp1':'mp2'));
   if(pressed.claim){if(out)toast('소등 중 · 청구 봉인');else if(ch.claimCD>0.05)toast('청구 대기 '+ch.claimCD.toFixed(1)+'초');else{const a=Math.min(20,Lmx(ch)-ch.L);
     if(a<=0)toast('광이 가득 찼다');else if(!ch.debtless&&ch.D+CLAIM_DEBT>ch.limit)toast('청구 거부 · 빚 한도 '+ch.limit+' 초과');
     else{ch.L+=a;if(!ch.debtless)ch.D+=CLAIM_DEBT;ch.claimCD=ch.debtless?6-rank(ch,'s1_wick')*0.1:1.5-rank(ch,'bd_auto')*0.1;burst(P.x+5,P.y+6,'#fff2c8',18,70);floats.push({x:P.x+5,y:P.y-8,t:'청구 +'+Math.round(a)+(ch.debtless?'':' · 빚 '+Math.round(ch.D)),life:1,col:'#ffe08a'});}}}
