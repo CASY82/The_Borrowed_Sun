@@ -9222,7 +9222,8 @@ function themeFor(){if(!M)return null;if(VILLAGE_SCORE[M.id]&&M.safe!==false)ret
    장비마다 바를 수 있는 횟수: 일반 10번, 전설·신화 20번. 성공·실패와 상관없이 한 번 바르면 한 칸을 쓴다.
    등급: 100%(조금) · 60%(보통) · 30%(크게). 능력 10가지 — 기본(공격력·방어·HP·힘·민첩) + 특수(재사용 감소·피해 증폭·치명타·스킬 피해·광 회복).
    기본 능력은 바르는 장비의 레벨에 맞춰 오르고, 특수 능력은 고정값.
-   장비에 「주문서 성공 / 총 횟수」가 이름과 설명에 붙는다. */
+   장비에 「주문서 성공 / 총 횟수」가 이름과 설명에 붙는다.
+   바르기: 인벤토리 「기타」 탭에서 주문서 클릭 → 지금 캐릭터가 착용한 장비 중 하나 선택. */
 const SC_STATS=[
  ['atk','공격력',L=>[1+Math.floor(L/40),2+Math.floor(L/20),5+Math.floor(L/10)]],
  ['def','방어',L=>[1+Math.floor(L/30),3+Math.floor(L/15),6+Math.floor(L/8)]],
@@ -9239,7 +9240,8 @@ const SC_COL={100:['#f4f8ff','#8ab0e8','#2a4a7a'],60:['#f4fff0','#7ac86a','#2a5a
 const SC_IDS=[];
 for(const [k,nm,vf,u] of SC_STATS)for(const [p,pn,vi,price] of SC_GRADE){const id='sc_'+k+'_'+p;SC_IDS.push(id);
   ITEMS[id]={name:nm+' 주문서 '+pn,type:'etc',icon:'scroll',color:SC_COL[p],price,sell:Math.round(price/5),scroll:{k,p,vi},
-    desc:'장비에 '+nm+'을(를) 덧바른다 · 성공 '+pn+(u?' · +'+vf(1)[vi]+u:' · 장비 레벨에 따라 오름')+' · 상점 주인에게 「주문서 바르기」'};}
+    desc:'장비에 '+nm+'을(를) 덧바른다 · 성공 '+pn+(u?' · +'+vf(1)[vi]+u:' · 장비 레벨에 따라 오름')+' · 인벤토리 「기타」에서 클릭해 착용 장비에 바른다'};}
+/* (상점 대화 선택지는 쓰지 않는다) */
 Object.assign(ITEM_STAT_NAMES,{lightRegen:ITEM_STAT_NAMES.lightRegen||'광 회복'});
 /* 주문서 그림: 말린 종이 + 등급 색 봉랍 */
 const _icon_sc=icon;icon=function(id){const it=ITEMS[id];if(!it||it.icon!=='scroll'||IC[id])return _icon_sc(id);const c=mkC(16,16),x=c.getContext('2d'),px=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a,b,w||1,h||1);};
@@ -9262,32 +9264,23 @@ function scrollApply(t,sid){const x0=enGet(t),sc=ITEMS[sid]&&ITEMS[sid].scroll;i
   else{toast('주문서가 타 버렸다 · 남은 '+(max-x.scN)+'번',2.4);}
   const old=enGet(t);if(old&&typeof old==='object'){if(old.r)x.r=old.r;if(old.ax){x.ax=old.ax;x.q=old.q;}}
   if(t.bag!=null)S.inv.equip[t.bag]=x;else{C[t.who].eq[t.slot]=x;calc(C[t.who]);}save();}
-function openScroll(){S.enSel=S.enSel||0;S.scPage=0;S.win='scroll';}
-function drawScrollWin(){const x=100,y=36,w=560,h=448;panel(x,y,w,h,'주문서 바르기');const T=enTargets();if(S.enSel>=T.length)S.enSel=0;
-  txt('장비',x+16,y+52,13,'#3a2a10','left','900');
-  const per=9,top=Math.max(0,Math.min((S.enSel||0)-4,T.length-per));
-  for(let i=0;i<per&&top+i<T.length;i++){const t=T[top+i],e=enGet(t),cy=y+60+i*38,on=top+i===S.enSel;rr(x+12,cy,262,34,5,on?'#fff0b8':'#fff8ea',on?'#ffd23a':'#c8b48a');drawIcon(iid(e),x+16,cy+1,2);
-    txtFit(enName(e),x+54,cy+15,214,12,'#3a2a10','800');txt((t.bag!=null?'가방':'착용 · '+C[t.who].name)+' · 주문서 '+scOk(e)+'/'+scMax(e),x+54,cy+29,10,'#8a6a2a','left','600');hit(x+12,cy,262,34,()=>{S.enSel=top+i;});}
-  if(T.length>per){btn(x+16,y+h-40,60,22,'▲',()=>{S.enSel=Math.max(0,S.enSel-1);});btn(x+82,y+h-40,60,22,'▼',()=>{S.enSel=Math.min(T.length-1,S.enSel+1);});}
-  const dx=x+290,t=T[S.enSel];if(!t){txt('바를 장비가 없다',dx+10,y+80,12,'#a89a80','left','500');return;}
-  const e=enGet(t),it=ITEMS[iid(e)],max=scMax(e),left=max-scN(e);drawIcon(iid(e),dx+6,y+48,3);txtFit(enName(e),dx+64,y+66,190,15,'#3a2a10','900');
-  txt('주문서 성공 '+scOk(e)+' / '+max+' · 남은 '+left+'번',dx+64,y+84,11,left?'#3a6a8a':'#a8432a','left','800');
-  const add=e&&typeof e==='object'&&e.sc?Object.entries(e.sc).map(([k,v])=>(SC_STATS.find(s=>s[0]===k)||[k,k])[1]+' +'+v).join(' · '):'';
-  txtFit(add?'덧바른 능력: '+add:'아직 덧바른 능력이 없다',dx+8,y+110,250,11,'#5a4a30','700');
-  const own=SC_IDS.filter(id=>etcN(id)>0),pp=6,pages=Math.max(1,Math.ceil(own.length/pp));S.scPage=Math.min(S.scPage||0,pages-1);
-  txt('가진 주문서',dx+8,y+134,12,'#3a2a10','left','900');
-  if(!own.length)txt('주문서가 없다 · 상점에서 100% 주문서를 판다',dx+8,y+156,11,'#a89a80','left','600');
-  own.slice(S.scPage*pp,S.scPage*pp+pp).forEach((id,i)=>{const sc=ITEMS[id].scroll,def=SC_STATS.find(s=>s[0]===sc.k),val=def[2](it.reqLv||1)[sc.vi],cy=y+142+i*40;
-    rr(dx+4,cy,256,36,5,'#fff8ea','#c8b48a');drawIcon(id,dx+8,cy+2,2);txtFit(ITEMS[id].name+' ×'+etcN(id),dx+44,cy+15,150,12,'#3a2a10','800');txt('성공 시 '+def[1]+' +'+val+(def[3]||''),dx+44,cy+30,10,'#6a5a40','left','600');
-    btn(dx+196,cy+6,58,24,'바르기',()=>scrollApply(t,id),false,!left);});
-  if(pages>1){btn(dx+8,y+h-62,60,22,'◀',()=>{S.scPage=Math.max(0,S.scPage-1);});txt((S.scPage+1)+' / '+pages,dx+132,y+h-46,11,'#5a4a30','center','800');btn(dx+196,y+h-62,60,22,'▶',()=>{S.scPage=Math.min(pages-1,S.scPage+1);});}
-  txt('바를 때마다 한 칸 · 일반 10칸, 전설·신화 20칸',dx+8,y+h-20,10,'#8a7a62','left','600');}
-const _drawWin_sc=drawWin;drawWin=function(){_drawWin_sc();if(S.win==='scroll')drawScrollWin();};
-/* 상점·대장장이: 「빛 새기기」 옆에 「주문서 바르기」 */
-const _talk_sc=talk;talk=function(npc,who,lines,choices,after){
-  /* 상점 주인(사고팔기)·대장장이(빛 새기기) 대화에 붙인다. 상점은 안쪽 래퍼가 빛 새기기를 나중에 넣으므로 마지막(그만두기) 앞에 넣는다 */
-  if(choices&&choices.some(c=>c.label==='빛 새기기'||/사고팔기|상점/.test(c.label))&&!choices.some(c=>c.label==='주문서 바르기')){const j=choices.findIndex(c=>c.label==='빛 새기기'),i=j>=0?j+1:choices.length-1;choices=choices.slice(0,i).concat([{label:'주문서 바르기',fn:openScroll}],choices.slice(i));}
-  return _talk_sc(npc,who,lines,choices,after);};
+/* ---------- 바르는 곳: 인벤토리 「기타」에서 주문서를 클릭 → 지금 캐릭터가 착용한 장비 중 하나를 고른다 ---------- */
+function openScrollPick(sid){S.scPick={sid};}
+function drawScrollPick(){const pk=S.scPick;if(!pk)return;if(S.win!=='inv'||etcN(pk.sid)<=0){S.scPick=null;return;}
+  const ch=A(),sc=ITEMS[pk.sid].scroll,def=SC_STATS.find(s=>s[0]===sc.k),slots=EQ_SLOTS.filter(([sl])=>ch.eq[sl]);
+  const x=150,y=80,w=370,h=88+Math.max(1,slots.length)*54;panel(x,y,w,h,'주문서 바르기 · '+ch.name);btn(x+w-32,y+3,28,26,'×',()=>{S.scPick=null;});
+  drawIcon(pk.sid,x+14,y+40,2);txtFit(ITEMS[pk.sid].name+' ×'+etcN(pk.sid),x+52,y+56,300,13,'#3a2a10','900');txt('착용 중인 장비를 고르자 · 성공 '+sc.p+'%',x+52,y+72,10,'#7a6a50','left','700');
+  if(!slots.length)txt('착용한 장비가 없다',x+20,y+110,12,'#a89a80','left','600');
+  slots.forEach(([sl,sn],i)=>{const e=ch.eq[sl],it=ITEMS[iid(e)],max=scMax(e),left=max-scN(e),val=def[2](it.reqLv||1)[sc.vi],cy=y+84+i*54,t={who:ch.id,slot:sl};
+    rr(x+12,cy,w-24,48,6,left?'#fff8ea':'#efe6d6',left?'#c8b48a':'#b8a890');drawIcon(iid(e),x+18,cy+8,2);
+    txtFit(enName(e),x+56,cy+20,200,12,'#3a2a10','800');txt(sn+' · 남은 '+left+'칸 · 성공 시 '+def[1]+' +'+val+(def[3]||''),x+56,cy+37,10,left?'#5a4a30':'#a8432a','left','600');
+    btn(x+w-86,cy+12,70,26,left?'바르기':'칸 없음',()=>scrollApply(t,pk.sid),false,!left);});}
+const _drawWin_sc=drawWin;drawWin=function(){_drawWin_sc();if(S.scPick)drawScrollPick();};
+/* 인벤토리 기타 칸의 주문서를 클릭할 수 있게 */
+const _drawPagedBag_sc=drawPagedBag;drawPagedBag=function(){_drawPagedBag_sc();if(S.winTab!=='etc')return;const x=540,y=48,list=bagRows('etc'),page=(S.bagPages||{}).etc||0;
+  for(let i=0;i<BAG_PAGE_SIZE;i++){const row=list[page*BAG_PAGE_SIZE+i];if(!row||!ITEMS[row.id]||!ITEMS[row.id].scroll)continue;const cx=x+20+i%6*48,cy=y+80+Math.floor(i/6)*48;
+    if(S.scPick&&S.scPick.sid===row.id){u.save();u.strokeStyle='#ffd23a';u.lineWidth=2;u.strokeRect(cx+1,cy+1,42,42);u.restore();}
+    hit(cx,cy,44,44,()=>openScrollPick(row.id),itemTip(row.id,['클릭: 착용 중인 장비에 바르기']));}};
 /* 상점은 100% 주문서를 판다 */
 const _tradeRows_sc=tradeRows;tradeRows=function(tab){const rows=_tradeRows_sc(tab);if(tab!=='buy'||S.win!=='shop')return rows;const have=new Set(rows.map(r=>r.id));for(const id of SC_IDS)if(ITEMS[id].scroll.p===100&&!have.has(id))rows.push({id});return rows;};
 /* 드롭: Lv10 이상 몬스터 60% 0.4% · 30% 0.12% (짙은 녹틸 5배) · 보스는 60% 50% · 30% 30% */
