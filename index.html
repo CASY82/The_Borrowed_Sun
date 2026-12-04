@@ -742,7 +742,7 @@ function updateChars(dt){for(const id of ['seon','bran']){const ch=C[id],act=id=
   let reg=lightRecoveryRate(ch,act)*dt;
   /* 브란의 빚은 저절로 줄지 않는다 · R 갚기와 D 청구로 직접 조절 */
   ch.L=Math.min(Lmx(ch),ch.L+reg);if(ch.D===0){ch.stack=0;ch.stackT=0;}
-  if(!ch.debtless){const lim=4+rank(ch,'ledger')*0.3+rank(ch,'b2_nofee')*0.1;if(ch.D>=60+rank(ch,'b2_nofee')){ch.stackT+=dt;if(ch.stackT>=lim){ch.stackT-=lim;ch.D+=2;ch.stack=Math.min(5,ch.stack+1);
+  if(!ch.debtless){const lim=4+rank(ch,'ledger')*0.3+rank(ch,'b2_nofee')*0.1;if(ch.D>=60+rank(ch,'b2_nofee')+rank(ch,'bd_grace')*2){ch.stackT+=dt;if(ch.stackT>=lim){ch.stackT-=lim;ch.D+=2;ch.stack=Math.min(5,ch.stack+1);
       if(act)toast('덧빛 +1 · 빚 '+Math.round(ch.D)+' · 회복 -'+ch.stack*10+'%');if(ch.D>ch.limit)blackout(ch,act);}}else ch.stackT=0;}
   if(!act&&ch.hp<ch.st.hpMax)ch.hp=Math.min(ch.st.hpMax,ch.hp+dt*1.5);}
   S.alarmDecay+=dt;if(S.alarmDecay>15){S.alarmDecay=0;if(S.spent>alarmTh())S.spent=Math.max(alarmTh(),S.spent-10);S.lastAlarm=Math.min(S.lastAlarm,alarm());}}
@@ -870,15 +870,15 @@ function updatePlayer(dt){
   if(pressed.pot1)usePotion(hpPick());if(pressed.pot2)usePotion('mp1'in S.inv.use||!S.inv.use.mp2?'mp1':'mp2');
   if(pressed.claim){if(out)toast('소등 중 · 청구 봉인');else if(ch.claimCD>0.05)toast('청구 대기 '+ch.claimCD.toFixed(1)+'초');else{const a=Math.min(20,Lmx(ch)-ch.L);
     if(a<=0)toast('광이 가득 찼다');else if(!ch.debtless&&ch.D+CLAIM_DEBT>ch.limit)toast('청구 거부 · 빚 한도 '+ch.limit+' 초과');
-    else{ch.L+=a;if(!ch.debtless)ch.D+=CLAIM_DEBT;ch.claimCD=ch.debtless?6-rank(ch,'s1_wick')*0.1:1.5;burst(P.x+5,P.y+6,'#fff2c8',18,70);floats.push({x:P.x+5,y:P.y-8,t:'청구 +'+Math.round(a)+(ch.debtless?'':' · 빚 '+Math.round(ch.D)),life:1,col:'#ffe08a'});}}}
+    else{ch.L+=a;if(!ch.debtless)ch.D+=CLAIM_DEBT;ch.claimCD=ch.debtless?6-rank(ch,'s1_wick')*0.1:1.5-rank(ch,'bd_auto')*0.1;burst(P.x+5,P.y+6,'#fff2c8',18,70);floats.push({x:P.x+5,y:P.y-8,t:'청구 +'+Math.round(a)+(ch.debtless?'':' · 빚 '+Math.round(ch.D)),life:1,col:'#ffe08a'});}}}
   if(pressed.repay){const _o=C[ch.id==='seon'?'bran':'seon'];if(S.H<=0&&!(ch.D>0&&ch.L>0))toast(ch.D>0||(_o&&_o.D>0)?'갚을 빛이 없다 · 녹틸을 쓰러뜨려 빛을 거두자':'거둔 빛이 없다');else if(P.repayCD<=0){
-    /* 빚이 있으면 거둔 빛으로 한 번에 갚는다(지금 캐릭터 → 없으면 대기 중인 동료). 빚이 없으면 일부를 광으로 바꾼다 */
+    /* 빚이 있으면 거둔 빛으로 갚는다: 짧게 누르면 20, 길게 누르면 전부(지금 캐릭터 → 없으면 대기 중인 동료). 빚이 없으면 일부를 광으로 바꾼다 */
     const other=C[ch.id==='seon'?'bran':'seon'],who=ch.D>0?ch:(other&&other.D>0?other:null);
     if(ch.id==='bran'&&rank(ch,'settle'))ch.buf.settle={t:5,pct:10+rank(ch,'settle')*2};
-    if(who){const fromH=Math.min(who.D,S.H);S.H-=fromH;who.D-=fromH;const fromL=who===ch?Math.min(who.D,Math.max(0,ch.L)):0;ch.L-=fromL;who.D-=fromL;const pay=fromH+fromL;if(who.D<0.001){who.D=0;who.stack=0;who.stackT=0;}
+    if(who){const cap=S._repayAll?1e9:20;const fromH=Math.min(who.D,S.H,cap);S.H-=fromH;who.D-=fromH;const fromL=who===ch?Math.min(who.D,Math.max(0,ch.L),cap-fromH):0;ch.L-=fromL;who.D-=fromL;const pay=fromH+fromL;if(who.D<0.001){who.D=0;who.stack=0;who.stackT=0;}
       floats.push({x:P.x+5,y:P.y-8,t:'갚음 · '+(who===ch?'':who.name+' ')+'빚 -'+Math.round(pay)+(who.D>0?' (남은 빚 '+Math.round(who.D)+')':' · 다 갚았다'),life:1.2,col:'#ffe7a8'});}
     else{const amt=Math.min(20+(ch.id==='bran'?rank(ch,'settle')*2:0),S.H);S.H-=amt;ch.L=Math.min(Lmx(ch),ch.L+amt);floats.push({x:P.x+5,y:P.y-8,t:'갚을 빚이 없다 · 광 +'+Math.round(amt),life:1.2,col:'#ffe7a8'});}
-    P.repayCD=1;}}
+    P.repayCD=S._repayAll?1:0.25;}}
   if(pressed.tag){if(!S.tagUnlocked)toast('아직 함께할 동료가 없다 · 마을의 브란');else if(P.tagCD<=0){const o=C[other()];
     if(o.down)toast(o.name+'이 쓰러져 있다 · 마을에서 쉬자');else{P.tagCD=out?3:1.5-rank(C.seon,'s3_tag')*0.03;P.cur=other();P.inv=Math.max(P.inv,0.3);P.tagBuff=1;burst(P.x+5,P.y+12,'#ffd76a',16,80);}}}
   if(pressed.use||(pressed.up&&near&&!P.climb)){if(near)useThing(near);}
@@ -6377,9 +6377,10 @@ function drawBottom(){const y=490,ch=A();const gr=u.createLinearGradient(0,y,0,U
   /* HP·광 */
   const hx=114,bw=200;txt('HP',hx,y+18,11,'#ff9a8a','left','800');bar(hx+22,y+7,bw,14,ch.hp,ch.st.hpMax,'#ff8a7a','#c8283a','['+Math.ceil(ch.hp)+'/'+ch.st.hpMax+']');
   txt('광',hx,y+36,11,'#ffd27a','left','800');bar(hx+22,y+25,bw,14,ch.L,Lmx(ch),'#fff0a0','#e8a020','['+Math.floor(ch.L)+'/'+Lmx(ch)+']');
-  if(ch.D>0){const lim=ch.limit||40,dw=(bw-2)*Math.min(1,ch.D/Lmx(ch));u.save();u.beginPath();u.roundRect(hx+23+bw-2-dw,y+26,dw,12,6);u.clip();u.fillStyle='rgba(150,80,200,0.75)';u.fillRect(hx+23+bw-2-dw,y+26,dw,12);
+  if(!ch.debtless){const lim=ch.limit||100,hi=typeof DEBT_HI==='function'?DEBT_HI(ch):60,tx=hx+23+bw-2-(bw-2)*Math.min(1,hi/lim);u.fillStyle='rgba(255,255,255,0.8)';u.fillRect(tx-1,y+24,2,16);}
+  if(ch.D>0){const lim=ch.limit||100,hi=typeof DEBT_HI==='function'?DEBT_HI(ch):60,dw=(bw-2)*Math.min(1,ch.D/lim);u.save();u.beginPath();u.roundRect(hx+23+bw-2-dw,y+26,dw,12,6);u.clip();u.fillStyle=ch.D>=hi?'rgba(215,60,95,0.8)':'rgba(150,80,200,0.75)';u.fillRect(hx+23+bw-2-dw,y+26,dw,12);
     u.strokeStyle='rgba(230,200,255,0.6)';for(let i=-12;i<dw;i+=5){u.beginPath();u.moveTo(hx+23+bw-2-dw+i,y+38);u.lineTo(hx+23+bw-2-dw+i+12,y+26);u.stroke();}u.restore();
-    otxt('빚 '+Math.round(ch.D)+'/'+ch.limit+(ch.stack?' · 덧'+ch.stack:''),hx+bw+18,y+36,11,ch.D>=60?'#e0a0ff':'#c8b4e8','#1a0a28','right','800');}
+    const bon=Math.round(Math.min(100,ch.D)/2+(ch.D>=hi&&typeof rank==='function'?rank(ch,'bd_rope')*2:0));otxt('빚 '+Math.round(ch.D)+'/'+ch.limit+(ch.stack?' · 덧'+ch.stack:'')+' · +'+bon+'%',hx+bw+18,y+36,11,ch.D>=hi?'#ff9ab0':'#c8b4e8','#1a0a28','right','800');}
   if(ch.out>0)otxt('소등 '+ch.out.toFixed(1)+'초 · 스킬 봉인',hx+bw/2+22,y-6,14,'#ffd0f0','#2a0a28','center','800');
   /* 단축키 */
   const hpId=hpPick(),mpId=S.inv.use.mp1||!S.inv.use.mp2?'mp1':'mp2';
@@ -9071,6 +9072,43 @@ function villageGear(m){const L=villageMobLv(m);if(L==null)return [];const t=Mat
   return [pick('weapon','seon'),pick('weapon','bran'),pick('hat'),pick('coat'),pick('boots'),pick('ring')].filter(Boolean);}
 const _tradeRows_vg=tradeRows;tradeRows=function(tab){const rows=_tradeRows_vg(tab);if(tab!=='buy'||S.win!=='shop'||!M)return rows;
   const have=new Set(rows.map(r=>r.id));for(const id of villageGear(M.id))if(!have.has(id)){rows.push({id});have.add(id);}return rows;};
+
+/* ===== 브란 빚 줄타기 돕기 =====
+   1) 빚 게이지(p6_hud): 보라 띠를 한도 기준으로, 이자 시작점에 흰 눈금, 줄타기 구간은 붉게, 옆에 피해 보너스
+   2) R: 짧게 누르면 20만 갚고, 길게(0.45초) 누르면 전부 갚는다 (p4_logic의 갚기 한도와 함께)
+   3) 빚 60 이상 「줄타기」 구간: 브란 둘레 붉은 광채
+   4) 브란 패시브 5종(기본 트리 패시브 탭): 자동 청구 · 이자 유예 · 버티는 가죽 · 줄타기 · 소등 직전 */
+const DEBT_HI=ch=>60+rank(ch,'b2_nofee')+rank(ch,'bd_grace')*2;
+/* ---------- 패시브 ---------- */
+const BD=[
+ {id:'bd_auto',name:'자동 청구',ic:'ledgerx',row:1,col:0,pre:['reap'],max:5,desc:l=>'광이 모자란 채 스킬을 쓰면 알아서 청구한다 (빚 +5, 광 +20) · 청구 대기 -'+(l*0.1).toFixed(1)+'초'},
+ {id:'bd_grace',name:'이자 유예',ic:'scale',row:1,col:2,pre:['ledger'],max:10,desc:l=>'덧빛(이자)이 붙기 시작하는 빚 60 → '+(60+l*2)},
+ {id:'bd_thick',name:'버티는 가죽',ic:'guardx',row:2,col:1,pre:['interest'],max:10,desc:l=>'맞을 때 빚이 늘지 않을 확률 '+(l*6)+'%'},
+ {id:'bd_rope',name:'줄타기',ic:'loop',row:3,col:0,pre:['heavy'],max:10,desc:l=>'덧빛 구간(빚 60 이상)에서 피해 +'+(l*2)+'% · 치명타 +'+l+'%'},
+ {id:'bd_brink',name:'소등 직전',ic:'bell',row:4,col:0,pre:['bd_rope'],max:10,desc:l=>'빚이 한도를 넘어도 한 번 버틴다: 소등 대신 빚이 70으로 줄어든다 · 재사용 '+(90-l*4)+'초'}];
+for(const o of BD)if(!SKILLS.bran.some(s=>s.id===o.id))SKILLS.bran.push(SK(Object.assign({tab:'pas',active:false,cost:0,cd:0,syn:[],xpre:[],drawn:1,el:'bind',col0:['#ffe8f4','#c86aa8','#4a1a3a']},o)));
+/* 자동 청구 */
+const _trySpend_bd=trySpend;trySpend=function(ch,cost){if(ch&&ch.id==='bran'&&rank(ch,'bd_auto')&&ch.L<cost&&!(ch.out>0)&&ch.D+CLAIM_DEBT<=ch.limit){
+    const a=Math.min(20,Lmx(ch)-ch.L);if(a>0&&ch.L+a>=cost){ch.L+=a;ch.D+=CLAIM_DEBT;ch.claimCD=Math.max(ch.claimCD||0,1.5-rank(ch,'bd_auto')*0.1);floats.push({x:P.x+5,y:P.y-18,t:'자동 청구 · 빚 '+Math.round(ch.D),life:0.8,col:'#e0b0ff'});}}
+  return _trySpend_bd(ch,cost);};
+/* 버티는 가죽: 맞아서 늘어난 빚 되돌리기 */
+const _hurtPlayer_bd=hurtPlayer;hurtPlayer=function(dmg,x,un,inner){const ch=A(),d0=ch&&ch.D;const r=_hurtPlayer_bd(dmg,x,un,inner);
+  if(ch&&ch.id==='bran'&&ch.D===d0+1&&Math.random()<rank(ch,'bd_thick')*0.06)ch.D=d0;return r;};
+/* 줄타기 */
+const _hitMob_bd=hitMob;hitMob=function(e,m,kb,tag){const ch=C.bran;if(P.cur==='bran'&&ch.D>=DEBT_HI(ch)){const l=rank(ch,'bd_rope');if(l){m*=1+l*0.02;if(Math.random()<l/100)m*=1.5;}}return _hitMob_bd(e,m,kb,tag);};
+/* 소등 직전 */
+let BRINK_T=-999;
+const _blackout_bd=blackout;blackout=function(ch,act){const l=ch&&ch.id==='bran'?rank(ch,'bd_brink'):0;
+  if(l&&S.time>BRINK_T){BRINK_T=S.time+90-l*4;ch.D=70;ch.stack=0;ch.stackT=0;if(act){toast('소등 직전 · 간신히 버텼다 (빚 70)',2.4);S.flash=0.3;}return;}return _blackout_bd(ch,act);};
+/* ---------- R 길게 누르기 ---------- */
+let repayHold=0;
+const _updatePlayer_bd=updatePlayer;updatePlayer=function(dt){if(keys.repay){repayHold+=dt;if(repayHold>=0.45&&repayHold-dt<0.45){S._repayAll=true;P.repayCD=0;pressed.repay=true;}}else repayHold=0;
+  try{return _updatePlayer_bd(dt);}finally{S._repayAll=false;}};
+/* ---------- 빚 게이지 · 줄타기 광채 ---------- */
+/* 줄타기 구간: 브란 둘레 붉은 광채 */
+const _drawVFX_bd=drawVFX;drawVFX=function(cam){_drawVFX_bd(cam);const ch=A();if(!ch||ch.id!=='bran'||ch.D<DEBT_HI(ch))return;const c=pc(),pulse=0.5+0.5*Math.sin(S.time*6);
+  g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(c.x-cam.x,c.y-cam.y,4,c.x-cam.x,c.y-cam.y,26);gr.addColorStop(0,'rgba(255,90,110,'+(0.25+0.2*pulse)+')');gr.addColorStop(1,'rgba(255,60,90,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(c.x-cam.x,c.y-cam.y,26,0,7);g.fill();g.restore();};
 
 </script>
 </body>

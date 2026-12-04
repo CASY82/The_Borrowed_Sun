@@ -43,7 +43,7 @@ function drawMinimap(){const sc=Math.min(150/M.cols,70/M.rows),w=M.cols*sc,h=M.r
   u.fillStyle='#ffe23a';u.fillRect(x+P.x/TS*sc-2,oy+P.y/TS*sc-1,4,4);return oy+h+10;}
 
 function drawBottom(){const y=490,ch=A();const gr=u.createLinearGradient(0,y,0,UH);gr.addColorStop(0,'#3a4258');gr.addColorStop(1,'#1c2030');u.fillStyle=gr;u.fillRect(0,y,UW,UH-y);u.fillStyle='#6a7898';u.fillRect(0,y,UW,1);
-  if(ch.id==='bran'){const dx=114,dy=y-20,dw=200;rr(dx-6,dy-3,dw+48,19,5,'rgba(22,14,34,0.88)','#785b94');txt('빚',dx,dy+10,11,'#dcc4f4','left','800');bar(dx+22,dy+1,dw,11,ch.D,ch.limit,'#d5a4ff','#7543a4');otxt(Math.round(ch.D)+'/'+ch.limit+(ch.stack?' · 덧'+ch.stack:''),dx+22+dw/2,dy+10,10,'#fff0ff','#24102f','center','800');}
+  if(ch.id==='bran'){const dx=114,dy=y-20,dw=200;rr(dx-6,dy-3,dw+48,19,5,'rgba(22,14,34,0.88)','#785b94');txt('빚',dx,dy+10,11,'#dcc4f4','left','800');const hi=typeof DEBT_HI==='function'?DEBT_HI(ch):60,red=ch.D>=hi;bar(dx+22,dy+1,dw,11,ch.D,ch.limit,red?'#ff9ab0':'#d5a4ff',red?'#c8284a':'#7543a4');u.fillStyle='rgba(255,255,255,0.85)';u.fillRect(dx+22+dw*Math.min(1,hi/ch.limit)-1,dy-1,2,15);const bon=Math.round(Math.min(100,ch.D)/2+(red&&typeof rank==='function'?rank(ch,'bd_rope')*2:0));otxt(Math.round(ch.D)+'/'+ch.limit+(ch.stack?' · 덧'+ch.stack:'')+(bon?' · 피해 +'+bon+'%':''),dx+22+dw/2,dy+10,10,'#fff0ff','#24102f','center','800');}
   /* 레벨·이름 */
   rr(8,y+6,96,32,6,'#141824');otxt('Lv.'+S.lv,16,y+30,20,'#ffd23a','#3a2200','left','900');txt(ch.name,104-8,y+30,12,'#e8ecf6','right','700');
   /* HP·광 */
