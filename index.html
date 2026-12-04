@@ -5181,7 +5181,7 @@ function drawEnhanceWin(){const x=100,y=36,w=560,h=448;panel(x,y,w,h,'빛 새김
   txt('+5·+10에 닿으면 그 아래로 내려가지 않는다 · 파괴 없음',dx+8,y+h-20,10,'#8a7a62','left','600');}
 const _drawWin_en=drawWin;drawWin=function(){_drawWin_en();if(S.win==='enhance')drawEnhanceWin();};
 /* 상점 NPC 대화에 「빛 새기기」 선택지 · 상점에서 새김 숫돌 판매 */
-const _talk_en=talk;talk=function(npc,who,lines,choices,after){if(choices&&choices.some(c=>/사고팔기|상점/.test(c.label))&&!choices.some(c=>c.label==='빛 새기기')){const i=choices.length-1;choices=choices.slice(0,i).concat([{label:'빛 새기기',fn:openEnhance}],choices.slice(i));}return _talk_en(npc,who,lines,choices,after);};
+const _talk_en=talk;talk=function(npc,who,lines,choices,after){if(choices&&choices.some(c=>/사고팔기|상점|구매|판매|가게|물건 보기/.test(c.label))&&!choices.some(c=>c.label==='빛 새기기')){const i=choices.length-1;choices=choices.slice(0,i).concat([{label:'빛 새기기',fn:openEnhance}],choices.slice(i));}return _talk_en(npc,who,lines,choices,after);};
 ITEMS.whet.price=300;
 /* 몹이 숫돌을 떨어뜨린다: Lv30 이상 1.5%, 그 아래 0.6% */
 const _harvest_en=harvest;harvest=function(e,full){const was=e.gone;_harvest_en(e,full);if(was||e.noReward||!e.d)return;const lv=e.d.lv||1;if(Math.random()<(lv>=30?0.015:0.006)){addItem('whet',1);floats.push({x:e.x+e.w/2,y:e.y-20,t:'새김 숫돌',life:1,col:'#c8d8e8'});}};
