@@ -5144,8 +5144,9 @@ function enChance(x,opt){const n=ien(x);if(ifc(x)>=2)return {s:100,k:0,d:0,sure:
 function enTargets(){const out=[];for(const id of ['seon','bran'])for(const [sl] of EQ_SLOTS)if(C[id].eq[sl])out.push({who:id,slot:sl});S.inv.equip.forEach((x,i)=>out.push({bag:i}));return out;}
 function enGet(t){return t.bag!=null?S.inv.equip[t.bag]:C[t.who].eq[t.slot];}
 function enSet(t,v){if(t.bag!=null)S.inv.equip[t.bag]=v;else{C[t.who].eq[t.slot]=v;calc(C[t.who]);}}
-function etcN(id){return S.inv.etc[id]||0;}
-function etcUse(id,n){S.inv.etc[id]-=n;if(S.inv.etc[id]<=0)delete S.inv.etc[id];}
+/* 강화 재료는 소비 탭에 있다(예전 세이브는 기타 탭일 수도 있어 둘 다 센다) */
+function etcN(id){return (S.inv.use[id]||0)+(S.inv.etc[id]||0);}
+function etcUse(id,n){for(const bag of [S.inv.use,S.inv.etc]){if(n<=0)break;const t=Math.min(n,bag[id]||0);if(!t)continue;bag[id]-=t;n-=t;if(bag[id]<=0)delete bag[id];}}
 function enhanceTry(t){const x=enGet(t);if(!x)return;const n=ien(x);if(n>=enCap(x)){toast('이 장비는 +'+enCap(x)+'까지 새길 수 있다');return;}
   const c=enCost(x),useB=S.enOpt.bond&&n>=6&&etcN('bond')>0,useG=S.enOpt.glow&&etcN('glow')>0;
   if(S.coins<c.coin){toast('광닢이 모자라다 ('+c.coin.toLocaleString()+')');return;}if(etcN('whet')<c.whet){toast('새김 숫돌이 모자라다 ('+c.whet+'개 필요)');return;}if(etcN('shard')<c.shard){toast('빛 조각이 모자라다');return;}
@@ -5185,6 +5186,11 @@ const _talk_en=talk;talk=function(npc,who,lines,choices,after){if(choices&&choic
 ITEMS.whet.price=300;
 /* 몹이 숫돌을 떨어뜨린다: Lv30 이상 1.5%, 그 아래 0.6% */
 const _harvest_en=harvest;harvest=function(e,full){const was=e.gone;_harvest_en(e,full);if(was||e.noReward||!e.d)return;const lv=e.d.lv||1;if(Math.random()<(lv>=30?0.015:0.006)){addItem('whet',1);floats.push({x:e.x+e.w/2,y:e.y-20,t:'새김 숫돌',life:1,col:'#c8d8e8'});}};
+
+/* 강화 소비재(새김 숫돌·빛 조각·보증서·새김 촉진제)는 소비 탭으로 */
+const EN_MATS=['whet','shard','bond','glow'];for(const id of EN_MATS)if(ITEMS[id]){ITEMS[id].type='use';ITEMS[id].desc=(ITEMS[id].desc||'')+' · 상점 주인의 「빛 새기기」에서 쓴다';}
+const _usePotion_en=usePotion;usePotion=function(id){if(EN_MATS.includes(id)){toast('상점 주인에게 말을 걸어 「빛 새기기」에서 쓰자');return;}return _usePotion_en(id);};
+const _updateTQ_enm=updateTQ;updateTQ=function(dt){_updateTQ_enm(dt);if(S.state==='play'&&S.inv&&S.inv.etc)for(const id of EN_MATS)if(S.inv.etc[id]){S.inv.use[id]=(S.inv.use[id]||0)+S.inv.etc[id];delete S.inv.etc[id];}};
 
 /* ===== 퀘스트 엔진 확장 (기획서 6장) — 다단계·선행 여러 개·반복·일일·숨은 퀘스트·필터·레벨 비례 보상 =====
    기존 q1~q16은 그대로 동작한다. 새 퀘스트는 kind 필드가 있는 것으로 구분한다. */

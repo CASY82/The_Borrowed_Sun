@@ -1,6 +1,6 @@
 const fs0=require('fs');eval(fs0.readFileSync('tools/test-world-art.cjs','utf8').split('const assert=')[0]+`
 const assert=require('node:assert/strict'),run=s=>vm.runInContext(s,c),entries=c.GameArt.itemIcons.entries;
-const use=run('Object.keys(ITEMS).filter(k=>ITEMS[k].type==="use"&&!ITEMS[k].scroll)');for(const id of use)assert.ok(entries[id],id+' missing');assert.equal(new Set(use.map(k=>entries[k].cell)).size,use.length);
+const use=run('Object.keys(ITEMS).filter(k=>ITEMS[k].type==="use"&&!ITEMS[k].scroll&&!["whet","shard","bond","glow"].includes(k))');for(const id of use)assert.ok(entries[id],id+' missing');assert.equal(new Set(use.map(k=>entries[k].cell)).size,use.length);
 // Before load, fallback works without putting a blank new image in the icon cache.
 for(const id of use)assert.ok(run('icon('+JSON.stringify(id)+')'));
 for(const im of images){const data=fs.readFileSync(im.src.replace('./','').split('?')[0]);im.width=im.naturalWidth=data.readUInt32BE(16);im.height=im.naturalHeight=data.readUInt32BE(20);im.complete=true;im.onload();}
