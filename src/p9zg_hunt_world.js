@@ -40,6 +40,42 @@ function hwInterp(ref,lv,k){let a=ref[0],b=ref[ref.length-1];for(let i=0;i<ref.l
 function hwGear(L){return [...LevelLoot.common].filter(id=>ITEMS[id]&&ITEMS[id].reqLv<=L&&ITEMS[id].reqLv>=L-12);}
 const hubOf=L=>HUNT_HUBS[Math.min(4,Math.floor((L-30)/50))];
 const HUNT_BOSS_MAP={},HUNT_BAND_BY={};
+/* ---------- 메이플 아일랜드식 사냥 구역: 구간마다 맵 3장(입구 · 중턱 · 우두머리 터)이 좌우로 이어진다 ----------
+   맵마다 지형 모양(style)이 다르다: meadow 언덕 들판 · tiers 계단 절벽 · islands 떠 있는 섬 · canyon 양쪽 절벽 골짜기 · grove 나무 위 발판 */
+const HUNT_SUBS={30:['갈대 입구','물안개 늪','갈대왕의 둥지'],40:['난파선 모래톱','등대 아래 바위','꺼진 렌즈 동굴'],50:['눈 덮인 오솔길','바람 언덕','흰 들개 굴'],60:['채석장 입구','붉은 돌 계단','달군 돌산 정상'],
+ 70:['버섯 마을 터','빛버섯 숲','큰 버섯의 뿌리'],80:['안개 들머리','협곡 줄다리','안개덩이 웅덩이'],90:['공장 마당','톱니 통로','멈춘 기관실'],100:['습지 나루','먹물 갈대밭','먹구름 바닥'],
+ 110:['산호 얕은 물','해구 비탈','산호 거북 굴'],120:['재 날리는 길','식은 화산재 언덕','재의 왕좌'],130:['구름 계단','끊긴 다리','사슬 구름 둥지'],140:['모래 언덕','별 무덤','별 삼킨 구덩이'],
+ 150:['거울 호숫가','얼음 다리','거울 왕의 방'],160:['묘지 입구','갈비뼈 길','고래 머리뼈'],170:['어두운 골목','그림자 장터','값 매기는 방'],180:['첫 서가','끝없는 계단 서가','사서의 책상'],
+ 190:['정원 문','멈춘 분수','시계지기의 탑'],200:['공허 얕은 곳','겹빚 산호숲','산호초 심장'],210:['무너진 성문','첫 빛의 광장','거인의 잠자리'],220:['뜨거운 모래길','멈춘 오아시스','해를 붙든 언덕'],
+ 230:['등불 길 입구','마지막 등불 다리','문지기의 문'],240:['장부 표지','넘기는 쪽','마지막 줄']};
+const HM_STYLES=['meadow','tiers','islands','canyon','grove'];
+function hmGround(d,c){let best=d.ground;for(const [a,t,b] of d.hills)if(c>=a&&c<=b&&t<best)best=t;return best;}
+function hmSurf(d,c,r){let best=d.ground;for(const [a,b,pr] of d.plats)if(c>=a&&c<=b&&pr>r&&pr<best)best=pr;for(const [a,t,b] of d.hills)if(c>=a&&c<=b&&t>r&&t<best)best=t;return best;}
+function hmLayout(style,seed){const R=i=>fh(i,seed),d={style,plats:[],hills:[],climbs:[],slots:[]};
+  const rope=(c,R0)=>d.climbs.push([c,R0,hmSurf(d,c,R0)-1,R(c+R0)<0.5?'|':'H']);
+  if(style==='meadow'){Object.assign(d,{cols:110,rows:28,ground:25});d.hills.push([22,22,38],[64,21,84]);
+    for(let i=0;i<5;i++){const st=6+i*21+Math.round(R(i)*4),len=12+Math.round(R(i+9)*5);d.plats.push([st,Math.min(d.cols-4,st+len),i%2?17:19]);}
+    d.plats.push([40,60,13],[86,100,12]);}
+  else if(style==='tiers'){Object.assign(d,{cols:80,rows:36,ground:33});for(let i=0;i<5;i++){const R0=28-i*5,left=i%2===0;d.plats.push(left?[4,44+Math.round(R(i)*6),R0]:[30-Math.round(R(i)*6),75,R0]);}d.hills.push([60,29,78]);}
+  else if(style==='islands'){Object.assign(d,{cols:120,rows:30,ground:27});for(let i=0;i<11;i++){const st=8+i*10+Math.round(R(i)*3),R0=[22,18,14,18,22,16,12,16,20,15,11][i];d.plats.push([st,st+7+Math.round(R(i+4)*3),R0]);}}
+  else if(style==='canyon'){Object.assign(d,{cols:100,rows:30,ground:27});d.hills.push([1,18,20],[80,17,98]);for(let i=0;i<4;i++){const st=26+i*13,R0=[23,19,15,21][i];d.plats.push([st,st+9,R0]);}d.plats.push([30,70,11]);}
+  else{Object.assign(d,{cols:96,rows:32,ground:29});for(let i=0;i<6;i++){const cx=10+i*15;d.plats.push([cx-5,cx+5,24-(i%3)*4],[cx+2,cx+9,13+(i%2)*3]);}d.hills.push([40,26,54]);}
+  /* 오르내릴 줄·사다리: 발판 가운데에서 아래 지면까지 */
+  for(const [a,b,R0] of d.plats.slice()){const c=Math.round((a+b)/2)+(R(a)<0.5?-2:2);if(hmSurf(d,c,R0)-R0>=3)rope(c,R0);}
+  for(const [a,t,b] of d.hills){const c=a>2?a-1:b+1;if(c>1&&c<d.cols-2)d.climbs.push([c,t,d.ground-1,'H']);}
+  /* 몬스터 자리: 땅 위 · 언덕 위 · 발판 위 */
+  for(let c=14;c<d.cols-6;c+=9){const t=hmSurf(d,c,-1);if(t===d.ground||d.hills.some(([a,tt,b])=>c>=a&&c<=b&&tt===t))d.slots.push([c,t-1,0]);}
+  for(const [a,b,R0] of d.plats){const n=Math.max(1,Math.floor((b-a)/9));for(let k=0;k<n;k++)d.slots.push([Math.round(a+(b-a)*(k+1)/(n+1)),R0-1,1]);}
+  d.top=d.plats.slice().sort((x,y)=>x[2]-y[2])[0];return d;}
+FIELD_T.HM={bossAt:d=>d.bossSpot||[Math.floor(d.cols*0.6),(d.groundRow||20)]};
+function huntMap(o){const L=hmLayout(o.style,o.seed),d={id:o.id,name:o.name,theme:o.theme,cols:L.cols,rows:L.rows,ground:L.ground,plats:L.plats,climbs:L.climbs,
+    solids:L.hills.map(([a,t,b])=>[a,t,b,L.ground]),spawns:[],props:[],bright:o.bright||0.55,start:{c:4,r:hmGround(L,4)-1},npcs:o.npcs||[],
+    portals:[{c:2,r:hmGround(L,2)-1,to:o.left,label:o.leftLabel}].concat(o.right?[{c:L.cols-3,r:hmGround(L,L.cols-3)-1,to:o.right,label:o.rightLabel}]:[]).concat(o.up&&L.top?[{c:L.top[0]+1,r:L.top[2]-1,to:o.up,label:o.upLabel,hidden:o.upHidden}]:[])};
+  L.slots.forEach(([c,r,lay],i)=>{const mb=o.mobs[i%o.mobs.length];d.spawns.push([c,r,mb]);});
+  for(let c=10,i=0;c<L.cols-5;c+=11,i++)d.props.push([c,o.props[i%o.props.length]]);
+  for(const n of d.npcs)n.r=hmGround(L,n.c)-1;
+  const m=buildMap(d);Object.assign(m,{field:o.region,lvRange:o.lv,regen:5,eliteP:o.eliteP||0.03,region:o.region,ground:L.ground,groundRow:L.ground-1,bossSpot:[Math.floor(L.cols*0.62),hmGround(L,Math.floor(L.cols*0.62))-1],hmStyle:o.style});
+  FIELD_BY[o.id]={no:o.region,name:o.name,type:'HM',entry:null,boss:o.boss||null};return m;}
 /* ---------- 구간 사냥터 ---------- */
 for(const [L,name,base,type,sky,mobs,bossName,matName] of HUNT_BANDS){const id='hb'+L,hub=hubOf(L),ramp=[sky[1],sky[0],'#f4ecd8'],mat='hm_'+L;
   ITEMS[mat]={name:matName,type:'etc',icon:'crystal',color:[ramp[2],lighten(sky[0],0.3),sky[1]],sell:Math.round(6*L),desc:name+'(Lv'+L+'~'+(L+9)+')에서 모은 재료 · 사냥 의뢰인이 찾는다'};
@@ -51,21 +87,25 @@ for(const [L,name,base,type,sky,mobs,bossName,matName] of HUNT_BANDS){const id='
   defMob(bid,{name:bossName,lv:blv,hp:hwInterp(HW_BREF,blv,'hp'),atk:hwInterp(HW_BREF,blv,'atk'),xp:hwInterp(HW_BREF,blv,'xp'),coin:[blv*90,blv*140],vk:bid,s:2.4,bw:22,bh:15,spd:46,charge:260,summon:mids[0],
     drops:[[mat,1],[mat,1],[mat,1],['shard',1],['shard',0.6],['bond',0.15],['glow',0.4],[pot[0],1],[pot[1],1],['hunt_ticket',0.5]].concat(gear.slice(0,4).map(g=>[g,0.25]))});
   const nid='hq'+L;LOOK[nid]=LOOK.porter||LOOK.scribe;NPCNAME[nid]='사냥 의뢰인';
-  const m=regField({id,name:'Lv'+L+' · '+name,theme:base,type,region:'hunt'+L,lv:[L,L+9],mobs:[mids[0],mids[1],mids[2],mids[0]],props:['lamp','rock','ruin','bone'],seed:L,
-    portals:[{c:2,to:hub.id,label:hub.name.split(' · ')[0]+'(으)로'}],npcs:[{id:nid,c:6,r:FIELD_T[type].ground-1}],bright:0.5});
-  m.hunt=L;m.waypoint={c:12,r:FIELD_T[type].ground-1};FIELD_BY[id].boss={id:bid,name:bossName,re:900};FIELD_BY[id].type=type;HUNT_BOSS_MAP[bid]=id;HUNT_BAND_BY[id]={L,name,mat,bid,bossName,hub:hub.id};
+  const subs=HUNT_SUBS[L],bi=HUNT_BANDS.findIndex(b=>b[0]===L),styles=[HM_STYLES[bi%5],HM_STYLES[(bi+2)%5],HM_STYLES[(bi+4)%5]],next=HUNT_BANDS[bi+1],nextSameHub=next&&hubOf(next[0])===hub;
+  const base0={theme:base,region:'hunt'+L,lv:[L,L+9],props:['lamp','rock','ruin','bone']},nm=k=>'Lv'+L+' · '+name+' · '+subs[k];
+  const m=huntMap(Object.assign({},base0,{id,name:nm(0),style:styles[0],seed:L,mobs:[mids[0],mids[1],mids[0],mids[2]],left:hub.id,leftLabel:hub.name.split(' · ')[0]+'(으)로',right:id+'_2',rightLabel:subs[1]+' →',npcs:[{id:nid,c:6}]}));
+  huntMap(Object.assign({},base0,{id:id+'_2',name:nm(1),style:styles[1],seed:L+1,mobs:[mids[1],mids[2],mids[0],mids[1]],left:id,leftLabel:'← '+subs[0],right:id+'_3',rightLabel:subs[2]+' →',eliteP:0.04,
+    up:nextSameHub?'hb'+next[0]:null,upLabel:nextSameHub?'↑ Lv'+next[0]+' · '+next[1]:'',upHidden:()=>S.lv<L+5}));
+  huntMap(Object.assign({},base0,{id:id+'_3',name:nm(2),style:styles[2],seed:L+2,mobs:[mids[2],mids[1],mids[2],mids[0]],left:id+'_2',leftLabel:'← '+subs[1],eliteP:0.05,boss:{id:bid,name:bossName,re:900}}));
+  m.hunt=L;{let wc=12,wr=0;for(;wc<30;wc++){wr=MAPS[id].grid.findIndex((row,r)=>r>0&&row[wc]==='#');if(wr>1&&MAPS[id].grid[wr-1][wc]==='.'&&!MAPS[id].portals.some(p=>Math.abs(p.c-wc)<4)&&!MAPS[id].npcs.some(n=>Math.abs(n.c-wc)<4))break;}m.waypoint={c:wc,r:wr-1};}HUNT_BOSS_MAP[bid]=id+'_3';HUNT_BAND_BY[id]={L,name,mat,bid,bossName,hub:hub.id,subs};
   /* 전용 퀘스트: 첫 사냥 → 재료 → 우두머리, 그리고 일일 */
   const k=0.12+L/2000,sc=(p)=>{const l=SC_IDS.filter(x=>ITEMS[x].scroll.p===p);return l[(L/10)%l.length|0];};
-  QUESTS[id+'_1']={kind:'side',name:name+' · 첫 사냥',npc:nid,preLv:L-3,blurb:'녹틸 100',steps:[{need:{type:'harvest',map:id,n:100},prog:name+'에서 녹틸 100마리를 거두자'}],
+  QUESTS[id+'_1']={kind:'side',name:name+' · 첫 사냥',npc:nid,preLv:L-3,blurb:'녹틸 100',steps:[{need:{type:'harvest',region:'hunt'+L,n:100},prog:name+'(세 구역 어디서든)에서 녹틸 100마리를 거두자'}],
     start:['여긴 '+name+'. 사냥꾼들이 몰려오기 전에 길을 터 둬야 해요.','녹틸 100마리만 거둬 주면 다음 일을 맡길게요.'],prog:'',done:['좋아요, 길이 트였네요.'],reward:{xp:{k},coin:L*60,items:[[sc(100),2],[pot[0],10]]}};
   QUESTS[id+'_2']={kind:'side',name:name+' · '+matName,npc:nid,pre:id+'_1',blurb:matName+' 30',steps:[{need:{type:'item',item:mat,n:30},prog:matName+' 30개를 모으자'}],
     start:[matName+'을(를) 30개 모아 줄래요? 야영지 장비를 손볼 거예요.'],prog:'',done:['이걸로 한동안 버티겠어요. 답례로 받아요.'],
     reward:{xp:{k:k*1.2},coin:L*80,items:[['whet',3]],fn:()=>{const g=hwGear(L+5).filter(x=>!/^(hook|chain)/.test(x));if(g.length)addItem(g[Math.floor(Math.random()*g.length)],1);}}};
-  QUESTS[id+'_3']={kind:'side',name:'우두머리 · '+bossName,npc:nid,pre:id+'_2',blurb:bossName,steps:[{need:{type:'boss',mob:bid,n:1},prog:name+' 깊은 곳의 「'+bossName+'」을(를) 쓰러뜨리자'}],
-    start:['요즘 녹틸이 몰리는 건 「'+bossName+'」 때문이에요.','사냥터에 오래 머물면 나타나요. 쓰러뜨려 줘요.'],prog:'',done:['정말 해냈군요! '+name+'은(는) 이제 당신 사냥터예요.'],
+  QUESTS[id+'_3']={kind:'side',name:'우두머리 · '+bossName,npc:nid,pre:id+'_2',blurb:bossName,steps:[{need:{type:'boss',mob:bid,n:1},prog:'「'+subs[2]+'」의 「'+bossName+'」을(를) 쓰러뜨리자'}],
+    start:['요즘 녹틸이 몰리는 건 「'+bossName+'」 때문이에요.','맨 안쪽 「'+subs[2]+'」에 들어가면 나타나요. 쓰러뜨려 줘요.'],prog:'',done:['정말 해냈군요! '+name+'은(는) 이제 당신 사냥터예요.'],
     reward:{xp:{k:k*2.5},coin:L*200,items:[[sc(60),2],[sc(30),1],['bond',1],['glow',1],['hunt_ticket',2]]}};
   QUESTS[id+'_d']={kind:'daily',name:'오늘의 '+name,npc:nid,pre:id+'_3',repeat:'daily',dailyGroup:'hunt',dailyCap:5,blurb:'녹틸 200 · 짙은 것 1',
-    steps:[{need:{type:'harvest',map:id,n:200},prog:name+'에서 녹틸 200마리'},{need:{type:'elite',map:id,n:1},prog:'「짙은」 녹틸 하나'}],
+    steps:[{need:{type:'harvest',region:'hunt'+L,n:200},prog:name+'에서 녹틸 200마리'},{need:{type:'elite',region:'hunt'+L,n:1},prog:'「짙은」 녹틸 하나'}],
     start:['오늘도 '+name+'이(가) 시끄러워요. 200마리, 그리고 짙은 것 하나.'],prog:'',done:['오늘 몫 끝! 입장권 챙겨 가요.'],reward:{xp:{k:k*0.8},coin:L*100,items:[['hunt_ticket',1],['whet',1]]}};}
 /* 사냥 축제장 입장권 */
 ITEMS.hunt_ticket={name:'사냥 축제 입장권',type:'use',icon:'scroll',color:['#fff4d0','#ffb040','#7a3a08'],price:8000,sell:500,desc:'허브의 축제지기에게 내면 5분 동안 사냥 축제장에 들어간다'};
