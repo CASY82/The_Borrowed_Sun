@@ -9284,7 +9284,10 @@ function drawScrollWin(){const x=100,y=36,w=560,h=448;panel(x,y,w,h,'주문서 �
   txt('바를 때마다 한 칸 · 일반 10칸, 전설·신화 20칸',dx+8,y+h-20,10,'#8a7a62','left','600');}
 const _drawWin_sc=drawWin;drawWin=function(){_drawWin_sc();if(S.win==='scroll')drawScrollWin();};
 /* 상점·대장장이: 「빛 새기기」 옆에 「주문서 바르기」 */
-const _talk_sc=talk;talk=function(npc,who,lines,choices,after){if(choices&&choices.some(c=>c.label==='빛 새기기')&&!choices.some(c=>c.label==='주문서 바르기')){const i=choices.findIndex(c=>c.label==='빛 새기기');choices=choices.slice(0,i+1).concat([{label:'주문서 바르기',fn:openScroll}],choices.slice(i+1));}return _talk_sc(npc,who,lines,choices,after);};
+const _talk_sc=talk;talk=function(npc,who,lines,choices,after){
+  /* 상점 주인(사고팔기)·대장장이(빛 새기기) 대화에 붙인다. 상점은 안쪽 래퍼가 빛 새기기를 나중에 넣으므로 마지막(그만두기) 앞에 넣는다 */
+  if(choices&&choices.some(c=>c.label==='빛 새기기'||/사고팔기|상점/.test(c.label))&&!choices.some(c=>c.label==='주문서 바르기')){const j=choices.findIndex(c=>c.label==='빛 새기기'),i=j>=0?j+1:choices.length-1;choices=choices.slice(0,i).concat([{label:'주문서 바르기',fn:openScroll}],choices.slice(i));}
+  return _talk_sc(npc,who,lines,choices,after);};
 /* 상점은 100% 주문서를 판다 */
 const _tradeRows_sc=tradeRows;tradeRows=function(tab){const rows=_tradeRows_sc(tab);if(tab!=='buy'||S.win!=='shop')return rows;const have=new Set(rows.map(r=>r.id));for(const id of SC_IDS)if(ITEMS[id].scroll.p===100&&!have.has(id))rows.push({id});return rows;};
 /* 드롭: Lv10 이상 몬스터 60% 0.4% · 30% 0.12% (짙은 녹틸 5배) · 보스는 60% 50% · 30% 30% */
