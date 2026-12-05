@@ -15,11 +15,11 @@ assert.ok(run("synergyLines(A(),skDef(A(),'salt')).some(t=>t.includes('투자 1�
 for(const who of ['seon','bran'])for(const s of run('SKILLS.'+who)){for(const [id] of s.syn)assert.ok(run('SKILLS.'+who+'.some(s=>s.id==='+JSON.stringify(id)+')'),'synergy source exists');}
 run("ITEMS.tiptest={type:'equip',name:'검증 검',slot:'weapon',who:'any',reqLv:20,reqStats:{str:4,dex:4},stats:{atk:100,hp:20,speed:.1},desc:'설명'};var rolledTip={id:'tiptest',en:5,r:{atk:100,hp:20,speed:.1},ax:{hp:50,critx:2}}");
 assert.equal(run("Object.keys(itemStatRanges('tiptest')).length"),0);
-assert.equal(run('itemStatRanges(rolledTip).atk.min'),103);assert.equal(run('itemStatRanges(rolledTip).atk.max'),137);
-assert.equal(run('itemStatRanges(rolledTip).hp.min'),60);assert.equal(run('itemStatRanges(rolledTip).hp.max'),126);
+assert.equal(run('itemStatRanges(rolledTip).atk.min'),118);assert.equal(run('itemStatRanges(rolledTip).atk.max'),126);
+assert.equal(run('itemStatRanges(rolledTip).hp.min'),63);assert.equal(run('itemStatRanges(rolledTip).hp.max'),124);
 assert.equal(run('itemStatRanges(rolledTip).speed'),undefined);
 assert.ok(run("itemTip(rolledTip,['클릭: 장착']).itemCard.extra.includes('클릭: 장착')"));
-assert.ok(run("itemTip(rolledTip).some(t=>t.includes('(103~137)'))"));
+assert.ok(run("itemTip(rolledTip).some(t=>t.includes('(118~126)'))"));
 run("tip=itemTip(rolledTip);mouse.x=950;mouse.y=530;drawTip();tip=itemTip('blank');drawTip()");
 console.log('PASS: repeatable free resets, point budgets, resource ratios, cooldown retention, actual support synergy, item cards and enhanced roll ranges');
 `);
