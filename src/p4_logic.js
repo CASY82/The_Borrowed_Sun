@@ -91,7 +91,7 @@ function nearThings(){const cx=P.x+P.w/2,cy=P.y+P.h/2,l=[];
   let best=null,bd=24;for(const it of l){const d=Math.hypot(it.x-cx,it.y-cy);if(d<bd){bd=d;best=it;}}return best;}
 function useThing(it){
   if(it.k==='npc')npcTalk(it.id);
-  else if(it.k==='portal'){if(it.p.needBoss&&!S.bossDone){toast('큰 녹틸이 문을 막고 있다');return;}goMap(it.p.to);}
+  else if(it.k==='portal'){if(it.p.needBoss&&!S.bossDone){toast('큰 녹틸이 문을 막고 있다');return;}if(it.p.needLv&&S.lv<it.p.needLv){toast('Lv'+it.p.needLv+'부터 들어갈 수 있다 (지금 Lv'+S.lv+')',2.4);return;}goMap(it.p.to);}
   else if(it.k==='torch'){if(S.H>=10)S.H-=10;else if(!trySpend(A(),10))return;S.torches[it.id]=true;S.brightT=Math.min(1,S.brightT+0.15);
     burst(it.x,it.y-10,'#ffc46a',30,100);S.shake=2;gainXP(40,it.x,it.y-20);qBump('torch',1);toast('횃대에 불이 붙었다 · 루센 밝기 +15%',2.6);save();}
   else if(it.k==='lamp'){scene([['','',['받침대 옆의 손바닥만 한 놋쇠판. 비축이 바닥났을 때 등대지기가 손바닥을 대고 빛을 청구하는 자리다. 하멜의 손때로 반들반들하다.','"네 손은 쓰지 마라." 세온은 그 말을 떠올리면서 왼손을 판에 댔다. 원하는 양을 생각하고, 대원장을 생각하고, 갚을 것을 약속한다. 무엇으로 갚을지는 모르는 채로.','손바닥 밑에서 문이 열렸다. 새벽빛, 정오빛, 황혼빛이 차례로 밀려 들어온다. 청구에는 한도가 있어서, 정해진 만큼 오면 대원장이 문을 닫는다. 그런데 문이 닫히지 않는다.','렌즈 고리가 안쪽부터 하나씩 하얗게 타올랐다. 빛의 기둥이 안개를 가르고, 물에 잠긴 이빨들 사이로 푸른 물길이 열린다. 뿔피리가 울린다. 보인다, 들어간다. 어선단이 한 척씩 빛의 길로 들어온다. 열여덟 척. 나간 배도 열여덟 척이었다.','루센의 등대가 다시 켜졌다.']],

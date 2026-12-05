@@ -81,7 +81,7 @@ function qTarget(id){
   }
   return q.kind==='awaken'?huntTarget():toNpc(q.npc);}
 /* 맵 사이 길찾기: 포털 + 마을 이동진 + 이나의 뱃길 */
-function portalOpen(p){return MAPS[p.to]&&!(p.hidden&&p.hidden());}
+function portalOpen(p){return MAPS[p.to]&&!(p.hidden&&p.hidden())&&!(p.needLv&&S.lv<p.needLv);}
 function travelEdges(m){const E=[];for(const p of MAPS[m].portals||[])if(portalOpen(p))E.push({to:p.to,pt:tileP(p.c,p.r),how:p.needBoss&&!S.bossDone?'보스를 쓰러뜨린 뒤 출구':'출구',up:true});
   const V=S.visitedVillages||{};if(MAPS[m].waypoint&&V[m])for(const k in V)if(V[k]&&k!==m&&MAPS[k]&&MAPS[k].waypoint)E.push({to:k,pt:tileP(MAPS[m].waypoint.c,MAPS[m].waypoint.r),how:'마을 이동진'});
   const ina=(MAPS[m].npcs||[]).find(n=>n.id==='ina');if(ina&&typeof ferryList==='function'){let L=[];try{L=ferryList();}catch(_){}for(const o of L)if(MAPS[o.to]&&o.to!==m)E.push({to:o.to,pt:tileP(ina.c,ina.r),how:'이나의 뱃길'});}

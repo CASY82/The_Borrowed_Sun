@@ -113,11 +113,11 @@ ITEMS.hunt_ticket={name:'사냥 축제 입장권',type:'use',icon:'scroll',color
 for(const H of HUNT_HUBS){const bands=HUNT_BANDS.filter(b=>hubOf(b[0])===H),N=(id,c)=>({id,c,r:18});
   const ids={shop:H.id+'_shop',guide:H.id+'_guide',dun:H.id+'_dun',evt:H.id+'_evt',board:H.id+'_board'};
   [[ids.shop,'svend','상점 주인'],[ids.guide,'captain','사냥꾼 안내인'],[ids.dun,'warden','던전지기'],[ids.evt,'vend','축제지기'],[ids.board,'scribe','의뢰판 관리인']].forEach(([n,lk,nm])=>{LOOK[n]=LOOK[lk]||LOOK.scribe;NPCNAME[n]=nm;});
-  const portals=[{c:2,r:18,to:'@story',label:'이야기로 돌아가기'}];bands.forEach((b,j)=>portals.push({c:30+j*12,r:18,to:'hb'+b[0],label:'Lv'+b[0]+' · '+b[1]}));
-  if(H.i<4)portals.push({c:94,r:18,to:HUNT_HUBS[H.i+1].id,label:'다음 허브 · Lv'+HUNT_HUBS[H.i+1].lv[0]+'~',hidden:()=>S.lv<HUNT_HUBS[H.i+1].lv[0]-5});
-  if(H.i>0)portals.push({c:90,r:18,to:HUNT_HUBS[H.i-1].id,label:'이전 허브 · Lv'+HUNT_HUBS[H.i-1].lv[0]+'~'});
+  const portals=[{c:2,r:18,to:'@story',label:'이야기로 돌아가기'}];bands.forEach((b,j)=>portals.push({c:28+j*10,r:18,to:'hb'+b[0],label:'Lv'+b[0]+' · '+b[1]}));
+  if(H.i<4)portals.push({c:95,r:18,to:HUNT_HUBS[H.i+1].id,label:'다음 허브 · '+HUNT_HUBS[H.i+1].name.split(' · ')[0]+' (Lv'+(HUNT_HUBS[H.i+1].lv[0]-5)+'부터)',needLv:HUNT_HUBS[H.i+1].lv[0]-5});
+  if(H.i>0)portals.push({c:89,r:18,to:HUNT_HUBS[H.i-1].id,label:'이전 허브 · Lv'+HUNT_HUBS[H.i-1].lv[0]+'~'});
   buildMap({id:H.id,name:H.name,cols:100,rows:22,theme:H.base,bright:0.9,safe:true,ground:19,props:[[8,'lamp'],[20,'stall'],[28,'lamp'],[64,'house'],[74,'stall'],[86,'lamp']],
-    npcs:[N(ids.guide,7),N(ids.shop,16),N(ids.board,22),N(ids.dun,78),N(ids.evt,84)],portals,start:{c:5,r:18}});
+    npcs:[N(ids.guide,7),N(ids.shop,16),N(ids.board,22),N(ids.dun,76),N(ids.evt,82)],portals,start:{c:5,r:18}});
   Object.assign(MAPS[H.id],{hub:H.i,waypoint:{c:11,r:18}});H.ids=ids;}
 /* 이동진: 허브와 구간 사냥터를 목록에 더한다 */
 for(const H of HUNT_HUBS)VILLAGE_IDS.push(H.id);for(const b of HUNT_BANDS)VILLAGE_IDS.push('hb'+b[0]);
