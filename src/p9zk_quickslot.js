@@ -20,12 +20,14 @@ function qsSet(n,id){S.qs=S.qs||{};for(const k of ['pot1','pot2'])if(S.qs[k]===i
 {const _rh=renderHUD;renderHUD=function(){QS_RECTS=[];_rh();const m=S.qsMenu;if(!m)return;if(!S.win||S.state!=='play'&&S.state!=='pause'){S.qsMenu=null;return;}
   const it=ITEMS[m.id];if(!it){S.qsMenu=null;return;}
   hit(0,0,UW,UH,()=>{S.qsMenu=null;});
-  const w=150,h=124,x=Math.min(UW-w-6,m.x+6),y=Math.min(UH-h-6,m.y+6),q=S.qs||{};
+  let y0;const top=m.use?30:0,w=150,h=124+top,x=Math.min(UW-w-6,m.x+6),y=Math.min(UH-h-6,m.y+6),q=S.qs||{};
   rr(x+2,y+3,w,h,8,'rgba(0,0,0,0.35)');rr(x,y,w,h,8,'#f6efdf','#7a5a2a');hit(x,y,w,h,()=>{});
-  txtFit(it.name,x+10,y+20,w-20,12,'#3a2a10','800');
-  btn(x+10,y+30,w-20,24,(q.pot1===m.id?'✓ ':'')+'1번 퀵슬롯',()=>qsSet(1,m.id),q.pot1===m.id);
-  btn(x+10,y+60,w-20,24,(q.pot2===m.id?'✓ ':'')+'2번 퀵슬롯',()=>qsSet(2,m.id),q.pot2===m.id);
-  btn(x+10,y+90,w-20,24,'해제 (자동 선택)',()=>qsSet(0,m.id),false,q.pot1!==m.id&&q.pot2!==m.id);};}
+  txtFit(it.name+' ×'+(S.inv.use[m.id]||0),x+10,y+20,w-20,12,'#3a2a10','800');
+  if(m.use)btn(x+10,y+30,w-20,24,'사용',()=>{S.qsMenu=null;QS_USE(m.id);},true);
+  y0=y+top;
+  btn(x+10,y0+30,w-20,24,(q.pot1===m.id?'✓ ':'')+'1번 퀵슬롯',()=>qsSet(1,m.id),q.pot1===m.id);
+  btn(x+10,y0+60,w-20,24,(q.pot2===m.id?'✓ ':'')+'2번 퀵슬롯',()=>qsSet(2,m.id),q.pot2===m.id);
+  btn(x+10,y0+90,w-20,24,'해제 (자동 선택)',()=>qsSet(0,m.id),false,q.pot1!==m.id&&q.pot2!==m.id);};}
 
 hudC.addEventListener('contextmenu',e=>{e.preventDefault();if(S.state!=='play'&&S.state!=='pause')return;
   const r=hudC.getBoundingClientRect(),x=(e.clientX-r.left)*UW/r.width,y=(e.clientY-r.top)*UH/r.height;
@@ -34,3 +36,11 @@ hudC.addEventListener('contextmenu',e=>{e.preventDefault();if(S.state!=='play'&&
   S.qsMenu=null;});
 
 {const _dt=drawTip;drawTip=function(){if(S.qsMenu)return;return _dt.apply(this,arguments);};}
+
+/* 모바일: 인벤토리 물약을 탭하면 바로 마시지 않고 「사용 / 1번 / 2번」 메뉴 (PC 클릭은 그대로 사용) */
+let QS_TOUCH=false;
+hudC.addEventListener('pointerdown',e=>{QS_TOUCH=e.pointerType==='touch';},{capture:true});
+hudC.addEventListener('pointerdown',()=>{QS_TOUCH=false;});
+const QS_USE=usePotion;
+usePotion=function(id){if(QS_TOUCH&&S.win&&QS_OK(id)&&(S.inv.use[id]||0)>0){QS_TOUCH=false;S.qsMenu={id:iid(id),x:mouse.x,y:mouse.y,use:true};return;}return QS_USE(id);};
+{const _tip2=itemTip;itemTip=function(id,extra){const L=_tip2(id,extra);if(Array.isArray(L)&&QS_OK(iid(id))&&typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches){const i=L.findIndex(t=>typeof t==='string'&&t.startsWith('우클릭'));if(i>=0)L[i]='탭: 사용·퀵슬롯 메뉴';}return L;};}

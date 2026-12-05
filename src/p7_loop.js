@@ -14,7 +14,7 @@ function step(dt){S.time+=dt;
   if(S.fade>0){if(S.fadeTo){S.fade+=dt*3;if(S.fade>=1){const from=S.map;loadMap(S.fadeTo,from);S.fadeTo=null;S.fade=1;S.bossActive=false;save();toast(M.name,1.6);}}else S.fade=Math.max(0,S.fade-dt*2.5);}
   S.bright+=(S.brightT-S.bright)*Math.min(1,dt*1.2);if(Math.abs(S.brightT-S.bright)<0.004)S.bright=S.brightT;
   for(const a of [toasts,logs])for(const t of a)t.life-=dt;toasts=toasts.filter(t=>t.life>0);logs=logs.filter(t=>t.life>0);
-  if(S.state==='title'){if(pressed.ok)newGame();return true;}
+  if(S.state==='title'){if(pressed.ok){if(loadData())continueGame();else newGame();}return true;}
   if(S.state==='dead'){S.deadT-=dt;if(S.deadT<=0&&pressed.ok)respawn();return true;}
   if(S.state==='chcard'||S.state==='chend'){ch4State(dt);fx(dt);return true;}
   if(S.state==='credits'||S.state==='recall'){postStep(dt);fx(dt);return true;}
@@ -61,7 +61,7 @@ window.__bs={get S(){return S},get P(){return P},get C(){return C},get M(){retur
 
 /* ====================== 바깥 버튼·터치 ====================== */
 const $=id=>document.getElementById(id);
-$('b-new').addEventListener('click',e=>{e.currentTarget.blur();newGame();});
+$('b-new').addEventListener('click',e=>{e.currentTarget.blur();askReset(e.currentTarget);});
 $('b-load').addEventListener('click',e=>{e.currentTarget.blur();continueGame();});
 for(const [id,w] of [['b-inv','inv'],['b-eq','equip'],['b-stat','stat'],['b-skill','skill'],['b-quest','quest'],['b-keys','keys']])$(id).addEventListener('click',e=>{e.currentTarget.blur();toggleWin(w);});
 $('b-pause').addEventListener('click',e=>{e.currentTarget.blur();if(S.state==='play')S.state='pause';else if(S.state==='pause')S.state='play';});
