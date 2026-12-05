@@ -44,3 +44,10 @@ hudC.addEventListener('pointerdown',()=>{QS_TOUCH=false;});
 const QS_USE=usePotion;
 usePotion=function(id){if(QS_TOUCH&&S.win&&QS_OK(id)&&(S.inv.use[id]||0)>0){QS_TOUCH=false;S.qsMenu={id:iid(id),x:mouse.x,y:mouse.y,use:true};return;}return QS_USE(id);};
 {const _tip2=itemTip;itemTip=function(id,extra){const L=_tip2(id,extra);if(Array.isArray(L)&&QS_OK(iid(id))&&typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches){const i=L.findIndex(t=>typeof t==='string'&&t.startsWith('우클릭'));if(i>=0)L[i]='탭: 사용·퀵슬롯 메뉴';}return L;};}
+/* 터치 패드 물약1·물약2 버튼: 지금 그 칸에 걸린 물약 그림과 개수 */
+(function(){function upd(){const pad=document.getElementById('pad');if(!pad||!pad.offsetParent||!S||!S.state||S.state==='title')return;
+  for(const [k,n] of [['pot1',1],['pot2',2]]){const b=pad.querySelector('[data-k="'+k+'"]');if(!b)continue;const id=n===1?hpPick():mpPick(),cnt=S.inv.use[id]||0;
+    let c=b.querySelector('canvas');if(!c){b.innerHTML='';c=document.createElement('canvas');c.width=48;c.height=48;c.style.cssText='display:block;width:60%;max-width:30px;margin:0 auto;image-rendering:pixelated;pointer-events:none';b.appendChild(c);const t=document.createElement('span');t.className='k';b.appendChild(t);}
+    const x=c.getContext('2d');x.clearRect(0,0,48,48);const ic=icon(id);x.imageSmoothingEnabled=ic.width>=48;try{x.drawImage(ic,0,0,48,48);}catch(_){}
+    c.style.opacity=cnt?'1':'0.35';b.querySelector('.k').textContent=n+' ×'+cnt;b.title=(ITEMS[id]||{}).name||'';}}
+ setInterval(()=>{try{upd();}catch(_){}},300);})();
