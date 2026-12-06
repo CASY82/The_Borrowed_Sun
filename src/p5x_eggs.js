@@ -4,9 +4,13 @@ const TITLE_FX={'손등 친구':'광닢 +1%','덧빛은 없다':'빚 한도 +5',
 const _calc_eg=calc;calc=function(ch){const st=_calc_eg(ch);const t=S&&S.title;if(t==='손등 친구')st.coinMul*=1.01;if(t==='덧빛은 없다'&&ch.id==='bran')ch.limit+=5;if(t==='제때에')st.regen*=1.03;return st;};
 const _buy_eg=buy;buy=function(id){if(S.title==='배급소 주인'){const it=ITEMS[id],p0=it.price;it.price=Math.round(p0*0.97);try{_buy_eg(id);}finally{it.price=p0;}return;}_buy_eg(id);};
 /* 능력치 창: 칭호 한 줄 (기존 btn·txt) */
-const _drawWin_eg=drawWin;drawWin=function(){_drawWin_eg();if(S.win!=='stat')return;const x=120,y=70,w=300,h=360,L=S.titles||[];if(!L.length)return;
-  txt('칭호: '+(S.title||'없음')+(S.title&&TITLE_FX[S.title]?' ('+TITLE_FX[S.title]+')':''),x+16,y+h-14,11,'#6a4a10','left','800');
-  btn(x+w-60,y+h-30,46,20,'▸',()=>{const i=L.indexOf(S.title);S.title=i+1<L.length?L[i+1]:null;for(const id in C)calc(C[id]);});};
+const _drawWin_eg=drawWin;drawWin=function(){_drawWin_eg();if(S.win!=='stat')return;const x=120,y=40,w=430,L=S.titles||[];if(!L.length)return;
+  /* 능력치 창 오른쪽 위 (특수 능력치 칸과 겹치지 않게) */
+  const bx=x+w-150,by=y+42,bw=136;rr(bx,by,bw,96,6,'#efe3c6','#c8b48a');
+  txt('칭호',bx+8,by+16,11,'#7a6a50','left','800');txt((L.indexOf(S.title)+1)+' / '+L.length,bx+bw-8,by+16,10,'#9a8a6a','right','700');
+  txtFit(S.title||'없음',bx+8,by+36,bw-16,13,'#6a4a10','900');
+  if(S.title&&TITLE_FX[S.title])txtFit(TITLE_FX[S.title],bx+8,by+54,bw-16,10,'#3a6a8a','700');
+  btn(bx+8,by+66,bw-16,22,'다음 칭호 ▸',()=>{const i=L.indexOf(S.title);S.title=i+1<L.length?L[i+1]:null;for(const id in C)calc(C[id]);});};
 /* 마지막 대사 기억(E03) · 대화 카운터 */
 const _talk_eg=talk;talk=function(npc,who,lines,choices,after){if(lines&&lines.length&&who)S.lastLine=String(lines[lines.length-1]);return _talk_eg(npc,who,lines,choices,after);};
 const _npcTalk_eg=npcTalk;npcTalk=function(id){const E=eg();
