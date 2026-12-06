@@ -9509,7 +9509,7 @@ const _renderHUD_evt=renderHUD;renderHUD=function(){_renderHUD_evt();if(S.state=
 /* ---------- 허브 NPC 대화 ---------- */
 const _npcTalk_hw=npcTalk;npcTalk=function(id){const H=HUNT_HUBS.find(h=>h.ids&&Object.values(h.ids).includes(id));if(!H||npcQuestState(id))return _npcTalk_hw(id);
   const bands=HUNT_BANDS.filter(b=>hubOf(b[0])===H);
-  if(id===H.ids.shop){talk(id,NPCNAME[id],['먼 길 왔네요. 물약부터 챙겨요.'],[{label:'물건 사고팔기',fn:()=>{S.shopList=['hp2','mp2','hp3','mp3','whet','hunt_ticket'];S.shopTab='buy';S.tradePages={};S.win='shop';}},{label:'그만두기',fn:()=>{}}]);return;}
+  if(id===H.ids.shop){talk(id,NPCNAME[id],['먼 길 왔네요. 물약부터 챙겨요.'],[{label:'물건 사고팔기',fn:()=>{S.shopList=['hp2','mp2','hp3','mp3','ret1','whet','hunt_ticket'];S.shopTab='buy';S.tradePages={};S.win='shop';}},{label:'그만두기',fn:()=>{}}]);return;}
   if(id===H.ids.guide){const rec=bands.find(b=>S.lv>=b[0]&&S.lv<b[0]+10)||bands.find(b=>S.lv<b[0])||bands[bands.length-1];
     talk(id,NPCNAME[id],['여긴 '+H.name+'. Lv'+H.lv[0]+'~'+H.lv[1]+' 사냥꾼이 모이는 곳이에요.','지금 Lv'+S.lv+'이면 「Lv'+rec[0]+' · '+rec[1]+'」을(를) 추천해요. 출구는 마을 가운데 줄지어 있어요.','M 키로 지도를 보면 구간과 보스, 던전이 한눈에 보여요.'],
       [{label:'추천 사냥터로 바로 가기',fn:()=>goMap('hb'+rec[0])},{label:'이야기로 돌아가기',fn:()=>goMap(storyHome())},{label:'그만두기',fn:()=>{}}]);return;}
@@ -9568,6 +9568,14 @@ for(const b of HUNT_BANDS)HW_ALIAS['hq'+b[0]]='porter';
   if(GameArt.storyCast)for(const id in HW_ALIAS)if(!GameArt.storyCast.ids.includes(id))GameArt.storyCast.ids.push(id);}
 for(const id of Object.keys(MOBS))if(/^(hb\d+|hd\d)_/.test(id)){LevelLoot.apply(MOBS[id]);for(const row of MOBS[id].drops||[])if(LevelLoot.common.has(row[0])&&row[1]<1&&!row._lo){row[1]*=0.75;}}
 if(typeof HuntBalance!=='undefined'&&HuntBalance.apply)HuntBalance.apply();
+
+/* 귀환 쪽지: 사냥 구간 맵·던전·축제장에서는 그 구간의 허브 마을로 (이야기 진행과 상관없이) */
+function huntHubOf(mid){if(!mid)return null;let m=/^hb(\d+)/.exec(mid);if(m){const B=HUNT_BAND_BY['hb'+m[1]];return B?B.hub:null;}
+  m=/^h[de](\d)/.exec(mid);if(m){const H=HUNT_HUBS[+m[1]-1];return H?H.id:null;}return null;}
+{const _up_ret=usePotion;usePotion=function(id){if(id==='ret1'&&(S.inv.use.ret1||0)>0){const hub=huntHubOf(M&&M.id);
+   if(hub){if(S.bossActive){toast('보스와 싸우는 중에는 쓸 수 없다');return;}if(S.evt&&M.evt!=null)S.evt.end=S.time;goMap(hub);S.inv.use.ret1--;if(S.inv.use.ret1<=0)delete S.inv.use.ret1;return;}}
+  return _up_ret(id);};}
+if(ITEMS.ret1)ITEMS.ret1.desc='사냥터에서는 가까운 마을(사냥 구간은 그 허브)로 돌아간다 · 엔딩 뒤에는 루센 마을로도';
 
 /* ===== 지도 보기(M): 픽셀로 그린 세계 지도 위에 점, 올리면 그 맵 정보 =====
    「사냥 세계」: 허브 섬 5개, 섬마다 구간 사냥 구역(입구·중턱·우두머리 터 점 3개), 던전(동굴)·축제장(깃발)
