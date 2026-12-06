@@ -6465,13 +6465,11 @@ function drawWin(){if(!S.win)return;const ch=A();
     if(S.tagUnlocked)txt('Q로 교대하면 '+C[other()].name+' 장비',x+16,y+316,11,'#7a6a50','left','500');}
   if(S.win==='stat'){const x=120,y=40,w=430,h=452;panel(x,y,w,h,'능력치 · '+ch.name);const st=ch.st;
     const top=[['레벨',S.lv],['HP',Math.ceil(ch.hp)+' / '+st.hpMax],['광',Math.floor(ch.L)+' / '+st.Lmax],['광 회복',lightRecoveryRate(ch,true).toFixed(2)+' / 초'],['공격력',st.min+' ~ '+st.max],['회피율',st.evasion.toFixed(2)+'% (최대 40%)']];
-    top.forEach(([a,b],i)=>{txt(a,x+16,y+52+i*22,12,'#7a6a50');txt(String(b),x+150,y+52+i*22,12,'#3a2a10');});
-    rr(x+12,y+166,w-24,24,5,'#e2d6ba');txt('AP '+ch.apFree,x+20,y+183,14,'#c8341a');btn(x+w-178,y+168,76,20,'초기화',resetAP);btn(x+w-94,y+168,80,20,'자동 배분',autoAP,false,ch.apFree<=0);
+    top.forEach(([a,b],i)=>{txt(a,x+16,y+50+i*20,12,'#7a6a50');txt(String(b),x+150,y+50+i*20,12,'#3a2a10');});
+    rr(x+12,y+156,w-24,24,5,'#e2d6ba');txt('AP '+ch.apFree,x+20,y+173,14,'#c8341a');btn(x+w-178,y+158,76,20,'초기화',resetAP);btn(x+w-94,y+158,80,20,'자동 배분',autoAP,false,ch.apFree<=0);
     const rows=[['str','힘','공격력 +2 · 장비 조건'],['dex','민첩','회피율 +0.15%p · 장비 조건'],['light','광','최대 광 +5 · 회복/초 +0.02'],['health','체력','최대 HP +20']];
-    rows.forEach(([k,nm,info],i)=>{const cy=y+200+i*42;txt(nm,x+20,cy+18,14,'#3a2a10','left','900');txt(String(innate(ch,k)),x+80,cy+18,14,'#3a2a10');txt(info,x+120,cy+18,11,'#7a6a50');btn(x+w-44,cy+2,26,22,'+',()=>addAP(k),false,ch.apFree<=0);});
-    txt('레벨업은 AP +5 · 최대 HP는 자동 증가하지 않습니다.',x+16,y+385,11,'#7a6a50');
-    txt('표시 스탯 = 기본 + 투자 · 장비 효과는 위 수치에 반영',x+16,y+405,11,'#7a6a50');
-    txt('조건 미달 장비는 효과 비활성 · 언제든 무료 초기화',x+16,y+425,11,'#7a6a50');}
+    rows.forEach(([k,nm,info],i)=>{const cy=y+186+i*34;txt(nm,x+20,cy+18,14,'#3a2a10','left','900');txt(String(innate(ch,k)),x+80,cy+18,14,'#3a2a10');txt(info,x+120,cy+18,11,'#7a6a50');btn(x+w-44,cy+2,26,22,'+',()=>addAP(k),false,ch.apFree<=0);});
+    drawStatExtra(ch,x,y,w);}
   if(S.win==='skill')drawSkillWin();
   if(S.win==='keys')drawKeysWin();
   if(S.win==='quest'){const x=120,y=70,w=380,h=330;panel(x,y,w,h,'퀘스트');let cy=y+44;
@@ -6528,6 +6526,22 @@ hudC.addEventListener('mousemove',e=>{const r=hudC.getBoundingClientRect();mouse
 hudC.addEventListener('mouseleave',()=>{mouse.x=mouse.y=-1;});
 hudC.addEventListener('pointerdown',e=>{const r=hudC.getBoundingClientRect();const x=(e.clientX-r.left)*UW/r.width,y=(e.clientY-r.top)*UH/r.height;mouse.x=x;mouse.y=y;
   for(let i=S.hits.length-1;i>=0;i--){const h=S.hits[i];if(x>=h.x&&x<h.x+h.w&&y>=h.y&&y<h.y+h.h){if(h.fn){h.fn();e.preventDefault();return;}if(!h.tp)return;}}});
+/* 능력치 창 아래: 장비·주문서·스킬로 붙는 특수 능력치 */
+function drawStatExtra(ch,x,y,w){const st=ch.st||{},r1=v=>Math.round((v||0)*10)/10;
+  const cdr=st.cdr||0,items=[
+   ['방어',String(Math.round(st.def||0)),'받는 피해에서 방어×0.6 만큼 뺀다'],
+   ['치명타 확률',r1(st.crit)+'%'+(st.crit>=70?' (최대)':''),'기본 5% + 스킬 + 장비 · 최대 70%'],
+   ['치명타 피해','150%','치명타가 터지면 피해 1.5배'],
+   ['이동 속도','+'+r1(st.speed)+'%','장비 이동 속도 합'],
+   ['피해 증폭','+'+r1(st.amp)+'%','기본 공격·스킬·소환수까지 주는 모든 피해에 곱해진다'],
+   ['스킬 피해','+'+r1(st.skdmg)+'%','스킬 피해에만 더해진다(시너지·탭 보너스와 같은 묶음)'],
+   ['재사용 대기 감소',r1(Math.min(40,cdr))+'%'+(cdr>40?' (최대 40%)':''),'모든 스킬 재사용 시간 감소 · 최대 40%'],
+   ['모든 스킬 레벨','+'+(st.sklv||0),'배운 스킬의 레벨을 올려 계산'],
+   ['각성 스킬 레벨','+'+(st.awlv||0),'각성 스킬의 레벨을 올려 계산'],
+   ['아이템 드롭률','+'+r1(((st.dropMul||1)-1)*100)+'%','몬스터가 아이템을 떨굴 확률'],
+   ['광닢 획득','+'+r1(((st.coinMul||1)-1)*100)+'%','몬스터가 떨구는 광닢']];
+  const top=y+326;rr(x+12,top,w-24,22,5,'#e2d6ba');txt('특수 능력치',x+20,top+16,12,'#3a2a10','left','900');txt('장비 · 주문서 · 스킬 포함',x+w-20,top+16,10,'#7a6a50','right','700');
+  const cw=(w-24)/2;items.forEach(([a,b,tip],i)=>{const cx=x+12+(i%2)*cw,cy=top+28+Math.floor(i/2)*15;txt(a,cx+8,cy+10,11,'#7a6a50','left','700');txt(b,cx+cw-10,cy+10,11,'#3a2a10','right','800');hit(cx,cy,cw,15,()=>{},[a+' '+b,tip]);});}
 
 /* Keep skill damage and timing in the combat engine; attach finite sprite animation on accepted casts. */
 const _iconArt=icon;
