@@ -22,7 +22,7 @@ for(const [k,nm,vf,u] of SC_STATS)for(const [p,pn,vi,price] of SC_GRADE){const i
   ITEMS[id]={name:nm+' 주문서 '+pn,type:'use',icon:'scroll',color:SC_COL[p],price,sell:Math.round(price/5),scroll:{k,p,vi},
     desc:'장비에 '+nm+'을(를) 덧바른다 · 성공 '+pn+(u?' · +'+vf(1)[vi]+u:' · 장비 레벨에 따라 오름')+' · 인벤토리 「소비」에서 클릭해 착용 장비에 바른다'};}
 /* (상점 대화 선택지는 쓰지 않는다) */
-Object.assign(ITEM_STAT_NAMES,{lightRegen:ITEM_STAT_NAMES.lightRegen||'광 회복'});
+Object.assign(ITEM_STAT_NAMES,{lightRegen:ITEM_STAT_NAMES.lightRegen||'광 회복',int:ITEM_STAT_NAMES.int||'지능',luk:ITEM_STAT_NAMES.luk||'운'});
 /* 주문서 그림: 말린 종이 + 등급 색 봉랍 */
 const _icon_sc=icon;icon=function(id){const it=ITEMS[id];if(!it||it.icon!=='scroll'||IC[id])return _icon_sc(id);const c=mkC(16,16),x=c.getContext('2d'),px=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a,b,w||1,h||1);};
   px('#8a6a3a',3,3,10,10);px('#f8ecd0',4,3,8,10);px('#e8d4a8',4,3,8,1);px('#c8a870',2,2,2,12);px('#c8a870',12,2,2,12);px('#a8885a',2,13,2,1);px('#a8885a',12,13,2,1);

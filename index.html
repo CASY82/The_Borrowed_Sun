@@ -5169,7 +5169,8 @@ function drawEnhanceWin(){const x=100,y=36,w=560,h=448;panel(x,y,w,h,'빛 새김
   const e=enGet(t),it=ITEMS[iid(e)],n=ien(e),cap=enCap(e);drawIcon(iid(e),dx+6,y+48,3);txt(enName(e),dx+64,y+66,15,'#3a2a10','left','900');txt('최대 +'+cap+(it.reqLv?' · 착용 Lv'+it.reqLv:''),dx+64,y+84,11,'#7a6a50','left','700');
   let ly=y+114;const L=(t2,col,b)=>{txt(t2,dx+8,ly,12,col||'#3a2a10','left',b||'700');ly+=19;};
   const cur=enStats(e),nx=n<cap?enStats(typeof e==='object'?Object.assign({},e,{en:n+1}):{id:iid(e),en:n+1}):null,NM={atk:'공격력',def:'방어',hp:'최대 HP',str:'힘',dex:'민첩',light:'광',health:'체력',speed:'이동 속도'};
-  for(const k in cur)L(NM[k]+' '+cur[k]+(nx?'  →  '+nx[k]:''),nx&&nx[k]!==cur[k]?'#3a6a8a':'#3a2a10');
+  const PCT={cdr:1,amp:1,critx:1,skdmg:1,dropP:1,coinP:1},fv=(k,v)=>(v==null?0:Math.round(v*100)/100)+(PCT[k]?'%':'');
+  for(const k in cur)L((NM[k]||ITEM_STAT_NAMES[k]||k)+' '+fv(k,cur[k])+(nx?'  →  '+fv(k,nx[k]):''),nx&&nx[k]!==cur[k]?'#3a6a8a':'#3a2a10');
   if(n>=cap){L('최고 단계에 닿았다','#5a7a3a','800');btn(dx+8,y+h-52,246,22,'새김 숫돌 1개 사기 (300 광닢)',()=>buy('whet'),false,S.coins<300);return;}
   const p=enChance(e,{bond:S.enOpt.bond&&etcN('bond')>0,glow:S.enOpt.glow&&etcN('glow')>0}),c=enCost(e);ly+=4;
   if(p.sure)L('빛 모음 · 다음 새김 확정 성공','#a86a10','900');
@@ -9254,7 +9255,7 @@ for(const [k,nm,vf,u] of SC_STATS)for(const [p,pn,vi,price] of SC_GRADE){const i
   ITEMS[id]={name:nm+' 주문서 '+pn,type:'use',icon:'scroll',color:SC_COL[p],price,sell:Math.round(price/5),scroll:{k,p,vi},
     desc:'장비에 '+nm+'을(를) 덧바른다 · 성공 '+pn+(u?' · +'+vf(1)[vi]+u:' · 장비 레벨에 따라 오름')+' · 인벤토리 「소비」에서 클릭해 착용 장비에 바른다'};}
 /* (상점 대화 선택지는 쓰지 않는다) */
-Object.assign(ITEM_STAT_NAMES,{lightRegen:ITEM_STAT_NAMES.lightRegen||'광 회복'});
+Object.assign(ITEM_STAT_NAMES,{lightRegen:ITEM_STAT_NAMES.lightRegen||'광 회복',int:ITEM_STAT_NAMES.int||'지능',luk:ITEM_STAT_NAMES.luk||'운'});
 /* 주문서 그림: 말린 종이 + 등급 색 봉랍 */
 const _icon_sc=icon;icon=function(id){const it=ITEMS[id];if(!it||it.icon!=='scroll'||IC[id])return _icon_sc(id);const c=mkC(16,16),x=c.getContext('2d'),px=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a,b,w||1,h||1);};
   px('#8a6a3a',3,3,10,10);px('#f8ecd0',4,3,8,10);px('#e8d4a8',4,3,8,1);px('#c8a870',2,2,2,12);px('#c8a870',12,2,2,12);px('#a8885a',2,13,2,1);px('#a8885a',12,13,2,1);
