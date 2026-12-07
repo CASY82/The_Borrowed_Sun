@@ -2078,7 +2078,7 @@ const _qProg0=qProgress;qProgress=function(id){const q=QUESTS[id];if(q&&q.need.t
   m.pillars=[[10,5],[28,6],[48,5],[68,6]];for(const [c,w] of m.pillars){climb(m,c-1,18,26,'H');}plat(m,6,80,18);plat(m,22,74,10);for(const [c,w] of m.pillars)climb(m,c+w,10,17,'H');
   solid(m,84,26,94,26);m.crack={c:88,r:25};
   m.portals=[{c:3,r:26,to:'stair',label:'계단'},{c:92,r:25,to:'rail',label:'열석길',hidden:()=>!S.c7.elder}];
-  m.npcs=[{id:'goram',c:16,r:26,sc:1.25,show:()=>S.c7.stairSeen&&!S.c7.elder},{id:'kron',c:24,r:26,sc:1.2},{id:'kron',c:40,r:17,sc:1.15},{id:'kron',c:56,r:26,sc:1.2},
+  m.npcs=[{id:'goram',c:16,r:26,sc:1.25,show:()=>S.c7.stairSeen&&(!S.c7.elder||qActive('q13'))},{id:'kron',c:24,r:26,sc:1.2},{id:'kron',c:40,r:17,sc:1.15},{id:'kron',c:56,r:26,sc:1.2},
     {id:'urdun',c:88,r:25,sc:1.45},{id:'haga',c:82,r:26,sc:1.2,show:()=>S.c7.elderTalk&&!S.c7.elder}];
   MAPS.gordin=m;
   /* 열석길 */
