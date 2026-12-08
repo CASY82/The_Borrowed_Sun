@@ -179,7 +179,7 @@ function renderHUD(){u.setTransform(1,0,0,1,0,0);u.clearRect(0,0,UW,UH);S.hits=[
   drawWorldLabels(cam);engLabels(cam);drawDmgs(cam);const ty=drawMinimap();drawTopRight(ty);drawQuestTracker();drawBossBar();drawBottom();drawToasts();
   if(S.lvFx>0){u.globalAlpha=Math.min(1,S.lvFx);otxt('LEVEL UP!',UW/2,200-(2-S.lvFx)*20,44,'#ffe23a','#6a2a00','center','900');u.globalAlpha=1;}
   drawWin();drawCh4HUD();if(S.state==='talk')drawTalk();if(S.state==='dead')drawDead();if(S.state==='dawn')drawDawn();
-  if(S.state==='pause'){u.fillStyle='rgba(0,0,0,0.45)';u.fillRect(0,0,UW,UH-50);otxt('일시정지 · P',UW/2,UH/2,28,'#fff','#000','center','900');}
+  if(S.state==='pause')drawPauseMenu();
   if(S.fade>0){u.fillStyle=`rgba(4,6,12,${Math.min(1,S.fade)})`;u.fillRect(0,0,UW,UH);}
   drawTip();}
 hudC.addEventListener('mousemove',e=>{const r=hudC.getBoundingClientRect();mouse.x=(e.clientX-r.left)*UW/r.width;mouse.y=(e.clientY-r.top)*UH/r.height;});
