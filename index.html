@@ -6526,7 +6526,7 @@ function renderHUD(){u.setTransform(1,0,0,1,0,0);u.clearRect(0,0,UW,UH);S.hits=[
   drawWorldLabels(cam);engLabels(cam);drawDmgs(cam);const ty=drawMinimap();drawTopRight(ty);drawQuestTracker();drawBossBar();drawBottom();drawToasts();
   if(S.lvFx>0){u.globalAlpha=Math.min(1,S.lvFx);otxt('LEVEL UP!',UW/2,200-(2-S.lvFx)*20,44,'#ffe23a','#6a2a00','center','900');u.globalAlpha=1;}
   drawWin();drawCh4HUD();if(S.state==='talk')drawTalk();if(S.state==='dead')drawDead();if(S.state==='dawn')drawDawn();
-  if(S.state==='pause'){u.fillStyle='rgba(0,0,0,0.45)';u.fillRect(0,0,UW,UH-50);otxt('일시정지 · P',UW/2,UH/2,28,'#fff','#000','center','900');}
+  if(S.state==='pause')drawPauseMenu();
   if(S.fade>0){u.fillStyle=`rgba(4,6,12,${Math.min(1,S.fade)})`;u.fillRect(0,0,UW,UH);}
   drawTip();}
 hudC.addEventListener('mousemove',e=>{const r=hudC.getBoundingClientRect();mouse.x=(e.clientX-r.left)*UW/r.width;mouse.y=(e.clientY-r.top)*UH/r.height;});
@@ -7513,7 +7513,7 @@ const GameAudio=(()=>{
  function playRecipe(name,recipe,gap){if(!ctx||ctx.state!=='running'||settings.muted||!settings.sfx||!active())return;const now=ctx.currentTime;if(now-(last[name]??-100)<(gap??.06))return;last[name]=now;
   for(const n of recipe){const at=now+(n[5]||0);if(n[3]==='noise')noise(n[0],n[1],n[2],n[4],at,sfxBus,n[6]);else tone(n[0],n[1],n[2],n[3],n[4],at,sfxBus);}}
  function tick(){if(!ctx||ctx.state!=='running')return;mix();const now=ctx.currentTime;if(!active()||settings.muted||!settings.music){next=now;return;}const selected=S.bossActive?'boss':(typeof themeFor==='function'&&themeFor())||(M&&M.safe?'town':'field');if(selected!==theme||next<now-.4){theme=selected;beat=0;next=now+.04;}const s=score[theme],step=60/s.bpm/2;while(next<now+.3){const n=s.notes[beat%s.notes.length],hz=m=>440*Math.pow(2,(m-69)/12);if(n!=null)tone(hz(s.root+n),hz(s.root+n),step*(s.len||1.7),s.wave||'sine',s.vol||.10,next,musicBus);if(s.harm&&n!=null&&beat%2===0)tone(hz(s.root+n+s.harm),hz(s.root+n+s.harm),step*1.4,'sine',.035,next,musicBus);if(s.perc&&s.perc[beat%s.perc.length])noise(s.perc[beat%s.perc.length],s.perc[beat%s.perc.length]*.6,.06,.04,next,musicBus,2);if(beat%4===0){const bl=s.bass||[0,5],bass=s.root-12+bl[Math.floor(beat/8)%bl.length];tone(hz(bass),hz(bass),step*3.8,s.bwave||'triangle',.055,next,musicBus);}beat++;next+=step;}}
- function set(name,value){if(name==='muted')settings.muted=!!value;else if(['music','sfx'].includes(name)&&Number.isFinite(value))settings[name]=Math.max(0,Math.min(1,value));try{localStorage.setItem(key,JSON.stringify(settings));}catch(_){}mix();}
+ function set(name,value){if(name==='muted')settings.muted=!!value;else if(['music','sfx'].includes(name)&&Number.isFinite(value))settings[name]=Math.max(0,Math.min(1,value));try{localStorage.setItem(key,JSON.stringify(settings));}catch(_){}mix();label();}
  document.addEventListener('pointerdown',unlock,{capture:true});document.addEventListener('keydown',unlock,{capture:true});document.addEventListener('visibilitychange',()=>{next=0;mix();});setInterval(()=>{try{tick();}catch(_){}},150);
  const controls=document.createElement('details');controls.className='audio-settings';controls.innerHTML='<summary>소리 설정</summary><div><button type="button" id="audio-mute">전체 음소거</button><label>효과음 <input id="audio-sfx" aria-label="효과음 볼륨" type="range" min="0" max="100"></label><label>배경음악 <input id="audio-music" aria-label="배경음악 볼륨" type="range" min="0" max="100"></label><button type="button" id="audio-test">효과음 듣기</button></div>';
  document.querySelector('.wrap').append(controls);const mute=document.getElementById('audio-mute');function label(){mute.textContent=settings.muted?'소리 켜기':'전체 음소거';mute.setAttribute('aria-pressed',String(settings.muted));}label();mute.onclick=()=>{unlock();set('muted',!settings.muted);label();};for(const k of ['sfx','music']){const el=document.getElementById('audio-'+k);el.value=Math.round(settings[k]*100);el.oninput=()=>{unlock();set(k,Number(el.value)/100);};}document.getElementById('audio-test').onclick=()=>{unlock();play('quest');};
@@ -10024,6 +10024,28 @@ const saveImportInput=document.getElementById('save-import-file');
 document.getElementById('b-save-import').addEventListener('click',()=>saveImportInput.click());
 saveImportInput.addEventListener('change',async()=>{const file=saveImportInput.files?.[0];saveImportInput.value='';await importPortableSave(file);});
 
+
+function drawPauseMenu(){
+  u.fillStyle='rgba(0,0,0,0.7)';u.fillRect(0,0,UW,UH);
+  hit(0,0,UW,UH,()=>{}); // Pause input never reaches the game below the menu.
+  const x=270,y=58,w=420,h=424,a=GameAudio.settings;
+  rr(x,y,w,h,12,'#182332','#b9915e');
+  txt('일시정지 · 설정',x+w/2,y+38,23,'#f6dcaa','center','800');
+  txt('다른 PC로 옮기려면 저장 파일을 내보낸 뒤 가져오세요.',x+w/2,y+69,12,'#c6d2df','center','500');
+  btn(x+22,y+88,182,34,'저장 내보내기',portableSave);
+  btn(x+216,y+88,182,34,'저장 가져오기',()=>saveImportInput.click());
+  txt('가져오면 현재 PC의 저장을 덮어씁니다.',x+w/2,y+147,12,'#dfc8a1','center','600');
+  btn(x+22,y+168,w-44,32,a.muted?'소리 켜기':'전체 음소거',()=>GameAudio.set('muted',!GameAudio.settings.muted));
+  for(const [i,key,label] of [[0,'sfx','효과음'],[1,'music','배경음악']]){
+    const yy=y+222+i*62,bx=x+112,bw=252;
+    txt(label,x+24,yy+5,14,'#e5e9f2','left','700');
+    rr(bx,yy-10,bw,20,7,'#34465b','#7389a0');
+    rr(bx+2,yy-8,Math.max(0,(bw-4)*a[key]),16,5,'#e9b96e');
+    txt(Math.round(a[key]*100)+'%',x+w-20,yy+5,13,'#f4d59a','right','700');
+    hit(bx,yy-10,bw,20,()=>{GameAudio.set(key,clamp((mouse.x-bx)/bw,0,1));const input=document.getElementById('audio-'+key);if(input)input.value=Math.round(a[key]*100);});
+  }
+  btn(x+92,y+h-55,w-184,35,'계속하기 (Esc / P)',()=>{S.state='play';});
+}
 </script>
 </body>
 </html>
