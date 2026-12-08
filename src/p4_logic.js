@@ -102,6 +102,22 @@ function useThing(it){
     ['hamel','하멜',['…손을 썼구나. 배는.','(세온이 고개를 끄덕인다. 열여덟 척, 다 들어왔다.)','들어라. 열여덟 해 전 동짓날 새벽, 썰물 동굴의 뼈배 안에서 너를 찾았다. 강보도 없이, 혼자 빛나고 있었지. 뼈에는 네 이름이 새겨져 있었다. 누가 남겼는지는 몰랐다. 손바닥엔 장부문이 벌써 있었다. 갓난아이한테는 있을 수 없는 건데.','내가 너를 장부원에 데려가 이름을 올렸다. 보증인 칸에 내 이름을 걸고. 그런데 장부는 그 뒤로 너를 한 번도 적지 않더구나. 그래서 손을 쓰지 말라고 했다.','그래도 하나는 알아 둬라. …너는 갚으려고 태어난 게 아니다.']],
     ['','',['하멜은 그 말을 하고 다시 눈을 감았다. 숨은 쉬고 있다. 아주 얕게.']],
     ['bran','브란',['(노인의 손바닥에 거울을 댄다. 빚이 남았는지 보는 추심관의 거울이다.) 몸빛을 거의 다 썼군. 오늘 밤만이 아니다. 몇 해 동안 조금씩 등대에 부은 거다.','(거울을 오래 본다. 그리고 뒤집어 품에 넣는다.) …빚은 다 갚으셨습니다, 어르신. 이제 쉬시면 됩니다.','(브란은 거울을 보여 주지 않았다.)','노인은 마을 사람들이 돌볼 거다. 너는 나와 간다.','붉은 종을 울린 청구자는 카논에서 조사한다. 장부원 규정이다. 날이 밝으면 너를 카논으로 데려간다.']]],()=>{S.lampLit=true;S.brightT=1;S.state='dawn';S.dawnT=0;qBump('lamp',1);});}}
+/* 스킬·물약·청구·갚기: 땅에서도 줄·사다리 위에서도 쓴다 */
+function ropeSafeActs(ch,out){
+  if(pressed.sk1)useSkill('A');if(pressed.sk2)useSkill('S');if(pressed.sk3)useSkill('X');if(pressed.sk4)useSkill('C');
+  if(pressed.pot1)usePotion(hpPick());if(pressed.pot2)usePotion(typeof mpPick==='function'?mpPick():('mp1'in S.inv.use||!S.inv.use.mp2?'mp1':'mp2'));
+  if(pressed.claim){if(out)toast('소등 중 · 청구 봉인');else if(ch.claimCD>0.05)toast('청구 대기 '+ch.claimCD.toFixed(1)+'초');else{const a=Math.min(20,Lmx(ch)-ch.L);
+    if(a<=0)toast('광이 가득 찼다');else if(!ch.debtless&&ch.D+CLAIM_DEBT>ch.limit)toast('청구 거부 · 빚 한도 '+ch.limit+' 초과');
+    else{ch.L+=a;if(!ch.debtless)ch.D+=CLAIM_DEBT;ch.claimCD=ch.debtless?6-rank(ch,'s1_wick')*0.1:1.5-rank(ch,'bd_auto')*0.1;burst(P.x+5,P.y+6,'#fff2c8',18,70);floats.push({x:P.x+5,y:P.y-8,t:'청구 +'+Math.round(a)+(ch.debtless?'':' · 빚 '+Math.round(ch.D)),life:1,col:'#ffe08a'});}}}
+  if(pressed.repay){const _o=C[ch.id==='seon'?'bran':'seon'];if(S.H<=0&&!(ch.D>0&&ch.L>0))toast(ch.D>0||(_o&&_o.D>0)?'갚을 빛이 없다 · 녹틸을 쓰러뜨려 빛을 거두자':'거둔 빛이 없다');else if(P.repayCD<=0){
+    /* 빚이 있으면 거둔 빛으로 갚는다: 짧게 누르면 20, 길게 누르면 전부(지금 캐릭터 → 없으면 대기 중인 동료). 빚이 없으면 일부를 광으로 바꾼다 */
+    const other=C[ch.id==='seon'?'bran':'seon'],who=ch.D>0?ch:(other&&other.D>0?other:null);
+    if(ch.id==='bran'&&rank(ch,'settle'))ch.buf.settle={t:5,pct:10+rank(ch,'settle')*2};
+    if(who){const cap=S._repayAll?1e9:20;const fromH=Math.min(who.D,S.H,cap);S.H-=fromH;who.D-=fromH;const fromL=who===ch?Math.min(who.D,Math.max(0,ch.L),cap-fromH):0;ch.L-=fromL;who.D-=fromL;const pay=fromH+fromL;if(who.D<0.001){who.D=0;who.stack=0;who.stackT=0;}
+      floats.push({x:P.x+5,y:P.y-8,t:'갚음 · '+(who===ch?'':who.name+' ')+'빚 -'+Math.round(pay)+(who.D>0?' (남은 빚 '+Math.round(who.D)+')':' · 다 갚았다'),life:1.2,col:'#ffe7a8'});}
+    else{const amt=Math.min(20+(ch.id==='bran'?rank(ch,'settle')*2:0),S.H);S.H-=amt;ch.L=Math.min(Lmx(ch),ch.L+amt);floats.push({x:P.x+5,y:P.y-8,t:'갚을 빚이 없다 · 광 +'+Math.round(amt),life:1.2,col:'#ffe7a8'});}
+    P.repayCD=S._repayAll?1:0.25;}}
+}
 function updatePlayer(dt){
   const ch=A(),out=ch.out>0;
   for(const k of ['inv','dashCD','tagCD','tagBuff','chainT','repayCD','dropT','comboT','hurtT','castT','backCD','arcT','bindT','slashT'])P[k]=Math.max(0,(P[k]||0)-dt);
@@ -120,7 +136,7 @@ function updatePlayer(dt){
     if(!isClimb(ft)){P.climb=false;if(vy<0){const r=Math.floor((P.y+P.h)/TS);if(isClimb(tileAt(cx,r))){P.y=r*TS-P.h;P.onGround=true;}}}
     if(P.onGround&&vy>0)P.climb=false;
     if(pressed.jump&&mv){P.climb=false;P.vy=-240;P.vx=mv*100;}
-    if(P.climb)return;}
+    if(P.climb){ropeSafeActs(A(),A().out>0);return;}}
   if(P.dashT>0){P.dashT-=dt;P.vx=P.face*270;P.vy=0;if(Math.random()<.6)parts.push({x:P.x+5,y:P.y+8+Math.random()*12,vx:0,vy:0,life:.25,col:P.cur==='seon'?'#ffd98a':'#9fb4cf',g:false});}
   else{const maxv=112*ch.st.spd*(out?0.8:1)*(M.shade?0.8:1);const tv=mv*maxv*(P.atkT>0&&P.onGround?0.3:1);const acc=(mv?(P.onGround?1500:1000):(P.onGround?1800:500))*dt;
     P.vx=P.vx<tv?Math.min(tv,P.vx+acc):Math.max(tv,P.vx-acc);if(mv&&P.atkT<=0)P.face=mv;
@@ -150,19 +166,7 @@ function updatePlayer(dt){
         else branArrow(mult*(P.atkStep===3?1.45:1),0,1);}}
       else for(const e of enemies){if(e.gone||P.atkHit.has(e))continue;if(overlap(hb,e)){P.atkHit.add(e);hitMob(e,mult,P.face*(P.atkStep===3?170:90));}}}
     if(P.atkT<=0){P.comboT=0.35;if(P.atkQ)startAttack(P.atkStep%3+1);}}
-  if(pressed.sk1)useSkill('A');if(pressed.sk2)useSkill('S');if(pressed.sk3)useSkill('X');if(pressed.sk4)useSkill('C');
-  if(pressed.pot1)usePotion(hpPick());if(pressed.pot2)usePotion(typeof mpPick==='function'?mpPick():('mp1'in S.inv.use||!S.inv.use.mp2?'mp1':'mp2'));
-  if(pressed.claim){if(out)toast('소등 중 · 청구 봉인');else if(ch.claimCD>0.05)toast('청구 대기 '+ch.claimCD.toFixed(1)+'초');else{const a=Math.min(20,Lmx(ch)-ch.L);
-    if(a<=0)toast('광이 가득 찼다');else if(!ch.debtless&&ch.D+CLAIM_DEBT>ch.limit)toast('청구 거부 · 빚 한도 '+ch.limit+' 초과');
-    else{ch.L+=a;if(!ch.debtless)ch.D+=CLAIM_DEBT;ch.claimCD=ch.debtless?6-rank(ch,'s1_wick')*0.1:1.5-rank(ch,'bd_auto')*0.1;burst(P.x+5,P.y+6,'#fff2c8',18,70);floats.push({x:P.x+5,y:P.y-8,t:'청구 +'+Math.round(a)+(ch.debtless?'':' · 빚 '+Math.round(ch.D)),life:1,col:'#ffe08a'});}}}
-  if(pressed.repay){const _o=C[ch.id==='seon'?'bran':'seon'];if(S.H<=0&&!(ch.D>0&&ch.L>0))toast(ch.D>0||(_o&&_o.D>0)?'갚을 빛이 없다 · 녹틸을 쓰러뜨려 빛을 거두자':'거둔 빛이 없다');else if(P.repayCD<=0){
-    /* 빚이 있으면 거둔 빛으로 갚는다: 짧게 누르면 20, 길게 누르면 전부(지금 캐릭터 → 없으면 대기 중인 동료). 빚이 없으면 일부를 광으로 바꾼다 */
-    const other=C[ch.id==='seon'?'bran':'seon'],who=ch.D>0?ch:(other&&other.D>0?other:null);
-    if(ch.id==='bran'&&rank(ch,'settle'))ch.buf.settle={t:5,pct:10+rank(ch,'settle')*2};
-    if(who){const cap=S._repayAll?1e9:20;const fromH=Math.min(who.D,S.H,cap);S.H-=fromH;who.D-=fromH;const fromL=who===ch?Math.min(who.D,Math.max(0,ch.L),cap-fromH):0;ch.L-=fromL;who.D-=fromL;const pay=fromH+fromL;if(who.D<0.001){who.D=0;who.stack=0;who.stackT=0;}
-      floats.push({x:P.x+5,y:P.y-8,t:'갚음 · '+(who===ch?'':who.name+' ')+'빚 -'+Math.round(pay)+(who.D>0?' (남은 빚 '+Math.round(who.D)+')':' · 다 갚았다'),life:1.2,col:'#ffe7a8'});}
-    else{const amt=Math.min(20+(ch.id==='bran'?rank(ch,'settle')*2:0),S.H);S.H-=amt;ch.L=Math.min(Lmx(ch),ch.L+amt);floats.push({x:P.x+5,y:P.y-8,t:'갚을 빚이 없다 · 광 +'+Math.round(amt),life:1.2,col:'#ffe7a8'});}
-    P.repayCD=S._repayAll?1:0.25;}}
+  ropeSafeActs(ch,out);
   if(pressed.tag){if(!S.tagUnlocked)toast('아직 함께할 동료가 없다 · 마을의 브란');else if(P.tagCD<=0){const o=C[other()];
     if(o.down)toast(o.name+'이 쓰러져 있다 · 마을에서 쉬자');else{P.tagCD=out?3:1.5-rank(C.seon,'s3_tag')*0.03;P.cur=other();P.inv=Math.max(P.inv,0.3);P.tagBuff=1;burst(P.x+5,P.y+12,'#ffd76a',16,80);}}}
   if(pressed.use||(pressed.up&&near&&!P.climb)){if(near)useThing(near);}

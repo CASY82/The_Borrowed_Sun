@@ -12,7 +12,7 @@ const p={TS:16,M:{cols:10,rows:20,grid:Array.from({length:20},()=>Array(10).fill
 for(let r=5;r<=14;r++)p.M.grid[r][3]='H';p.M.grid[15].fill('#');vm.createContext(p);
 vm.runInContext(state.slice(state.indexOf('function tileAt'),state.indexOf('function overlap')),p);
 const ladder=logic.slice(logic.indexOf('  if(P.climb){const vy='),logic.indexOf('  if(P.dashT>0)'));
-vm.runInContext('function climbStep(dt){const cx=3;'+ladder+'}',p);
+vm.runInContext('function ropeSafeActs(){}function A(){return {out:0};}function climbStep(dt){const cx=3;'+ladder+'}',p);
 for(const dt of [1/60,1/120]){Object.assign(p.P,{y:15*16-22,climb:true,anim:0,onGround:true});for(let i=0;i<600&&p.P.climb;i++)p.climbStep(dt);assert.equal(p.P.y+p.P.h,80);assert.equal(p.P.onGround,true);assert.equal(p.P.climb,false);p.moveY(p.P,1000*dt*dt,false);assert.equal(p.P.y+p.P.h,80,'does not fall through ladder top');}
 // Discrete integration using the actual jump impulse; 4-tile platform must be reachable.
 const impulse=Number(logic.match(/else P.vy=-(\d+); \/\/ Held jump/)[1]);let y=0,vy=-impulse,min=0;for(let i=0;i<90;i++){y+=vy/60;min=Math.min(min,y);vy+=1000/60;}assert.ok(-min>64&&-min<80,`jump height ${-min}`);
