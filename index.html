@@ -855,6 +855,11 @@ function updatePlayer(dt){
   if(P.jbuf>0&&P.coyote>0){const fr=Math.floor((P.y+P.h+1)/TS);let ow=false;for(let c=Math.floor(P.x/TS);c<=Math.floor((P.x+P.w-1)/TS);c++)if(isOneWay(c,fr)&&!isSolid(c,fr))ow=true;
     if(keys.down&&ow){P.dropT=0.25;P.y+=1;}else P.vy=-385; // Held jump clears four-tile (64px) steps with a small margin.
     P.jbuf=0;P.coyote=0;}
+  /* 더블 점프: 공중에서 점프를 한 번 더 (땅·사다리·줄에 닿으면 다시 충전) */
+  if(P.onGround||P.climb)P.air2=0;
+  else if(pressed.jump&&P.vy!==-385&&!P.air2&&P.dashT<=0&&!(P.bindT>0)){P.air2=1;P.vy=-330;P.jbuf=0;const mv2=(keys.right?1:0)-(keys.left?1:0);if(mv2)P.vx=mv2*Math.max(Math.abs(P.vx),130);
+    const col=P.cur==='seon'?'#ffd98a':'#9fd0ff';for(let i=0;i<10;i++){const a=i/10*Math.PI*2;parts.push({x:P.x+P.w/2+Math.cos(a)*7,y:P.y+P.h-2,vx:Math.cos(a)*70,vy:Math.sin(a)*18+12,life:.32,col,g:false});}
+    try{GameAudio.playRecipe&&GameAudio.playRecipe('djump',[[520,880,.12,'triangle',.07,0],[780,1240,.1,'sine',.04,.03]]);}catch(e){}}
   if(pressed.dash&&P.dashCD<=0){P.dashT=0.18;P.dashCD=P.cur==='seon'?0.6-rank(C.seon,'step')*0.03:0.6;P.inv=Math.max(P.inv,0.2);}
   const vyB=P.vy;moveX(P,P.vx*dt);moveY(P,P.vy*dt,P.dropT>0);
   if(P.onGround&&!P.wasG&&vyB>220)for(let i=0;i<6;i++)parts.push({x:P.x+P.w/2+(i-2.5)*2,y:P.y+P.h-1,vx:(i-2.5)*14,vy:-8-Math.random()*10,life:0.35,col:'#a89a88',g:false,dust:true});
@@ -9951,7 +9956,7 @@ drawTitle=function(){u.fillStyle='rgba(8,10,24,0.55)';u.fillRect(0,0,UW,UH);otxt
     btn(UW-150,16,134,30,armed?'한 번 더 누르면 초기화':'초기화하기',()=>askReset(null),armed);
     if(armed)txt('저장을 지우고 처음부터 시작합니다',UW-16,64,12,'#ffd0c0','right','700');}
   else btn(UW/2-110,282,220,46,'처음부터 (Enter)',newGame);
-  txt('←→ 이동 · Space 점프 · ↑↓ 줄·사다리 · Z 공격 · A/S 스킬 · D 청구 · R 갚기 · Q 교대',UW/2,420,13,'#c8d4ec','center','500');
+  txt('←→ 이동 · Space 점프(공중에서 한 번 더) · ↑↓ 줄·사다리 · Z 공격 · A/S 스킬 · D 청구 · R 갚기 · Q 교대',UW/2,420,13,'#c8d4ec','center','500');
   txt('1/2 물약 · I 인벤 · U 장비 · O 능력치 · K 스킬 · J 퀘스트 · M 지도 · ↑ NPC·포털·횃대',UW/2,442,13,'#c8d4ec','center','500');};
 
 /* ===== 장비 능력치 곡선 다시 맞추기 =====
