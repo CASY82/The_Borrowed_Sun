@@ -30,4 +30,4 @@ const _drawTalk_d=drawTalk;drawTalk=function(){const T=S.talk;if(!T||T.npc!==NAR
   const lines=wrap(T.lines[T.i],w-50,15);const shown=Math.floor(T.ch);let left=shown;lines.forEach((l,i)=>{const s=l.slice(0,Math.max(0,left));left-=l.length;txt(s,x+26,y+38+i*24,15,'#5a4a30','left','500');});
   const total=T.lines[T.i].length,done=shown>=total,last=T.i>=T.lines.length-1;
   if(done&&last&&T.choices){T.choices.forEach((c,i)=>{const bx=x+w-20-(T.choices.length-i)*150;btn(bx,y+h-40,140,28,(T.sel===i?'▶ ':'')+c.label,()=>chooseTalk(i),T.sel===i);});}
-  else if(done){txt(last?'Enter 닫기':'Enter 다음 ▼',x+w-16,y+h-14,12,'#8a6a3a','right','700');}hit(x,y,w,h-(done&&last&&T.choices?48:0),()=>advanceTalk());};
+  else if(done){txt(last?'Enter 닫기':'Enter 다음 ▼',x+w-16,y+h-14,12,'#8a6a3a','right','700');}hit(x,y,w,h-(done&&last&&T.choices?48:0),()=>advanceTalk());drawSkipBtn(x,y,w,done&&last&&T.choices);};

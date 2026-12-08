@@ -21,7 +21,7 @@ function step(dt){S.time+=dt;
   if(S.state==='pause'){if(pressed.pause||pressed.esc)S.state='play';return true;}
   if(S.state==='dawn'){S.dawnT+=dt;S.bright=Math.min(1,S.bright+dt*0.3);if(S.dawnT>3&&pressed.ok){S.state='play';S.ended=true;save();}fx(dt);return true;}
   if(S.state==='talk'){const T=S.talk;T.ch+=dt*45;if(pressed.ok||pressed.jump||pressed.use||pressed.up&&!T.choices)advanceTalk();
-    if(T.choices&&T.i>=T.lines.length-1){if(pressed.left)T.sel=Math.max(0,T.sel-1);if(pressed.right)T.sel=Math.min(T.choices.length-1,T.sel+1);}if(pressed.esc)endTalk();fx(dt);return true;}
+    if(T.choices&&T.i>=T.lines.length-1){if(pressed.left)T.sel=Math.max(0,T.sel-1);if(pressed.right)T.sel=Math.min(T.choices.length-1,T.sel+1);}if(pressed.esc)skipTalk();fx(dt);return true;}
   /* play */
   if(pressed.winInv)toggleWin('inv');if(pressed.winEq)toggleWin('equip');if(pressed.winStat)toggleWin('stat');if(pressed.winSkill)toggleWin('skill');if(pressed.winQuest)toggleWin('quest');if(pressed.winKeys)toggleWin('keys');
   if(pressed.winRecall){openRecall();return true;}
