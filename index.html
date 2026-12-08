@@ -10024,7 +10024,6 @@ const saveImportInput=document.getElementById('save-import-file');
 document.getElementById('b-save-import').addEventListener('click',()=>saveImportInput.click());
 saveImportInput.addEventListener('change',async()=>{const file=saveImportInput.files?.[0];saveImportInput.value='';await importPortableSave(file);});
 
-
 function drawPauseMenu(){
   u.fillStyle='rgba(0,0,0,0.7)';u.fillRect(0,0,UW,UH);
   hit(0,0,UW,UH,()=>{}); // Pause input never reaches the game below the menu.
@@ -10046,6 +10045,7 @@ function drawPauseMenu(){
   }
   btn(x+92,y+h-55,w-184,35,'계속하기 (Esc / P)',()=>{S.state='play';});
 }
+
 </script>
 </body>
 </html>
