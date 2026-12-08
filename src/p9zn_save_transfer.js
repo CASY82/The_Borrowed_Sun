@@ -40,3 +40,25 @@ document.getElementById('b-save-export').addEventListener('click',portableSave);
 const saveImportInput=document.getElementById('save-import-file');
 document.getElementById('b-save-import').addEventListener('click',()=>saveImportInput.click());
 saveImportInput.addEventListener('change',async()=>{const file=saveImportInput.files?.[0];saveImportInput.value='';await importPortableSave(file);});
+
+function drawPauseMenu(){
+  u.fillStyle='rgba(0,0,0,0.7)';u.fillRect(0,0,UW,UH);
+  hit(0,0,UW,UH,()=>{}); // Pause input never reaches the game below the menu.
+  const x=270,y=58,w=420,h=424,a=GameAudio.settings;
+  rr(x,y,w,h,12,'#182332','#b9915e');
+  txt('일시정지 · 설정',x+w/2,y+38,23,'#f6dcaa','center','800');
+  txt('다른 PC로 옮기려면 저장 파일을 내보낸 뒤 가져오세요.',x+w/2,y+69,12,'#c6d2df','center','500');
+  btn(x+22,y+88,182,34,'저장 내보내기',portableSave);
+  btn(x+216,y+88,182,34,'저장 가져오기',()=>saveImportInput.click());
+  txt('가져오면 현재 PC의 저장을 덮어씁니다.',x+w/2,y+147,12,'#dfc8a1','center','600');
+  btn(x+22,y+168,w-44,32,a.muted?'소리 켜기':'전체 음소거',()=>GameAudio.set('muted',!GameAudio.settings.muted));
+  for(const [i,key,label] of [[0,'sfx','효과음'],[1,'music','배경음악']]){
+    const yy=y+222+i*62,bx=x+112,bw=252;
+    txt(label,x+24,yy+5,14,'#e5e9f2','left','700');
+    rr(bx,yy-10,bw,20,7,'#34465b','#7389a0');
+    rr(bx+2,yy-8,Math.max(0,(bw-4)*a[key]),16,5,'#e9b96e');
+    txt(Math.round(a[key]*100)+'%',x+w-20,yy+5,13,'#f4d59a','right','700');
+    hit(bx,yy-10,bw,20,()=>{GameAudio.set(key,clamp((mouse.x-bx)/bw,0,1));const input=document.getElementById('audio-'+key);if(input)input.value=Math.round(a[key]*100);});
+  }
+  btn(x+92,y+h-55,w-184,35,'계속하기 (Esc / P)',()=>{S.state='play';});
+}
