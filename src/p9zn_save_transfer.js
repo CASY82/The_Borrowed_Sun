@@ -51,9 +51,10 @@ function drawPauseMenu(){
   btn(x+22,y+88,182,34,'저장 내보내기',portableSave);
   btn(x+216,y+88,182,34,'저장 가져오기',()=>saveImportInput.click());
   txt('가져오면 현재 PC의 저장을 덮어씁니다.',x+w/2,y+147,12,'#dfc8a1','center','600');
-  btn(x+22,y+168,w-44,32,a.muted?'소리 켜기':'전체 음소거',()=>GameAudio.set('muted',!GameAudio.settings.muted));
+  btn(x+22,y+164,w-44,32,inHuntWorld()?'현재 장으로 이동 (B)':'사냥 세계로 이동 (B)',travelWorldPrompt,false,!inHuntWorld()&&!S.modeAsked&&!chDone('c12'));
+  btn(x+22,y+202,w-44,32,a.muted?'소리 켜기':'전체 음소거',()=>GameAudio.set('muted',!GameAudio.settings.muted));
   for(const [i,key,label] of [[0,'sfx','효과음'],[1,'music','배경음악']]){
-    const yy=y+222+i*62,bx=x+112,bw=252;
+    const yy=y+260+i*54,bx=x+112,bw=252;
     txt(label,x+24,yy+5,14,'#e5e9f2','left','700');
     rr(bx,yy-10,bw,20,7,'#34465b','#7389a0');
     rr(bx+2,yy-8,Math.max(0,(bw-4)*a[key]),16,5,'#e9b96e');
