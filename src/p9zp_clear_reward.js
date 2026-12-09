@@ -28,3 +28,12 @@ function clearReward(){if(S.clrGiven||!chDone('p3c12'))return;S.clrGiven=1;
 XKEYS.push('clrGiven');
 {const _fc=finishChapter;finishChapter=function(ch){const r=_fc(ch);try{if(ch&&ch.id==='p3c12')clearReward();}catch(e){}return r;};}
 {const _cg=continueGame;continueGame=function(){_cg();try{clearReward();}catch(e){}};}
+
+/* 엔딩 전용 보상 그림 — 기존 신화 테두리와 툴팁은 그대로 적용된다. */
+const CLR_ART={};for(const [id,file] of [['clr_hook','story-clear-hook-v1.png'],['clr_chain','story-clear-chain-v1.png'],['title','story-clear-title-v1.png']]){
+  const img=new Image();img.onload=()=>{};img.onerror=()=>GameArt.errors.push(file);img.src='./assets/'+file+'?v=1';CLR_ART[id]=img;
+}
+const _icon_clear=icon,CLR_ICON_CACHE={};icon=function(id){const k=iid(id),img=CLR_ART[k];if(!img)return _icon_clear(id);
+  if(!img.complete||!img.naturalWidth)return _icon_clear(id);if(CLR_ICON_CACHE[k])return CLR_ICON_CACHE[k];
+  const c=mkC(64,64),ctx=c.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.drawImage(img,0,0,64,64);return CLR_ICON_CACHE[k]=c;};
+function clearTitleImage(){const img=CLR_ART.title;return img.complete&&img.naturalWidth?img:null;}

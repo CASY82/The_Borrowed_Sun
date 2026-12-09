@@ -6048,7 +6048,9 @@ const _drawWin_eg=drawWin;drawWin=function(){_drawWin_eg();if(S.win!=='stat')ret
   /* 능력치 창 오른쪽 위 (특수 능력치 칸과 겹치지 않게) */
   const bx=x+w-150,by=y+42,bw=136;rr(bx,by,bw,96,6,'#efe3c6','#c8b48a');
   txt('칭호',bx+8,by+16,11,'#7a6a50','left','800');txt((L.indexOf(S.title)+1)+' / '+L.length,bx+bw-8,by+16,10,'#9a8a6a','right','700');
-  txtFit(S.title||'없음',bx+8,by+36,bw-16,13,'#6a4a10','900');
+  const special=S.title==='장부를 덮은 사람'&&typeof clearTitleImage==='function'&&clearTitleImage();
+  if(special){u.imageSmoothingEnabled=true;u.drawImage(special,bx+bw-34,by+22,26,26);}
+  txtFit(S.title||'없음',bx+8,by+36,bw-(special?44:16),13,'#6a4a10','900');
   if(S.title&&TITLE_FX[S.title])txtFit(TITLE_FX[S.title],bx+8,by+54,bw-16,10,'#3a6a8a','700');
   btn(bx+8,by+66,bw-16,22,'다음 칭호 ▸',()=>{const i=L.indexOf(S.title);S.title=i+1<L.length?L[i+1]:null;for(const id in C)calc(C[id]);});};
 /* 마지막 대사 기억(E03) · 대화 카운터 */
@@ -10204,6 +10206,15 @@ function clearReward(){if(S.clrGiven||!chDone('p3c12'))return;S.clrGiven=1;
 XKEYS.push('clrGiven');
 {const _fc=finishChapter;finishChapter=function(ch){const r=_fc(ch);try{if(ch&&ch.id==='p3c12')clearReward();}catch(e){}return r;};}
 {const _cg=continueGame;continueGame=function(){_cg();try{clearReward();}catch(e){}};}
+
+/* 엔딩 전용 보상 그림 — 기존 신화 테두리와 툴팁은 그대로 적용된다. */
+const CLR_ART={};for(const [id,file] of [['clr_hook','story-clear-hook-v1.png'],['clr_chain','story-clear-chain-v1.png'],['title','story-clear-title-v1.png']]){
+  const img=new Image();img.onload=()=>{};img.onerror=()=>GameArt.errors.push(file);img.src='./assets/'+file+'?v=1';CLR_ART[id]=img;
+}
+const _icon_clear=icon,CLR_ICON_CACHE={};icon=function(id){const k=iid(id),img=CLR_ART[k];if(!img)return _icon_clear(id);
+  if(!img.complete||!img.naturalWidth)return _icon_clear(id);if(CLR_ICON_CACHE[k])return CLR_ICON_CACHE[k];
+  const c=mkC(64,64),ctx=c.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.drawImage(img,0,0,64,64);return CLR_ICON_CACHE[k]=c;};
+function clearTitleImage(){const img=CLR_ART.title;return img.complete&&img.naturalWidth?img:null;}
 
 </script>
 </body>

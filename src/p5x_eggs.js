@@ -8,7 +8,9 @@ const _drawWin_eg=drawWin;drawWin=function(){_drawWin_eg();if(S.win!=='stat')ret
   /* 능력치 창 오른쪽 위 (특수 능력치 칸과 겹치지 않게) */
   const bx=x+w-150,by=y+42,bw=136;rr(bx,by,bw,96,6,'#efe3c6','#c8b48a');
   txt('칭호',bx+8,by+16,11,'#7a6a50','left','800');txt((L.indexOf(S.title)+1)+' / '+L.length,bx+bw-8,by+16,10,'#9a8a6a','right','700');
-  txtFit(S.title||'없음',bx+8,by+36,bw-16,13,'#6a4a10','900');
+  const special=S.title==='장부를 덮은 사람'&&typeof clearTitleImage==='function'&&clearTitleImage();
+  if(special){u.imageSmoothingEnabled=true;u.drawImage(special,bx+bw-34,by+22,26,26);}
+  txtFit(S.title||'없음',bx+8,by+36,bw-(special?44:16),13,'#6a4a10','900');
   if(S.title&&TITLE_FX[S.title])txtFit(TITLE_FX[S.title],bx+8,by+54,bw-16,10,'#3a6a8a','700');
   btn(bx+8,by+66,bw-16,22,'다음 칭호 ▸',()=>{const i=L.indexOf(S.title);S.title=i+1<L.length?L[i+1]:null;for(const id in C)calc(C[id]);});};
 /* 마지막 대사 기억(E03) · 대화 카운터 */
