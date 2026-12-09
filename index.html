@@ -4765,7 +4765,9 @@ chapter({id:'p3c12',num:'3부 「공허」 · 12장',title:'돌아가는 장부'
   maps:[
     {id:'p3c12first',name:'처음 · 빛의 기둥',cols:80,rows:20,theme:'firstisle',bright:0.8,safe:true,ground:17,props:[[4,'ruin'],[76,'ruin']],start:{c:40,r:16}},
     {id:'p3c12eira',name:'에이라 남쪽 끝 · 마지막 등',cols:80,rows:20,theme:'eira_ice',bright:0.75,safe:true,ground:17,props:[[60,'lamp'],[70,'rock']],
-      npcs:[{id:'bran',c:56,r:16},{id:'lena',c:59,r:16},{id:'kkotdam',c:64,r:16}],start:{c:6,r:16}},
+      portals:[{c:72,r:16,to:'p3c12hall',label:'등의 홀 · 브란에게'}],start:{c:6,r:16}},
+    {id:'p3c12hall',name:'에이라 · 마지막 등의 홀',cols:46,rows:20,theme:'eira_hall',bright:0.72,safe:true,ceil:2,ground:17,props:[[36,'lamp']],
+      npcs:[{id:'bran',c:24,r:16},{id:'lena',c:28,r:16},{id:'kkotdam',c:33,r:16}],portals:[{c:2,r:16,to:'p3c12eira',label:'에이라 남쪽 끝으로'}],start:{c:4,r:16}},
     {id:'p3c12lusen',name:'루센 · 첫 등대',cols:70,rows:24,theme:'lusen_dawn',bright:0.5,safe:true,ground:21,
       plats:[[44,60,9]],climbs:[[46,9,20,'H']],props:[[10,'house'],[24,'house'],[56,'lamp',8]],start:{c:4,r:20},extra:{noLamp:true}}],
   beats:[
@@ -4788,8 +4790,8 @@ chapter({id:'p3c12',num:'3부 「공허」 · 12장',title:'돌아가는 장부'
       ['miru','미루','(루센의 골목 이름을 하나씩 되찾는다. 아이의 것은 돌아오지 않는다. 아이는 내놓았으니까.)'],
       ['goram','고람','(해는 이제 앞서지도, 뒤에서 오지도 않는다. 뼈배 옆에서, 낮게, 같이 간다. 란을 지날 때 항구의 글자 위로 빛을 한 번 스쳐 보낸다. 요람섬의 빈 요람들 안에서 무언가 작게 반짝인다.) 잘못 봤나.'],
       ['ina','이나','아니요.'],
-      ['goram','고람','(스무날째. 에이라의 남쪽 끝. 얼음이 아래에서부터 빛난다. 온새가 천 년을 지킨 마지막 등. 아무도 지키지 않아도 켜져 있다. 해가 지나가며 불을 나눠 주고 있다.)']],hint:'등의 홀 앞 · 브란에게'},
-    {id:'bran',when:{map:'p3c12eira',talk:'bran'},scene:[
+      ['goram','고람','(스무날째. 에이라의 남쪽 끝. 얼음이 아래에서부터 빛난다. 온새가 천 년을 지킨 마지막 등. 아무도 지키지 않아도 켜져 있다. 해가 지나가며 불을 나눠 주고 있다.)']],hint:'오른쪽 끝 · 등의 홀 입구로'},
+    {id:'bran',when:{map:'p3c12hall',talk:'bran'},scene:[
       ['goram','고람','(브란은 더 늙어 보였다. 레나가 그 팔을 잡고 있다. 그 뒤에 꽃담. 브란이 이름을 붙여준. 이제 혼자 서 있다.)'],
       ['bran','브란','(미루를 본다. 미루의 손바닥 위의 아이를 본다. 오래.) 나를 모르는구나.'],
       ['seon','아이','(어떻게인지, 브란이 가슴에 품은 낡은 장부 쪽으로 몸을 기울인다. 그 안의 보증인의 이름 쪽으로.)'],
@@ -4828,10 +4830,12 @@ chapter({id:'p3c12',num:'3부 「공허」 · 12장',title:'돌아가는 장부'
       for(let i=0;i<7;i++){const X=(16+i*8+(i>2?8:0))*TS-cam.x;g.fillStyle='#5a4a3a';g.fillRect(Math.round(X-8),Math.round(gy-34),20,34);g.fillStyle='rgba(255,220,140,0.95)';g.fillRect(Math.round(X-4),Math.round(gy-26),12,2);g.fillRect(Math.round(X-2),Math.round(gy-20),8,2);}
       const a=st.flags.turn||st.done?S.time*0.8:0;g.fillStyle='#ffb070';g.beginPath();g.arc(Math.round(cx+Math.cos(a)*70),Math.round(4*TS-cam.y+Math.sin(a)*14),15,0,7);g.fill();}
     if(M.id==='p3c12eira'){boneShip(cam,4*TS-cam.x,17*TS-cam.y,1.6);}
+    if(M.id==='p3c12hall'){const X=36*TS-cam.x,Y=17*TS-cam.y;g.fillStyle='#596677';g.fillRect(Math.round(X-22),Math.round(Y-48),44,48);g.fillStyle='#e1cf9b';g.fillRect(Math.round(X-6),Math.round(Y-37),12,25);g.fillStyle='#ffdc8a';g.fillRect(Math.round(X-3),Math.round(Y-34),6,18);}
     if(M.id==='p3c12lusen'){const X=44*TS-cam.x;g.fillStyle='#6a6470';g.fillRect(Math.round(X),Math.round(9*TS-cam.y),16*TS,12*TS);g.fillStyle='#4a4450';for(let r=10;r<21;r+=2)g.fillRect(Math.round(X+TS*3),Math.round(r*TS-cam.y),TS*2,2);
       if(st.flags.dawn||st.done){g.fillStyle='rgba(255,190,120,0.9)';g.beginPath();g.arc(Math.round(W*0.12),Math.round(H*0.55),26,Math.PI,0);g.fill();}}},
   lights(cam){if(M.id==='p3c12first')light(40*TS-cam.x,8*TS-cam.y,300,'rgba(255,210,150,A)');
     if(M.id==='p3c12eira')light(60*TS-cam.x,16*TS-cam.y,160,'rgba(255,200,130,A)');
+    if(M.id==='p3c12hall')light(36*TS-cam.x,12*TS-cam.y,220,'rgba(255,210,140,A)');
     if(M.id==='p3c12lusen'){light(56*TS-cam.x,8*TS-cam.y,140,'rgba(255,200,120,A)');light(P.x+5-cam.x,P.y-cam.y,60,'rgba(255,220,140,A)');}}
 });
 
