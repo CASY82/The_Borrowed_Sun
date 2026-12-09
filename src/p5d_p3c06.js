@@ -3,10 +3,10 @@ addEntry('p3c5bay',{c:184,r:18,to:'p3c6camp',label:'엿새째 밤 · 뼈 불 옆
 chapter({id:'p3c6',num:'3부 「공허」 · 6장',title:'침묵의 관',short:'3부 6장',prev:'p3c5',home:'p3c6camp',
   party:st=>[{id:'miru',sc:0.82,glow:'255,190,140'},{id:'ina',sc:0.88},{id:'lena'}].concat(st.b.decide?[]:[{id:'goram',sc:1.25,stone:true}]),
   maps:[
-    {id:'p3c6camp',name:'뼈배 만 · 엿새째 밤',cols:50,rows:18,theme:'eira_ice',bright:0.1,safe:true,ground:15,start:{c:6,r:14},npcs:[{id:'goram',c:30,r:14,sc:1.25}]},
+    {id:'p3c6camp',name:'뼈배 만 · 엿새째 밤',cols:50,rows:18,theme:'eira_ice',bright:0.1,safe:true,ground:15,start:{c:6,r:14},npcs:[{id:'goram',c:30,r:14,sc:1.25}],portals:[{c:46,r:14,to:'p3c6road',label:'에이라 · 얼음의 방으로',need:'decide'}]},
     {id:'p3c6road',name:'에이라 · 얼음의 방으로 돌아가는 길',cols:150,rows:24,theme:'eira_ice',bright:0.12,ground:21,solids:[[30,18,40,20],[88,17,100,20]],plats:[[56,70,16],[110,126,15]],climbs:[[60,16,20],[114,15,20]],start:{c:4,r:20},
-      spawns:[[22,17,'icewisp'],[44,20,'frostkin'],[62,15,'ribwind'],[80,20,'frostkin'],[104,20,'frostkin'],[118,14,'icewisp'],[138,20,'frostkin']],npcs:[{id:'nogi',c:140,r:20}],portals:[{c:146,r:20,to:'p3c6hall',label:'얼음의 방'}]},
-    {id:'p3c6hall',name:'에이라 · 침묵의 관 (금이 늘어난)',cols:90,rows:22,theme:'eira_hall',bright:0.12,safe:true,ceil:2,ground:19,start:{c:4,r:18}}],
+      spawns:[[22,17,'icewisp'],[44,20,'frostkin'],[62,15,'ribwind'],[80,20,'frostkin'],[104,20,'frostkin'],[118,14,'icewisp'],[138,20,'frostkin']],npcs:[{id:'nogi',c:140,r:20}],portals:[{c:2,r:20,to:'p3c6camp',label:'뼈배 만 · 고람의 불 옆'},{c:146,r:20,to:'p3c6hall',label:'얼음의 방'}]},
+    {id:'p3c6hall',name:'에이라 · 침묵의 관 (금이 늘어난)',cols:90,rows:22,theme:'eira_hall',bright:0.12,safe:true,ceil:2,ground:19,start:{c:4,r:18},portals:[{c:2,r:18,to:'p3c6road',label:'에이라 · 얼음의 방 밖으로'}]}],
   beats:[
     {id:'start',when:{map:'p3c6camp'},card:true,fn:()=>{P.cur='bran';},scene:[
       ['bran','브란','(고람은 낮마다 일곱 등지기의 배를 손마디로 두드린다. 뼈의 결을 듣는다고. 띄울 수 있다고. 얼음에서 꺼내는 데 한 달, 고치는 데 한 달. 레나는 도장의 글자를 하나씩 녹스 글에 맞춘다. 열쇠를 깎는 사람처럼.)'],
