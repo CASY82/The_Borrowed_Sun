@@ -128,7 +128,7 @@ function drawWin(){if(!S.win)return;const ch=A();
     top.forEach(([a,b],i)=>{txt(a,x+16,y+50+i*20,12,'#7a6a50');txt(String(b),x+150,y+50+i*20,12,'#3a2a10');});
     rr(x+12,y+156,w-24,24,5,'#e2d6ba');txt('AP '+ch.apFree,x+20,y+173,14,'#c8341a');btn(x+w-178,y+158,76,20,'초기화',resetAP);btn(x+w-94,y+158,80,20,'자동 배분',autoAP,false,ch.apFree<=0);
     const rows=[['str','힘','공격력 +2 · 장비 조건'],['dex','민첩','회피율 +0.15%p · 장비 조건'],['light','광','최대 광 +5 · 회복/초 +0.02'],['health','체력','최대 HP +20']];
-    rows.forEach(([k,nm,info],i)=>{const cy=y+186+i*34;txt(nm,x+20,cy+18,14,'#3a2a10','left','900');txt(String(innate(ch,k)),x+80,cy+18,14,'#3a2a10');txt(info,x+120,cy+18,11,'#7a6a50');btn(x+w-44,cy+2,26,22,'+',()=>addAP(k),false,ch.apFree<=0);});
+    rows.forEach(([k,nm,info],i)=>{const cy=y+186+i*34;txt(nm,x+20,cy+18,14,'#3a2a10','left','900');txt(String(innate(ch,k)),x+80,cy+18,14,'#3a2a10');txtFit(info,x+120,cy+18,184,11,'#7a6a50','500');[[1,32,116],[5,32,80],[10,38,44]].forEach(([amount,bw,right])=>btn(x+w-right,cy+2,bw,22,'+'+amount,()=>addAP(k,amount),false,ch.apFree<amount));});
     drawStatExtra(ch,x,y,w);}
   if(S.win==='skill')drawSkillWin();
   if(S.win==='keys')drawKeysWin();
