@@ -2,7 +2,7 @@
 const keys={},pressed={};
 const KEYMAP={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Space:'jump',ShiftLeft:'dash',ShiftRight:'dash',
   KeyZ:'attack',ControlLeft:'attack',KeyA:'sk1',KeyS:'sk2',KeyX:'sk3',KeyC:'sk4',KeyD:'claim',KeyR:'repay',KeyQ:'tag',KeyE:'use',
-  Digit1:'pot1',Digit2:'pot2',KeyI:'winInv',KeyU:'winEq',KeyO:'winStat',KeyK:'winSkill',KeyJ:'winQuest',KeyB:'travelWorld',Enter:'ok',Escape:'esc',KeyP:'pause'};
+  Digit1:'pot1',Digit2:'pot2',KeyI:'winInv',KeyU:'winEq',KeyO:'winStat',KeyK:'winSkill',KeyJ:'winQuest',KeyV:'winPet',KeyB:'travelWorld',Enter:'ok',Escape:'esc',KeyP:'pause'};
 function press(k){if(!keys[k])pressed[k]=true;keys[k]=true;}
 function release(k){keys[k]=false;}
 addEventListener('keydown',e=>{const k=KEYMAP[e.code];if(!k)return;e.preventDefault();if(e.repeat)return;press(k);});
