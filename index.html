@@ -7606,7 +7606,13 @@ for(const [map,id0] of Object.entries(VILLAGE_SHOPS)){const m=MAPS[map];if(!m)co
 function villageStock(){switch(M.id){case 'town':return cleared()?HUB_SHOP():SHOP;case 'salgu':return SHOP_SALGU;case 'gordin':return SHOP_GORDIN;case 'inkgol':return SHOP_INK;case 'kd_town':return KD_SHOP;case 'hr_town':return HR_SHOP();case 'as_town':return AS_SHOP();case 'nx_town':return ['hp5','hp6','mp4','ret1'];case 'p2c3city':case 'p2c7city':return ['hp2','hp3','mp2','mp3',G10.hook,G10.chain,G10.coat];default:return HUB_SHOP();}}
 const _npcTalk_comfort=npcTalk;npcTalk=function(id){if(M.shop?.npc!==id||Math.abs(P.x-M.shop.c*TS)>48)return _npcTalk_comfort(id);const options=[{label:'구매 · 판매',fn:()=>{S.shopList=villageStock();S.shopTab='buy';S.tradePages={};S.win='shop';}}];if(!id.startsWith('shop_'))options.push({label:'대화 · 퀘스트',fn:()=>_npcTalk_comfort(id)});options.push({label:'그만두기',fn:()=>{}});talk(id,NPCNAME[id],['필요한 물건을 사거나, 가방의 물건을 팔 수 있어요.'],options);};
 function openQuestGuide(id){S.qTab=qSt(id)?.st==='done'?'done':qActive(id)?'on':'can';S.qGuide=id;S.qGuidePage=0;const ids=Object.keys(QUESTS).filter(k=>S.qTab==='on'?qActive(k):S.qTab==='done'?qSt(k)?.st==='done':qAvail(k)&&!QUESTS[k].hidden);S.qPage=Math.max(0,Math.floor(ids.indexOf(id)/4));S.win='quest';}
-drawQuestTracker=function(){const ids=Object.keys(QUESTS).filter(id=>qActive(id));if(!ids.length)return;const x=UW-260,y=46;rr(x,y,252,26+Math.min(3,ids.length)*48,6,'rgba(12,16,30,0.82)','#5a6a8a');txt('퀘스트 · 클릭해서 안내',x+10,y+18,14,'#ffd23a','left','800');ids.slice(0,3).forEach((id,i)=>{const yy=y+26+i*48;txtFit(QUESTS[id].name,x+10,yy+17,232,14,'#fff','700');txtFit(questGuidance(id)[0],x+10,yy+36,232,12,'#c8d4ec','500');hit(x,yy,252,48,()=>openQuestGuide(id));});};
+drawQuestTracker=function(){const ids=Object.keys(QUESTS).filter(id=>qActive(id));if(!ids.length)return;
+  const closed=!!S.questTrackerCollapsed,w=closed?122:252,x=UW-w-8,y=46,h=closed?30:30+Math.min(3,ids.length)*48;
+  rr(x,y,w,h,6,'rgba(12,16,30,0.82)','#5a6a8a');
+  txt(closed?'퀘스트 '+ids.length+' ▾':'퀘스트 · 클릭해서 안내  ▴',x+10,y+20,closed?12:13,'#ffd23a','left','800');
+  hit(x,y,w,30,()=>{S.questTrackerCollapsed=!S.questTrackerCollapsed;save();});
+  if(closed)return;
+  ids.slice(0,3).forEach((id,i)=>{const yy=y+30+i*48;txtFit(QUESTS[id].name,x+10,yy+17,232,14,'#fff','700');txtFit(questGuidance(id)[0],x+10,yy+36,232,12,'#c8d4ec','500');hit(x,yy,252,48,()=>openQuestGuide(id));});};
 const _worldLabels_shop=drawWorldLabels;drawWorldLabels=function(cam){_worldLabels_shop(cam);if(!M.shop)return;for(const n of visNPCs().filter(n=>n.id===M.shop.npc&&n.c===M.shop.c)){const x=(n.c*TS+8-cam.x)*2,y=((n.r+1)*TS-cam.y)*2;otxt('상점 · '+keyOf('up'),x,y-108,13,'#ffd76a','#161020','center','800');}};
 // Older saves could finish chapter four without the quest counter being set.
 const _updateTQ_q8repair=updateTQ;updateTQ=function(dt){_updateTQ_q8repair(dt);if(S.c4.done&&qActive('q8')){S.quests.q8.n=1;completeQuest('q8');}};
@@ -10272,6 +10278,9 @@ engPost=function(dt){
   const e=STORY_ENCOUNTERS.find(e=>e.map===M.id&&!storyEncounterDone(e));
   if(e&&Math.abs(P.x/TS-e.c)<9)storyEncounterWarn(e);
 };
+
+/* 확장 저장에 메인 화면 퀘스트 패널의 접힘 상태를 포함한다. */
+XKEYS.push('questTrackerCollapsed');
 
 </script>
 </body>
