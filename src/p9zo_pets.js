@@ -51,6 +51,8 @@ function updatePet(dt){const pi=petInfo();if(!pi||S.state!=='play')return;PET.t+
 /* ── 상점 「펫」 탭 ── */
 function petBuy(id){const p=PET_BY[id];if(petsL().includes(id))return;if(S.coins<p.price){toast('광닢이 모자라다 ('+p.price.toLocaleString()+' 광닢)');return;}
   S.coins-=p.price;petsL().push(id);S.pet=id;PET.map=null;logMsg(p.name+'을(를) 데려왔다 · 광닢 -'+p.price.toLocaleString(),'#ffe08a');toast(p.name+' · 떨어진 물건을 주워 온다');save();}
+function equipPet(id){if(!petsL().includes(id)||!PET_BY[id])return false;S.pet=S.pet===id?null:id;PET.map=null;PET.tgt=null;
+  toast(S.pet?PET_BY[id].name+'와(과) 함께한다':PET_BY[id].name+'을(를) 쉬게 한다');save();return true;}
 function drawPetShop(){const x=150,y=38,w=660,h=460;panel(x,y,w,h,(M.shop?.name||M.name+' 상점'));
   PET_TABS(x,y);
   txt('펫은 떨어진 아이템과 광닢을 알아서 주워 옵니다. 한 번에 한 마리만 데리고 다닙니다.',x+20,y+88,12,'#7a6a50','left','700');
@@ -59,8 +61,29 @@ function drawPetShop(){const x=150,y=38,w=660,h=460;panel(x,y,w,h,(M.shop?.name|
     txt(p.name,x+82,yy+22,15,'#3a2a10','left','900');if(on)txt('함께하는 중',x+82+u.measureText(p.name).width+16,yy+22,11,'#b8701a','left','800');
     txtFit(p.desc,x+82,yy+40,330,11,'#6a5a40','600');txt('줍는 범위 '+p.range+' · 속도 '+p.speed+(p.two?' · 한 번에 2개':''),x+82,yy+55,11,'#3a6a8a','left','700');
     if(!own){txt(p.price.toLocaleString()+' 광닢',x+w-120,yy+24,13,S.coins>=p.price?'#6a4a10':'#b04a3a','right','900');btn(x+w-110,yy+16,92,30,'구매',()=>petBuy(p.id),false,S.coins<p.price);}
-    else btn(x+w-130,yy+16,112,30,on?'쉬게 하기':'데리고 다니기',()=>{S.pet=on?null:p.id;PET.map=null;save();},on);
+    else btn(x+w-130,yy+16,112,30,on?'쉬게 하기':'데리고 다니기',()=>equipPet(p.id),on);
     hit(x+14,yy,w-150,62,null,[p.name,p.desc,'줍는 범위 '+p.range+' · 속도 '+p.speed+(p.two?' · 한 번에 2개 줍기':''),own?(on?'지금 함께하는 중':'가지고 있음'):'가격 '+p.price.toLocaleString()+' 광닢']);});
   txt(S.coins.toLocaleString()+' 광닢',x+20,y+410,15,'#6a4a10','left','800');txt('가방이 가득 차면 펫도 줍지 못합니다.',x+20,y+440,13,'#7a6a50');}
 function PET_TABS(x,y){['buy','sell','pet'].forEach((k,i)=>btn(x+16+i*120,y+38,112,28,k==='buy'?'구매':k==='sell'?'판매':'펫',()=>{S.shopTab=k;},S.shopTab===k));}
 {const _dps=drawPagedShop;drawPagedShop=function(){if(S.shopTab==='pet')return drawPetShop();_dps();PET_TABS(150,38);};}
+
+/* ── 펫 관리: 보유 목록과 현재 동행 펫 ── */
+function drawPetWindow(){const x=150,y=38,w=660,h=460,active=petInfo(),owned=petsL();panel(x,y,w,h,'펫 관리 · '+owned.length+'/'+PETS.length+'마리');
+  rr(x+14,y+40,w-28,88,7,'#e9e1ce','#c8b48a');
+  if(active){rr(x+24,y+49,70,70,6,'#29364a');u.imageSmoothingEnabled=false;u.drawImage(PET_ART.draw(active.id,Math.floor(S.time*6)%2),x+31,y+56,56,56);
+    txt('현재 함께하는 펫',x+108,y+66,12,'#7a6a50','left','700');txt(active.name,x+108,y+90,18,'#3a2a10','left','900');
+    txt('줍는 범위 '+active.range+' · 속도 '+active.speed+(active.two?' · 한 번에 2개':''),x+108,y+113,12,'#3a6a8a','left','700');
+    btn(x+w-132,y+70,104,30,'쉬게 하기',()=>equipPet(active.id));}
+  else{txt('현재 동행 중인 펫 없음',x+28,y+78,17,'#3a2a10','left','800');txt('아래에서 보유한 펫을 선택하세요.',x+28,y+106,12,'#7a6a50','left','600');}
+  txt('모은 펫 · 한 번에 한 마리만 동행할 수 있어요',x+18,y+151,13,'#5a4a30','left','800');
+  PETS.forEach((p,i)=>{const yy=y+160+i*65,has=owned.includes(p.id),on=S.pet===p.id&&has;
+    rr(x+14,yy,w-28,59,6,on?'#fff1c7':has?'#fff8ea':'#e3ded4',on?'#d8a040':'#c8b48a');rr(x+22,yy+6,47,47,5,has?'#29364a':'#707070');
+    if(has){u.imageSmoothingEnabled=false;u.drawImage(PET_ART.draw(p.id,Math.floor(S.time*6)%2),x+27,yy+11,37,37);}else txt('?',x+45,yy+38,25,'#c7c7c7','center','900');
+    txt(p.name,x+80,yy+23,15,has?'#3a2a10':'#8a8070','left','900');txtFit(has?p.desc:'아직 만나지 못함 · 상점의 펫 탭에서 구매',x+80,yy+43,410,11,has?'#6a5a40':'#8a8070','600');
+    if(has)btn(x+w-131,yy+14,110,30,on?'해제':'동행하기',()=>equipPet(p.id),on);
+    else txt('미보유',x+w-45,yy+35,12,'#8a8070','right','700');});
+  txt('V: 열기/닫기 · 상점에서 구매한 펫은 여기에 모입니다.',x+18,y+h-13,11,'#7a6a50','left','600');}
+const _drawWin_pets=drawWin;drawWin=function(){if(S.win==='pet')return drawPetWindow();return _drawWin_pets();};
+if(!codesFor('winPet')&&!KEYMAP.KeyV)KEYMAP.KeyV='winPet'; // 기존 사용자 키 설정에도 새 단축키 제공
+const _step_pets=step;step=function(dt){if(S.state==='play'&&pressed.winPet)toggleWin('pet');return _step_pets(dt);};
+document.getElementById('b-pet').addEventListener('click',e=>{e.currentTarget.blur();toggleWin('pet');});
