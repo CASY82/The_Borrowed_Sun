@@ -6,7 +6,7 @@ const KEY_ACTIONS=[
   ['이동',[['left','왼쪽으로'],['right','오른쪽으로'],['up','위 · 말 걸기 · 포털'],['down','아래 · 발판 내려가기'],['jump','점프'],['dash','대시']]],
   ['전투',[['attack','기본 공격'],['sk1','스킬 칸 1'],['sk2','스킬 칸 2'],['sk3','스킬 칸 3'],['sk4','스킬 칸 4'],['claim','빛 청구'],['repay','갚기'],['tag','교대']]],
   ['물건',[['pot1','HP 물약'],['pot2','빛병'],['use','조사하기']]],
-  ['창',[['winInv','인벤토리'],['winEq','장비'],['winStat','능력치'],['winSkill','스킬'],['winQuest','퀘스트'],['travelWorld','이야기 ↔ 사냥 세계'],['winKeys','키 설정'],['winRecall','회상 (엔딩 후)'],['pause','일시정지']]]];
+  ['창',[['winInv','인벤토리'],['winEq','장비'],['winStat','능력치'],['winSkill','스킬'],['winQuest','퀘스트'],['winPet','펫 관리'],['travelWorld','이야기 ↔ 사냥 세계'],['winKeys','키 설정'],['winRecall','회상 (엔딩 후)'],['pause','일시정지']]]];
 const KEY_FIXED={Enter:'ok',Escape:'esc'};
 const KEY_NAMES={ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Space:'Space',ShiftLeft:'Shift',ShiftRight:'R-Shift',ControlLeft:'Ctrl',ControlRight:'R-Ctrl',
   AltLeft:'Alt',AltRight:'R-Alt',Tab:'Tab',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Backslash:'\\',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',
