@@ -249,8 +249,8 @@ function equipItem(idx){const id=S.inv.equip[idx],it=ITEMS[iid(id)],ch=A();if(it
 function unequip(slot){const ch=A();const id=ch.eq[slot];if(!id)return;if(slot==='weapon'){toast('무기는 다른 무기로 바꿔야 한다');return;}if(S.inv.equip.length>=240){toast('장비 칸이 가득 찼다');return;}
   S.inv.equip.push(id);delete ch.eq[slot];calc(ch);}
 function keepResourceRatio(ch,fn){const hp=ch.hp/ch.st.hpMax,L=ch.L/ch.st.Lmax;fn();calc(ch);ch.hp=Math.max(0,hp*ch.st.hpMax);ch.L=Math.max(0,L*ch.st.Lmax);}
-function addAP(stat){if(!['str','dex','light','health'].includes(stat))return;const ch=A();if(ch.apFree<=0){toast('AP가 없다 · 레벨을 올리자');return;}
-  keepResourceRatio(ch,()=>{ch.ap[stat]++;ch.apFree--;});save();}
+function addAP(stat,amount=1){if(!['str','dex','light','health'].includes(stat)||![1,5,10].includes(amount))return;const ch=A();if(ch.apFree<amount){toast('AP가 '+amount+'점 필요하다');return;}
+  keepResourceRatio(ch,()=>{ch.ap[stat]+=amount;ch.apFree-=amount;});save();}
 function autoAP(){const ch=A(),weights={str:2,dex:1,light:1,health:1},keys=Object.keys(weights);
   keepResourceRatio(ch,()=>{while(ch.apFree>0){const k=keys.reduce((a,b)=>ch.ap[a]/weights[a]<=ch.ap[b]/weights[b]?a:b);ch.ap[k]++;ch.apFree--;}});
   toast('힘 2 : 민첩 1 : 광 1 : 체력 1 비율로 배분');save();}
