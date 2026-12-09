@@ -30,7 +30,7 @@ const _icon_sc=icon;icon=function(id){const it=ITEMS[id];if(!it||it.icon!=='scro
 /* 주문서는 소비 탭에 둔다 */
 const scHave=id=>S.inv.use[id]||0,scUse=id=>{S.inv.use[id]-=1;if(S.inv.use[id]<=0)delete S.inv.use[id];};
 /* ---------- 장비에 붙는 기록 ---------- */
-const scMax=x=>{const it=ITEMS[iid(x)];return it&&(it.legend||it.mythic)?20:10;};
+const scMax=x=>{const it=ITEMS[iid(x)];return it&&it.mythic?30:it&&it.legend?20:10;};
 const scN=x=>x&&typeof x==='object'?x.scN||0:0,scOk=x=>x&&typeof x==='object'?x.scOk||0:0;
 const _enStats_sc=enStats;enStats=function(x){const o=_enStats_sc(x);if(!x||typeof x!=='object'||!x.sc)return o;const r=Object.assign({},o);for(const k in x.sc)r[k]=Math.round(((r[k]||0)+x.sc[k])*100)/100;return r;};
 const _enSet_sc=enSet;enSet=function(t,v){const old=enGet(t);if(old&&typeof old==='object'&&old.scN){v=typeof v==='string'?{id:v,en:0,fc:0}:v;v.sc=old.sc;v.scN=old.scN;v.scOk=old.scOk;}return _enSet_sc(t,v);};
