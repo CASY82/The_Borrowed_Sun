@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const harness=fs.readFileSync('tools/test-world-art.cjs','utf8').split('const assert=')[0];
+const outer={require,console};vm.createContext(outer);vm.runInContext(harness,outer);
+const game=vm.runInContext('c',outer),run=s=>vm.runInContext(s,game);
+run('reset(); C.seon.L=50; S.spent=999; C.seon.sk.calm=2; calc(C.seon);');
+assert.equal(run('C.seon.st.regen'),1.06,'former alarm passive now grants light recovery');
+const before=run('enemies.length');
+assert.equal(run('trySpend(C.seon,10)'),true);
+assert.equal(run('enemies.length'),before,'spending light never spawns alarm enemies');
+assert.equal(run('S.spent'),999,'legacy alarm count is no longer changed');
+run('save()');
+const source=fs.readFileSync('src/p4_logic.js','utf8')+fs.readFileSync('src/p6_hud.js','utf8');
+assert(!source.includes('경보 '),'HUD and alerts no longer show the alarm');
+assert(!source.includes('redBell()'),'alarm spawning removed');
+console.log('Alarm removal and passive replacement: OK');

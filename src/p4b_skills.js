@@ -33,7 +33,7 @@ const SKILLS={
       desc:l=>'8초 동안 받는 피해 -'+(20+l*3)+'% · 광 초당 +3'}),
     /* 패시브 */
     SK({id:'hookm',tab:'pas',row:0,col:0,ic:'spark',name:'빛 두른 갈고리',desc:l=>'기본 공격 피해 +'+(l*5)+'%'}),
-    SK({id:'calm',tab:'pas',row:0,col:2,ic:'bell',name:'등불의 여유',desc:l=>'경보가 오르기 시작하는 사용 광 '+(60+l*6)}),
+    SK({id:'calm',tab:'pas',row:0,col:2,ic:'bell',name:'등불의 여유',desc:l=>'광 회복 +'+(l*3)+'%'}),
     SK({id:'wick',tab:'pas',row:1,col:1,ic:'flame',name:'맑은 심지',pre:['calm'],desc:l=>'광 회복 +'+(l*6)+'%'}),
     SK({id:'keen',tab:'pas',row:2,col:0,ic:'eye',name:'예리한 눈',pre:['hookm'],desc:l=>'크리티컬 +'+(l*1.5).toFixed(1)+'%'}),
     SK({id:'free',tab:'pas',row:3,col:2,ic:'feather',name:'빌리지 않은 빛',pre:['wick'],desc:l=>'스킬을 쓸 때 '+(2+l*2)+'% 확률로 광을 쓰지 않음'}),
