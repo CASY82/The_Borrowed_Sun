@@ -64,7 +64,9 @@ function leaGone(){const c5=S.c5;c5.phase='dawn0';S.flash=0.4;
         later(2.5,()=>scene([['seon','세온','(북쪽 하늘. 지평선보다 한참 높은 곳에 연필로 엷게 그린 듯한 동그라미가 걸려 있다. 가장자리가 금빛으로 반짝이고, 안쪽만 하늘이 없다.)'],
           ['sar','사르','작년엔 없었다. 올가을부터 새벽마다 저기 있다.'],
           ['seon','세온','(동그라미를 보는 동안 내내 왼손이 따뜻하다. 그것이 자기를 알고 있다는 느낌이 들었다.)']],finishCh5));});});}
-function finishCh5(){const c5=S.c5;c5.done=true;c5.phase='done';
+function finishCh5(){const c5=S.c5;if(c5.done)return;c5.done=true;c5.phase='done';
+  // 들개왕은 처치형 몬스터가 아니라 해방 연출로 끝난다. 완료 시 장 보스 드롭을 한 번 판정한다.
+  if(typeof bossDrop==='function')bossDrop({d:{lv:Math.max(12,S.lv)}},{chapter:true});
   gainXP(4000);S.coins+=2000;addItem('ashring',1);addItem('hp2',10);addItem('mp2',10);for(const id in C)C[id].spFree+=1;
   logMsg('들개왕을 풀었다 · 광닢 2000 · 횃대 재 반지 · SP +1 (두 사람 모두)','#ffe08a');
   S.chEnd={t1:'1부 「만기」 · 5장',t2:'들개왕',sub:'천 번째 동지까지 아흔두 날이 남아 있었다.',info:'Lv '+S.lv+' · 몸 안 재시도 '+c5.fails+'번 · 오르마가 조금 밝아졌다',btn:'계속 (Enter)',next:null};

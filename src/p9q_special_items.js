@@ -81,7 +81,9 @@ const _harvest_my=harvest;harvest=function(e,full){const was=e.gone,gbCh=e.gb&&e
   const ch=A(),k=mythOf(ch),x=e.x+e.w/2,y=e.y+e.h/2;
   if(k==='writ'){vfx.push({k:'ring',col:'200,210,230',r0:6,r1:80,t:0.3,T:0.3});burst(x,y,'#c8d0e0',12,80);for(const o of live())if(Math.hypot(o.x+o.w/2-x,o.y+o.h/2-y)<80)hitMob(o,2.5,0,'myth');}
   if(k==='ledger')ch.hp=Math.min(ch.st.hpMax,ch.hp+ch.st.hpMax*0.02);
-  bossDrop(e,{field:e.fboss||gbField,region:e.rboss,chapter:!!gbCh});};
+  // 루센 등대의 큰 녹틸은 gb 메타데이터 없이 e.boss만 갖는다.
+  bossDrop(e,{field:e.fboss||gbField,region:e.rboss,chapter:!!(gbCh||e.boss&&!e.fboss&&!e.rboss)});
+  if(gbCh||e.boss||e.fboss||e.rboss||gbField)save();};
 /* ---------- 보스 드랍 ---------- */
 function rollDrop(id,why){if(!ITEMS[id])return;S._rq=0;if(addItem(id,1)){const it=ITEMS[id];if(it.legend){logMsg('(전설 · '+why+'에게서)','#ff6a5a');return;}toast((it.mythic?'【신화】 ':'【전설】 ')+it.name+' · '+why,4);logMsg((it.mythic?'【신화】 ':'【전설】 ')+it.name+'을(를) 얻었다 ('+why+')',it.mythic?'#d08aff':'#ff6a5a');S.flash=Math.max(S.flash||0,0.35);}}
 function bossDrop(e,k){if(!(k.field||k.region||k.chapter))return;const lv=e.d.lv||S.lv,mul=A().st.dropMul||1;
