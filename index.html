@@ -975,8 +975,8 @@ function equipItem(idx){const id=S.inv.equip[idx],it=ITEMS[iid(id)],ch=A();if(it
 function unequip(slot){const ch=A();const id=ch.eq[slot];if(!id)return;if(slot==='weapon'){toast('무기는 다른 무기로 바꿔야 한다');return;}if(S.inv.equip.length>=240){toast('장비 칸이 가득 찼다');return;}
   S.inv.equip.push(id);delete ch.eq[slot];calc(ch);}
 function keepResourceRatio(ch,fn){const hp=ch.hp/ch.st.hpMax,L=ch.L/ch.st.Lmax;fn();calc(ch);ch.hp=Math.max(0,hp*ch.st.hpMax);ch.L=Math.max(0,L*ch.st.Lmax);}
-function addAP(stat){if(!['str','dex','light','health'].includes(stat))return;const ch=A();if(ch.apFree<=0){toast('AP가 없다 · 레벨을 올리자');return;}
-  keepResourceRatio(ch,()=>{ch.ap[stat]++;ch.apFree--;});save();}
+function addAP(stat,amount=1){if(!['str','dex','light','health'].includes(stat)||![1,5,10].includes(amount))return;const ch=A();if(ch.apFree<amount){toast('AP가 '+amount+'점 필요하다');return;}
+  keepResourceRatio(ch,()=>{ch.ap[stat]+=amount;ch.apFree-=amount;});save();}
 function autoAP(){const ch=A(),weights={str:2,dex:1,light:1,health:1},keys=Object.keys(weights);
   keepResourceRatio(ch,()=>{while(ch.apFree>0){const k=keys.reduce((a,b)=>ch.ap[a]/weights[a]<=ch.ap[b]/weights[b]?a:b);ch.ap[k]++;ch.apFree--;}});
   toast('힘 2 : 민첩 1 : 광 1 : 체력 1 비율로 배분');save();}
@@ -6484,7 +6484,7 @@ function drawWin(){if(!S.win)return;const ch=A();
     top.forEach(([a,b],i)=>{txt(a,x+16,y+50+i*20,12,'#7a6a50');txt(String(b),x+150,y+50+i*20,12,'#3a2a10');});
     rr(x+12,y+156,w-24,24,5,'#e2d6ba');txt('AP '+ch.apFree,x+20,y+173,14,'#c8341a');btn(x+w-178,y+158,76,20,'초기화',resetAP);btn(x+w-94,y+158,80,20,'자동 배분',autoAP,false,ch.apFree<=0);
     const rows=[['str','힘','공격력 +2 · 장비 조건'],['dex','민첩','회피율 +0.15%p · 장비 조건'],['light','광','최대 광 +5 · 회복/초 +0.02'],['health','체력','최대 HP +20']];
-    rows.forEach(([k,nm,info],i)=>{const cy=y+186+i*34;txt(nm,x+20,cy+18,14,'#3a2a10','left','900');txt(String(innate(ch,k)),x+80,cy+18,14,'#3a2a10');txt(info,x+120,cy+18,11,'#7a6a50');btn(x+w-44,cy+2,26,22,'+',()=>addAP(k),false,ch.apFree<=0);});
+    rows.forEach(([k,nm,info],i)=>{const cy=y+186+i*34;txt(nm,x+20,cy+18,14,'#3a2a10','left','900');txt(String(innate(ch,k)),x+80,cy+18,14,'#3a2a10');txtFit(info,x+120,cy+18,184,11,'#7a6a50','500');[[1,32,116],[5,32,80],[10,38,44]].forEach(([amount,bw,right])=>btn(x+w-right,cy+2,bw,22,'+'+amount,()=>addAP(k,amount),false,ch.apFree<amount));});
     drawStatExtra(ch,x,y,w);}
   if(S.win==='skill')drawSkillWin();
   if(S.win==='keys')drawKeysWin();
