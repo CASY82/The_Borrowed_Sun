@@ -91,7 +91,7 @@ for(const [L,name,base,type,sky,mobs,bossName,matName] of HUNT_BANDS){const id='
   const base0={theme:base,region:'hunt'+L,lv:[L,L+9],props:['lamp','rock','ruin','bone']},nm=k=>'Lv'+L+' · '+name+' · '+subs[k];
   const m=huntMap(Object.assign({},base0,{id,name:nm(0),style:styles[0],seed:L,mobs:[mids[0],mids[1],mids[0],mids[2]],left:hub.id,leftLabel:hub.name.split(' · ')[0]+'(으)로',right:id+'_2',rightLabel:subs[1]+' →',npcs:[{id:nid,c:6}]}));
   huntMap(Object.assign({},base0,{id:id+'_2',name:nm(1),style:styles[1],seed:L+1,mobs:[mids[1],mids[2],mids[0],mids[1]],left:id,leftLabel:'← '+subs[0],right:id+'_3',rightLabel:subs[2]+' →',eliteP:0.04,
-    up:nextSameHub?'hb'+next[0]:null,upLabel:nextSameHub?'↑ Lv'+next[0]+' · '+next[1]:'',upHidden:()=>S.lv<L+5}));
+    up:nextSameHub?'hb'+next[0]:null,upLabel:nextSameHub?'↑ Lv'+next[0]+' · '+next[1]:''}));
   huntMap(Object.assign({},base0,{id:id+'_3',name:nm(2),style:styles[2],seed:L+2,mobs:[mids[2],mids[1],mids[2],mids[0]],left:id+'_2',leftLabel:'← '+subs[1],eliteP:0.05,boss:{id:bid,name:bossName,re:900}}));
   m.hunt=L;{let wc=12,wr=0;for(;wc<30;wc++){wr=MAPS[id].grid.findIndex((row,r)=>r>0&&row[wc]==='#');if(wr>1&&MAPS[id].grid[wr-1][wc]==='.'&&!MAPS[id].portals.some(p=>Math.abs(p.c-wc)<4)&&!MAPS[id].npcs.some(n=>Math.abs(n.c-wc)<4))break;}m.waypoint={c:wc,r:wr-1};}HUNT_BOSS_MAP[bid]=id+'_3';HUNT_BAND_BY[id]={L,name,mat,bid,bossName,hub:hub.id,subs};
   /* 전용 퀘스트: 첫 사냥 → 재료 → 우두머리, 그리고 일일 */
@@ -114,7 +114,7 @@ for(const H of HUNT_HUBS){const bands=HUNT_BANDS.filter(b=>hubOf(b[0])===H),N=(i
   const ids={shop:H.id+'_shop',guide:H.id+'_guide',dun:H.id+'_dun',evt:H.id+'_evt',board:H.id+'_board'};
   [[ids.shop,'svend','상점 주인'],[ids.guide,'captain','사냥꾼 안내인'],[ids.dun,'warden','던전지기'],[ids.evt,'vend','축제지기'],[ids.board,'scribe','의뢰판 관리인']].forEach(([n,lk,nm])=>{LOOK[n]=LOOK[lk]||LOOK.scribe;NPCNAME[n]=nm;});
   const portals=[{c:2,r:18,to:'@story',label:'이야기로 돌아가기'}];bands.forEach((b,j)=>portals.push({c:28+j*10,r:18,to:'hb'+b[0],label:'Lv'+b[0]+' · '+b[1]}));
-  if(H.i<4)portals.push({c:95,r:18,to:HUNT_HUBS[H.i+1].id,label:'다음 허브 · '+HUNT_HUBS[H.i+1].name.split(' · ')[0]+' (Lv'+(HUNT_HUBS[H.i+1].lv[0]-5)+'부터)',needLv:HUNT_HUBS[H.i+1].lv[0]-5});
+  if(H.i<4)portals.push({c:95,r:18,to:HUNT_HUBS[H.i+1].id,label:'다음 허브 · '+HUNT_HUBS[H.i+1].name.split(' · ')[0]});
   if(H.i>0)portals.push({c:89,r:18,to:HUNT_HUBS[H.i-1].id,label:'이전 허브 · Lv'+HUNT_HUBS[H.i-1].lv[0]+'~'});
   buildMap({id:H.id,name:H.name,cols:100,rows:22,theme:H.base,bright:0.9,safe:true,ground:19,props:[[8,'lamp'],[20,'stall'],[28,'lamp'],[64,'house'],[74,'stall'],[86,'lamp']],
     npcs:[N(ids.guide,7),N(ids.shop,16),N(ids.board,22),N(ids.dun,76),N(ids.evt,82)],portals,start:{c:5,r:18}});
