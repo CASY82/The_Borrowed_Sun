@@ -1385,7 +1385,11 @@ Object.assign(QUESTS,{
   solid(m,20,16,24,16);solid(m,44,16,47,16);solid(m,66,16,71,16);solid(m,83,16,90,16);
   m.start={c:4,r:16};m.exitC=87;MAPS.shade=m;
 })();
-const visNPCs=()=>M.npcs.filter(n=>!(n.id==='bran'&&S.tagUnlocked&&!npcQuestState('bran'))&&!(n.show&&!n.show()));
+const visNPCs=()=>M.npcs.filter(n=>{
+  if(n.show&&!n.show())return false;
+  if(n.id!=='bran'||!S.tagUnlocked||npcQuestState('bran'))return true;
+  const ch=chOf(M.id);return !!(ch&&!chs(ch.id).done&&ch.beats.some(b=>b.when?.talk==='bran'&&(!b.when.map||b.when.map===M.id)&&beatReady(ch,b)));
+});
 const visPortals=()=>M.portals.filter(p=>!(p.hidden&&p.hidden()));
 
 /* ---------- 장면 연출 ---------- */
