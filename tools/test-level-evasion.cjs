@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+let hits=0,randomCalls=0,roll=0;const floats=[];
+const c={S:{lv:70},floats,Math:{random(){randomCalls++;return roll;}},hitMob(e){hits++;e.hp-=10;}};
+vm.createContext(c);vm.runInContext(fs.readFileSync('src/p9zt_level_evasion.js','utf8'),c);
+const chance=lv=>vm.runInContext(`levelDodgeChance(${lv},S.lv)`,c);
+assert.equal(chance(79),0);assert.equal(chance(80),.4);assert.equal(chance(84),.4);assert.equal(chance(85),.8);assert.equal(chance(110),.8);
+const target=lv=>({d:{lv},x:10,y:20,w:10,h:10,hp:100});
+let e=target(79);roll=0;c.hitMob(e,1,0);assert.equal(e.hp,90);assert.equal(randomCalls,0,'normal levels do not consume RNG');
+e=target(80);roll=.39;c.hitMob(e,1,0);assert.equal(e.hp,100);assert.equal(floats.at(-1).t,'회피');
+roll=.4;c.hitMob(e,1,0);assert.equal(e.hp,90,'40% boundary is a hit');
+e=target(85);roll=.79;c.hitMob(e,1,0);assert.equal(e.hp,100);
+roll=.8;c.hitMob(e,1,0);assert.equal(e.hp,90,'80% boundary is a hit');
+e=target(110);roll=0;c.hitMob(e,1,0);assert.equal(e.hp,100,'40-level gap uses 80% dodge');
+e=target(110);c.hitMob(e,1,0,'dot');assert.equal(e.hp,90,'existing DOT keeps ticking');
+assert.equal(hits,4);assert.ok(fs.readFileSync('index.html','utf8').includes(fs.readFileSync('src/p9zt_level_evasion.js','utf8').trim()));
+console.log('PASS: +9 unchanged, +10-14 40%, +15+ 80%, DOT, bundled source');
