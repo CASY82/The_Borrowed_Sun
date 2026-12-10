@@ -7547,14 +7547,17 @@ const _winAudio=toggleWin;toggleWin=function(...args){const before=S.win,result=
 
 /* Quest detail guidance, ten-page bags and paged village trading. */
 const BAG_PAGE_SIZE=24,BAG_PAGES=10,BAG_CAPACITY=BAG_PAGE_SIZE*BAG_PAGES;
-function bagRows(tab){return tab==='equip'?S.inv.equip.map((id,i)=>({id,i})):Object.entries(S.inv[tab]||{}).filter(([,n])=>n>0).map(([id,n])=>({id,n}));}
+function bagRows(tab){const rows=tab==='equip'?S.inv.equip.map((id,i)=>({id,i})):Object.entries(S.inv[tab]||{}).filter(([,n])=>n>0).map(([id,n])=>({id,n}));
+ const direction=S.inv.sortLevel?.[tab];if(!direction)return rows;
+ return rows.sort((a,b)=>{const ia=ITEMS[iid(a.id)],ib=ITEMS[iid(b.id)];return direction*((Number(ia?.reqLv)||0)-(Number(ib?.reqLv)||0))||(ia?.name||'').localeCompare(ib?.name||'ko')||(a.i??0)-(b.i??0);});}
+function toggleBagLevelSort(tab){S.inv.sortLevel=S.inv.sortLevel||{};S.inv.sortLevel[tab]=S.inv.sortLevel[tab]===1?-1:1;S.bagPages[tab]=0;save();}
 const _addItem_capacity=addItem;addItem=function(id,n=1){const it=ITEMS[id];if(!it)return false;const used=bagRows(it.type).length,extra=it.type==='equip'?n:(S.inv[it.type][id]?0:1);if(used+extra>BAG_CAPACITY){S._rq=0;toast('인벤토리 '+(it.type==='equip'?'장비':it.type==='use'?'소비':'기타')+' 240칸이 가득 찼다');return false;}return _addItem_capacity(id,n);};
 function pageControls(x,y,w,page,pages,set){btn(x,y,58,25,'이전',()=>set(page-1),false,page<=0);txt((page+1)+' / '+pages,x+w/2,y+18,14,'#5a4a30','center','700');btn(x+w-58,y,58,25,'다음',()=>set(page+1),false,page>=pages-1);}
 function drawPagedBag(){const x=540,y=48,w=330,h=400;panel(x,y,w,h,'인벤토리 · '+A().name);S.bagPages=S.bagPages||{};if(!['equip','use','etc'].includes(S.winTab))S.winTab='equip';
  [['equip','장비'],['use','소비'],['etc','기타']].forEach(([k,n],i)=>btn(x+14+i*100,y+38,94,28,n,()=>{S.winTab=k;S.bagPages[k]=0;},S.winTab===k));
  const tab=S.winTab,list=bagRows(tab),pages=Math.max(BAG_PAGES,Math.ceil(list.length/BAG_PAGE_SIZE)),page=S.bagPages[tab]=clamp(S.bagPages[tab]||0,0,pages-1);
  for(let i=0;i<BAG_PAGE_SIZE;i++){const cx=x+20+i%6*48,cy=y+80+Math.floor(i/6)*48,row=list[page*BAG_PAGE_SIZE+i];slotBox(cx,cy,44);if(!row)continue;drawIcon(row.id,cx+6,cy+5,2);if(row.n)otxt(String(row.n),cx+40,cy+40,11,'#fff','#000','right','800');hit(cx,cy,44,44,tab==='equip'?()=>{equipItem(row.i);save();}:tab==='use'?()=>{usePotion(row.id);save();}:null,itemTip(row.id,tab==='equip'?['클릭: 장착']:tab==='use'?['클릭: 사용']:['상점 판매 탭에서 판매']));const locked=itemLocked(tab,row);rr(cx+19,cy+2,24,16,3,locked?'#de983a':'#3d5266','#f5dfa8');txt(locked?'해제':'잠금',cx+31,cy+14,9,'#fff','center','800');hit(cx+19,cy+2,24,16,()=>toggleItemLock(tab,row),[locked?'판매 잠금 해제':'판매 잠금']);}
- pageControls(x+20,y+282,w-40,page,pages,p=>{S.bagPages[tab]=p;});txt(list.length+' / '+BAG_CAPACITY+'칸 · 1페이지 24칸',x+20,y+330,14,'#7a6a50','left','600');txt(S.coins.toLocaleString()+' 광닢',x+20,y+360,15,'#6a4a10','left','800');}
+ pageControls(x+20,y+282,w-40,page,pages,p=>{S.bagPages[tab]=p;});txt(list.length+' / '+BAG_CAPACITY+'칸',x+20,y+333,14,'#7a6a50','left','600');btn(x+184,y+310,126,28,'레벨 '+(S.inv.sortLevel?.[tab]===-1?'높은순':'낮은순')+' 정렬',()=>toggleBagLevelSort(tab),!!S.inv.sortLevel?.[tab]);txt(S.coins.toLocaleString()+' 광닢',x+20,y+360,15,'#6a4a10','left','800');}
 function npcPlaces(id){return Object.values(MAPS).filter(m=>(m.npcs||[]).some(n=>n.id===id)).map(m=>m.name);}
 function questGuidance(id){const q=QUESTS[id],s=qSt(id),up=keyOf('up');if(!q)return [];
  if(s&&s.st==='done')return ['완료한 퀘스트야.',q.done||q.prog||''];
