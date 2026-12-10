@@ -83,3 +83,11 @@
 - Phase 11 이스터 에그 16개·칭호 p5x_eggs.js (능력치 창 아래 칭호 줄)
 - 퀘스트 총 133개 (기존 16 + 새 117)
 - 남은 것 (Phase 12 밸런스): 실제 사냥 속도·보스 체감 측정 후 XP_MIN_PER_LV·몹 HP·강화 수급 조정 / 단순화한 것: 바늘 다리 발판 교체, 역탑 퀴즈 방, 카르덴 갑문, 등잔 시계 표시, 감독의 숨기·암전, 3자리 레벨 HUD 겹침(디자인 영역이라 손대지 않음)
+
+## 2탄 「건넨 해」 M0 — 빌드 분리 1단계 (2026-12-10)
+- 기획서 v1.5 4-2 ②안: `build.sh`가 `index.html`(1탄)과 `geonnen/index.html`(2탄) 두 산출물을 만든다. 1탄 산출물은 기존 목록 + 연결 2개(`p9zu_sequel_common`, `p9zv_sequel_link`)만 늘었다.
+- 2탄 산출물(1단계): 1탄 파일 전부 + `q0_sun2_core.js`. q0이 save·continueGame·newGame·저장 내보내기/가져오기·타이틀을 가장 바깥에서 가로채고, 1탄 저장 키 쓰기/지우기를 Storage 단에서 막는다.
+- 해금: 1탄 `chs.p3c12.done` 또는 `clear`. 처음 확인한 쪽이 `_legacy.unlock`을 남기고 지우지 않는다. 다른 기기 1탄 저장 파일로도 해금(1탄 저장은 덮지 않음).
+- 기획서와 다른 점: 연결 파일 이름 `p9zs_sequel_link.js`는 이미 `p9zs_item_lock.js`가 있어 `p9zv`로, 공용 판정 함수는 두 산출물이 같이 쓰도록 `p9zu_sequel_common.js`로 뺐다. 지금 1탄 타이틀에 「초기화하기」(askReset)가 없어 초기화 직전 기록 래퍼는 넣지 않았다(p3c12 완료 순간과 타이틀 카드 판정 때 기록된다).
+- 테스트: test-build-split.cjs, test-unlock.cjs, mpaths.js. 기존 test-*.cjs 전부 통과(test-awakening-icons-complete.cjs는 main에서도 264≠246으로 실패 — 이번 변경과 무관).
+- 다음: M1 파티 전투 프로토타입(q2_party · q2b_mate_ai · q3_dawn, 회색 상자 맵).
