@@ -39,6 +39,16 @@
   - 사냥터 표를 고치면 `python3 tools/gen_fielddata.py`로 `src/p5p_fielddata.js`를 다시 만든다
 - `PLAN.md` — 개발 메모와 진행 기록
 
+## 2탄 「건넨 해」
+- 주소: 1탄은 `…/the_borrowed_sun/`(`index.html`), 2탄은 `…/the_borrowed_sun/geonnen/`(`geonnen/index.html`). 같은 사이트라 브라우저 저장(localStorage)을 함께 씁니다.
+- 「빌린 태양」 3부 12장을 끝내면 열립니다. 1탄 타이틀의 「건넨 해」 카드, 일시정지 메뉴 「다른 이야기로」, 엔딩 뒤 첫 등대의 바다 쪽 창으로 건너갑니다. 2탄 페이지 위의 「「빌린 태양」으로」 버튼으로 돌아옵니다.
+- 한 번 열리면 1탄을 처음부터 다시 해도 닫히지 않습니다(해금 기록 `borrowed-sun-geonnen-1_legacy`). 다른 기기에서 끝냈다면 그 기기의 1탄 저장 파일을 2탄 잠김 화면 「저장 파일로 열기」로 골라 엽니다.
+- 2탄 저장 키는 `borrowed-sun-geonnen-1`. 2탄 페이지는 1탄 저장 두 키에 쓰거나 지우지 않습니다(코드로 막혀 있음). 1탄 「저장 가져오기」도 2탄 저장·해금 기록을 지우지 않습니다.
+- 로컬에서 두 페이지를 오가려면 파일을 직접 열지 말고 레포 루트에서 `python3 -m http.server`로 띄워 `http://localhost:8000/`을 여세요(`file://`에서는 브라우저마다 두 파일의 저장 공유가 다릅니다).
+- 빌드: `bash build.sh`가 두 산출물을 만듭니다. 1탄 목록 + 연결 파일(`p9zu_sequel_common.js` 두 쪽 공용, `p9zv_sequel_link.js` 1탄 전용) → `index.html`, 같은 목록에서 1탄 전용을 뺀 것 + `q*.js`(2탄) → `geonnen/index.html`. 2탄 산출물은 `'./assets/'`를 `'../assets/'`로 바꾸므로, 그림 경로는 항상 `'./assets/…'` 한 형식으로 씁니다.
+- 테스트: `node tools/test-build-split.cjs`(두 산출물 규칙), `node tools/test-unlock.cjs`(해금·저장 분리), `node tools/mpaths.js [스크린숏 폴더]`(로컬 서버로 두 주소 열기·왕복).
+- 기획서: 「건넨 해 게임 기획서 v1.5」. 지금은 빌드 분리 1단계(M0)로, 2탄 페이지는 잠김 화면·타이틀·저장 옮기기까지만 있습니다.
+
 ## 이미지 통합 검증
 `bash build.sh` 후 `node tools/test-art-integration.cjs`로 검사합니다.
 Sites 배포본의 캐릭터 7명과 배경 5종을 사용하며, 해당 이미지가 없는 후반부는 기존 전용 렌더러를 유지합니다.
