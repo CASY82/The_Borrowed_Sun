@@ -45,9 +45,9 @@ const _hitMob_lg=hitMob;hitMob=function(e,m,kb,tag){const a=(A().st&&A().st.amp)
 const _buy_n=buy;buy=function(id){const it=ITEMS[id],q=S.buyQty??1;if(S.win==='shop'&&it&&it.type==='use'&&q!==1)return buyN(id,q||999);return _buy_n(id);};
 function buyN(id,want){const it=ITEMS[id];if(!it)return;const n=Math.min(want,Math.floor(S.coins/it.price));if(n<=0){toast('광닢이 모자라다');return;}
   S._noRoll=true;let ok;try{ok=addItem(id,n);}finally{S._noRoll=false;}if(!ok)return;S.coins-=it.price*n;logMsg(it.name+' '+n+'개 구입 · 광닢 -'+(it.price*n).toLocaleString(),'#ffe08a');save();}
-function bulkSellable(maxQ){return S.inv.equip.map((x,i)=>({x,i})).filter(({x})=>{const it=ITEMS[iid(x)];return it&&!it.legend&&it.price>0&&((x&&x.q)||0)<=maxQ&&!ien(x);});}
+function bulkSellable(maxQ){return S.inv.equip.map((x,i)=>({x,i})).filter(({x})=>{const it=ITEMS[iid(x)];return it&&!itemLocked('equip',{id:x})&&!it.legend&&it.price>0&&((x&&x.q)||0)<=maxQ&&!ien(x);});}
 function bulkSell(kind){const c0=S.coins,lm=logMsg;let n=0;logMsg=()=>{};
-  try{if(kind==='use'||kind==='etc'){for(const [id,c] of Object.entries(S.inv[kind])){const p=ITEMS[id]&&ITEMS[id].sell||0;if(p>0&&c>0){S.coins+=p*c;n+=c;delete S.inv[kind][id];}}}
+  try{if(kind==='use'||kind==='etc'){for(const [id,c] of Object.entries(S.inv[kind])){const p=ITEMS[id]&&ITEMS[id].sell||0;if(p>0&&c>0&&!itemLocked(kind,{id})){S.coins+=p*c;n+=c;delete S.inv[kind][id];}}}
    else{const rows=bulkSellable(kind==='eq0'?0:1);for(let k=rows.length-1;k>=0;k--){sellEquip(rows[k].i);n++;}}}
   finally{logMsg=lm;}
   if(!n){toast('판매할 물품이 없다');return;}const got=S.coins-c0;logMsg(n+'개 일괄 판매 · 광닢 +'+got.toLocaleString(),'#ffe08a');toast(n+'개 일괄 판매 · 광닢 +'+got.toLocaleString(),2.4);save();}
@@ -58,4 +58,4 @@ const _drawPagedShop_b=drawPagedShop;drawPagedShop=function(){_drawPagedShop_b()
   const by=y+424;
   if(S.sellTab==='equip'){const a=ask('eq0','일반 장비 일괄 판매 ('+bulkSellable(0).length+')',()=>bulkSell('eq0')),b=ask('eq1','빛 머금은 이하 일괄 판매 ('+bulkSellable(1).length+')',()=>bulkSell('eq1'));
     btn(x+250,by,196,28,a[0],a[1],false,!bulkSellable(0).length);btn(x+452,by,196,28,b[0],b[1],false,!bulkSellable(1).length);}
-  else{const k=S.sellTab,cnt=Object.entries(S.inv[k]||{}).filter(([id,c])=>c>0&&(ITEMS[id]?.sell||0)>0).length,a=ask(k,(k==='use'?'소비':'기타')+' 전부 일괄 판매 ('+cnt+'종)',()=>bulkSell(k));btn(x+400,by,248,28,a[0],a[1],false,!cnt);}};
+  else{const k=S.sellTab,cnt=Object.entries(S.inv[k]||{}).filter(([id,c])=>c>0&&!itemLocked(k,{id})&&(ITEMS[id]?.sell||0)>0).length,a=ask(k,(k==='use'?'소비':'기타')+' 전부 일괄 판매 ('+cnt+'종)',()=>bulkSell(k));btn(x+400,by,248,28,a[0],a[1],false,!cnt);}};
