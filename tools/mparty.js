@@ -9,7 +9,7 @@ const PORT=9265+Math.floor(Math.random()*500),ROOT=path.resolve(__dirname,'..'),
     await page.goto('http://127.0.0.1:'+PORT+'/geonnen/index.html');await page.waitForFunction(()=>window.__bs&&window.GameArt);await page.evaluate(()=>GameArt.ready);
     await page.evaluate(()=>{localStorage.clear();localStorage.setItem('borrowed-sun-geonnen-1_legacy',JSON.stringify({v:1,unlock:{at:'2026-12-10',src:'local',sig:null}}));});
     await page.reload();await page.waitForFunction(()=>window.__bs);await page.evaluate(()=>GameArt.ready);await sleep(300);
-    await page.keyboard.press('Enter');await sleep(600);assert.equal(await page.evaluate(()=>__bs.S.state),'talk');await shot('m1-1-intro');
+    await page.evaluate(()=>g2ProtoNew());await sleep(600);assert.equal(await page.evaluate(()=>__bs.S.state),'talk');await shot('m1-1-intro');
     await page.evaluate(()=>{__bs.S.talk=null;__bs.S.state='play';__bs.P.x=36*16;});await sleep(4000);
     for(let i=0;i<3;i++){await page.keyboard.press('KeyR');await sleep(400);}await page.keyboard.press('KeyQ');await sleep(200);await page.keyboard.press('KeyR');await sleep(1500);
     assert.ok(await page.evaluate(()=>mates.some(m=>m.stage>0)),'give raised a light stage');await shot('m1-2-hunt');

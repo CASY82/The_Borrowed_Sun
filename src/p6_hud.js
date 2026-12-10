@@ -42,6 +42,7 @@ function drawMinimap(){const sc=Math.min(150/M.cols,70/M.rows),w=M.cols*sc,h=M.r
   for(const e of enemies)if(!e.gone){u.fillStyle=e.state==='bound'?'#ffe7a8':'#ff5a5a';u.fillRect(x+e.x/TS*sc-1,oy+e.y/TS*sc,2,2);}
   u.fillStyle='#ffe23a';u.fillRect(x+P.x/TS*sc-2,oy+P.y/TS*sc-1,4,4);return oy+h+10;}
 
+let HUD_DR=['청구','갚음'],HUD_SHOW_H=true;/* 2탄은 받기 · 건네기, 거둔 빛 H 칸 없음 */
 function drawBottom(){const y=490,ch=A();const gr=u.createLinearGradient(0,y,0,UH);gr.addColorStop(0,'#3a4258');gr.addColorStop(1,'#1c2030');u.fillStyle=gr;u.fillRect(0,y,UW,UH-y);u.fillStyle='#6a7898';u.fillRect(0,y,UW,1);
   /* 레벨·이름 */
   rr(8,y+6,96,32,6,'#141824');otxt('Lv.'+S.lv,16,y+30,20,'#ffd23a','#3a2200','left','900');txt(ch.name,104-8,y+30,12,'#e8ecf6','right','700');
@@ -52,7 +53,7 @@ function drawBottom(){const y=490,ch=A();const gr=u.createLinearGradient(0,y,0,U
   /* 단축키 */
   const hpId=hpPick(),mpId=typeof mpPick==='function'?mpPick():(S.inv.use.mp1||!S.inv.use.mp2?'mp1':'mp2');
   const slots=[{k:'Z',act:'attack',nm:'공격'}];for(const k of SLOT_KEYS){const sid=ch.keys[k],s=sid&&skDef(ch,sid);slots.push(s?{k,act:SLOT_ACT[k],s,nm:s.sh||s.name,cd:ch.cd[sid]||0,cdm:s.cd}:{k,act:SLOT_ACT[k],nm:'',empty:true});}
-  slots.push({k:'D',act:'claim',nm:'청구',cd:ch.claimCD,cdm:6},{k:'R',act:'repay',nm:'갚음',cd:P.repayCD,cdm:1},{k:'1',act:'pot1',item:hpId},{k:'2',act:'pot2',item:mpId});
+  slots.push({k:'D',act:'claim',nm:HUD_DR[0],cd:ch.claimCD,cdm:6},{k:'R',act:'repay',nm:HUD_DR[1],cd:P.repayCD,cdm:1},{k:'1',act:'pot1',item:hpId},{k:'2',act:'pot2',item:mpId});
   let sx=368;for(const o of slots){const sz=34;rr(sx,y+6,sz,sz,5,o.empty?'#2a2e3a':'#454e66','#7a88a8');
     if(o.item){drawIcon(o.item,sx+3,y+9,1.75);otxt(String(S.inv.use[o.item]||0),sx+32,y+40,10,'#fff','#000','right','800');}
     else if(o.s){u.imageSmoothingEnabled=false;u.drawImage(skIcon(o.s),sx+3,y+9,28,28);}
@@ -72,7 +73,7 @@ function drawTopRight(ty){/* 동료·H·밝기 */
   if(S.tagUnlocked){const o=C[other()],debt=o.id==='bran';rr(x-2,y,154,debt?55:40,6,'rgba(12,16,30,0.78)','#5a6a8a');txt('Q 교대 · '+o.name+(o.down?' (쓰러짐)':''),x+4,y+13,11,o.down?'#ff8a8a':'#c8d4ec','left','700');
     bar(x+4,y+18,144,8,o.hp,o.st.hpMax,'#ff8a7a','#c8283a');bar(x+4,y+28,144,8,o.L,Lmx(o),'#fff0a0','#e8a020');if(debt){txt('빚',x+4,y+49,9,'#e0a0ff','left','700');bar(x+25,y+40,123,9,o.D,o.limit,'#d5a4ff','#7543a4',Math.round(o.D)+'/'+o.limit);}y+=debt?61:46;}
   if(A().id==='bran'){const ch=A(),hi=typeof DEBT_HI==='function'?DEBT_HI(ch):60,red=ch.D>=hi,bon=Math.round(Math.min(100,ch.D)/2+(red&&typeof rank==='function'?rank(ch,'bd_rope')*2:0));rr(x-2,y,154,52,6,'rgba(22,14,34,0.88)','#785b94');txt('브란 · 빚 '+Math.round(ch.D)+' / '+ch.limit,x+4,y+14,11,'#e8d4ff','left','800');bar(x+4,y+20,144,11,ch.D,ch.limit,red?'#ff9ab0':'#d5a4ff',red?'#c8284a':'#7543a4');u.fillStyle='rgba(255,255,255,0.85)';u.fillRect(x+4+144*Math.min(1,hi/ch.limit)-1,y+18,2,15);if(ch.stack||bon)txt((ch.stack?'덧'+ch.stack+' · ':'')+'피해 +'+bon+'%',x+4,y+46,9,'#e8d4ff','right','700');y+=58;}
-  rr(x-2,y,154,26,6,'rgba(12,16,30,0.78)','#5a6a8a');txt('거둔 빛 H',x+4,y+17,11,'#ffe7a8','left','700');bar(x+62,y+7,86,12,S.H,60,'#fff8d0','#e8c060',Math.floor(S.H)+'');y+=32;
+  if(HUD_SHOW_H){rr(x-2,y,154,26,6,'rgba(12,16,30,0.78)','#5a6a8a');txt('거둔 빛 H',x+4,y+17,11,'#ffe7a8','left','700');bar(x+62,y+7,86,12,S.H,60,'#fff8d0','#e8c060',Math.floor(S.H)+'');y+=32;}
   if(M.bright!=null)return;rr(x-2,y,154,22,6,'rgba(12,16,30,0.78)','#5a6a8a');txt('루센 밝기',x+4,y+15,10,'#c8d4ec','left','700');bar(x+60,y+6,88,10,S.bright,1,'#fff0b8','#f0a050');}
 function drawQuestTracker(){const on=Object.keys(QUESTS).filter(q=>qActive(q));if(!on.length)return;let y=46;const x=UW-230;rr(x,y-4,222,18+on.length*34,6,'rgba(12,16,30,0.7)','#5a6a8a');txt('퀘스트 (J)',x+8,y+10,11,'#ffd23a','left','800');y+=16;
   for(const q of on){const Q=QUESTS[q],n=qProgress(q),ok=n>=Q.need.n;txt(Q.name,x+8,y+12,12,ok?'#9adf7a':'#ffffff','left','700');

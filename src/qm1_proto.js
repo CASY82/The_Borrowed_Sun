@@ -33,24 +33,14 @@ function g2HeartTick(e,dt){if(e.kind!=='g2_heart'||e.gone)return;e.g2boss=true;e
 {const _hv=harvest;harvest=function(e,full){const was=e.gone;_hv(e,full);if(!g2On()||was)return;
   if(e.kind==='g2_heart'){const t=Math.round(S.time-(S.g2.bossT0||S.time));S.g2.stats.bossTimes.push(t);for(const o of enemies)if(o.temp&&!o.gone){o.gone=true;o.dis=0.5;}
     later(0.8,()=>talk('','',['창고 심장이 가라앉았다. ('+Math.floor(t/60)+'분 '+(t%60)+'초)','건넴 '+S.g2.stats.gives+'번 · 고유 기술 '+S.g2.stats.skills+'번 · 명령 '+S.g2.stats.cmds+'번.','왼쪽 문으로 처음 평지로 돌아가 다시 해 볼 수 있다.']));saveG2();}};}
-/* 새로 시작 · 이어하기 · 저장 */
+/* 시험 사냥터 시작(테스트·개발용). 실제 새로 시작 · 이어하기 · 저장은 q4_g_world */
 function g2InitState(o){o=o||{};S.g2={proto:1,sel:0,giveCd:0,recvCd:0,rallyT:0,combatT:0,fade:0,fadeOn:false,knots:o.knots!=null?o.knots:3,knotMax:3,knotT:0,nearMode:false,focus:null,banner:null,
   potWindow:0,stats:{t:0,gives:0,skills:0,cmds:0,bossTimes:[]},called:0};C.seon.name='새벽';P.cur='seon';S.tagUnlocked=false;}
-function g2NewGame(){reset();g2InitState();S.lv=1;S.xp=0;S.coins=120;S.inv.use={hp1:10,mp1:5};S.state='play';for(const id in C)calc(C[id]);C.seon.hp=C.seon.st.hpMax;C.seon.L=Lmx(C.seon);
+function g2ProtoNew(){reset();g2InitState();S.lv=1;S.xp=0;S.coins=120;S.inv.use={hp1:10,mp1:5};S.state='play';for(const id in C)calc(C[id]);C.seon.hp=C.seon.st.hpMax;C.seon.L=Lmx(C.seon);S.g2.party=['miru','tesa'];
   loadMap('g2p_flat',null);mates=[mkMate('miru'),mkMate('tesa')];for(const m of mates){mateCalc(m);m.hp=m.hpMax;}loadMap('g2p_flat',null);
   talk('','',['「건넨 해」 시험판 · 파티 전투 시험 사냥터. 이야기와 그림은 아직이고, 싸움의 손맛부터 맞춰 본다.',
     '새벽은 약하다(기본 공격 35%). 미루와 테사는 알아서 사냥한다. R로 고른 동료에게 빛을 건네면(광 20%) 빛 단계가 오르고, 2단부터 고유 기술을 스스로 쓴다. 쥔 빛은 12초마다 한 단씩 썩는다.',
     'D 받기(매듭을 풀어 광 +30%) · Q 또는 3·4 동료 고르기 · F 집중 · G 모여(길게: 곁에 있어) · T 대기 · W 지금 써. 쓰러진 동료 앞에서 R을 길게 누르면 일으킨다.']);save();}
-function g2Serialize(){const c=C.seon;return {map:G2_MAPS.includes(S.map)?S.map:'g2p_flat',lv:S.lv,xp:S.xp,coins:S.coins,inv:S.inv,knots:S.g2.knots,lastCh:null,
-  dawn:{spVersion:c.spVersion,statVersion:c.statVersion,ap:c.ap,apFree:c.apFree,spFree:c.spFree,sk:c.sk,keys:c.keys,eq:c.eq,hp:c.hp,L:c.L},
-  party:{cap:2,slots:mates.map(m=>m.id),sel:S.g2.sel,roster:Object.fromEntries(mates.map(m=>[m.id,{hp:m.hp,ai:{preset:'balanced'}}]))},proto:{stats:S.g2.stats}};}
-function g2Continue(o){reset();g2InitState(o);Object.assign(S,{lv:o.lv||1,xp:o.xp||0,coins:o.coins||0,inv:o.inv||S.inv});
-  if(o.dawn)Object.assign(C.seon,o.dawn);C.seon.buf={};C.seon.name='새벽';for(const id in C)calc(C[id]);C.seon.hp=Math.max(1,Math.min(C.seon.hp||C.seon.st.hpMax,C.seon.st.hpMax));
-  S.state='play';const map=G2_MAPS.includes(o.map)?o.map:'g2p_flat';loadMap(map,null);
-  const P0=o.party||{};mates=(P0.slots||['miru','tesa']).filter(id=>MATES[id]).map(id=>mkMate(id));for(const m of mates){mateCalc(m);const r=(P0.roster||{})[m.id];m.hp=r&&r.hp>0?Math.min(r.hp,m.hpMax):m.hpMax;}
-  S.g2.sel=Math.min(P0.sel||0,mates.length-1);if(o.proto&&o.proto.stats)Object.assign(S.g2.stats,o.proto.stats);loadMap(map,null);toast('이어서 합니다',1.6);}
-respawn=function(){if(!g2On())return;const loss=Math.round(needXP(S.lv)*0.03);S.xp=Math.max(0,S.xp-loss);C.seon.down=false;calc(C.seon);C.seon.hp=C.seon.st.hpMax;S.g2.fade=0;S.g2.fadeOn=false;
-  S.state='play';loadMap('g2p_flat',null);P.inv=1.5;toast('평지에서 다시 일어났다 · EXP -'+loss);save();};
 /* ---------- 파티 HUD (10-4 · 시안 4·5) ---------- */
 function drawPartyHUD(){if(!g2On()||S.state==='title')return;const n=mates.length,x=10,w=190,h=40;let y=UH-78-n*(h+4);
   /* 매듭 · 엷음 */

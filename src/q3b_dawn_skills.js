@@ -1,0 +1,86 @@
+/* ===== 2탄 M2 · 새벽 스킬 트리 (기획서 v1.5 8-4) =====
+   1탄 SK() 정의·K 창을 그대로 쓰되 2탄에서는 SKILLS.seon 자리에 새벽 목록을 넣는다. 피해 기술은 거의 없고 건넴을 싸게·멀리·여럿에게 하는 기술이 중심.
+   해금: 장 완료(g2ch) + 레벨(g2lv). SP 규칙은 1탄 그대로(레벨업 +3, 장 +1). */
+const DAWN_SKILLS=[
+  SK({id:'give1',tab:'atk',row:0,col:0,ic:'hand',sh:'한 결',name:'한 결 건넴',active:true,cost:0,cd:3,max:20,g2ch:'g1c1',
+    desc:l=>'고른 동료에게 '+(400+l*5)+'px 밖에서도 건넴 1회(빛 +1단) · 광 비용 −'+(30+l)+'%'}),
+  SK({id:'share',tab:'atk',row:0,col:2,ic:'shield',sh:'나눔',name:'몸빛 나눔',active:true,cost:14,cd:10,max:20,g2ch:'g1c2',
+    desc:l=>'고른 동료에게 새벽 최대 HP의 '+Math.round(25+l*0.75)+'% 보호막 5초'}),
+  SK({id:'pull',tab:'atk',row:1,col:1,ic:'pull',sh:'끌기',name:'끌어오는 손',active:true,cost:10,cd:8,max:20,g2ch:'g1c5',
+    desc:l=>'앞 '+(180+l*4)+'px 안의 작은 적·고임 방울 하나를 고른 동료 앞으로 끌어와 1초 묶음'}),
+  SK({id:'chaing',tab:'atk',row:2,col:0,ic:'chain',sh:'줄',name:'건넴 줄',active:true,cost:0,cd:12,max:20,g2ch:'g1c8',g2lv:20,
+    desc:l=>'빛이 동료에서 동료로 튀며 최대 3명 +1단 · 광 비용 건넴 '+(1.5-l*0.01).toFixed(2)+'회분'}),
+  SK({id:'twolamp',tab:'atk',row:3,col:2,ic:'tower',sh:'둘의 등',name:'둘이 켜는 등',active:true,cost:30,cd:15,max:20,g2ch:'g1c11',g2lv:20,
+    desc:l=>'고른 동료와 빛 기둥 — 주변 고임막 −'+(40+l)+', 적에게 동료 공격 ×'+(4+l*0.1).toFixed(1)}),
+  SK({id:'again',tab:'atk',row:4,col:1,ic:'sun',sh:'또 와',name:'또 와',active:true,cost:50,cd:120,max:20,g2ch:'g3c12',g2lv:60,
+    desc:l=>(10+l*0.25).toFixed(1)+'초 동안 건넴 비용 0 · 엷음 증가 0 · 동료 빛 단계가 썩지 않음'}),
+  SK({id:'thread',tab:'def',row:1,col:0,ic:'loop',sh:'매듭 실',name:'매듭 실',active:true,cost:0,cd:20,max:20,g2ch:'g2c9',g2lv:45,
+    desc:l=>'매듭 하나를 실로 풀어 주변 적 '+(3+l*0.05).toFixed(1)+'초 묶기 + 파티 당김 면역 5초'}),
+  SK({id:'circle',tab:'def',row:3,col:1,ic:'arc',sh:'원',name:'넓어지는 원',active:true,cost:35,cd:18,max:20,g2ch:'g2c11',g2lv:45,
+    desc:l=>'원형 파동 3단 — 고임막 각 −'+(30+l)+' ×3, 동료 전원 빛 썩는 시간 처음으로'}),
+  SK({id:'noon',tab:'pas',row:0,col:0,ic:'sun',name:'손바닥의 정오',max:20,g2ch:'g1c3',
+    desc:l=>'장부문 없는 손바닥. 엷음이 줄어드는 속도 +'+(l*1.5).toFixed(1)+'% · 받기 광 +'+l+'%'}),
+  SK({id:'knot',tab:'pas',row:0,col:2,ic:'bell',name:'매듭 묶기',max:20,g2ch:'g1c4',
+    desc:l=>'남은 매듭 하나당 파티 받는 피해 −'+(l*0.075).toFixed(2)+'% · 받기 광 +'+(l*0.5).toFixed(1)+'%'}),
+  SK({id:'step2',tab:'pas',row:2,col:1,ic:'boot',name:'엷은 걸음 · 둘',max:20,g2ch:'g2c2',
+    desc:l=>'대시로 지나간 동료의 빛 썩는 시간 처음으로 · 대시 재사용 −'+(l*1.5).toFixed(1)+'%'}),
+  SK({id:'echo',tab:'pas',row:4,col:1,ic:'shout',name:'되울림',max:20,g2ch:'g3c12',g2lv:60,
+    desc:l=>'동료 고유 기술의 '+Math.round(5+l)+'%가 0.6초 뒤 위력 50%로 한 번 더'})];
+const G2_SKID=new Set(DAWN_SKILLS.map(s=>s.id));
+const G2_TABLBL={atk:'건넴',def:'매듭',pas:'손바닥'};
+if(isSun2){SKILLS.seon=DAWN_SKILLS;const _tl=skTabLabel;skTabLabel=k=>G2_TABLBL[k]||_tl(k);}
+const g2Rank=id=>rank(C.seon,id);
+function g2ChName(id){const c=CHAPTERS.find(x=>x.id===id);return c?c.short:id;}
+{const _cl=canLearn;canLearn=function(ch,s){if(!(isSun2&&G2_SKID.has(s.id)))return _cl(ch,s);
+  if(s.g2ch&&!chDone(s.g2ch))return CHAPTERS.some(x=>x.id===s.g2ch)?g2ChName(s.g2ch)+' 뒤에 열림':'이야기가 더 이어지면 열림';
+  if(s.g2lv&&S.lv<s.g2lv)return 'Lv '+s.g2lv+' 필요';const r=rank(ch,s.id);if(r>=s.max)return '최고 레벨';
+  if(r>=S.lv-(s.g2lv||1)+1)return 'Lv '+((s.g2lv||1)+r)+'에 다음 단계';if(ch.spFree<=0)return 'SP 없음';return null;};}
+{const _rs=resetSkills;resetSkills=function(){if(!isSun2)return _rs();const ch=A();keepResourceRatio(ch,()=>{const n=Object.values(ch.sk).reduce((a,b)=>a+b,0);ch.sk={};ch.spFree+=n;
+  ch.keys={A:null,S:null,X:null,C:null,A2:null,S2:null,X2:null,C2:null};ch.buf=ch.buf.lastCD?{lastCD:ch.buf.lastCD}:{};});S.skSel='give1';S.skPage='base';S.skTab='atk';toast('무료 초기화 · 투자 SP 반환');save();};}
+/* ---------- 사용 ---------- */
+function g2SkFx(x,y,col,r1){vfx.push({k:'ring',col:col||'255,230,150',r0:6,r1:r1||40,t:0.4,T:0.4});burst(x,y,'#ffe7a8',12,70);}
+function g2SkillCast(sid,ch,s,l){const m=selMate(),c=pc(),f=P.face;
+  switch(sid){
+    case 'give1':{if(!m||m.down){toast('건넬 동료가 없다',1.2);return false;}const ok=g2GiveShort({range:400+l*5,costMul:0.7-l*0.01,free:true});if(ok)g2fx.push({k:'beam',to:m,t:0.5,T:0.5});return ok;}
+    case 'share':{if(!m||m.down){toast('고른 동료가 없다',1.2);return false;}if(Math.abs(m.x-P.x)>420){toast(m.d.name+'이(가) 너무 멀다',1.2);return false;}
+      m.shield={amt:Math.round(ch.st.hpMax*(0.25+l*0.0075)),t:5};g2fx.push({k:'beam',to:m,t:0.4,T:0.4});floats.push({x:m.x+5,y:m.y-18,t:'몸빛 '+m.shield.amt,life:1,col:'#ffe7a8'});return true;}
+    case 'pull':{const R=180+l*4;let tg=null,bd=R;for(const e of live()){if(e.g2boss||e.gb||e.elite)continue;const dx=(e.x+e.w/2-c.x)*f;if(dx>-10&&dx<bd&&Math.abs(e.y+e.h-(P.y+P.h))<60){bd=dx;tg=e;}}
+      if(!tg){toast('끌어올 작은 적이 앞에 없다',1.2);return false;}const to=m&&!m.down?m:{x:P.x,y:P.y,face:f};tg.x=to.x+(to.face||1)*26;tg.y=to.y+to.h-tg.h||to.y;tg.vx=0;tg.stun=Math.max(tg.stun||0,1);
+      vfx.push({k:'line',x:tg.x+tg.w/2,y:tg.y+tg.h/2,t:0.3,T:0.3});burst(tg.x+tg.w/2,tg.y+tg.h/2,'#ffe7a8',10,60);tg.g2mark=S.time+3;return true;}
+    case 'chaing':{const L=mates.filter(o=>!o.down&&o.stage<3);if(!L.length){toast('빛을 더 받을 동료가 없다',1.2);return false;}
+      const mx=Lmx(ch),cost=Math.max(G2C.giveMin,mx*G2C.giveCost)*(1.5-l*0.01)*g2GiveCostMul();if(cost>0){if(ch.L<cost){S.g2.fade=Math.min(100,S.g2.fade+G2C.fadeGive);}else ch.L-=cost;}
+      L.slice(0,3).forEach((o,i)=>later(i*0.15,()=>{o.stage=Math.min(3,o.stage+1);o.decayT=G2C.decay;g2fx.push({k:'beam',to:o,t:0.35,T:0.35});floats.push({x:o.x+5,y:o.y-20,t:'빛 '+o.stage+'단',life:1,col:'#ffe08a'});}));
+      S.g2.lastGive=S.time;S.g2.stats.gives+=L.length;if(S.g2.fade>=100)g2FadeIn();return true;}
+    case 'twolamp':{if(!m||m.down){toast('고른 동료가 없다',1.2);return false;}const X=m.x+m.w/2,Y=m.y+m.h;g2fx.push({k:'pillar',x:X,y:Y,t:1,T:1});S.shake=3;
+      for(const e of live())if(Math.abs(e.x+e.w/2-X)<100&&Math.abs(e.y+e.h-Y)<80){if(e.mak>0)g2MakHit(e,40+l,'둘의 등');else hitMobBy(e,mateDmg(m,4+l*0.1,e),m,0);}return true;}
+    case 'again':S.g2.againT=10+l*0.25;g2Banner('또 와 · '+S.g2.againT.toFixed(1)+'초');g2SkFx(c.x,c.y,'255,214,120',90);return true;
+    case 'thread':{if(S.g2.knots<=0){toast('풀 매듭이 없다',1.2);return false;}S.g2.knots--;S.g2.pullImm=S.time+5;let n=0;
+      for(const e of live())if(inRange(e,120,70)){e.stun=Math.max(e.stun||0,e.g2boss||e.gb?1:3+l*0.05);e.vx=0;n++;}g2SkFx(c.x,c.y,'255,226,160',120);g2Banner('매듭 실 · '+n);return true;}
+    case 'circle':{[80,140,200].forEach((r,i)=>later(i*0.3,()=>{vfx.push({k:'ring',col:'255,220,150',r0:r-30,r1:r,t:0.35,T:0.35});
+        for(const e of live()){const d=Math.hypot(e.x+e.w/2-c.x,e.y+e.h/2-c.y);if(d<r&&d>=r-80&&e.mak>0)g2MakHit(e,30+l,'원');}}));
+      for(const o of mates)if(o.stage>0)o.decayT=G2C.decay;return true;}}
+  return false;}
+{const _us=useSkill;useSkill=function(slot){if(!g2On())return _us(slot);const ch=A(),sid=ch.keys[slot];if(!sid||!G2_SKID.has(sid))return _us(slot);
+  if(S.g2.pov&&S.g2.pov!=='dawn'){toast('지금은 새벽이 아니다',1.2);return;}
+  const s=skDef(ch,sid),l=rank(ch,sid);if(!l)return;if((ch.cd[sid]||0)>0)return;if(S.g2.fade>=100){toast('엷어져서 쓸 수 없다',1.2);return;}
+  const cost=skillCost(ch,s);if(cost>0&&ch.L<cost){toast('광이 모자라다',1.2);return;}
+  if(!g2SkillCast(sid,ch,s,l))return;if(cost>0)trySpend(ch,cost);ch.cd[sid]=skCdAt(ch,s);P.castT=0.24;S.g2.stats.skills++;};}
+/* ---------- 패시브 ---------- */
+g2PartyDR=function(){return 1-(S.g2?S.g2.knots:0)*g2Rank('knot')*0.00075;};
+g2GiveCostMul=function(){return S.g2&&S.g2.againT>0?0:1;};
+{const _rc=g2Receive;g2Receive=function(){const b=G2C.recvPct;G2C.recvPct=b*(1+g2Rank('noon')*0.01+g2Rank('knot')*0.005);try{_rc();}finally{G2C.recvPct=b;}};}
+{const _pt=g2PartyTick;g2PartyTick=function(dt){const G=S.g2,base=5;G2C.fadeRegen=base*(1+g2Rank('noon')*0.015);
+  if(G.againT>0){G.againT-=dt;for(const m of mates)if(m.stage>0)m.decayT=G2C.decay;}
+  for(const m of mates)if(m.shield){m.shield.t-=dt;if(m.shield.t<=0||m.shield.amt<=0)m.shield=null;}
+  if(g2Rank('step2')&&P.dashT>0)for(const m of mates)if(m.stage>0&&!m.down&&overlap(P,m))m.decayT=G2C.decay;
+  _pt(dt);C.seon.claimCD=G.recvCd;};}
+let G2_ECHO=1;
+{const _md=mateDmg;mateDmg=function(m,mult,e){return Math.max(1,Math.round(_md(m,mult,e)*G2_ECHO));};}
+{const _ms=mateSkill;mateSkill=function(m,forced){const ok=_ms(m,forced);if(ok&&G2_ECHO===1&&g2Rank('echo')&&Math.random()*100<5+g2Rank('echo')){
+    later(0.6,()=>{if(m.down)return;const st=m.stage,cd=m.skillCd;m.stage=Math.max(2,st+1);m.skillCd=0;G2_ECHO=0.5;try{_ms(m,true);}finally{G2_ECHO=1;m.stage=st;m.skillCd=cd;}floats.push({x:m.x+5,y:m.y-26,t:'되울림',life:0.8,col:'#c8d8ff'});});}return ok;};}
+/* 둘이 켜는 등 기둥 그림 */
+{const _dm=drawMates;drawMates=function(cam){_dm(cam);for(const f of g2fx)if(f.k==='pillar'){const a=f.t/f.T,X=Math.round(f.x-cam.x),Y=Math.round(f.y-cam.y);g.fillStyle='rgba(255,226,150,'+(0.45*a)+')';g.fillRect(X-8,Y-140,16,140);g.fillStyle='rgba(255,250,220,'+(0.7*a)+')';g.fillRect(X-2,Y-140,4,140);}
+  for(const m of mates)if(m.shield&&!m.down){const X=Math.round(m.x+m.w/2-cam.x),Y=Math.round(m.y+m.h/2-cam.y);g.strokeStyle='rgba(255,230,150,'+(0.4+0.3*Math.sin(S.time*6))+')';g.beginPath();g.arc(X,Y,14,0,7);g.stroke();}};}
+/* HUD 아래 칸 이름 */
+if(isSun2){HUD_DR=['받기','건네기'];HUD_SHOW_H=false;}
+if(isSun2)AW_TABS.length=0;/* 2탄 새벽은 1탄 각성 탭이 없다 */

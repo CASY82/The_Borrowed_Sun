@@ -20,7 +20,7 @@ function loadG2(){return seqRead(G2_KEY);}
 function saveG2(){if(!S.g2||typeof g2Serialize!=='function')return;try{const o=Object.assign({v:1,story:'sun2'},g2Serialize());for(const k of G2_FIELDS)o[k]=S[k];localStorage.setItem(G2_KEY,JSON.stringify(o));}catch(_){}refreshLoad();}
 save=function(){saveG2();};
 refreshLoad=function(){const b=document.getElementById('b-load');if(b)b.hidden=!(g2Unlocked()&&loadG2());};
-/* 게임 본체(g2NewGame · g2Continue)가 들어 있으면 준비됨. M1은 파티 전투 시험 사냥터 */
+/* 게임 본체(g2NewGame · g2Continue)가 들어 있으면 준비됨. M2부터 1부 이야기로 시작한다 */
 const G2_READY=typeof g2NewGame==='function';
 function newGameG2(){if(!g2Unlocked()){toast('「빌린 태양」 3부 12장을 끝내면 열린다',3);return;}
   if(!G2_READY){toast('「건넨 해」 1부 1장은 준비 중이다 · 다음 업데이트에서 이어진다',3.5);return;}
@@ -69,6 +69,6 @@ drawTitle=function(){u.fillStyle='rgba(6,10,20,0.78)';u.fillRect(0,0,UW,UH);cons
   if(s){btn(UW/2-110,262,220,44,'이어하기 · Lv '+s.lv+' (Enter)',continueGame,true);btn(UW/2-110,314,220,34,'새로 시작',newGame);}
   else btn(UW/2-110,270,220,46,'새로 시작 (Enter)',newGame,true);
   btn(UW/2-110,368,220,34,'「빌린 태양」으로',crossToSun1);
-  txt(G2_READY?'시험판 · 이야기 전에 파티 전투(새벽 + 동료 둘)를 먼저 맞춰 보는 사냥터':'지금은 길만 열려 있다 · 이야기는 곧 이어진다',UW/2,436,13,'#c8b48c','center','600');};
+  txt(G2_READY?'1부 「늦은 해」 1~5장 · 새벽과 동료들 · 이야기는 계속 이어진다':'지금은 길만 열려 있다 · 이야기는 곧 이어진다',UW/2,436,13,'#c8b48c','center','600');};
 /* 도착: #from=sun1 → 해시를 지우고 이어하기(저장이 있고 준비되었을 때) */
 setTimeout(()=>{const from=takeArrivalHash();refreshLoad();if(from==='sun1'&&S.state==='title'&&g2Unlocked()&&loadG2()&&G2_READY)continueGame();},0);

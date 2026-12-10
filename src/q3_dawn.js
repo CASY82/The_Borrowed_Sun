@@ -1,7 +1,7 @@
 /* ===== 2탄 M1 · 새벽 — 약하지만 죽지 않는 지휘자 (기획서 v1.5 7-1 · 7-2 · 7-3 · 7-5) =====
    새벽의 몸은 엔진 호환을 위해 C.seon 칸을 쓴다(12-1). 기본 공격 35% · HP 80%, D = 받기, R = 건네기, Q·3~5 = 고르기, W F G T = 명령. */
 const G2_DAWN={atkMult:0.35,hpMult:0.8};
-{const _cl=calc;calc=function(ch){const r=_cl(ch);if(g2On()&&ch===C.seon&&ch.st){ch.st.hpMax=Math.max(1,Math.round(ch.st.hpMax*G2_DAWN.hpMult));ch.hp=Math.min(ch.hp,ch.st.hpMax);}return r;};}
+{const _cl=calc;calc=function(ch){const r=_cl(ch);if(g2On()&&ch===C.seon&&ch.st){ch.st.hpMax=Math.max(1,Math.round(ch.st.hpMax*G2_DAWN.hpMult),40+16*S.lv);/* 새벽 HP 바닥: AP를 안 찍어도 같은 레벨 몹 두세 대는 버틴다 */ch.hp=Math.min(ch.hp,ch.st.hpMax);}return r;};}
 {const _hm=hitMob;hitMob=function(e,mult,kb,tag){return _hm(e,g2On()?mult*G2_DAWN.atkMult:mult,kb,tag);};}
 /* 2탄 지휘 키 — 비어 있는 기본 키에만 묶는다(저장된 키 지도를 덮지 않음, 4-3) */
 const G2_KEYS={Digit3:'mate1',Digit4:'mate2',Digit5:'mate3',KeyW:'cmdOrder',KeyF:'cmdFocus',KeyG:'cmdRally',KeyT:'cmdHold'};
@@ -15,7 +15,7 @@ let g2RHold=0,g2RTick=0,g2Revive=false,g2GHold=0,g2GLong=false;
   try{_up(dt);}finally{keys.repay=kr;}
   if(S.state!=='play')return;
   /* R: 누르는 순간 — 앞에 꺼진 동료가 있으면 일으키기(길게), 아니면 선택 동료에게 건넴. 길게(0.45초~) 누르고 있으면 0.5초마다 일으키기 */
-  if(pr.repay){g2RHold=0;g2RTick=0;g2Revive=mates.some(m=>m.down&&Math.abs(m.x-P.x)<72&&Math.abs(m.y-P.y)<40);if(!g2Revive)g2GiveShort();}
+  if(pr.repay){g2RHold=0;g2RTick=0;g2Revive=mates.some(m=>m.down&&Math.abs(m.x-P.x)<72&&Math.abs(m.y-P.y)<40)||g2HoldNear();if(!g2Revive)g2GiveShort();}
   if(kr){g2RHold+=dt;if(g2Revive||g2RHold>=G2C.hold){g2RTick-=dt;if(g2RTick<=0){g2RTick=G2C.holdTick;if(S.g2.fade<100)g2HoldTick();}}}else{g2RHold=0;g2Revive=false;}
   if(pr.claim)g2Receive();
   if(pr.tag)g2SelectNext();
