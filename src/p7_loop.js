@@ -61,7 +61,6 @@ window.__bs={get S(){return S},get P(){return P},get C(){return C},get M(){retur
 
 /* ====================== 바깥 버튼·터치 ====================== */
 const $=id=>document.getElementById(id);
-$('b-new').addEventListener('click',e=>{e.currentTarget.blur();askReset(e.currentTarget);});
 $('b-load').addEventListener('click',e=>{e.currentTarget.blur();continueGame();});
 for(const [id,w] of [['b-inv','inv'],['b-eq','equip'],['b-stat','stat'],['b-skill','skill'],['b-quest','quest'],['b-keys','keys']])$(id).addEventListener('click',e=>{e.currentTarget.blur();toggleWin(w);});
 $('b-pause').addEventListener('click',e=>{e.currentTarget.blur();if(S.state==='play')S.state='pause';else if(S.state==='pause')S.state='play';});
