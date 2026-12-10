@@ -47,7 +47,8 @@
 - 로컬에서 두 페이지를 오가려면 파일을 직접 열지 말고 레포 루트에서 `python3 -m http.server`로 띄워 `http://localhost:8000/`을 여세요(`file://`에서는 브라우저마다 두 파일의 저장 공유가 다릅니다).
 - 빌드: `bash build.sh`가 두 산출물을 만듭니다. 1탄 목록 + 연결 파일(`p9zu_sequel_common.js` 두 쪽 공용, `p9zv_sequel_link.js` 1탄 전용) → `index.html`, 같은 목록에서 1탄 전용을 뺀 것 + `q*.js`(2탄) → `geonnen/index.html`. 2탄 산출물은 `'./assets/'`를 `'../assets/'`로 바꾸므로, 그림 경로는 항상 `'./assets/…'` 한 형식으로 씁니다.
 - 테스트: `node tools/test-build-split.cjs`(두 산출물 규칙), `node tools/test-unlock.cjs`(해금·저장 분리), `node tools/mpaths.js [스크린숏 폴더]`(로컬 서버로 두 주소 열기·왕복).
-- 기획서: 「건넨 해 게임 기획서 v1.5」. 지금은 빌드 분리 1단계(M0)로, 2탄 페이지는 잠김 화면·타이틀·저장 옮기기까지만 있습니다.
+- 기획서: 「건넨 해 게임 기획서 v1.5」. 지금 2탄 페이지는 시험판으로, 「새로 시작」하면 파티 전투 시험 사냥터(새벽 + 미루·테사)가 열립니다. 이야기 장은 다음 단계입니다.
+- 2탄 조작: R 건네기(고른 동료 빛 +1단, 쓰러진 동료 앞에서 길게 = 일으키기) · D 받기(매듭을 풀어 광 +30%) · Q/3/4 동료 고르기 · F 집중 · G 모여(길게: 곁에 있어) · T 대기 · W 지금 써. 테스트 `node tools/test-party-smoke.cjs`, `node tools/mparty.js [폴더]`.
 
 ## 이미지 통합 검증
 `bash build.sh` 후 `node tools/test-art-integration.cjs`로 검사합니다.
