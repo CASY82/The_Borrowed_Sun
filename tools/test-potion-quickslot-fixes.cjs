@@ -1,0 +1,16 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const logic=fs.readFileSync('src/p4_logic.js','utf8');
+const potion=logic.slice(logic.indexOf('function usePotion('),logic.indexOf('function nearThings('));
+const quick=fs.readFileSync('src/p9zk_quickslot.js','utf8');
+const quickset=quick.slice(quick.indexOf('function qsSet('),quick.indexOf('{const _tip='));
+const state={inv:{use:{mp1:2,hp1:2}},qs:{pot1:'hp1'},qsMenu:{}};
+const character={L:100,hp:50,st:{hpMax:100}};
+const messages=[],floats=[];let saved=0;
+const scope={S:state,ITEMS:{mp1:{name:'빛병',heal:{L:25}},hp1:{name:'체력 물약',heal:{hp:60}}},A:()=>character,Lmx:()=>100,toast:s=>messages.push(s),floats,P:{x:0,y:0},save:()=>{saved++;}};
+vm.createContext(scope);vm.runInContext(potion+quickset,scope);
+scope.usePotion('mp1');assert.equal(state.inv.use.mp1,2);assert.equal(character.L,100);assert.ok(messages.includes('광이 가득하다'));
+character.L=80;scope.usePotion('mp1');assert.equal(state.inv.use.mp1,1);assert.equal(character.L,100);
+scope.usePotion('hp1');assert.equal(state.inv.use.hp1,1);assert.equal(character.hp,100);
+scope.qsSet(2,'mp1');assert.equal(state.qs.pot2,'mp1');assert.equal(saved,1);assert.equal(state.qsMenu,null);
+scope.qsSet(0,'mp1');assert.equal(state.qs.pot2,undefined);assert.equal(saved,2);
+console.log('PASS: full light preserves vial; partial light and HP heal; quickslot changes save immediately');

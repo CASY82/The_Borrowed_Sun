@@ -12,7 +12,7 @@ let QS_RECTS=[];
 {const _di=drawIcon;drawIcon=function(id,x,y,sc){_di(id,x,y,sc);if(S.win)QS_RECTS.push({id:iid(id),x,y,s:16*(sc||1)});};}
 
 function qsSet(n,id){S.qs=S.qs||{};for(const k of ['pot1','pot2'])if(S.qs[k]===id)delete S.qs[k];if(n)S.qs['pot'+n]=id;
-  toast(n?ITEMS[id].name+' → '+n+'번 퀵슬롯':ITEMS[id].name+' 퀵슬롯 해제');S.qsMenu=null;}
+  toast(n?ITEMS[id].name+' → '+n+'번 퀵슬롯':ITEMS[id].name+' 퀵슬롯 해제');S.qsMenu=null;save();}
 
 {const _tip=itemTip;itemTip=function(id,extra){const L=_tip(id,extra);const k=iid(id);
   if(QS_OK(k)&&Array.isArray(L)){const q=S.qs||{},on=q.pot1===k?1:q.pot2===k?2:0;L.push(on?'퀵슬롯 '+on+'번에 등록됨 · 우클릭으로 변경':'우클릭: 1·2번 퀵슬롯에 등록');}return L;};}
