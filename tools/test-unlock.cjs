@@ -72,6 +72,6 @@ s1=load('index.html');s1.c.file={size:oldFile.length,text:async()=>oldFile};
   s2.c.file={size:oldFile.length,text:async()=>oldFile};await s2.run('importPortableSave(file)');assert.match(s2.c.alerts.pop(),/「빌린 태양」 저장 파일/);assert.equal(snap(),before);
   /* 10) 도착 해시: #from=sun2 → 1탄 이어하기, 주소에서 해시 지움 */
   const a=load('index.html','#from=sun2');a.c.flush();assert.equal(a.run('S.state'),'play');assert.equal(a.loc.hash,'');
-  const b=load('geonnen/index.html','#from=sun1');b.c.flush();assert.equal(b.loc.hash,'');assert.equal(b.run('S.state'),'title');
+  const b=load('geonnen/index.html','#from=sun1');b.c.flush();assert.equal(b.loc.hash,'');assert.equal(b.run('S.state'),'play');assert.equal(b.run('S.lv'),9);assert.equal(b.run('M.id'),'g2p_flat');
   console.log('PASS: locked/remaining chapters, sun1 keys immutable from sun2 page, unlock once at p3c12 and kept after reset, clear-only, file unlock, imports keep sun2/unlock, arrival hash');
 })().catch(e=>{console.error(e);process.exitCode=1;});
