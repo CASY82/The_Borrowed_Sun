@@ -37,7 +37,7 @@ defTheme('g_voidfloor',{sky:['#06060a','#14141c'],far:['#0a0a10','#101018'],shap
 defTheme('g_saltplain',{sky:['#0a0610','#3a1a20'],far:['#2a1418','#3a1c20'],shape:'hills',tiles:{top:'#e8e0d0',topLt:'#fff8ec',body:'#8a8070',bodyLt:'#9a9080',bodyDk:'#5a5448'},accent:'#ffb0a0',
   part:{kind:'rise',col:'#f0e8e0',sp:0.05,size:1},lightCol:'rgba(255,200,180,A)',stars:true});
 /* ---------- 3부 HUD: 섬들이 닿는 날 · 회색 손가락 ---------- */
-{const _rh=renderHUD;renderHUD=function(){_rh();if(!g2On()||S.state==='title'||S.win)return;const ch=chOf(M.id);if(!ch||!ch.g2||!/^g3c/.test(ch.id))return;const G=S.g2;
+{const _rh=renderHUD;renderHUD=function(){_rh();if(!g2On()||S.state==='title'||S.state==='credits'||S.win)return;const ch=chOf(M.id);if(!ch||!ch.g2||!/^g3c/.test(ch.id))return;const G=S.g2;
   if(G.meet==null&&!G.grayF)return;rr(UW-176,130,166,G.grayF?40:24,6,'rgba(14,14,20,0.8)','#8a8a9a');
   txt(G.meet==null?'섬들이 닿는 날 — 아직 세지 않음':G.meet===0?'섬들이 닿는 날 — (빈 칸)':'섬들이 닿는 날 — '+G.meet,UW-93,146,11,'#e8e4dc','center','800');
   if(G.grayF)txt('회색 · 손가락 '+G.grayF,UW-93,162,11,'#c8c8d0','center','700');};}

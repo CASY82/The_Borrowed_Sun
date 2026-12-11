@@ -136,7 +136,7 @@ G2_HOLD.unshift({near:()=>!!(MAPS[M.id]&&MAPS[M.id].pools&&g2PoolAt(P.x+P.w/2)),
   md.pools.forEach((p,i)=>{if(dry[i])return;const gy=(md.ground!=null?md.ground:18)*TS;const X0=Math.round(p[0]*TS-cam.x),W=(p[1]-p[0]+1)*TS,Y=Math.round(gy-cam.y);
     g.fillStyle='rgba(255,176,60,'+(0.45+0.15*Math.sin(S.time*3+i))+')';g.fillRect(X0,Y-3,W,4);g.fillStyle='rgba(255,230,160,0.5)';for(let k=0;k<W;k+=9)g.fillRect(X0+k+((S.time*20+k)%9|0)%9,Y-4,2,1);});};}
 /* ---------- 2부 HUD: 란에 해가 멈춘 날 · 기둥 기울기 ---------- */
-{const _rh=renderHUD;renderHUD=function(){_rh();if(!g2On()||S.state==='title'||S.win)return;const ch=chOf(M.id);if(!ch||!ch.g2||!/^g2c/.test(ch.id))return;
+{const _rh=renderHUD;renderHUD=function(){_rh();if(!g2On()||S.state==='title'||S.state==='credits'||S.win)return;const ch=chOf(M.id);if(!ch||!ch.g2||!/^g2c/.test(ch.id))return;
   const G=S.g2;if(!G.dayN&&!G.tilt)return;rr(UW-176,130,166,40,6,'rgba(26,14,4,0.78)','#a8783a');txt('란에 해가 멈춘 날 '+(G.dayN||0),UW-93,146,11,'#ffe2a6','center','800');
   txt('처음의 기둥 · 손가락 '+(G.tilt||0),UW-93,162,11,G.tilt>=2?'#ffb0a0':'#e8dcc0','center','700');if(G.unravel)txt('몸 풀림 '+G.unravel+' · 광 최대 −'+(15*G.unravel)+'%',UW-93,184,10,'#ffb0a0','center','700');};}
 /* ---------- 사냥터 G06 · G07 · G08 ---------- */

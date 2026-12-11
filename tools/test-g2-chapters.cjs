@@ -71,7 +71,10 @@ const tgt=JSON.parse(run('JSON.stringify(G2_TGT)'));
 for(const id of ids){/* 목표 레벨 */}
 assert.ok(run('S.lv')>=tgt[ids[ids.length-1]]-1,'level target '+run('S.lv')+' vs '+tgt[ids[ids.length-1]]);
 if(ids.includes('g2c2'))assert.ok(run("S.g2.rost.includes('kkotdam')"),'kkotdam joined');
+if(ids.includes('g3c12')){assert.equal(run("S.g2.clear"),true);assert.ok(run("(S.inv.equip||[]).includes('g2_myth_hand')||Object.values(C.seon.eq).includes('g2_myth_hand')||JSON.stringify(S.inv).includes('g2_myth_hand')"),'myth reward');
+  assert.equal(run("S.g2.inaSolo"),true);assert.equal(run("MATES.ina.skill.name"),'또 와');assert.ok(run("Object.keys(S.g2.ret).length")>=16,'return codex');
+  run("S.state='play';finishChapter(g2ChDef('g3c12'))");assert.match(run("S.chEnd.btn"),/크레딧/);run("S.chEnd.next()");assert.equal(run("S.state"),'credits');assert.equal(run("CREDITS[0][1]"),'건넨 해');run("S.state='play'");}
 run('saveG2()');const sv=JSON.parse(storage.get('borrowed-sun-geonnen-1'));assert.ok(sv.ch[ids[ids.length-1]].done);
-run("S.state='title';continueGame()");run('__adv()');assert.equal(run('S.state'),'play');
+run("S.state='title';continueGame()");run('__adv()');assert.equal(run('S.state'),'play');if(ids.includes('g3c11'))assert.equal(run('S.g2.inaSolo'),true);if(ids.includes('g3c1'))assert.equal(run('S.g2.age19'),true);if(ids.includes('g2c10'))assert.equal(run("Object.keys(S.g2.mknot).length"),5);
 assert.equal(JSON.parse(storage.get('borrowed-sun-maple-1')).lv,40);
 console.log('test-g2-chapters OK · '+ids.length+' chapters · Lv '+run('S.lv'));
