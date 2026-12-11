@@ -10648,6 +10648,17 @@ function drawPartyHUD(){if(!g2On()||S.state==='title')return;const n=mates.lengt
   if(S.g2.banner){u.globalAlpha=Math.min(1,S.g2.banner.life*2);rr(UW/2-150,74,300,28,6,'rgba(12,18,30,0.85)','#c8a060');txt(S.g2.banner.t,UW/2,93,14,'#ffe2a6','center','800');u.globalAlpha=1;}}
 {const _rh=renderHUD;renderHUD=function(){_rh();try{drawPartyHUD();}catch(e){}};}
 
+/* 2탄 전용 주인공 새벽. 엔진 상태는 C.seon/P.cur='seon'을 재사용하지만 화면에는 별도 그림을 쓴다. */
+window.GameArt=(()=>{const old=window.GameArt,im=new Image();
+ const ready=new Promise(resolve=>{im.onload=resolve;im.onerror=()=>{old.errors.push('dawn-player-v1.png');resolve();};im.src='../assets/dawn-player-v1.png';});
+ return {...old,ready:Promise.all([old.ready,ready]),has:id=>id==='seon'&&g2On()&&im.naturalWidth>0?true:old.has(id),
+  draw(ctx,id,x,y,key='idle',time=0,face=1,height){if(id!=='seon'||!g2On()||!im.naturalWidth)return old.draw(ctx,id,x,y,key,time,face,height);
+   const h=height||33,w=h*im.naturalWidth/im.naturalHeight,moving=key.startsWith('run'),bob=moving?Math.sin(time*14)*.7:Math.sin(time*3)*.3;
+   ctx.save();ctx.translate(Math.round(x),Math.round(y+bob));ctx.scale(face,1);ctx.imageSmoothingEnabled=false;
+   ctx.globalAlpha*=1-Math.min(100,S.g2.fade||0)*.005;ctx.drawImage(im,-w*.43,-h,w,h);ctx.restore();}
+ };
+})();
+
 </script>
 </body>
 </html>
