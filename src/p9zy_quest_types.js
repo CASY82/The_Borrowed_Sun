@@ -128,6 +128,7 @@ function qtBoard(id,page){const L=qAvailList(id),per=3,pages=Math.ceil(L.length/
   for(const [id,n] of qtList('observe'))if(n.map===M.id)L.push('관찰 · '+n.what+' 곁에 머물기 '+(qSt(id).n||0)+'/'+n.n+'초 (잡지 말 것)');
   for(const [id,n] of qtList('fragile')){const s=qSt(id);L.push('배달 · '+n.what+(s.jar?' 금 '+(s.hits||0)+'/'+n.hits:' 깨짐 → '+NPCNAME[QUESTS[id].npc]));}
   for(const [id,n] of qtList('capture'))if(n.map===M.id)L.push('생포 · 체력 30% 아래에서 F '+(qSt(id).n||0)+'/'+qN(n));
+  if(typeof qxHudLines==='function')L.push(...qxHudLines());/* p9zy3 새 유형 */
   L.slice(0,3).forEach((t,i)=>{const w=Math.min(440,t.length*10+26);const y=40+i*20;rr(UW/2-w/2,y,w,18,7,'rgba(26,18,8,0.78)');txt(t,UW/2,y+13,11,'#fff0c8','center','800');});};}
 /* 퀘스트 창 진행 문구 */
 const QT_KIND={escort:'호위',defend:'방어',timed:'제한 시간',gather:'채집',investigate:'조사',observe:'관찰',capture:'생포',bounty:'현상금',order:'불 잇기',fragile:'배달',choice:'선택'};

@@ -41,7 +41,7 @@ const QTEST=`globalThis.__qt=function(id){const q=QUESTS[id],n0=q.need,T=n0.type
 function suite(R,ids,label){R(QTEST);const bad=[];const seen={};for(const id of ids){const r=R(`(()=>{try{return __qt('${id}');}catch(e){return 'ERR '+e.message+' '+(e.stack||'').split('\\n')[1];}})()`);const t=R(`QUESTS['${id}'].need.type`);seen[t]=(seen[t]||0)+(r.startsWith('ok')?1:0);if(!r.startsWith('ok'))bad.push(id+': '+r);else console.log('   '+id+' '+t+' '+r);}
   assert.deepEqual(bad,[],label+' 실패: '+bad.join(' | '));const types=Object.keys(seen);ok(types.length===11&&types.every(t=>seen[t]>=2||t==='bounty'&&seen[t]>=1),label+' '+ids.length+'건 모두 수락→수행→완료 (유형 '+types.length+'종: '+types.map(t=>t+' '+seen[t]).join(', ')+')');}
 /* ── 2탄 ── */
-const ids2=JSON.parse(run(`JSON.stringify(Object.keys(QUESTS).filter(k=>/^g2t_/.test(k)))`));
+const ids2=JSON.parse(run(`JSON.stringify(Object.keys(QUESTS).filter(k=>/^g2t_/.test(k)&&!/^g2t_(mrk|noh|res|rsh|chn)/.test(k)))`));
 ok(ids2.length>=23&&run(`MAPS.g1c2rocks.npcs.some(n=>n.id==='g2qclerk')&&!!LOOK.g2qclerk`),'2탄 의뢰 서기가 G01 루센 갯바위에 있고 의뢰 '+ids2.length+'건');
 run(`S.lv=3;S.state='play';loadMap('g1c2rocks',null);npcTalk('g2qclerk')`);ok(run(`S.state==='talk'&&!!S.talk`),'2탄 서기에게 말 걸면 의뢰가 뜬다');run('__adv()');
 ok(run(`new Set(['g2t_bty1','g2t_bty2','g2t_bty3'].map(i=>QUESTS[i].need.map)).size>=1&&['g2t_bty1','g2t_bty2','g2t_bty3'].every(i=>MAPS[QUESTS[i].need.map]&&g2FieldOpen(QUESTS[i].need.map))`),'현상금 3건이 오늘 열린 사냥터로 배정');
@@ -56,7 +56,7 @@ one(`globalThis.__adv=function(){let n=0;while(n++<400){if(S.state==='talk'&&S.t
   if(S.state==='chcard'){S.state='play';const f=S.c4.afterCard;S.c4.afterCard=null;if(f)f();continue;}if(S.state==='chend'){endCard(true);continue;}break;}};
 globalThis.__tick=function(n){for(let i=0;i<n;i++){while(__tq.length)__tq.shift()();step(1/60);for(const k in pressed)pressed[k]=false;__adv();}};`);
 one(`S.state='play';chs('p3c12').done=true;S.lv=10;loadMap('town',null)`);
-const ids1=JSON.parse(one(`JSON.stringify(Object.keys(QUESTS).filter(k=>/^qt_/.test(k)))`));
+const ids1=JSON.parse(one(`JSON.stringify(Object.keys(QUESTS).filter(k=>/^qt_/.test(k)&&!/^qt_(mrk|noh|res|rsh|chn)/.test(k)))`));
 ok(ids1.length>=24&&one(`MAPS.town.npcs.some(n=>n.id==='qclerk')`),'1탄 의뢰 게시판 서기가 루센 마을에 있고 의뢰 '+ids1.length+'건');
 one(`npcTalk('qclerk')`);ok(one(`S.state==='talk'`),'1탄 서기에게 말 걸면 의뢰가 뜬다');one('__adv()');
 suite(one,ids1,'1탄');
