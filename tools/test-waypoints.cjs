@@ -20,7 +20,11 @@ run("reset();S.state='play';loadMap('gordin');save();continueGame()");assert.ok(
 run("S.fade=0;P.x=M.waypoint.c*TS+3;P.y=(M.waypoint.r+1)*TS-P.h;useThing(nearThings())");assert.equal(run('S.win'),'waypoints');
 assert.equal(run("travelVillage('nx_town')"),false,'unvisited cannot be bypassed');
 run('S.bossActive=true');assert.equal(run("travelVillage('town')"),false);run('S.bossActive=false');
-const coins=run('S.coins');assert.equal(run("travelVillage('town')"),true);assert.equal(run("travelVillage('gordin')"),false,'cannot double travel while fading');
+const coins=run('S.coins');
+run("P.x+=100;S.hits=[];drawWin()");
+assert.equal(run("S.hits.some(h=>h.x===638&&h.fn)"),true,'visited village has a clickable travel button');
+assert.equal(run("(()=>{const i=VILLAGE_IDS.indexOf('town');S.waypointPage=Math.floor(i/6);S.hits=[];drawWin();const h=S.hits.find(h=>h.x===638&&h.y===48+72+(i%6)*47+7);h.fn();return S.fadeTo;})()"),'town','click travels even if player moved after opening');
+assert.equal(run('S.win'),null);assert.equal(run("travelVillage('gordin')"),false,'cannot double travel while fading');
 run("loadMap(S.fadeTo,S.map);S.fadeTo=null;S.fade=0;save()");assert.equal(run('S.map'),'town');assert.equal(run('P.x'),run('M.waypoint.c*TS+3'));assert.equal(run('S.coins'),coins);
 run('continueGame()');assert.ok(run('S.visitedVillages.gordin'));assert.equal(run('S.map'),'town');
 run("S.win='waypoints';S.hits=[];drawWin()");assert.ok(run('S.hits.length')>=4);
