@@ -67,3 +67,5 @@ function qt2BountyRefresh(){if(!g2On())return;qtBountyRefresh(QT2_B,qt2Fields,['
 /* 받은 의뢰의 사냥터를 지도 「사냥터」 탭에 연다 — G07 바닷가 탑·G11 대서고·G13 기록관 구덩이는 이야기 쪽에 들어가는 문이 없어서, 의뢰를 받고도 갈 길이 없었다 */
 function qt2Maps(N){return [N.map].concat((N.spots||[]).map(s=>s[0]),N.to?Object.keys(MAPS).filter(k=>(MAPS[k].npcs||[]).some(n=>n.id===N.to)):[]).filter(m=>m&&G2AT_F.some(a=>a[0]===m));}
 {const _qa=qAccept;qAccept=function(qid){_qa(qid);if(!g2On()||!/^g2t_/.test(qid)||!qActive(qid))return;S.g2.fvis=S.g2.fvis||{};for(const m of qt2Maps(QUESTS[qid].need||{}))S.g2.fvis[m]=1;};}
+/* 서기 그림: 되셈회 서기 그림이 있으면 그것, 없으면 루센 장부 서기 그림 */
+{const o=window.GameArt,R=id=>id==='g2qclerk'?(o.has('g2scribe')?'g2scribe':'lscribe'):id;window.GameArt={...o,has:id=>o.has(R(id)),draw:(c,id,...a)=>o.draw(c,R(id),...a)};}

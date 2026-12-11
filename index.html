@@ -11076,6 +11076,8 @@ function qt1Fields(){const L=[];for(const id in MAPS){if(bzStory(id))continue;co
 function qt1BountyRefresh(){qtBountyRefresh(QT1_B,qt1Fields,['밤길을 막는','빛을 훔친','장부를 찢은','등불을 꺼뜨린','배를 뒤집은','이름을 잊은']);}
 {const _nt=npcTalk;npcTalk=function(id){if(id==='qclerk')qt1BountyRefresh();_nt(id);};}
 {const _lm=loadMap;loadMap=function(id,from){if(S&&S.quests)qt1BountyRefresh();_lm(id,from);};}
+/* 서기 그림: 루센 장부 서기(lscribe) 그림을 그대로 빌려 쓴다 */
+{const o=window.GameArt,R=id=>id==='qclerk'?'lscribe':id;window.GameArt={...o,has:id=>o.has(R(id)),draw:(c,id,...a)=>o.draw(c,R(id),...a)};}
 
 </script>
 </body>
