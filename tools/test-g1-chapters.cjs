@@ -32,7 +32,7 @@ globalThis.__bt=0;globalThis.__bot=function(god){__bt+=1/60;if(god){C.seon.hp=C.
     if(C.seon.L<Lmx(C.seon)*0.3&&S.g2.knots>0)pressed.claim=true;const te=mates.find(m=>m.id==='tesa'&&m.stage>=2&&m.skillCd<=0);if(te){S.g2.sel=mates.indexOf(te);pressed.cmdOrder=true;}}
   const tg=live().sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x))[0];const near=!mates.length||S.g2.pov!=='dawn';if(tg&&Math.abs(tg.x-P.x)>(near?40:140)){keys.right=tg.x>P.x;keys.left=tg.x<P.x;}else{keys.right=keys.left=false;if(tg&&near&&!(tg.mak>0)){P.face=Math.sign(tg.x-P.x)||1;keys.attack=true;}}};
 globalThis.__held=0;globalThis.__held4=0;globalThis.__held2=0;globalThis.__held3=0;`);
-run('g2NewGame()');run('__adv()');
+run('globalThis.G2_NOGATE=true');run('g2NewGame()');run('__adv()');
 assert.equal(run('M.id'),'g1c1tower');assert.equal(run('mates.map(m=>m.id).join()'),'miru');assert.equal(run('C.seon.name'),'새벽');
 assert.equal(run("frames('seon')===frames('dawn')"),true,'dawn body art');
 const log=[];let simT=0;
