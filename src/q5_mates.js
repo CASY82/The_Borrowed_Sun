@@ -122,6 +122,16 @@ function g2PartyToggle(id){if(g2Fixed()){toast('이 장에서는 함께 가야 �
 /* ---------- 동료 관리 창 (H) · 편성 · 장비 · 행동 (10-4 시안 11~13) ---------- */
 G2_KEYS.KeyH='g2Mates';g2BindKeys();(KEY_ACTIONS.find(g=>g[0]==='지휘 (건넨 해)')||KEY_ACTIONS[KEY_ACTIONS.length-1])[1].push(['g2Mates','동료 관리 창']);
 {const _up=updatePlayer;updatePlayer=function(dt){_up(dt);if(g2On()&&S.state==='play'&&pressed.g2Mates)toggleWin('g2mates');};}
+/* 터치 버튼 · 바깥 버튼: 1탄 판에는 R(건네기 · 길게 일으키기)과 지휘 명령이 없다 — 2탄 줄을 하나 더 단다 */
+(function(){try{if(typeof document==='undefined'||!document.querySelector)return;const act=document.querySelector('#pad .act');if(!act||!act.appendChild||!document.createElement)return;
+  for(const [k,n] of [['claim','받기'],['tag','고르기']]){const b=act.querySelector('[data-k="'+k+'"]');if(b&&!b.querySelector('canvas'))b.textContent=n;}
+  if(act.style)act.style.gridTemplateRows='repeat(3,46px)';
+  for(const [k,n] of [['repay','건네기'],['cmdOrder','지금 써'],['cmdFocus','집중'],['cmdRally','모여'],['cmdHold','대기'],['g2Mates','동료']]){if(act.querySelector('[data-k="'+k+'"]'))continue;
+    const b=document.createElement('button');b.dataset.k=k;b.textContent=n;b.type='button';act.appendChild(b);
+    b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(_){}b.classList.add('on');press(k);});
+    for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{b.classList.remove('on');release(k);});}
+  const kb=document.getElementById('b-keys');if(kb&&kb.parentNode&&!document.getElementById('b-g2mates')){const b=document.createElement('button');b.id='b-g2mates';b.type='button';b.textContent='동료 (H)';
+    b.addEventListener('click',e=>{if(e&&e.currentTarget&&e.currentTarget.blur)e.currentTarget.blur();if(g2On())toggleWin('g2mates');});kb.parentNode.insertBefore(b,kb);}}catch(_){}})();
 {const _rh=renderHUD;renderHUD=function(){_rh();if(g2On()&&S.win==='g2mates'&&(S.state==='play'||S.state==='pause'))try{drawG2Mates();}catch(e){console.error(e);}};}
 function g2Rost(){return (S.g2.rost||['miru']).filter(id=>MATES[id]&&!MATES[id].guest);}
 function drawG2Mates(){const x=90,y=34,w=600,h=460,G=S.g2;panel(x,y,w,h,'동료 관리 (H)');const tabs=['편성','장비','기술','행동 설정'];
