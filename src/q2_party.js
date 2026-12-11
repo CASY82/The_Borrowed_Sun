@@ -157,7 +157,7 @@ function g2PartyTick(dt){const G=S.g2;G.giveCd=Math.max(0,G.giveCd-dt);G.recvCd=
   G.stats.t+=dt;}
 /* ---------- 그리기 (월드 캔버스) ---------- */
 function drawMates(cam){for(const m of mates){const X=m.x+m.w/2-cam.x,Y=m.y+m.h-cam.y+1;
-    const F2=frames(m.d.art),moving=Math.abs(m.vx)>8&&!m.down;let img=F2[moving?'run'+(Math.floor(S.time*8)%6):'idle'+(Math.floor(S.time*3)%4)]||F2.idle0;
+    const F2=GameArt.has(m.d.art)?null:frames(m.d.art),moving=Math.abs(m.vx)>8&&!m.down;let img=F2&&(F2[moving?'run'+(Math.floor(S.time*8)%6):'idle'+(Math.floor(S.time*3)%4)]||F2.idle0);
     g.save();g.translate(Math.round(X),Math.round(Y));if(m.down){g.globalAlpha=0.45;g.rotate(m.face>0?-1.3:1.3);}else if(m.inv>0&&Math.floor(S.time*20)%2)g.globalAlpha=0.6;
     if(m.face<0)g.scale(-1,1);const sc=0.86;if(GameArt.has(m.d.art))GameArt.draw(g,m.d.art,0,0,moving?'run':'idle',S.time,1,(GameArt.heights[m.d.art]||40)*sc);else if(img)g.drawImage(img,-CGX*sc,-CGY*sc,CW*sc,CH*sc);g.restore();
     if(m.down)continue;
