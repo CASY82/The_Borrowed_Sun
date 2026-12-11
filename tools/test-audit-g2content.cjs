@@ -47,4 +47,8 @@ run=fresh();run(`globalThis.G2_NOGATE=true;__upTo('g2c7');const st=chs('g2c7');s
 ok(run(`chs('g2c7').bossOn==='mid'&&S.bossActive`),'중간보스 등장 (출구 문 없는 맵)');
 run(`S.g2.combatT=0;S.g2.fvis.g2f_seal=1;g2AtGo('g2f_seal')`);ok(run(`M.id==='g2f_seal'&&!S.bossActive&&!chs('g2c7').b.mid`),'지도로 물러나기 (중간보스 박자는 안 끝난 채)');
 run(`loadMap('g2c7count',null);for(let i=0;i<900&&!enemies.some(e=>e.gb&&!e.gone);i++)__tick(1);`);ok(run(`chs('g2c7').bossOn==='mid'`),'다시 오면 중간보스가 또 나온다');
+/* 1부 5장 창고 심장: 50%·40% 고비를 넘긴 뒤 다시 불러와 심장이 가득 찬 채 다시 나오면, 막 재생·엷음 위기가 다시 나온다 */
+run=fresh();
+ok(run(`(()=>{const f=chs('g1c5').flags;f.re50=1;f.fade40=1;loadMap('g1c5stack',null);let e=g5Boss();if(!e){e=mkMob('g_heart',30,16,null);enemies.push(e);}S.state='play';
+const ch=g2ChDef('g1c5');ch.post(1/60);const reset=!f.re50&&!f.fade40;e.hp=e.hpMax*0.45;ch.post(1/60);const re=f.re50===1&&e.mak===150;e.hp=e.hpMax*0.35;ch.post(1/60);return reset&&re&&f.fade40===1;})()`),'1부 5장 심장: 다시 나오면 50% 막·40% 엷음 연출이 다시 나온다');
 console.log('test-audit-g2content OK');
