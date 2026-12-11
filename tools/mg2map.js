@@ -14,7 +14,7 @@ const PORT=9765+Math.floor(Math.random()*300),ROOT=path.resolve(__dirname,'..'),
       for(const f of ['g1c2rocks','g2f_canal','g2f_irene','g2f_gold','g2f_dock','g2f_port','g2f_tower','g2f_dead','g2f_sky','g2f_echo'].slice(0,{g1c3:1,g2c1:5,g2c12:8,g3c9:10,g3c12:10}[id]||10)){__bs.S.g2.fvis[f]=1;}
       __bs.S.state='play';loadMap(map,null);__bs.S.lv={g1c3:6,g2c1:26,g2c12:49,g3c9:57,g3c12:60}[id];__bs.S.g2.lastCh=id;},[id,map]);
     for(const [id,map,n] of [['g1c3','g1c3hall','1'],['g2c1','g2c1deck','2'],['g2c12','g2c12ran','3'],['g3c9','g3c9void','4'],['g3c12','g3c12tower','5']]){
-      await upto(id,map);await skip();await sleep(600);await skip();await sleep(300);await skip();await page.evaluate(()=>{__bs.S.atlasTab=null;});await page.keyboard.press('KeyM');await sleep(400);
+      await upto(id,map);await skip();await sleep(600);await skip();await sleep(300);await skip();await page.evaluate(()=>{__bs.S.atlasTab=null;});await page.keyboard.press('KeyM');await sleep(2500);
       const w=await page.evaluate(()=>__bs.S.win+'/'+__bs.S.atlasTab);assert.equal(w,'atlas/g2story');await shot('map-'+n+'-story-'+id);
       if(n==='2'||n==='5'){await page.evaluate(()=>{__bs.S.atlasTab='g2hunt';});await sleep(300);await shot('map-'+n+'-hunt-'+id);}
       await page.keyboard.press('KeyM');await sleep(200);}
