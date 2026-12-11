@@ -39,7 +39,7 @@ globalThis.__bt=0;globalThis.__bot=function(god){__bt+=1/60;if(god){C.seon.hp=C.
 globalThis.__held=0;globalThis.__held4=0;globalThis.__held2=0;globalThis.__held3=0;`);
 
 /* 1부 끝 상태로 바로 시작: 로스터 넷, 편성 3칸, Lv26 */
-run('g2NewGame()');run('__adv()');
+run('globalThis.G2_NOGATE=true');run('g2NewGame()');run('__adv()');
 run(`(()=>{for(const id of G2_CH.filter(x=>/^g1c/.test(x))){const st=chs(id);st.done=true;st.started=true;const ch=g2ChDef(id);for(const b of ch.beats)st.b[b.id]=1;}
   for(const id of ['tesa','ina','goram'])g2Join(id);S.g2.cap=3;S.g2.party=['goram','miru','tesa'];S.g2.knotMax=3;S.lv=26;S.xp=0;S.g2.rost=['miru','tesa','ina','goram'];
   for(const id in C)calc(C[id]);C.seon.hp=C.seon.st.hpMax;C.seon.L=Lmx(C.seon);g2GoChapter(G2_CH[G2_CH.indexOf('g1c12')+1]);})()`);run('__adv()');
