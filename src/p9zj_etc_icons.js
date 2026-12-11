@@ -168,7 +168,7 @@ const ETC_ART=(()=>{
  const PALS=[C('#fff0c0','#e8b048','#8a5a18','#ffd060'),C('#d8f0ff','#6aa8e0','#2a5a8a','#ffffff'),C('#e8d8ff','#9a7ae0','#4a3a8a','#ffe0ff'),C('#d8f8d0','#6ac070','#2a6a30','#fff0a0'),C('#ffd8d0','#e0605a','#7a2a2a','#ffd060')];
  function guess(id){if(cache[id])return cache[id];const it=ITEMS[id];if(!it||it.type!=='etc')return null;const g=GUESS.find(([re])=>re.test(it.name||''));const m=g?g[1]:'shard';
   let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))|0;const pal=PALS[Math.abs(h)%PALS.length];return cache[id]=mk((hh,p)=>M[m](hh,p,3),pal);}
- return {get,guess,table:T,motifs:M};
+ return {get,guess,table:T,motifs:M,motif:id=>T[id]?.[0]||GUESS.find(([re])=>re.test(ITEMS[id]?.name||''))?.[1]||'shard'};
 })();
 {const _icon_etc=icon;icon=function(id){const k=iid(id),it=ITEMS[k];if(it&&it.type==='etc'&&!it.icon2){const c=ETC_ART.get(k)||ETC_ART.guess(k);if(c)return c;}return _icon_etc(id);};}
 GameArt.etcIcons=ETC_ART;
