@@ -11253,6 +11253,691 @@ g2Chapter({id:'g1c5',num:'1부 「늦은 해」 · 5장',title:'고인 빛',shor
   lights(cam){if(M.id==='g1c5stack'){const e=g5Boss();if(e)light(e.x+e.w/2-cam.x,e.y+e.h/2-cam.y,90,'rgba(255,170,70,A)');}}
 });
 
+/* ===== 2탄 M3 · 동료 넷 · 손님 둘 · 동료 관리 창(H) · 용병 장비 (기획서 v1.5 3-2 · 3-3 · 7-4 · 7-6 · 8-6 · 10-4) =====
+   로스터(S.g2.rost)는 함께하는 동료 전부, 편성(S.g2.party)은 그중 칸 수(S.g2.cap)만큼. 손님(세라핀·하제)은 장이 정하고 로스터에 들지 않는다.
+   용병 장비는 type:'mgear'(새벽 장비와 다른 분류) · 칸 mw(무기)·mc(옷)·mk(정표) · 동료 가방 S.inv.mate(배열 48칸). */
+Object.assign(MATES,{
+  ina:{name:'이나·에코',role:'ranged',hp:85,atk:72,range:200,cd:0.85,art:'ina',col:'#a8dcff',wk:'tidebow',coat:'light',
+    skill:{name:'따라 하기',cd:9},say:{skill:'에코, 따라 해.',call:'새벽 씨.',low:'물약이 없어.'}},
+  goram:{name:'고람',role:'tank',hp:175,atk:46,range:30,cd:1.15,art:'goram',col:'#ffb070',wk:'hammer',coat:'heavy',noMak:true,
+    skill:{name:'불을 나누자',cd:14},say:{skill:'불을 나누자.',call:'얘야.',low:'약이 떨어졌다.'}},
+  haze:{name:'하제',role:'guest',guest:true,hp:70,atk:34,range:120,cd:1.1,art:'haze',col:'#ffd890',
+    skill:{name:'렌즈 박자',cd:12},say:{skill:'한 박자.',call:'…',low:'…'}},
+  serafin:{name:'세라핀',role:'guest',guest:true,hp:95,atk:42,range:130,cd:1,art:'serafin',col:'#c8b4ff',
+    skill:{name:'흘림꾼 명단',cd:12},say:{skill:'적었어.',call:'테사.',low:'…'}}});
+Object.assign(MATES.miru,{wk:'orb',coat:'light'});MATES.miru.skill.name='몸빛 덮개';Object.assign(MATES.tesa,{wk:'ledger',coat:'light'});
+const G2_ROLE={support:'서포트',debuff:'디버퍼',ranged:'원거리',tank:'탱커',guest:'손님'};
+const G2_SKDESC={miru:'파티 전원 보호막(최대 HP 20%) 6초 · 추위를 막는다 · HP 50% 아래 아군 회복',tesa:'앞 고임의 막 −30% · 8초 동안 받는 피해 +20% · 갇힌 이름을 읽는다',
+  ina:'3초 안에 다른 동료가 쓴 기술을 에코가 60%로 한 번 더 · 없으면 물살 화살 다섯 발',goram:'6초 도발 + 버팀(받는 피해 −40%, 밀리지 않음) · 추위를 녹인다 · 고임 막은 못 깎는다',
+  haze:'렌즈 박자 — 4초 동안 동료 공격 +15%',serafin:'흘림꾼 명단 — 앞의 적 하나 받는 피해 +20%'};
+
+/* ---------- 용병 장비 (8-6) ---------- */
+const G2M_TIER={1:{lv:1,nm:'견습',atk:8,hp:10,def:3,price:400},2:{lv:10,nm:'잉크골',atk:16,hp:18,def:5,price:2600},3:{lv:20,nm:'긴 밤',atk:26,hp:28,def:8,price:7800}};
+const G2M_WK={orb:{nm:'몸빛 구슬',who:'miru'},ledger:{nm:'장부',who:'tesa'},tidebow:{nm:'물살 활',who:'ina'},hammer:{nm:'망치',who:'goram'},lensblade:{nm:'렌즈 날',who:'kkotdam'}};
+const G2M_SETNM={2:'잉크골 살림',3:'긴 밤 배급'};
+for(const t of [1,2,3]){const T=G2M_TIER[t],tt='0'+t;
+  for(const k in G2M_WK)ITEMS['g2m_'+k+'_'+tt]={name:T.nm+' '+G2M_WK[k].nm,type:'mgear',who:'mate',mslot:'mw',kind:k,tier:t,reqLv:T.lv,stats:{atk:T.atk},price:Math.round(T.price*1.5),desc:G2M_WK[k].nm+' — '+({miru:'미루',tesa:'테사',ina:'이나·에코',goram:'고람',kkotdam:'꽃담'})[G2M_WK[k].who]+' 전용'};
+  ITEMS['g2m_lcoat_'+tt]={name:T.nm+' 가벼운 옷',type:'mgear',who:'mate',mslot:'mc',kind:'light',tier:t,reqLv:T.lv,stats:{hp:T.hp,def:T.def},price:T.price,desc:'가벼운 옷 — 미루·테사·이나·꽃담'};
+  ITEMS['g2m_hcoat_'+tt]={name:T.nm+' 무거운 옷',type:'mgear',who:'mate',mslot:'mc',kind:'heavy',tier:t,reqLv:T.lv,stats:{hp:Math.round(T.hp*1.4),def:T.def+3},price:T.price,desc:'무거운 옷 — 고람'};
+  ITEMS['g2m_kp_'+tt]={name:T.nm+' 정표',type:'mgear',who:'mate',mslot:'mk',kind:'kp',tier:t,reqLv:T.lv,stats:{atk:Math.round(T.atk*0.4),hp:Math.round(T.hp*0.4)},price:T.price,desc:'공용 정표 — 누구나'};}
+Object.assign(ITEMS,{
+  g2m_ex_tesa1:{name:'테사의 붓 끈',type:'mgear',who:'mate',mslot:'mk',kind:'ex',owner:'tesa',tier:2,reqLv:10,stats:{atk:10,hp:8,skcd:8},price:0,desc:'이름 정표 · B01 「창고 심장」 첫 처치 — 고유 기술 재사용 −8%'},
+  g2m_ex_ina1:{name:'에코의 소리 조개',type:'mgear',who:'mate',mslot:'mk',kind:'ex',owner:'ina',tier:2,reqLv:12,stats:{atk:12,hp:6,skcd:6},price:0,desc:'이름 정표 · 이렌 앞바다 — 고유 기술 재사용 −6%'},
+  g2m_ex_tesa2:{name:'테사의 금테 단추',type:'mgear',who:'mate',mslot:'mk',kind:'ex',owner:'tesa',tier:3,reqLv:20,stats:{atk:14,hp:12,skcd:10},price:0,desc:'이름 정표 · B02 「금테 창고의 고임」 첫 처치 — 케달이 문에서 떼어 준 단추'},
+  g2m_ex_goram1:{name:'고람의 열석',type:'mgear',who:'mate',mslot:'mk',kind:'ex',owner:'goram',tier:3,reqLv:24,stats:{atk:8,hp:20,skcd:8},price:0,desc:'이름 정표 · 1부 12장 — 화로에서 꺼낸 따뜻한 돌'}});
+function g2mOk(mid,id){const it=ITEMS[id],d=MATES[mid];if(!it||it.type!=='mgear')return '동료 장비가 아니다';if(!d||d.guest)return '손님은 장비 칸이 없다';
+  if(it.reqLv>S.lv)return 'Lv '+it.reqLv+' 필요';
+  if(it.mslot==='mw'&&G2M_WK[it.kind].who!==mid)return G2M_WK[it.kind].nm+' — 다른 동료의 무기';
+  if(it.mslot==='mc'&&it.kind!==d.coat)return (it.kind==='heavy'?'무거운':'가벼운')+' 옷은 못 입는다';
+  if(it.kind==='ex'&&it.owner!==mid)return (MATES[it.owner]||{}).name+'의 이름 정표';return null;}
+function g2Meq(mid){S.g2.meq=S.g2.meq||{};return S.g2.meq[mid]=S.g2.meq[mid]||{mw:null,mc:null,mk:null};}
+function g2mStats(mid){const o={atk:0,hp:0,def:0,skcd:0},eq=g2Meq(mid),tiers={};for(const s in eq){const it=ITEMS[eq[s]];if(!it)continue;for(const k in it.stats)o[k]=(o[k]||0)+it.stats[k];tiers[it.tier]=(tiers[it.tier]||0)+1;}
+  if((tiers[2]||0)>=2)o.hp+=4;if((tiers[2]||0)>=3)o.skcd+=5;if((tiers[3]||0)>=2)o.pot=15;if((tiers[3]||0)>=3)o.recvHp=3;o.sets=tiers;return o;}
+function g2mWear(mid,id){const why=g2mOk(mid,id);if(why){toast(why,1.6);return false;}const i=S.inv.mate.indexOf(id);if(i<0)return false;const it=ITEMS[id],eq=g2Meq(mid);
+  S.inv.mate.splice(i,1);if(eq[it.mslot])S.inv.mate.push(eq[it.mslot]);eq[it.mslot]=id;const m=G2_MSTORE[mid];if(m)mateCalc(m);toast(MATES[mid].name+' · '+it.name,1.4);save();return true;}
+function g2mOff(mid,slot){const eq=g2Meq(mid);if(!eq[slot])return;if(S.inv.mate.length>=48){toast('동료 가방이 가득 찼다',1.4);return;}S.inv.mate.push(eq[slot]);eq[slot]=null;const m=G2_MSTORE[mid];if(m)mateCalc(m);save();}
+function g2mGive(mid,id){/* 합류 지급: 칸이 비면 바로 입힌다 */const it=ITEMS[id];if(!it)return;const eq=g2Meq(mid);if(!eq[it.mslot]&&!g2mOk(mid,id)){eq[it.mslot]=id;}else addItem(id,1);}
+{const _ai=addItem;addItem=function(id,n){const it=ITEMS[id];if(!it||it.type!=='mgear')return _ai(id,n);S.inv.mate=S.inv.mate||[];n=n||1;
+  for(let i=0;i<n;i++){if(S.inv.mate.length>=48){toast('동료 가방이 가득 찼다 (48칸)',1.6);return false;}S.inv.mate.push(id);}
+  if(!S.g2.mgHint){S.g2.mgHint=1;hint('g2mgear','동료 장비를 얻었다 — H 동료 관리 창 「장비」 탭에서 입힌다 (동료 가방)');}return true;};}
+{const _mc=mateCalc;mateCalc=function(m){const f=m.d.guest?{hp:0}:g2mStats(m.id);m.hpMul=(m.hpMul0||1)*(1+(f.hp||0)/100);_mc(m);};}
+{const _md=mateDmg;mateDmg=function(m,mult,e){const f=m.d.guest?{atk:0}:g2mStats(m.id);let v=_md(m,mult,e)*(1+(f.atk||0)/100);if(S.g2.beatT>S.time)v*=1.15;if(e&&e.g2mark2>S.time)v*=1.2;return Math.max(1,Math.round(v));};}
+{const _hm=hurtMate;hurtMate=function(m,d,fx){const f=m.d.guest?{def:0}:g2mStats(m.id);let dd=d*(1-(f.def||0)/100);const arm=m.armorT>S.time;if(arm)dd*=0.6;
+  const vx=m.vx,vy=m.vy,og=m.onGround;_hm(m,dd,fx);if(arm&&!m.down){m.vx=vx;m.vy=vy;m.onGround=og;}};}
+/* 받기 때 「긴 밤 배급」 3셋: 편성 동료 HP +3% */
+{const _rc=g2Receive;g2Receive=function(){const k=S.g2.knots;_rc();if(S.g2.knots<k)for(const m of mates){const f=g2mStats(m.id);if(f.recvHp&&!m.down)m.hp=Math.min(m.hpMax,m.hp+m.hpMax*f.recvHp/100);}};}
+/* 장비 그림 (16×16 도트) */
+{const _ic=icon,MIC={};icon=function(id){const k=typeof iid==='function'?iid(id):id,it=ITEMS[k];if(!it||it.type!=='mgear')return _ic(id);if(MIC[k])return MIC[k];
+  const c=mkC(16,16),x=c.getContext('2d'),px=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a,b,w||1,h||1);};const T=['#c8c0b0','#9ad0ff','#ffd27a'][it.tier-1]||'#fff';
+  if(it.kind==='orb'){px('#5a3a20',6,12,4,3);px('#ffb070',4,3,8,8);px('#ffe0b0',5,4,3,3);px(T,7,11,2,1);}
+  else if(it.kind==='ledger'){px('#28304e',3,2,10,12);px('#f4ecd8',5,3,7,10);for(let i=0;i<4;i++)px('#5a6a9a',6,5+i*2,5,1);px(T,3,2,1,12);}
+  else if(it.kind==='tidebow'){for(let i=0;i<12;i++)px('#7ab8e0',3+Math.round(Math.sin(i/11*Math.PI)*4),2+i,2,1);px('#e8f4ff',4,2,1,12);px(T,10,7,3,1);}
+  else if(it.kind==='hammer'){px('#6a4a2a',7,6,2,9);px('#8a8a92',3,2,10,5);px('#c8c8d0',4,3,8,1);px(T,7,14,2,1);}
+  else if(it.kind==='lensblade'){px('#ffd890',7,1,2,10);px('#fff2c8',7,2,1,8);px('#8a6a3a',5,11,6,2);px(T,7,13,2,2);}
+  else if(it.mslot==='mc'){const col=it.kind==='heavy'?'#7a5a3a':'#7a8ab0';px(col,3,3,10,11);px('#00000040',3,3,2,11);px(T,7,3,2,2);px('#ffffff40',9,6,2,6);}
+  else{px('#c89a4a',7,1,2,5);px(it.kind==='ex'?'#ff9a7a':'#ffd27a',4,6,8,8);px('#fff2c8',6,8,3,3);px(T,5,13,6,1);}
+  return MIC[k]=c;};}
+/* 상점 (8-6 「상점」: 그 단계 일반 무기·옷, 굴림 없음) — 말 걸면 고르는 말로 산다 */
+function g2MateShop(tier,who){const L=[];for(const k of ['orb','ledger','tidebow','hammer'])L.push('g2m_'+k+'_0'+tier);L.push('g2m_lcoat_0'+tier,'g2m_hcoat_0'+tier,'g2m_kp_0'+tier);
+  const ch=L.map(id=>({label:ITEMS[id].name+' · '+ITEMS[id].price+' 광닢',fn:()=>{if(S.coins<ITEMS[id].price){toast('광닢이 모자라다',1.4);}else if(addItem(id,1)){S.coins-=ITEMS[id].price;toast(ITEMS[id].name+' · 동료 가방',1.6);save();}g2MateShop(tier,who);}}));
+  ch.push({label:'그만두기',fn:()=>{}});talk(who||'','동료 장비',['(가진 광닢 '+S.coins+') 동료 장비는 H 동료 관리 창 「장비」 탭에서 입힌다.'],ch);}
+
+/* ---------- 고유 기술 (3-2): 미루 몸빛 덮개 · 테사 막 −30% · 이나·에코 따라 하기 · 고람 불을 나누자 · 손님 ---------- */
+function g2SkSpend(m){m.stage--;m.decayT=G2C.decay;const f=m.d.guest?{}:g2mStats(m.id);m.skillCd=m.d.skill.cd*(1-(f.skcd||0)/100);mateSay(m,m.d.say.skill);S.g2.stats.skills++;}
+function g2Shield(pct,src){for(const o of mates)if(!o.down){o.shield={amt:Math.round(o.hpMax*pct),t:6};g2fx.push({k:'orb',x0:src.x,y0:src.y,to:o,t:0.4,T:0.4,col:'#ffcf8a'});}S.g2.warmT=S.time+6;}
+function g2Volley(m,n,mult){const L=live().filter(e=>Math.abs(e.x-m.x)<m.d.range+60&&Math.abs(e.y-m.y)<120);if(!L.length)return false;
+  for(let i=0;i<n;i++){const e=L[i%L.length];later(0.1*i,()=>{if(!e.gone){g2fx.push({k:'shot',x0:m.x+m.w/2,y0:m.y+8,e,t:0.18,T:0.18,col:m.d.col});hitMobBy(e,mateDmg(m,mult,e),m,0);}});}return true;}
+function g2Taunt(m,sec){m.taunt=S.time+sec;m.armorT=S.time+sec;S.g2.warmT=Math.max(S.g2.warmT||0,S.time+sec);for(const e of live())if(Math.abs(e.x-m.x)<260){e.g2rt=0;e.g2tgt=m;}
+  burst(m.x+m.w/2,m.y+m.h/2,'#ffb070',24,110);}
+{const _ms=mateSkill;mateSkill=function(m,forced){const d=m.d;
+  if(d.role==='support'||d.role==='debuff'){const st=m.stage,t=m.tgt;const ok=_ms(m,forced);if(!ok)return ok;
+    if(d.role==='support'){const hurt=[...mates.filter(o=>!o.down&&o.hp<o.hpMax*0.6)].length+(C.seon.hp<C.seon.st.hpMax*0.6?1:0);g2Shield(hurt>=2||enemies.some(e=>e.gb&&!e.gone)||forced?0.2:0.12,m);}
+    else if(t&&!t.gone&&t.mak>0)g2MakHit(t,t.mak*0.3,m);
+    if(!m.d.guest){const f=g2mStats(m.id);if(f.skcd)m.skillCd*=1-f.skcd/100;}
+    S.g2.lastSk={m,role:d.role,t:S.time,e:t};return ok;}
+  if(m.down||m.stage<2||m.skillCd>0)return false;
+  if(d.role==='ranged'){const L=S.g2.lastSk,rep=L&&L.m!==m&&S.time-L.t<3&&!L.m.down;
+    if(!forced&&!rep&&!(live().filter(e=>Math.abs(e.x-m.x)<260).length>=3||m.tgt&&(m.tgt.elite||m.tgt.gb)))return false;
+    if(rep){const e=m.tgt&&!m.tgt.gone?m.tgt:L.e;if(L.role==='support'){for(const o of mates)if(!o.down)o.hp=Math.min(o.hpMax,o.hp+o.hpMax*0.1);g2Shield(0.12,m);}
+      else if(L.role==='debuff'&&e&&!e.gone){e.g2read=S.time+5;if(e.mak>0)g2MakHit(e,e.mak*0.18,m);g2Volley(m,3,0.36);}
+      else if(L.role==='tank')g2Taunt(m,3.6);else g2Volley(m,3,0.6);
+      floats.push({x:m.x+5,y:m.y-26,t:'에코 · 따라 하기',life:1,col:'#c8d8ff'});}
+    else if(!g2Volley(m,5,0.7))return false;
+    g2SkSpend(m);S.g2.lastSk={m,role:'ranged',t:S.time-9};return true;}
+  if(d.role==='tank'){const threat=live().filter(e=>e.g2tgt&&Math.abs(e.x-m.x)<300).length;
+    if(!forced&&!(threat>=3||C.seon.hp<C.seon.st.hpMax*0.5||enemies.some(e=>e.gb&&!e.gone)))return false;g2Taunt(m,6);g2SkSpend(m);S.g2.lastSk={m,role:'tank',t:S.time};return true;}
+  if(d.role==='guest'){if(m.id==='haze'){S.g2.beatT=S.time+4;g2Banner('하제 · 렌즈 박자');}else{const e=m.tgt&&!m.tgt.gone?m.tgt:null;if(!e&&!forced)return false;if(e){e.g2mark2=S.time+8;e.g2read=S.time+4;}}
+    g2SkSpend(m);return true;}
+  return _ms(m,forced);};}
+/* 고람: 고임 막에는 열이 안 통한다(막 피해 0) · 넉백 셋 배 */
+{const _hb=hitMobBy;hitMobBy=function(e,dmg,src,kb){if(e&&src&&src.d){if(src.d.noMak&&e.mak>0){g2Bounce(e);e.g2dmg=e.g2dmg||{};e.g2dmg[src.id]=(e.g2dmg[src.id]||0)+dmg*0.5;return;}if(src.d.role==='tank')kb=(kb||0)*3;}return _hb(e,dmg,src,kb);};}
+/* 고람: 새벽 HP 50% 아래면 새벽 앞의 적부터 */
+{const _pk=pickTarget;pickTarget=function(m){if(m.d.role==='tank'&&C.seon.hp<C.seon.st.hpMax*0.5){const L=live().filter(e=>Math.abs(e.x-P.x)<200&&Math.abs(e.y-P.y)<120).sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x));if(L.length)return L[0];}return _pk(m);};}
+/* 도발 중인 동료 쪽으로 몹이 돈다 (g2Threat의 taunt +1000은 M1에 있음) · 손님은 건넴을 받지만 꺼지지 않게 버틴다 */
+{const _hm2=hurtMate;hurtMate=function(m,d,fx){if(m.d.guest&&m.hp-d<=1){m.hp=Math.max(1,m.hp);m.inv=1;return;}_hm2(m,d,fx);};}
+
+/* ---------- 로스터 · 편성 칸 (3-3 · 7-6) ---------- */
+function g2Join(id,o){o=o||{};S.g2.rost=S.g2.rost||['miru'];if(!S.g2.rost.includes(id))S.g2.rost.push(id);if(o.cap)S.g2.cap=Math.max(S.g2.cap||1,o.cap);
+  const w={miru:'g2m_orb_01',tesa:'g2m_ledger_01',ina:'g2m_tidebow_01',goram:'g2m_hammer_01'}[id];if(w&&!g2Meq(id).mw)g2Meq(id).mw=w;if(id==='goram'&&!g2Meq(id).mc)g2Meq(id).mc='g2m_hcoat_01';
+  if(o.party){const p=(S.g2.party||[]).filter(x=>x!==id);p.unshift(id);S.g2.party=p.slice(0,S.g2.cap);}save();}
+function g2Fixed(){const ch=chOf(M.id);return !!(ch&&ch.g2&&ch.g2party&&!chDone(ch.id));}
+function g2PartyToggle(id){if(g2Fixed()){toast('이 장에서는 함께 가야 한다',1.6);return;}if(S.g2.combatT>0){toast('싸움이 끝나면 바꿀 수 있다',1.4);return;}
+  const p=(S.g2.party||[]).slice();const i=p.indexOf(id);if(i>=0){if(p.length<=1){toast('한 명은 함께 가야 한다',1.4);return;}p.splice(i,1);}else{if(p.length>=(S.g2.cap||1)){toast('편성 칸 '+(S.g2.cap||1)+'칸이 가득 찼다 · 한 명을 먼저 빼라',1.8);return;}p.push(id);}
+  S.g2.party=p;g2SyncParty(g2WantParty());for(const m of mates)if(Math.abs(m.x-P.x)>300||m.x==null)mateTele(m);save();}
+{const _in=g2InitState;g2InitState=function(o){_in(o);o=o||{};const sl=(o.party&&o.party.slots)||['miru'];
+  S.g2.rost=o.rost||Array.from(new Set(['miru'].concat(sl)));S.g2.cap=o.cap||Math.max(1,sl.length);S.g2.meq=o.meq||{};S.g2.mwTab=0;S.g2.mwSel=0;S.g2.warmT=0;S.g2.beatT=0;
+  if(S.inv&&!S.inv.mate)S.inv.mate=[];};}
+{const _sz=g2Serialize;g2Serialize=function(){const o=_sz();Object.assign(o,{rost:S.g2.rost,cap:S.g2.cap,meq:S.g2.meq,mgHint:S.g2.mgHint});return o;};}
+{const _ct=g2Continue;g2Continue=function(o){_ct(o);S.inv.mate=S.inv.mate||[];S.g2.mgHint=o.mgHint;for(const id of S.g2.rost)g2Join(id);
+  if(chDone('g1c5')&&!S.g2.ex1){S.g2.ex1=1;}};}
+{const _ng=g2NewGame;g2NewGame=function(){_ng();S.inv.mate=[];S.g2.rost=['miru'];S.g2.cap=1;S.g2.meq={miru:{mw:'g2m_orb_01',mc:null,mk:null}};};}
+/* 1부 5장 끝: 테사 합류(칸 2) · B01 첫 처치 이름 정표 */
+{const c5=g2ChDef('g1c5'),_a=c5.g2after;c5.g2after=function(){_a.call(this);g2Join('tesa',{cap:2});if(!S.inv.mate.includes('g2m_ex_tesa1')&&g2Meq('tesa').mk!=='g2m_ex_tesa1')addItem('g2m_ex_tesa1',1);};}
+
+/* ---------- 동료 관리 창 (H) · 편성 · 장비 · 행동 (10-4 시안 11~13) ---------- */
+G2_KEYS.KeyH='g2Mates';g2BindKeys();(KEY_ACTIONS.find(g=>g[0]==='지휘 (건넨 해)')||KEY_ACTIONS[KEY_ACTIONS.length-1])[1].push(['g2Mates','동료 관리 창']);
+{const _up=updatePlayer;updatePlayer=function(dt){_up(dt);if(g2On()&&S.state==='play'&&pressed.g2Mates)toggleWin('g2mates');};}
+{const _rh=renderHUD;renderHUD=function(){_rh();if(g2On()&&S.win==='g2mates'&&(S.state==='play'||S.state==='pause'))try{drawG2Mates();}catch(e){console.error(e);}};}
+function g2Rost(){return (S.g2.rost||['miru']).filter(id=>MATES[id]&&!MATES[id].guest);}
+function drawG2Mates(){const x=90,y=34,w=600,h=460,G=S.g2;panel(x,y,w,h,'동료 관리 (H)');const tabs=['편성','장비','행동 설정'];
+  tabs.forEach((t,i)=>btn(x+14+i*96,y+38,90,24,t,()=>{G.mwTab=i;},G.mwTab===i));
+  const R=g2Rost(),fixed=g2Fixed(),fight=G.combatT>0;
+  if(G.mwTab===0){/* 편성 칸 */for(let i=0;i<3;i++){const sx=x+14+i*192,sy=y+72,open=i<(G.cap||1),id=(G.party||[])[i];
+      rr(sx,sy,184,52,6,open?'#fff8ea':'#d8d0c0','#c8b48a');
+      if(!open){txt('잠김 · '+(i===1?'1부 5장':'1부 12장')+'에서 열림',sx+92,sy+31,11,'#8a7a60','center','700');continue;}
+      if(id&&MATES[id]){txt((i+1)+'칸 · '+MATES[id].name,sx+10,sy+22,13,'#3a2a10','left','800');txt(G2_ROLE[MATES[id].role]+' · '+MATES[id].skill.name,sx+10,sy+42,11,'#7a6a50','left','600');}
+      else txt((i+1)+'칸 · 비어 있음',sx+10,sy+31,12,'#8a7a60','left','700');}
+    if(fixed)txt('이 장에서는 함께 가야 한다 — 편성이 정해져 있다',x+w/2,y+142,12,'#a8501a','center','800');else if(fight)txt('싸움이 끝나면 바꿀 수 있다',x+w/2,y+142,12,'#a8501a','center','800');
+    R.forEach((id,i)=>{const d=MATES[id],cy=y+154+i*58,inP=(G.party||[]).includes(id);rr(x+14,cy,w-28,52,6,inP?'#fff2d0':'#fffaf0','#c8b48a');
+      txt(d.name,x+26,cy+20,14,'#3a2a10','left','900');txt(G2_ROLE[d.role]+' · 성향 '+G2_AI[(G.ai||{})[id]||'balanced'],x+130,cy+20,11,'#7a6a50','left','700');
+      txtFit(d.skill.name+' — '+(G2_SKDESC[id]||''),x+26,cy+40,w-160,11,'#5a4a30','500');
+      btn(x+w-108,cy+14,84,24,inP?'빼기':'넣기',()=>g2PartyToggle(id),inP,fixed||fight);});
+    txt('편성에서 빠진 동료도 레벨은 같이 오르고, 장비는 그대로 입고 있다.',x+w/2,y+h-16,11,'#7a6a50','center','500');}
+  else if(G.mwTab===1){const id=R[Math.min(G.mwSel,R.length-1)]||'miru',d=MATES[id],eq=g2Meq(id),f=g2mStats(id);
+    btn(x+14,y+72,28,24,'◀',()=>{G.mwSel=(G.mwSel+R.length-1)%R.length;});btn(x+214,y+72,28,24,'▶',()=>{G.mwSel=(G.mwSel+1)%R.length;});txt(d.name,x+128,y+90,15,'#3a2a10','center','900');
+    const SL=[['mw','무기'],['mc','옷'],['mk','정표']];SL.forEach(([s,nm],i)=>{const cy=y+106+i*50,it=ITEMS[eq[s]];rr(x+14,cy,228,44,6,'#fff8ea','#c8b48a');
+      if(it){u.drawImage(icon(eq[s]),x+20,cy+6,32,32);}txt(nm,x+60,cy+18,11,'#7a6a50','left','700');txtFit(it?it.name:'— 비어 있음',x+60,cy+36,130,12,'#3a2a10','800');
+      if(it)btn(x+196,cy+10,40,24,'벗기',()=>g2mOff(id,s));});
+    rr(x+14,y+262,228,24,6,'#e8dcc0');txt('두 번째 정표 · 신뢰 5에서 열림',x+128,y+278,11,'#8a7a60','center','700');
+    const sets=Object.keys(G2M_SETNM).map(t=>(f.sets[t]||0)>0?G2M_SETNM[t]+' '+f.sets[t]+'/3':null).filter(Boolean).join(' · ');
+    txt('공격 +'+f.atk+'% · HP +'+f.hp+'% · 받는 피해 −'+f.def+'%'+(f.skcd?' · 기술 재사용 −'+f.skcd+'%':''),x+128,y+306,11,'#3a2a10','center','700');if(sets)txt(sets,x+128,y+324,11,'#5a7a3a','center','700');
+    txt('장비는 건넴을 대신하지 않는다 — 빛 0단이면 기본 공격뿐.',x+128,y+h-16,10,'#8a7a60','center','500');
+    /* 동료 가방 */const B=S.inv.mate||[];txt('동료 가방 '+B.length+'/48',x+256,y+90,12,'#3a2a10','left','800');G.mwPage=Math.min(G.mwPage||0,Math.max(0,Math.ceil(B.length/7)-1));
+    B.slice(G.mwPage*7,G.mwPage*7+7).forEach((bid,j)=>{const it=ITEMS[bid],cy=y+100+j*46,why=g2mOk(id,bid);rr(x+256,cy,330,42,6,why?'#ece4d4':'#fffaf0','#c8b48a');u.globalAlpha=why?0.5:1;u.drawImage(icon(bid),x+262,cy+5,32,32);
+      txtFit(it.name,x+300,cy+17,180,12,'#3a2a10','800');txtFit(why||Object.entries(it.stats).map(([k,v])=>({atk:'공격',hp:'HP',def:'받는 피해 −',skcd:'재사용 −'}[k]||k)+(k==='def'||k==='skcd'?'':' +')+v+'%').join(' · '),x+300,cy+34,190,10,why?'#a85a3a':'#5a4a30','600');u.globalAlpha=1;
+      btn(x+520,cy+9,58,24,'입히기',()=>g2mWear(id,bid),false,!!why||fight);});
+    if(B.length>7){btn(x+256,y+h-40,40,22,'◀',()=>{G.mwPage=Math.max(0,G.mwPage-1);});btn(x+300,y+h-40,40,22,'▶',()=>{G.mwPage=G.mwPage+1;});}
+    if(!B.length)txt('비어 있음 — 사냥터 고임에서 떨어지거나 상점에서 산다',x+420,y+130,11,'#8a7a60','center','600');}
+  else{txt('공격적: 넓게 사냥하고 기술을 바로 쓴다 · 균형: 기본 · 방어적: 새벽 곁에서만 싸운다',x+w/2,y+88,11,'#5a4a30','center','600');
+    R.forEach((id,i)=>{const cy=y+104+i*50,cur=(G.ai||{})[id]||'balanced';rr(x+14,cy,w-28,44,6,'#fff8ea','#c8b48a');txt(MATES[id].name,x+26,cy+27,14,'#3a2a10','left','900');
+      Object.keys(G2_AI).forEach((k,j)=>btn(x+220+j*118,cy+10,110,24,G2_AI[k],()=>{G.ai=G.ai||{};G.ai[id]=k;save();},cur===k));});
+    txt('세부 설정(사냥 반경 · 표적 · 기술 · 물약)은 다음 업데이트에서 열린다',x+w/2,y+h-16,11,'#8a7a60','center','500');}}
+
+/* ===== 2탄 M3 · 1부 6~12장 세계 — 사람 그림 · 배경 · 몹 · 사냥터 G03~G05 · 장 장치 (기획서 v1.5 5-1 · 7-8 · 7-9 · 8-8 · 10-2) =====
+   장치: 추위 장판(미루 덮개·고람 불·화롯불 곁이면 막힘) · 양면 고임 막(두 면을 2초 안에 함께 깎아야 풀림, 7-8 ③) ·
+   렌즈 박자 미리보기(꽃담 시점·하제 동행 — 박자에 맞춰 치면 2.5배) · 장 안내 화살(ch.guide). */
+/* ---------- 사람 ---------- */
+defLook('haze',{hs:'seon',skin:['#e8b890','#c08a60','#8a5a38'],hair:['#efe0b8','#c8ae7c','#86704a'],eye:'#d08a2a',coat:['#c8a070','#a07c50','#6a5030'],
+  scarf:['#e8c890','#c0a060','#806838'],pants:['#8a6a48','#6a4e34','#44301e'],boot:['#e8b890','#c08a60','#8a5a38'],noBlush:true});
+defLook('kedal',{hs:'bart',hair:['#a8a4a0','#7a7672','#4a4642'],coat:['#2a3458','#1e2644','#121830'],scarf:['#e0b850','#b08a30','#6a5018'],pants:['#2a2a36','#1e1e28','#121218'],noBlush:true});
+defLook('oberlin',{hs:'bart',hair:['#d8d4cc','#a8a49c','#6a6660'],coat:['#3a3a42','#2a2a30','#18181c'],scarf:['#f0ece4','#c8c4bc','#8a867e'],noBlush:true});
+defLook('donma',{hs:'nel',hair:['#5a4a3a','#403428','#241c14'],coat:['#6a5a42','#4e4230','#30281c'],scarf:['#8a7a5a','#6a5c42','#423a2a'],noBlush:true});
+defLook('yor',{hs:'bart',skin:['#f0d8c0','#c8a888','#8a6a50'],hair:['#c8c4bc','#9a968e','#5a5650'],coat:['#4a5a6a','#36424e','#222a32'],scarf:['#8aa0b0','#6a7e8c','#44525c'],noBlush:true});
+defLook('eiramourner',{hs:'braids',hair:['#e8e4dc','#c0bab0','#8a847a'],coat:['#4a5060','#363a48','#22242e'],skirt:true,pants:['#3a3e4a','#2a2c36','#1a1c22']});
+defLook('nelkid',{hs:'bob',hair:['#8a5a3a','#643e26','#3c2416'],coat:['#c88a5a','#a06a40','#6a4428']});
+Object.assign(NPCNAME,{haze:'하제',kedal:'케달',oberlin:'오벌린',donma:'돈마',yor:'요르',eiramourner:'에이라 사람',nelkid:'넬의 딸',ina:'이나',echo:'에코',goram:'고람',lena:'레나',bran:'브란',kkotdam:'꽃담'});
+/* ---------- 몹 색 ---------- */
+Object.assign(RAMPS,{g_dropd:{base:'norm',ramp:['#3a1a04','#b0601a','#ffc870']},g_seamoth:{base:'moth',ramp:['#0e2a3a','#4a9ac0','#d8f4ff']},
+  g_icemoth:{base:'moth',ramp:['#1a2a3a','#9ac0e0','#ffffff']},g_icedrop:{base:'norm',ramp:['#1a3040','#80b8d0','#f0ffff']},
+  g_golddrop:{base:'norm',ramp:['#3a2a04','#d0a030','#fff0b0']},g_goldmoth:{base:'moth',ramp:['#2a1a04','#c09030','#fff0c0']},
+  g_store3:{base:'boss',ramp:['#2a1a02','#c08020','#fff0a0']},g_goldheart:{base:'boss',ramp:['#1a0e02','#b07818','#fff4c0']},g_icestore:{base:'boss',ramp:['#10202e','#6aa0c8','#f0faff']}});
+/* ---------- 배경 ---------- */
+defTheme('g_irene',{sky:['#0a1a26','#2a4a5a'],far:['#12303e','#1c4252'],shape:'spires',tiles:{top:'#4a7a80',topLt:'#6aa0a6',body:'#1e3a40',bodyLt:'#28484e',bodyDk:'#10242a'},accent:'#8ae0ff',
+  part:{kind:'rise',col:'#a8e8ff',sp:0.1,size:1},lightCol:'rgba(150,220,255,A)',stars:true});
+defTheme('g_iresea',{sky:['#1a3446','#7aa0b0'],far:['#24485a','#2e5668'],shape:'waves',tiles:{top:'#5a7a7a',topLt:'#7a9c9c',body:'#2a3e3e',bodyLt:'#344a4a',bodyDk:'#182626'},accent:'#ffc870',
+  part:{kind:'drift',col:'#d8f0ff',sp:0.12,size:1},lightCol:'rgba(255,200,120,A)'});
+defTheme('g_eira_hall',{sky:['#0c0e1c','#1e2236'],far:['#161a2c','#20253a'],shape:'cave',tiles:{top:'#8a94aa',topLt:'#b8c2d6',body:'#3a4054',bodyLt:'#464e64',bodyDk:'#22263a'},accent:'#ffe0a0',
+  part:{kind:'fall',col:'#e8f0ff',sp:0.05,size:1},lightCol:'rgba(255,226,170,A)'});
+defTheme('g_eira_ice',{sky:['#5a6a86','#d8e0ec'],far:['#8a9ab4','#aab6c8'],shape:'ice',tiles:{top:'#e8f0f8',topLt:'#ffffff',body:'#9aaabe',bodyLt:'#b0bed0',bodyDk:'#6a7a90'},accent:'#ffd8a0',
+  part:{kind:'fall',col:'#ffffff',sp:0.12,size:1},lightCol:'rgba(255,220,170,A)',sun:'#f6f2e6'});
+defTheme('g_gold',{sky:['#08080e','#1c1a24'],far:['#14121a','#201c26'],shape:'city',tiles:{top:'#8a7448',topLt:'#b8985a',body:'#2e2618',bodyLt:'#3a301e',bodyDk:'#18140c'},accent:'#ffd060',
+  part:{kind:'drift',col:'#ffd890',sp:0.05,size:1},lightCol:'rgba(255,210,120,A)',stars:true});
+defTheme('g_cellar',{sky:['#140a02','#2a1804'],far:['#201004','#2e1a06'],shape:'cave',tiles:{top:'#9a7a3a',topLt:'#c8a04a',body:'#3a2a12',bodyLt:'#4a3618',bodyDk:'#1e1408'},accent:'#ffc040',
+  part:{kind:'rise',col:'#ffc860',sp:0.16,size:1},lightCol:'rgba(255,190,90,A)'});
+defTheme('g_dock',{sky:['#283450','#e0b090'],far:['#4a5670','#5e6a84'],shape:'ice',tiles:{top:'#d8e2ee',topLt:'#f4f8fc',body:'#8a98ae',bodyLt:'#9eacc0',bodyDk:'#5e6a80'},accent:'#ffc080',
+  part:{kind:'fall',col:'#ffffff',sp:0.08,size:1},lightCol:'rgba(255,200,140,A)',sun:'#ffd8a0'});
+defTheme('g_voidedge',{sky:['#02030a','#0e1020'],far:['#06081a','#0c0e22'],shape:'waves',tiles:{top:'#c8b48a',topLt:'#e8d8b0',body:'#5a4a32',bodyLt:'#6a583c',bodyDk:'#2e2418'},accent:'#ffe8b0',
+  part:{kind:'drift',col:'#fff2d0',sp:0.04,size:1},lightCol:'rgba(255,236,190,A)',stars:true});
+/* ---------- 몹 (7-9 공식, g2Mob) ---------- */
+const g2T2=['g2m_lcoat_02','g2m_hcoat_02','g2m_kp_02','g2m_orb_02','g2m_ledger_02','g2m_tidebow_02','g2m_hammer_02'],g2T3=g2T2.map(id=>id.replace('_02','_03'));
+const g2gear=(L,p)=>L.map(id=>[id,p]);
+g2Mob('g_dropd',{name:'짙은 고임 방울',lv:13,vk:'g_dropd',s:1,spd:26,mak:50,drops:[['hp2',0.08],['mp1',0.06]].concat(g2gear(g2T2,0.004))});
+g2Mob('g_dropd16',{name:'짙은 고임 방울',lv:16,vk:'g_dropd',s:1.05,spd:28,mak:60,drops:[['hp2',0.08],['mp2',0.05]].concat(g2gear(g2T2,0.004))});
+g2Mob('g_seamoth',{name:'물안개 나방',lv:14,vk:'g_seamoth',bw:20,bh:14,s:1.1,spd:76,fly:true,drops:[['hp2',0.07],['mp1',0.06]].concat(g2gear(g2T2,0.003))});
+g2Mob('g_seamoth17',{name:'물안개 나방',lv:17,vk:'g_seamoth',bw:20,bh:14,s:1.15,spd:80,fly:true,drops:[['hp2',0.07],['mp2',0.05]].concat(g2gear(g2T2,0.003))});
+g2Mob('g_store15',{name:'짙은 웅덩이',lv:15,K:1.5,vk:'g_store',s:1.4,spd:20,mak:260,elite:true,drops:[['hp2',0.6],['g2m_ex_ina1',0.08]].concat(g2gear(g2T2,0.03))});
+g2Mob('g_icemoth',{name:'서리 나방',lv:15,vk:'g_icemoth',bw:20,bh:14,s:1.1,spd:78,fly:true,drops:[['hp2',0.07]]});
+g2Mob('g_icemoth18',{name:'서리 나방',lv:18,vk:'g_icemoth',bw:20,bh:14,s:1.15,spd:82,fly:true,drops:[['hp2',0.07],['mp2',0.05]].concat(g2gear(g2T3,0.003))});
+g2Mob('g_dropice17',{name:'얼음 고임 방울',lv:17,vk:'g_icedrop',s:1,spd:24,mak:60,drops:[['hp2',0.08]].concat(g2gear(g2T3,0.004))});
+g2Mob('g_drop20',{name:'금테 고임 방울',lv:20,vk:'g_golddrop',s:1.05,spd:28,mak:70,drops:[['hp2',0.08],['mp2',0.06]].concat(g2gear(g2T3,0.004))});
+g2Mob('g_drop23',{name:'금테 고임 방울',lv:23,vk:'g_golddrop',s:1.1,spd:30,mak:80,drops:[['hp3',0.05],['mp2',0.06]].concat(g2gear(g2T3,0.004))});
+g2Mob('g_goldmoth',{name:'금테 나방',lv:21,vk:'g_goldmoth',bw:20,bh:14,s:1.15,spd:82,fly:true,drops:[['hp2',0.07],['mp2',0.05]].concat(g2gear(g2T3,0.003))});
+g2Mob('g_store22',{name:'짙은 창고 고임',lv:22,K:1.5,vk:'g_store3',s:1.45,spd:20,mak:320,elite:true,drops:[['hp3',0.5]].concat(g2gear(g2T3,0.03))});
+g2Mob('g_store20',{name:'금테 창고 고임',lv:20,K:1.2,vk:'g_store3',s:1.4,spd:0,mak:240,elite:true,two:true,drops:[['hp2',1]]});
+g2Mob('g_icedrop',{name:'얼음 고임 방울',lv:25,vk:'g_icedrop',s:1.05,spd:30,mak:90,drops:[['hp3',0.06],['mp2',0.06]].concat(g2gear(g2T3,0.004))});
+g2Mob('g_icedrop28',{name:'얼음 고임 방울',lv:27,vk:'g_icedrop',s:1.1,spd:32,mak:100,drops:[['hp3',0.06],['mp3',0.04]].concat(g2gear(g2T3,0.004))});
+g2Mob('g_icemoth26',{name:'서리 나방',lv:26,vk:'g_icemoth',bw:20,bh:14,s:1.2,spd:86,fly:true,drops:[['hp3',0.05]].concat(g2gear(g2T3,0.003))});
+g2Mob('g_store26',{name:'얼음 창고 고임',lv:26,K:1.5,vk:'g_icestore',s:1.45,spd:20,mak:360,elite:true,drops:[['hp3',0.6]].concat(g2gear(g2T3,0.03))});
+/* 1부 12장 방어: 뼈배 등잔으로만 굴러가는 방울 */
+g2Mob('g_lampdrop',{name:'등잔에 꼬이는 방울',lv:24,xp:40,vk:'g_icedrop',s:0.95,spd:40,mak:40,drops:[['hp2',0.05]]});
+/* B02 금테 창고의 고임 (7-10: Lv23 · HP 25,740 · 막 450 양면) */
+defMob('g_goldheart',{name:'금테 창고의 고임',lv:23,hp:25740,atk:118,xp:2600,coin:[1600,2000],vk:'g_goldheart',s:2.2,spd:0,charge:0,mak:450,two:true,drops:[['hp3',1],['g2m_ex_tesa2',1]]});
+{const _mk=mkMob;mkMob=function(kind,c,r,sp){const e=_mk(kind,c,r,sp);const d=MOBS[kind];if(d&&d.two&&e.mak>0){const h=Math.round(e.mak/2);e.two={L:h,R:h,max:h};}return e;};}
+/* ---------- 양면 고임 막 (7-8 ③) ---------- */
+{const _mh=g2MakHit;g2MakHit=function(e,amt,src){if(!e||!e.two||!(e.mak>0)||e.gone)return _mh(e,amt,src);const T=e.two,cx=e.x+e.w/2;
+  const sx=src==='dawn'?P.x+P.w/2:src&&typeof src==='object'&&src.x!=null?src.x+src.w/2:null,sides=sx==null?['L','R']:[sx<cx?'L':'R'];
+  for(const s of sides){if(T[s]<=0)continue;T[s]=Math.max(0,T[s]-amt/sides.length);if(T[s]<=0){T['t'+s]=S.time;floats.push({x:cx+(s==='L'?-20:20),y:e.y-20,t:(s==='L'?'왼쪽':'오른쪽')+' 면이 풀렸다 · 2초 안에 반대쪽도',life:1.4,col:'#fff2c8'});}}
+  e.makT=S.time;e.hpShow=4;if(S.time-(e.makFt||0)>0.25){e.makFt=S.time;floats.push({x:cx,y:e.y-10,t:'막 −'+Math.round(amt),life:0.7,col:'#ffc860'});}
+  if(T.L<=0&&T.R<=0){e.mak=0;T.broken=S.time;burst(cx,e.y+e.h/2,'#ffe0a0',30,110);floats.push({x:cx,y:e.y-28,t:'두 면이 함께 풀렸다',life:1.6,col:'#fff2c8'});if(e.onTwo)e.onTwo(e);}else e.mak=T.L+T.R;};}
+function g2TwoReset(e,amt){const h=Math.round(amt/2);e.two={L:h,R:h,max:h};e.mak=amt;e.makMax=amt;}
+{const _um=updateMob;updateMob=function(e,dt){_um(e,dt);if(!e.two||e.gone||!(e.mak>0))return;const T=e.two;
+  for(const s of ['L','R'])if(T[s]<=0&&S.time-T['t'+s]>2){T[s]=T.max;floats.push({x:e.x+e.w/2,y:e.y-20,t:(s==='L'?'왼쪽':'오른쪽')+' 면이 다시 찼다 — 반대쪽에 한 사람을 세워 두라 (T 대기)',life:1.8,col:'#e0a050'});}
+  e.mak=T.L+T.R;};}
+/* ---------- 추위 장판 (1부 8장) ---------- */
+function g2Warm(){if(S.g2.warmT>S.time)return true;const md=MAPS[M.id];for(const [c,k] of md.props||[])if(k==='fire'&&Math.abs(c*TS+8-(P.x+P.w/2))<70)return true;return false;}
+{const _pt=g2PartyTick;g2PartyTick=function(dt){_pt(dt);const md=MAPS[M.id];if(!md||!md.cold||S.state!=='play')return;S.g2.coldOn=!g2Warm();if(!S.g2.coldOn)return;
+  const ch=C.seon;ch.hp=Math.max(1,ch.hp-ch.st.hpMax*0.012*dt);for(const m of mates)if(!m.down&&!m.d.guest)m.hp=Math.max(1,m.hp-m.hpMax*0.01*dt);
+  if(!S.g2.coldHint){S.g2.coldHint=1;hint('g2cold','추위 — 미루에게 빛 2단 → 「몸빛 덮개」(W)가 6초 동안 막는다 · 화롯불 곁도 따뜻하다');}};}
+/* ---------- 렌즈 박자 미리보기 (꽃담 시점 · 하제 동행) ---------- */
+const G2_BEAT=0.8;function g2BeatOn(){return g2On()&&(S.g2.pov==='kkotdam'||mates.some(m=>m.id==='haze'));}
+function g2BeatPh(){return (S.time%G2_BEAT)/G2_BEAT;}
+{const _hm=hitMob;hitMob=function(e,mult,kb,tag){if(g2BeatOn()&&S.g2.pov==='kkotdam'&&!(e&&e.mak>0)){const p=g2BeatPh();if(p<0.16||p>0.9){mult*=2.5;if(S.time-(S.g2.beatFt||0)>0.3){S.g2.beatFt=S.time;floats.push({x:e.x+e.w/2,y:e.y-16,t:'박자!',life:0.7,col:'#ffe08a'});}}}return _hm(e,mult,kb,tag);};}
+{const _rh=renderHUD;renderHUD=function(){_rh();if(!g2On()||S.state==='title')return;
+  if(g2BeatOn()){const p=g2BeatPh(),r=10+(1-p)*8;u.strokeStyle='rgba(255,216,120,'+(0.35+0.6*(1-p))+')';u.lineWidth=2;u.beginPath();u.arc(UW/2,128,r,0,Math.PI*2);u.stroke();u.fillStyle='#ffd878';u.beginPath();u.arc(UW/2,128,4,0,Math.PI*2);u.fill();
+    txt('렌즈 박자',UW/2,156,11,'#ffe2a6','center','700');}
+  const md=MAPS[M.id];if(md&&md.cold){rr(UW-150,104,140,22,5,'rgba(12,18,30,0.8)',S.g2.coldOn?'#9ac8ff':'#ffd27a');txt(S.g2.coldOn?'추위 · HP가 언다':'따뜻함',UW-80,119,11,S.g2.coldOn?'#cfe6ff':'#ffe2a6','center','800');}};}
+/* ---------- 장 안내 화살 (ch.guide → {c, r?, label}) ---------- */
+function g2Guide(){const ch=chOf(M.id);if(!ch||!ch.g2||!ch.guide||chDone(ch.id))return null;try{return ch.guide(chs(ch.id));}catch(e){return null;}}
+{const _dw=drawWorldThings;drawWorldThings=function(cam){_dw(cam);if(!g2On()||S.state!=='play')return;const G=g2Guide();if(!G||G.c==null)return;
+  const X=Math.round(G.c*TS+8-cam.x),Y=Math.round((G.r!=null?(G.r+1)*TS:P.y+P.h)-cam.y-46+Math.sin(S.time*4)*3);g.fillStyle='rgba(255,226,140,0.95)';
+  g.beginPath();g.moveTo(X-5,Y);g.lineTo(X+5,Y);g.lineTo(X,Y+6);g.closePath();g.fill();if(G.label){g.font='bold 8px '+F;g.textAlign='center';g.fillStyle='#fff2c8';g.fillText(G.label,X,Y-4);g.textAlign='left';}};}
+/* ---------- 사냥터 G03 · G04 · G05 (8-8) ---------- */
+buildMap({id:'g2f_irene',name:'G03 · 이렌 앞바다 웅덩이',cols:124,rows:26,theme:'g_iresea',bright:0.42,ground:23,
+  plats:[[8,22,19],[30,46,19],[56,72,19],[82,98,19],[104,118,19],[18,34,15],[46,62,15],[74,90,15],[98,112,15],[28,42,11],[60,76,11],[90,104,11]],
+  climbs:[[12,19,22],[40,15,18],[66,11,14],[94,15,18],[110,19,22]],props:[[6,'rock'],[48,'ship'],[78,'rock'],[120,'lamp']],
+  spawns:[[18,22,'g_dropd'],[34,22,'g_seamoth'],[50,22,'g_dropd'],[66,22,'g_seamoth'],[84,22,'g_dropd16'],[100,22,'g_seamoth17'],[14,18,'g_seamoth'],[38,18,'g_dropd'],[62,18,'g_dropd16'],[90,18,'g_seamoth17'],
+    [24,14,'g_dropd'],[52,14,'g_seamoth'],[80,14,'g_dropd16'],[106,14,'g_seamoth17'],[34,10,'g_dropd16'],[68,10,'g_seamoth17'],[116,22,'g_store15']],
+  portals:[{c:2,r:22,to:'g1c6irene',label:'잠긴 돔으로'}],start:{c:4,r:22}});
+buildMap({id:'g2f_gold',name:'G04 · 금테 창고 골목',cols:124,rows:26,theme:'g_gold',bright:0.3,ground:23,
+  plats:[[8,22,19],[30,46,19],[56,72,19],[82,98,19],[104,118,19],[18,34,15],[46,62,15],[74,90,15],[98,112,15],[28,42,11],[60,76,11],[90,104,11]],
+  climbs:[[12,19,22],[40,15,18],[66,11,14],[94,15,18],[110,19,22]],props:[[6,'lamp'],[26,'house'],[58,'door'],[88,'house'],[120,'lamp']],
+  spawns:[[18,22,'g_drop20'],[34,22,'g_goldmoth'],[50,22,'g_drop20'],[66,22,'g_goldmoth'],[84,22,'g_drop23'],[100,22,'g_goldmoth'],[14,18,'g_drop20'],[38,18,'g_goldmoth'],[62,18,'g_drop23'],[90,18,'g_goldmoth'],
+    [24,14,'g_drop23'],[52,14,'g_goldmoth'],[80,14,'g_drop23'],[106,14,'g_goldmoth'],[34,10,'g_drop23'],[68,10,'g_goldmoth'],[116,22,'g_store22']],
+  portals:[{c:2,r:22,to:'g1c10gold',label:'금테 거리로'}],start:{c:4,r:22}});
+buildMap({id:'g2f_dock',name:'G05 · 에이라 진수대 얼음 만',cols:124,rows:26,theme:'g_dock',bright:0.48,ground:23,
+  plats:[[8,22,19],[30,46,19],[56,72,19],[82,98,19],[104,118,19],[18,34,15],[46,62,15],[74,90,15],[98,112,15],[28,42,11],[60,76,11],[90,104,11]],
+  climbs:[[12,19,22],[40,15,18],[66,11,14],[94,15,18],[110,19,22]],props:[[6,'fire'],[36,'bone'],[64,'ship'],[96,'bone'],[120,'fire']],
+  spawns:[[18,22,'g_icedrop'],[34,22,'g_icemoth26'],[50,22,'g_icedrop'],[66,22,'g_icemoth26'],[84,22,'g_icedrop28'],[100,22,'g_icemoth26'],[14,18,'g_icedrop'],[38,18,'g_icemoth26'],[62,18,'g_icedrop28'],[90,18,'g_icemoth26'],
+    [24,14,'g_icedrop28'],[52,14,'g_icemoth26'],[80,14,'g_icedrop28'],[106,14,'g_icemoth26'],[34,10,'g_icedrop28'],[68,10,'g_icemoth26'],[116,22,'g_store26']],
+  portals:[{c:2,r:22,to:'g1c12dock',label:'진수대로'}],start:{c:4,r:22}});
+/* 길게 건네기는 양면 고임을 먼저 노린다 (곁에 붙은 방울보다) */
+{const _mn=g2MakNear;g2MakNear=function(){const t=live().find(e=>e.two&&e.mak>0&&Math.abs(e.x+e.w/2-P.x-P.w/2)<110+e.w/2&&Math.abs(e.y+e.h/2-P.y-P.h/2)<120);return t||_mn();};}
+
+/* ===== 2탄 1부 6~8장 (원고 06~08, 기획서 v1.5 5-1) =====
+   6장 「녹스의 늦봄」: 이나·에코 합류(로스터 3, 편성 2칸 자유) · 공동 등잔대에서 동료 관리 창 · 녹스 서기의 해 양 표 대조 · 에코의 소리 조각 3개 · G03 · 첫 동료 장비.
+   7장 「침묵의 관에서 깬 사람」: 꽃담 시점 + 손님 하제 · 얼음벽의 얼굴들 · 뼈배 세 척 깨우기 · 쪽지. 렌즈 박자 미리보기.
+   8장 「마지막 등의 보증인」: 에이라 남단 추위 장판(미루 덮개) · 마지막 등 장부 · 브란의 세온 이야기(흑백 회상) · 브란이 꽃담에게 건넨다. */
+const g6f=()=>chs('g1c6').flags;
+function g2KillSum(kinds){const k=G2_KILLS();return kinds.reduce((a,id)=>a+(k[id]||0),0);}
+/* 해 양 표 대조 (녹스 서기 12명의 셈) */
+function g6Table(){talk('ina','이나',['녹스에 닿은 해는 작년의 아흔하나 푼. 아르타에 닿은 해는 여든아홉 푼, 오늘 아침은 여든여덟. 처음에서 떠날 때를 백 푼이라고 하자. 가장 많이 사라진 곳은 어디일까.'],[
+  {label:'녹스와 아르타 사이 (두 푼)',fn:()=>talk('tesa','테사',['아니요. 그 두 푼은 열두 해 동안 해마다 똑같이 빠졌어요. 녹스에서 여기까지 오는 길은 늘 그만큼 덜어 내요.'],null,g6Table)},
+  {label:'아르타에서 하루 만에 (한 푼)',fn:()=>talk('tesa','테사',['그건 우리 셈이에요. 무섭지만, 가장 큰 구멍은 아니에요.'],null,g6Table)},
+  {label:'처음과 녹스 사이 (아홉 푼)',good:true,fn:()=>{g6f().table=1;talk('tesa','테사',['녹스 서기들의 셈은 그 앞이에요. 처음에서 떠난 해가 녹스에 닿기 전에, 이미 아홉 푼이 없었어요.']);}}]);}
+/* 에코의 소리 조각 셋 — 해가 지나간 길에서 담아 온 소리를 들은 차례대로 */
+const G6_SND=['삐걱이며 크게 도는 소리','유리가 우는 높은 소리','젊고 지친 목소리'];
+function g6Sound(){const f=g6f(),n=f.snd||0;if(n>=3){f.sound=1;return;}const order=[2,0,1].map(i=>i).filter(i=>i>=n);
+  talk('echo','에코',[n===0?'(에코가 바닥에서 세 소리를 번갈아 낸다.) 들은 차례가 섞였어요. 처음 들은 것부터 골라 줘요.':'그다음은요.'],order.map(i=>({label:'「'+G6_SND[i]+'」',good:i===n,
+    fn:()=>{if(i===n){f.snd=n+1;floats.push({x:P.x+5,y:P.y-20,t:'소리 조각 '+(n+1)+'/3',life:1,col:'#c8d8ff'});g6Sound();}else{f.snd=0;talk('echo','에코',['아니에요. 그건 나중에 들렸어요. …처음부터 다시.'],null,g6Sound);}}})));}
+g2Chapter({id:'g1c6',num:'1부 「늦은 해」 · 6장',title:'녹스의 늦봄',short:'1부 6장',prev:'g1c5',
+  maps:[
+    {id:'g1c6kanon',name:'카논 · 공동 등잔대',cols:96,rows:22,theme:'g_plaza',bright:0.36,ground:18,safe:true,
+      plats:[[22,34,15],[58,70,15]],props:[[6,'lamp'],[16,'house'],[30,'lamp'],[48,'house'],[76,'lamp'],[88,'house']],start:{c:5,r:17},
+      npcs:[{id:'ina',c:42,r:17,before:'tableok'},{id:'echo',c:64,r:17,after:'lamp',before:'echo'},{id:'g2vend2',c:12,r:17}],
+      portals:[{c:2,r:17,to:'g1c3hall',label:'회의장으로'},{c:93,r:17,to:'g1c6irene',label:'이렌 · 잠긴 돔으로 (배)',need:'soundok'}]},
+    {id:'g1c6irene',name:'이렌 · 잠긴 돔',cols:100,rows:24,theme:'g_irene',bright:0.34,ground:20,
+      plats:[[14,26,17],[36,48,17],[60,72,17],[80,92,17],[24,36,13],[66,78,13]],climbs:[[16,17,19],[70,17,19],[34,13,16],[76,13,16]],props:[[8,'pillar'],[30,'crystal'],[52,'pillar'],[74,'crystal'],[94,'pillar']],start:{c:4,r:19},
+      npcs:[{id:'g2scribe',c:52,r:19,after:'gear'}],
+      spawns:[[24,19,'g_dropd'],[40,19,'g_seamoth'],[64,19,'g_dropd'],[84,19,'g_seamoth'],[42,16,'g_dropd'],[86,16,'g_seamoth'],[30,12,'g_dropd'],[72,12,'g_seamoth']],
+      portals:[{c:2,r:19,to:'g1c6kanon',label:'카논으로 (배)'},{c:97,r:19,to:'g2f_irene',label:'G03 · 이렌 앞바다 웅덩이'}]}],
+  beats:[
+    {id:'start',when:{map:'g1c6kanon'},card:true,scene:[
+      ['miru','미루','(등잔대 앞에 줄이 섰다. 잉크골 사람들이 처음으로 빛을 들고 왔다.) 받아도 돼.'],
+      ['tesa','테사','덜 받은 사람들이에요.'],['miru','미루','그러니까. 그 사람들이 처음으로 남한테 줄 게 생긴 거야.'],
+      ['dawn','새벽','(그때 등잔대 그림자가 길어졌다. 바닥에서 목소리가 났다. 아이 같았다가, 늙은 남자 같았다가, 미루 같았다.)'],
+      ['echo','그림자','늦었네.'],['dawn','새벽','해처럼.'],
+      ['echo','그림자','주인님이 기다리던 사람. …아니구나. 비슷한데. 아니구나.'],
+      ['ina','은발의 여자','이나야. 녹스에서 왔어. 너는 새벽이지. 해가 처음으로 데려온 아이.'],['dawn','새벽','어떻게 알아요.'],
+      ['ina','이나','녹스는 해를 오래 지켜본 곳이니까.']],hint:'이나에게 말 걸기'},
+    {id:'table',when:{map:'g1c6kanon',talk:'ina'},scene:[
+      ['ina','이나','녹스에는 이제 서기가 있어. 열두 해 전에는 깨어난 사람이 나 하나였는데. 지금은 삼백이 조금 넘어. 그중 열둘이 해를 재.'],
+      ['dawn','새벽','어떻게 재요.'],['ina','이나','깊이로. 해가 녹스 위에 오면, 씨앗의 들판에 빛이 얼마나 깊이 들어가는지. 열두 해 동안 매년 같은 씨앗을 재 왔어.'],
+      ['ina','이나','올봄 녹스에 도착한 해는 작년의 아흔하나 푼.'],['tesa','테사','(장부를 편다.) 아르타에 도착한 해는 여든아홉 푼. 지금은 여든여덟.']],
+      fn:()=>g6Table(),hint:'녹스 서기의 표와 테사의 장부를 맞대 보자 — 해가 가장 많이 사라진 곳은?'},
+    {id:'tableok',when:{map:'g1c6kanon',cond:()=>!!g6f().table},scene:[
+      ['dawn','새벽','처음에서 떠날 때는 얼마였는데요.'],['ina','이나','모르지. 처음에는 아무도 없어. 기둥 하나뿐이야. 재는 사람이 없어. 그래서 녹스는 다른 걸 재기로 했어.'],
+      ['ina','이나','해의 길. 열두 해 동안 똑같았어. 올해만 달랐어. 해가 여기서 조금 기울었어. 누가 당긴 것처럼.'],
+      ['dawn','새벽','거기 뭐가 있는데요.'],['tesa','테사','란은 죽은 섬이에요.'],['ina','이나','내가 봤어. 죽은 섬은 해를 당기지 못해.'],
+      ['ina','이나','(새벽 곁에 선다. 바닥의 그림자도 따라 선다.) 같이 가. 에코는 내 그림자야. 둘이지만 한 칸이면 돼.']],
+      fn:()=>{g2Join('ina');g2Banner('이나·에코 합류 · 로스터 3명');},toast:'이나·에코 합류 — 동료 셋, 편성 칸 둘',hint:'공동 등잔대(왼쪽)에서 누구와 갈지 고른다 · H 동료 관리 창'},
+    {id:'lamp',when:{map:'g1c6kanon',at:{c:30,r:17,label:'공동 등잔대 · 편성'}},scene:[
+      ['miru','미루','셋이 됐네. 칸은 둘이야. 누구랑 갈지 네가 골라. 빠진 사람도 같이 자라. 장비도 그대로 두고.']],
+      fn:()=>{S.win='g2mates';S.g2.mwTab=0;},hint:'편성 칸 1~2에 넣고 빼기 · 「장비」 탭에서 동료 장비 · 「행동 설정」 탭에서 성향'},
+    {id:'echo',when:{map:'g1c6kanon',talk:'echo'},scene:[
+      ['echo','에코','이나는 자요. 자는 동안은 내가 좀 돌아다녀도 돼요. 멀리는 안 돼요.'],['dawn','새벽','당신이 에코예요?'],
+      ['echo','에코','에코예요. 내 목소리는 원래 없어요. 들은 걸 돌려주는 거예요. 그래서 에코예요. …나는 그림자니까, 아무도 내 말을 장부에 안 적어요.'],
+      ['echo','에코','해가 지나간 길에서 소리를 담아 와요. 매년. 올해는 달랐어요. 이런 게 섞여 있었어요.']],fn:()=>g6Sound()},
+    {id:'soundok',when:{map:'g1c6kanon',cond:()=>!!g6f().sound},scene:[
+      ['echo','에코','(크게 도는 소리. 유리가 우는 소리. 그리고—) ―누가 기다리고 있어.'],['dawn','새벽','그건 누구 목소리예요.'],
+      ['echo','에코','몰라요. 녹스에는 이런 소리를 내는 게 없어요. 녹스는 해를 맞기만 했지 모으려고 한 적이 없어요.'],
+      ['echo','에코','해를 빌려준 사람들이요. 해를 빌려주려면 먼저 해를 붙잡을 수 있어야 하잖아요.'],['dawn','새벽','누가 해를 붙잡고 있어요?'],['echo','에코','모르겠어요.']],
+      toast:'오른쪽 부두 → 이렌 · 잠긴 돔'},
+    {id:'irene',when:{map:'g1c6irene',x:[6,20]},scene:[
+      ['ina','이나','이렌은 물에 잠긴 돔이야. 해가 기운 쪽으로 앞바다에 웅덩이가 생겼어. 짙은 고임이야. 녹스 서기 하나가 여기서 기다리고 있어.'],
+      ['miru','미루','짙은 건 막이 두꺼워. 빛 1단으로는 오래 걸려. 2단부터 건네.']],hint:'돔 안과 앞바다(G03)의 고임 · 나방을 정리하자 (8)'},
+    {id:'gear',when:{map:'g1c6irene',cond:()=>g2KillSum(['g_dropd','g_dropd16','g_seamoth','g_seamoth17','g_store15'])>=8},scene:[
+      ['ina','이나','(웅덩이 바닥에서 건진 것을 털어 준다.) 바다가 먹었다가 뱉은 거야. 사람 옷이랑 활. 네 동료들 몸에 맞을 거야.'],
+      ['tesa','테사','동료 가방에 넣어 둘게요. 누가 입을지는 등잔대에서 정해요.']],
+      fn:()=>{addItem('g2m_lcoat_02',1);addItem('g2m_tidebow_02',1);},toast:'동료 장비 2개 — H 「장비」 탭',hint:'동료 장비는 새벽이 입지 못한다 · 무기는 그 동료만, 옷은 무게가 맞아야'},
+    {id:'letter',when:{map:'g1c6irene',talk:'g2scribe'},scene:[
+      ['g2scribe','녹스 서기','에이라에서 편지가 왔습니다. 레나라는 분이.'],
+      ['ina','이나','(읽고, 한참 있다가) 꽃담이 초사흘 밤에 사라졌대. 관 하나가 비었고, 맨발 발자국. 뼈배 셋이 없어졌고. 브란이 기침을 한대.'],
+      ['ina','이나','"새벽을 데려오라."'],['ina','이나','꽃담은 란에서 왔어. 에이라의 침묵의 관에 잠든 사람들도. 공허를 표류해 온 난민들. 다 란 사람들이야. 천 년 동안 아무도 깨지 않았어.'],
+      ['ina','이나','그런데 하나가 깼어. 해가 늦은 해에.'],['miru','미루','에이라로 가자.']],finish:true}],
+  finish:{coin:1600,items:[['hp2',6],['mp2',3]],sub:'해는 처음과 녹스 사이에서 이미 아홉 푼이 없었다.',info:'이나·에코 합류 · 동료 관리 창(H) · 동료 장비 · 사냥터 G03'},
+  guide(st){if(!st.b.lamp&&st.b.tableok)return {c:30,label:'등잔대'};if(!st.b.echo&&st.b.lamp)return {c:64,label:'에코'};if(!st.b.irene&&st.b.soundok&&M.id==='g1c6kanon')return {c:93,label:'부두'};return null;}});
+
+/* ---------- 7장 · 꽃담 시점 ---------- */
+g2Chapter({id:'g1c7',num:'1부 「늦은 해」 · 7장',title:'침묵의 관에서 깬 사람',short:'1부 7장',prev:'g1c6',pov:'kkotdam',g2party:st=>st.b.wake?['haze']:[],
+  maps:[
+    {id:'g1c7coffin',name:'에이라 · 침묵의 관',cols:100,rows:22,theme:'g_eira_hall',bright:0.28,ground:18,
+      plats:[[20,30,15],[64,74,15]],props:[[10,'pillar'],[24,'bone'],[38,'pillar'],[46,'bone'],[60,'pillar'],[82,'bone'],[90,'pillar']],start:{c:5,r:17},
+      npcs:[{id:'lena',c:9,r:17,before:'wake'},{id:'haze',c:56,r:17,before:'wake'}],
+      portals:[{c:97,r:17,to:'g1c7bay',label:'뼈배 만으로',need:'faces'}]},
+    {id:'g1c7bay',name:'에이라 · 뼈배 만',cols:122,rows:22,theme:'g_eira_ice',bright:0.5,ground:18,
+      plats:[[14,26,15],[40,52,15],[60,70,15]],props:[[8,'rock'],[34,'bone'],[56,'rock'],[80,'ship'],[92,'ship'],[104,'ship'],[116,'lamp']],start:{c:4,r:17},
+      npcs:[{id:'lena',c:116,r:17,after:'boat3'}],
+      spawns:[[20,17,'g_icemoth'],[32,17,'g_icemoth'],[46,17,'g_icemoth'],[58,17,'g_icemoth'],[44,14,'g_icemoth'],[66,14,'g_icemoth'],[24,14,'g_icemoth']],
+      portals:[{c:2,r:17,to:'g1c7coffin',label:'침묵의 관으로'}]}],
+  beats:[
+    {id:'start',when:{map:'g1c7coffin'},card:true,scene:[
+      ['kkotdam','꽃담','(초사흘 밤. 레나가 준 등을 들고, 꽃담은 맨발로 계단을 내려갔다. 등 안의 빛이 가슴의 빛과 같은 빠르기로 돌았다.)'],
+      ['lena','레나','(등 뒤에서) 거기 가지?'],['kkotdam','꽃담','침묵의 관.'],['lena','레나','너네 사람들.'],
+      ['lena','레나','가도 돼. 돌아오기만 하면.']],hint:'꽃담 시점 · 관 사이를 지나 안쪽으로'},
+    {id:'wake',when:{map:'g1c7coffin',x:[50,60]},flash:0.5,scene:[
+      ['kkotdam','꽃담','(관 하나의 뚜껑이 열려 있었다. 젊은 남자가 맨발로 앉아 있었다. 가슴의 빛이 — 꽃담의 것보다 한 박자 먼저 돌았다.)'],
+      ['haze','남자','해가 왔어?'],['kkotdam','꽃담','…네.'],['haze','남자','그럼 돌기 시작했구나. 렌즈가.'],
+      ['haze','남자','(꽃담을 보고, 낯선 두 음절을 부른다. 꽃담은 그 소리를 모른다.)'],['kkotdam','꽃담','(루센의 말로) 여기가 어디야… 아니, 여기는 다른 섬이에요.'],
+      ['kkotdam','꽃담','나도 여기서 깼어요. 다른 사람들은 아직 자요.'],['haze','남자','공허가 먹었구나.'],['kkotdam','꽃담','나는 꽃담이에요.'],['haze','하제','하제.']],
+      hint:'하제 · 손님 동료 — 렌즈 박자(위 고리)를 따라 돈다. 고리가 가장 작아지는 순간에 치면 2.5배',toast:'손님 동료 하제'},
+    {id:'faces',when:{map:'g1c7coffin',at:{c:76,r:17,label:'얼음벽의 얼굴들'}},scene:[
+      ['kkotdam','꽃담','(얼음벽에 천 개의 얼굴이 긁혀 있었다. 하제가 하나씩 손바닥을 댔다. 이름을 부르려다 멈추고, 멈추고.)'],
+      ['haze','하제','공허가 먹은 이름들. 건너오면서 하나씩 잊었어. 잊을 때마다 그 자리를 긁었어. 잊었다는 것만은 잊지 않으려고.'],
+      ['haze','하제','렌즈를 지키는 사람이 있었어. 렌즈가 돌면 여기도 돈다. 그런 사람들. 렌즈지기.'],['kkotdam','꽃담','지금 해는 돌고 있어요.'],['haze','하제','붙잡으면.'],
+      ['kkotdam','꽃담','다른 섬들은요.'],['haze','하제','빌린 섬들이야. 란은 빌려준 섬이고. …나는 란으로 간다.'],
+      ['haze','하제','렌즈는 혼자 돌면 해를 못 잡아. 렌즈지기가 있어야 해. 내가 떠났으니까, 내가 돌아가야 해.'],['kkotdam','꽃담','기다려요.']],toast:'오른쪽 → 뼈배 만'},
+    {id:'ice',when:{map:'g1c7bay',cond:()=>(G2_KILLS().g_icemoth||0)>=6},scene:[
+      ['haze','하제','(서리 나방이 흩어진다.) 빛을 쫓는 것들이야. 너는 박자를 알아. 가르친 적이 없는데.'],
+      ['kkotdam','꽃담','가슴이 그렇게 돌아요. 여기 와서부터 계속.']],hint:'뼈배 세 척 — 하나씩 손바닥을 댄다'},
+    {id:'boat1',when:{map:'g1c7bay',at:{c:80,r:17,label:'작은 뼈배 · 하나'}},scene:[
+      ['kkotdam','꽃담','(하제가 뼈배에 손바닥을 댔다. 꽃담도 따라 댔다. 뼈가 아주 작게 돌았다. 숨처럼.)'],['haze','하제','이건 렌즈지기들의 배야.']]},
+    {id:'boat2',when:{map:'g1c7bay',at:{c:92,r:17,label:'작은 뼈배 · 둘'}},scene:[
+      ['haze','하제','작아서 공허가 잘 못 봐. 그리고 렌즈로 돌아가는 길을 알아. 뼈는 기억해.']]},
+    {id:'boat3',when:{map:'g1c7bay',at:{c:104,r:17,label:'작은 뼈배 · 셋'}},scene:[
+      ['kkotdam','꽃담','왜 셋이에요. 우리는 둘인데.'],['haze','하제','빈 배는 돌아올 때 탈 사람들 거야.'],
+      ['haze','하제','해를 붙잡으면, 란이 다시 따뜻해지면, 저 사람들을 데리러 올 거야.']],flash:0.4,toast:'뼈배 세 척이 깨어났다'},
+    {id:'note',when:{map:'g1c7bay',x:[108,120]},scene:[
+      ['kkotdam','꽃담','하나만 두고 갈게요.'],
+      ['kkotdam','꽃담','(얇은 뼈 종이에 쓴다.) "당신이 준 이름은 두고 가지 않아요. 가져가요. …돌려주러 올게요. 봄이 오면."'],
+      ['kkotdam','꽃담','(언덕 위에서 레나가 등을 들어 흔들었다. 꽃담은 란 노래를 불렀다. 네 음까지만 기억났다.)'],
+      ['kkotdam','꽃담','(뼈배 세 척이 공허로 미끄러져 나갔다. 둘은 비어 있었다.)']],finish:true}],
+  finish:{coin:1600,items:[['hp2',5]],sub:'뼈배 세 척이 공허로. 둘은 빈 배였다.',info:'손님 하제 · 렌즈 박자 미리보기'},
+  guide(st){if(M.id==='g1c7bay'&&st.b.ice){if(!st.b.boat1)return {c:80,label:'뼈배'};if(!st.b.boat2)return {c:92,label:'뼈배'};if(!st.b.boat3)return {c:104,label:'뼈배'};}if(M.id==='g1c7coffin'&&st.b.wake&&!st.b.faces)return {c:76,label:'얼음벽'};return null;}});
+
+/* ---------- 8장 · 마지막 등의 보증인 ---------- */
+{const _dw=drawWorldThings;drawWorldThings=function(cam){_dw(cam);if(!g2On()||!S.g2.recall)return;g.save();g.globalCompositeOperation='saturation';g.fillStyle='#808080';g.fillRect(0,0,g.canvas.width,g.canvas.height);g.restore();
+  g.fillStyle='rgba(30,26,20,0.18)';g.fillRect(0,0,g.canvas.width,g.canvas.height);};}
+g2Chapter({id:'g1c8',num:'1부 「늦은 해」 · 8장',title:'마지막 등의 보증인',short:'1부 8장',prev:'g1c7',
+  g2party:()=>['miru',(S.g2.party||[]).find(x=>x!=='miru'&&MATES[x])||'tesa'],
+  maps:[
+    {id:'g1c8south',name:'에이라 남단 · 빙원',cols:140,rows:22,theme:'g_eira_ice',bright:0.5,ground:18,extra:{cold:true},
+      plats:[[18,30,15],[44,56,15],[86,98,15],[108,120,15],[30,40,12],[96,106,12]],climbs:[[20,15,17],[54,15,17],[88,15,17],[118,15,17]],props:[[5,'fire'],[36,'rock'],[70,'fire'],[100,'rock'],[134,'fire']],start:{c:3,r:17},
+      npcs:[{id:'lena',c:8,r:17,before:'cross'}],
+      spawns:[[24,17,'g_icemoth18'],[40,17,'g_dropice17'],[52,17,'g_icemoth18'],[62,17,'g_dropice17'],[80,17,'g_icemoth18'],[92,17,'g_dropice17'],[112,17,'g_icemoth18'],[124,17,'g_dropice17'],[50,14,'g_icemoth18'],[114,14,'g_icemoth18']],
+      portals:[{c:137,r:17,to:'g1c8hall',label:'마지막 등의 홀',need:'cross'}]},
+    {id:'g1c8hall',name:'에이라 · 마지막 등의 홀',cols:70,rows:20,theme:'g_eira_hall',bright:0.36,ground:16,
+      plats:[[24,34,13]],props:[[6,'pillar'],[18,'lamp'],[52,'lamp'],[64,'pillar']],start:{c:4,r:15},
+      npcs:[{id:'bran',c:46,r:15,before:'fall'},{id:'lena',c:38,r:15}],
+      portals:[{c:2,r:15,to:'g1c8south',label:'빙원으로'}]}],
+  beats:[
+    {id:'start',when:{map:'g1c8south'},card:true,scene:[
+      ['lena','레나','(부두에서 등을 들고.) 왔구나.'],['lena','레나','브란은 등에 있어. 누워 있으라는데 안 듣는다. 너희가 오는 배가 보일 때부터 등 앞에 서 있어. 부두까지는 못 내려오고.'],
+      ['miru','미루','(살구빛 몸빛을 두르며) 남단은 추워. 내 곁에 붙어. 덮개가 꺼지면 화롯불로.']],hint:'추위 장판 — 미루 「몸빛 덮개」(빛 2단, W) 또는 화롯불 곁 · 오른쪽 끝 마지막 등으로'},
+    {id:'cross',when:{map:'g1c8south',cond:()=>g2KillsIn('g1c8south')>=8},scene:[
+      ['miru','미루','(언 손을 비비며) 다 왔어. …불이 보여. 등이야.']]},
+    {id:'bran',when:{map:'g1c8hall',x:[28,40]},scene:[
+      ['bran','브란','(등 앞에 서 있다. 늙었다. 기침이 길다.) 늦었다.'],['dawn','새벽','해처럼요.'],
+      ['bran','브란','…들어가자. 보여 줄 게 있다.']],hint:'등 옆의 장부'},
+    {id:'ledger',when:{map:'g1c8hall',at:{c:50,r:15,label:'마지막 등 장부'}},scene:[
+      ['bran','브란','(얇은 뼈 종이. 첫 장에 1부터 7까지 숫자.) 첫 등지기들. 공허를 건너며 이름을 다 잃어서, 서로를 번호로 불렀다는. 여기서는 번호로 서명했어.'],
+      ['bran','브란','처음의 기둥에 이름을 내놓았어. 그런데 이 장부는 그 이름을 놓아주지 않았다. 보증인은 등이 꺼질 때까지 보증인이니까.'],
+      ['dawn','새벽','(마지막 장. 보증인 줄에 "세온". 글씨 끝이 올라가 있었다. 새벽의 버릇과 같았다. 그 아래 레나. 그 아래 꽃담 — 이름이 뼈 속으로 가라앉고 있었다.)'],
+      ['lena','레나','초사흘 밤부터 이래. 매일 조금씩. 보증인이 멀어지면 등이 알아.']]},
+    {id:'seon',when:{map:'g1c8hall',talk:'bran'},scene:[
+      ['bran','브란','너는 바닥에 앉아. …그 애도 그랬다. 의자가 있어도 바닥에 앉았어.'],
+      ['bran','브란','스물두 해 전 가을에, 나는 루센에 빚을 받으러 갔다.'],
+      ['bran','브란','(— 회상. 루센의 첫 등대. 기침하는 노인. 등불을 든 아이. 추심관의 쇠사슬. 해가 오지 않던 긴 밤.)'],
+      ['bran','브란','미루가 매일 밤 이름을 걸었다. 그 애한테도. 지금 너한테 하듯이. 그건 그때 생긴 버릇이야.'],['dawn','새벽','미루는 그 얘기를 안 해요.'],
+      ['bran','브란','바다가 부르지. 미루가 편지에 썼다. 밤마다 네가 바다 쪽을 본다고. 자기는 잠결에 그 이름을 부른다고. 미루는 너한테 대답하지 말라고 했지.'],
+      ['bran','브란','나는 그렇게 안 한다. …너는 세온이 아니다. 그런데 대답할지 말지는 네가 정해라.']],
+      fn:()=>{S.g2.recall=0;}},
+    {id:'fall',when:{map:'g1c8hall',x:[40,52]},flash:0.9,scene:[
+      ['bran','브란','봄은 왔다. 사흘 늦게. 그러니 다음 봄이겠지. 나는 다음 봄까지는 여기 있지 않을 거다.'],
+      ['bran','브란','(꽃담의 쪽지를 새벽 손에 쥐여 준다.) 네가 갖고 있어라. 꽃담을 만나면 돌려주고. 돌려줄 건 내 이름이 아니라고 말해라. 그 애 이름이라고. 내가 준 게 아니라, 내가 걸었던 거라고.'],
+      ['bran','브란','(등을 본다.) 멀어지고 있다. 아주 멀리. 어젯밤에 뭔가를 건넌 거야. 공허를.'],['dawn','새벽','보증인이 공허를 건너면 어떻게 돼요.'],
+      ['bran','브란','모른다. 세온이 건넜을 때는 이 등이 꺼졌다. 한 번.'],['miru','미루','아저씨. 받는 사람이 멀면―'],
+      ['bran','브란','이름을 안다. 그걸로 된다. 내가 지어 준 이름이니까.'],
+      ['bran','브란','(손바닥을 위로, 둥근 고리를 편다.) 브란이. …꽃담에게 건넨다.'],
+      ['dawn','새벽','(등이 밝아졌다. 꽃담 줄의 이름이 뼈 속에서 떠올랐다. 장부 끝의 추심관 문양이 지워졌다. 브란이 무너졌다.)'],
+      ['lena','레나','받았구나.'],['miru','미루','레나 이모!']],finish:true}],
+  finish:{coin:1800,items:[['hp2',6],['mp2',4]],sub:'"너는 세온이 아니다. 그런데 대답할지 말지는 네가 정해라."',info:'추위 장판 · 흑백 회상'},
+  post(){S.g2.recall=chs('g1c8').running==='seon'?1:0;},
+  guide(st){if(M.id==='g1c8hall'&&st.b.bran&&!st.b.ledger)return {c:50,label:'장부'};if(M.id==='g1c8hall'&&st.b.ledger&&!st.b.seon)return {c:46,label:'브란'};return null;}});
+
+/* ===== 2탄 1부 9~10장 (원고 09~10, 기획서 v1.5 5-1 · 7-8 ③ · 7-10 B02) =====
+   9장 「다 건네고」: 미루 시점 + 이나·에코 · 브란의 마지막 밤 · 장례 의식(참석자에게 차례로 R 길게) · "다 건네고 가셨습니다" · 해가 깜빡이고 새벽이 사라졌다 돌아온다.
+   10장 「고임의 겨울」: 테사 시점 + 손님 세라핀 · 양면 고임 — 세라핀에게 건네고 반대편 문에 대기(T) · 밤 셋(돈마의 마루 · 둘째 창고 · 케달 창고)
+   B02 「금테 창고의 고임」: 두 면을 2초 안에 함께 풀 때마다 이름이 건네지고(HP −22%) 막이 다시 부푼다. 부푸는 소리 뒤 방울 셋. */
+const G9_ATT=[{id:'yor',c:28,nm:'요르'},{id:'eiramourner',c:36,nm:'에이라 사람'},{id:'lena',c:44,nm:'레나'},{id:'dawn',c:54,nm:'새벽'}];
+function g9Rit(){const f=chs('g1c9').flags;f.rit=f.rit||0;return f;}
+function g9Next(){const st=chs('g1c9');if(M.id!=='g1c9lamp'||!st.b.funeral||st.b.buried)return null;const f=g9Rit();return G9_ATT[f.rit]||null;}
+G2_HOLD.unshift({near:()=>{const a=g9Next();return !!a&&Math.abs(a.c*TS+8-(P.x+P.w/2))<34;},tick:()=>{const a=g9Next(),f=g9Rit();f.prog=(f.prog||0)+G2C.holdTick;S.g2.lastGive=S.time;
+  g2fx.push({k:'beam',to:{x:a.c*TS+3,y:P.y,w:10},t:0.3,T:0.3});if(f.prog>=1.5){f.prog=0;f.rit++;floats.push({x:a.c*TS+8,y:P.y-30,t:'"미루가 '+a.nm+'에게 건넨다."',life:2,col:'#fff2c8'});burst(a.c*TS+8,P.y,'#ffe7a8',14,60);}}});
+g2Chapter({id:'g1c9',num:'1부 「늦은 해」 · 9장',title:'다 건네고',short:'1부 9장',prev:'g1c8',pov:'miru',g2party:['ina'],
+  maps:[{id:'g1c9lamp',name:'에이라 · 마지막 등',cols:80,rows:20,theme:'g_eira_hall',bright:0.32,ground:16,
+    plats:[[60,70,13]],props:[[6,'pillar'],[16,'lamp'],[64,'lamp'],[74,'pillar']],start:{c:5,r:15},
+    npcs:[{id:'bran',c:62,r:15,before:'funeral'},{id:'yor',c:28,r:15},{id:'eiramourner',c:36,r:15},{id:'lena',c:44,r:15},{id:'dawn',c:54,r:15,showIf:()=>!(chs('g1c9').flags.gone>S.time)}]}],
+  beats:[
+    {id:'start',when:{map:'g1c9lamp'},card:true,scene:[
+      ['miru','미루','(사흘 동안 브란은 에이라 사람들에게 다 건넸다. 어부 요르는 손가락이 셋이었다.)'],
+      ['bran','브란','브란이 요르에게 건넨다.'],['lena','레나','본인이 정한 거야. 어제 밤에. 너희 오기 전부터 정해 둔 거야.'],
+      ['miru','미루','다 주려는 거예요.'],['lena','레나','추심관이었어. 남의 빛이 어디 가는지 평생 세던 사람이야. 자기 빛이 어디 가는지 모르는 채로는 못 가.']],hint:'미루 시점 · 등 앞의 브란에게'},
+    {id:'last',when:{map:'g1c9lamp',talk:'bran'},scene:[
+      ['lena','레나','나하고 너하고 새벽이하고 이나만 남았어.'],
+      ['bran','브란','브란이 이나에게 건넨다. …나는 너희에게 받을 게 있다고 평생 생각했다. 거꾸로였다.'],
+      ['dawn','새벽','(돌아와서, 미루에게) 아저씨가 새벽이라고 했어요. 처음으로. 눈을 보고.'],
+      ['bran','브란','(미루를 본다.) 하나만 물어도 되겠냐. 무슨 말을 했냐. 마지막에. …브란한테.'],
+      ['miru','미루','고맙다고 해 달라고 했어요. 받으러 와 줘서.'],['bran','브란','바보 같은 놈. …받지도 못했는데.'],
+      ['bran','브란','브란이 미루에게 건넨다.']],flash:0.6},
+    {id:'funeral',when:{map:'g1c9lamp',x:[18,26]},scene:[
+      ['miru','미루','(에이라에서는 죽은 사람을 얼음에 묻고, 가슴에 심지를 올린다. 심지가 타면 그 사람이 다 못 건넨 빛이 남았다는 뜻이다. 남은 불이라고 부른다.)'],
+      ['lena','레나','남은 사람이 차례로 불을 건네. 받는 사람 이름을 부르면서. …미루, 네가 해.']],
+      hint:'참석자 앞에서 R 길게 — 요르 · 에이라 사람 · 레나 · 새벽 차례로'},
+    {id:'buried',when:{map:'g1c9lamp',cond:()=>g9Rit().rit>=G9_ATT.length},scene:[
+      ['miru','미루','(브란의 가슴에 올린 심지는 타지 않았다. 아무리 기다려도.)'],
+      ['yor','요르','(처음으로 입을 연다.) 다 건네고 가셨습니다.'],
+      ['lena','레나','(보증인 줄 아래에 쓴다.) 남는 사람.'],['dawn','새벽','뭐라고 썼어요.'],
+      ['lena','레나','세온은 여기 없고, 꽃담은 떠났어. 보증인이 셋인데 등 옆에는 하나뿐이야. 그럼 그 하나가 처음이지. 내가 남아서 등을 본다. 꽃담이 돌아올 때까지.'],
+      ['miru','미루','언니는—'],['lena','레나','너는 가야 하잖아. 그러니까 내가 남는 거야.'],
+      ['miru','미루','고람 할아버지한테 편지를 썼어. 어제. 루센으로 가는 배에 부쳤어. 열두 해 동안 뼈배를 고치고 계셨으니까―']]},
+    {id:'blink',when:{map:'g1c9lamp'},shake:0.6,scene:[
+      ['miru','미루','(하늘의 해가 크게 한 번 깜빡였다. 두 번. 그 사이 새벽이 — 없었다.)'],
+      ['dawn','새벽','(돌아와 있다. 목소리가 멀다.) …바다 밑에 있었어요. 아주 잠깐. 부르는 쪽에.'],
+      ['ina','이나','녹스는 천 년 동안 해를 봤어. 해가 죽어가는 것도 봤어. 그런데 이런 건 본 적이 없어. 해는 어두워지지, 깜빡이지 않아.'],
+      ['echo','에코','당기고 있어요. 해를. 해가 안 가려고 해서 깜빡이는 거예요.']],
+      fn:()=>{chs('g1c9').flags.gone=S.time+1.2;S.flash=1;},finish:true}],
+  finish:{coin:1800,items:[['hp2',6],['mp2',4]],sub:'다 건네고 가셨습니다.',info:'동료 신뢰 2단계 · 미루 시점'},
+  guide(st){const a=g9Next();if(a)return {c:a.c,label:a.nm,hold:true};if(!st.b.last)return {c:62,label:'브란'};return null;},
+  things(cam){if(M.id!=='g1c9lamp')return;const f=g9Rit(),st=chs('g1c9');if(!st.b.funeral)return;
+    G9_ATT.forEach((a,i)=>{const X=Math.round(a.c*TS+8-cam.x),Y=Math.round(16*TS-cam.y-44);g.fillStyle=i<f.rit?'#ffe08a':i===f.rit?'rgba(255,226,140,'+(0.5+0.4*Math.sin(S.time*5))+')':'#4a4a5a';g.fillRect(X-1,Y,3,5);
+      if(i===f.rit&&f.prog>0){g.fillStyle='#ffe08a';g.fillRect(X-9,Y-4,Math.round(18*f.prog/1.5),2);}});}});
+
+/* ---------- 10장 · 테사 시점 ---------- */
+const G10_DOOR={L:6,R:64};
+function g10Ser(){return mates.find(m=>m.id==='serafin');}
+function g10Two(){return live().find(e=>e.two&&e.mak>0)||null;}
+/* 세라핀이 대기(T)로 고임 반대편에 서 있으면 그쪽 면에서 이름을 읽어 막을 깎는다 */
+function g10Channel(dt){const m=g10Ser(),e=g10Two();if(!m||!e||m.down||!m.hold||m.stage<1)return;const ex=e.x+e.w/2,ms=Math.sign(m.x+m.w/2-ex),ps=Math.sign(P.x+P.w/2-ex);
+  if(Math.abs(m.x+m.w/2-(e.x+e.w/2))>e.w/2+520)return;if(ms===ps&&ms!==0){if(S.time-(S.g2.chWarn||0)>3){S.g2.chWarn=S.time;toast('세라핀이 같은 쪽에 서 있다 — 반대편에 세워야 한다',1.8);}return;}
+  m.decayT=Math.max(m.decayT,G2C.decay*0.5);g2MakHit(e,8*m.stage*dt,m);if(S.time-(m.chFx||0)>0.4){m.chFx=S.time;g2fx.push({k:'beam2',x0:m.x+m.w/2,y0:m.y+8,e,t:0.3,T:0.3});}}
+{const _mh=g2MakHit;g2MakHit=function(e,amt,src){if(e&&e.kind==='g_goldheart'&&src==='dawn')amt*=4;return _mh(e,amt,src);};}
+function g10Spawn(c){const e=mkMob('g_store20',c,17,null);e.temp=true;e.hpShow=3;e.onTwo=o=>{later(0.6,()=>{if(!o.gone){o.hp=0;defeatEnemy(o);}});};enemies.push(e);return e;}
+g2Chapter({id:'g1c10',num:'1부 「늦은 해」 · 10장',title:'고임의 겨울',short:'1부 10장',prev:'g1c9',pov:'tesa',g2party:['serafin'],
+  maps:[
+    {id:'g1c10gold',name:'카논 · 금테 거리 (밤)',cols:130,rows:22,theme:'g_gold',bright:0.3,ground:18,
+      plats:[[16,26,15],[50,60,15],[86,96,15]],props:[[6,'lamp'],[14,'house'],[30,'door'],[44,'house'],[68,'door'],[80,'house'],[100,'house'],[112,'door'],[124,'lamp']],start:{c:4,r:17},
+      npcs:[{id:'donma',c:26,r:17},{id:'kedal',c:104,r:17,after:'n2done'},{id:'serafin',c:10,r:17,before:'start'}],
+      portals:[{c:2,r:17,to:'g1c6kanon',label:'공동 등잔대로'},{c:116,r:17,to:'g1c10cellar',label:'케달 저택 창고',need:'kedal'},{c:127,r:17,to:'g2f_gold',label:'G04 · 금테 창고 골목',needCh:'g1c10'}]},
+    {id:'g1c10cellar',name:'케달 저택 · 창고',cols:70,rows:20,theme:'g_cellar',bright:0.3,ground:16,
+      plats:[[14,22,12],[48,56,12]],props:[[G10_DOOR.L,'door'],[20,'shelf'],[50,'shelf'],[G10_DOOR.R,'door']],start:{c:4,r:15},
+      portals:[{c:2,r:15,to:'g1c10gold',label:'금테 거리로'}]}],
+  beats:[
+    {id:'start',when:{map:'g1c10gold'},card:true,scene:[
+      ['tesa','테사','(이틀 뒤에 금테의 창고가 둘 더 숨을 쉬기 시작했다. 열흘 뒤에는 다섯. 보름 뒤에는 잉크골에서도 하나가. 잉크골의 느린 장인 돈마가 등잔 열여섯 개를 마루 밑에 숨겨 두었다.)'],
+      ['serafin','세라핀','매일 밤 같은 창고에 같이 내려가자. 고임이 두 겹이면 한 사람으론 안 풀려. 내가 반대쪽 문에 설게. 네가 세워 둬.'],
+      ['tesa','테사','세워 둬요?'],['serafin','세라핀','네가 정하라는 거야. 내가 어디 서 있을지. 장부지기 둘이 같은 쪽에 서면 셈이 한쪽으로만 맞으니까.']],
+      hint:'테사 시점 · 손님 세라핀 — R 건네기 · T 대기(그 자리에 세워 둔다)'},
+    {id:'n1',when:{map:'g1c10gold',x:[22,30]},scene:[
+      ['donma','돈마','(마루 밑을 연다. 호박빛이 두 겹으로 굳어 있다.) 깜빡일 때마다 무서워서… 하나씩, 열여섯 개.'],
+      ['tesa','테사','(두 겹. 앞에서 깎으면 뒤에서 다시 차오른다.)']],fn:()=>{chs('g1c10').flags.n1=1;g10Spawn(36);},
+      hint:'양면 고임 — 세라핀에게 빛을 건네고(R), 고임 반대편으로 데려가 T 대기 → 테사는 이쪽에서 R 길게. 두 면이 2초 안에 함께 풀려야 한다'},
+    {id:'n1done',when:{map:'g1c10gold',cond:()=>chs('g1c10').flags.n1&&!live().some(e=>e.kind==='g_store20')},scene:[
+      ['tesa','테사','(마루 밑에서 돈마의 아이들 이름을 불렀다. 테사가 건네고, 세라핀이 건네고, 돈마가 건넸다.)'],
+      ['donma','돈마','(울면서) 돈마가… 우리 애들에게 건넨다. 마루 위에 서 있는 애들한테.'],
+      ['tesa','테사','(마루 밑의 호박빛이 풀렸다. 흩어져 있어도 고였다. 한 사람의 마루 밑에서도.)']],toast:'첫째 밤 · 돈마의 마루',hint:'둘째 밤 — 거리 가운데 창고'},
+    {id:'n2',when:{map:'g1c10gold',x:[62,72]},card:false,scene:[
+      ['tesa','테사','(둘째 밤. 금테 창고 문에 숫자가 적혀 있었다. 1,359. 이름은 하나도 없었다.)']],fn:()=>{chs('g1c10').flags.n2=1;g10Spawn(76);}},
+    {id:'n2done',when:{map:'g1c10gold',cond:()=>chs('g1c10').flags.n2&&!live().some(e=>e.kind==='g_store20')},scene:[
+      ['serafin','세라핀','(숨을 고르며) 셋째 밤은 네 집이야. 케달이 기다리고 있어. 문 앞에서.']],hint:'오른쪽 · 케달에게'},
+    {id:'kedal',when:{map:'g1c10gold',talk:'kedal'},scene:[
+      ['kedal','케달','왔구나. 네 칸에 내 이름을 적으러 왔느냐.'],
+      ['tesa','테사','왜 여기 있는지 아시잖아요. 금테의 창고 일곱 개. 숨을 쉬고 있어요.'],['kedal','케달','알고 있다. 해가 깜빡인다.'],
+      ['tesa','테사','한 곳에 있으면 고여요.'],['kedal','케달','흩어져 있어도 고이더구나. 돈마의 마루 밑에서. …네 장부에 있더라.'],
+      ['kedal','케달','너는 숫자를 믿지.'],['tesa','테사','누구에게 내놓는다고 적었어요. 이름을 적었어요?'],
+      ['kedal','케달','매일 밤 내려간다. 숫자가 맞는지 보러. 문을 열고 등을 세어. 어느 날부터 등이 서로 붙어서 세어지지 않더구나. 그래서 손으로 떼어 보려고 했다.'],
+      ['tesa','테사','(아버지의 손끝이 호박빛이었다.) …왜 말 안 했어요.'],['kedal','케달','네가 말하지 않는 것과 같은 이유로.'],
+      ['kedal','케달','우리는 수치를 모르는 집안이다. 그건 네 할아버지한테서 배운 거지.']],toast:'케달 저택 창고 (오른쪽)'},
+    {id:'cellar',when:{map:'g1c10cellar',x:[8,20]},scene:[
+      ['tesa','테사','(창고 문 안쪽에 숫자들. 그리고 한가운데, 숨 쉬는 것.) 새 장부청으로 뛰어가요. 잉크골 사람들을 데려오라고. 테사가 부른다고 하면 와요.'],
+      ['tesa','테사','오벌린.'],['oberlin','오벌린','(문간에서) 예, 아가씨.'],
+      ['serafin','세라핀','반대쪽 문은 내가 맡을게. 데려다 놔.']],hint:'B02 — 세라핀을 오른쪽 문 앞에 세워 두고(T), 테사는 왼쪽에서 R 길게. 문 숫자 대신 이름이 건네질 때마다 고임이 줄어든다'},
+    {id:'boss',when:{map:'g1c10cellar',x:[4,66]},boss:{mob:'g_goldheart',c:35,r:15},
+      after:[['kedal','케달','(호박빛 손을 펴고.) 케달이.'],['kedal','케달','…테사에게 건넨다.'],
+        ['tesa','테사','테사가. 겔다에게 건넨다.'],['serafin','세라핀','세라핀이 케달에게 건넨다.'],
+        ['oberlin','오벌린','나리께서. 케달 님께서 창고 문의 숫자를 지우셨습니다. 그리고 새로 적으셨습니다.'],['tesa','테사','뭐라고요.'],
+        ['oberlin','오벌린','이름을요. 저희 이름을. 하나씩 물어보시면서. 제 이름은 두 번 틀리셨습니다.']],flash:0.8,toast:'금테 창고의 고임이 풀렸다'},
+    {id:'ledger',when:{map:'g1c10cellar'},scene:[
+      ['serafin','세라핀','(고개를 든다.) 소리가 난다.'],['tesa','테사','무슨 소리요.'],['serafin','세라핀','쓰는 소리. 원장실에서.'],
+      ['tesa','테사','(대원장이 빛으로 새 장을 썼다. 열다섯 해 만에.) 빌린 자. 란.'],['serafin','세라핀','대원장은. …누가 빌릴 때만 쓴다.']],finish:true}],
+  finish:{coin:2400,items:[['hp3',4],['mp2',6]],sub:'빌린 자: 란 · 빌린 것: 해 · 갚을 날: (빈칸)',info:'양면 고임 · 대기(T) · 사냥터 G04 · 이름 정표 「테사의 금테 단추」'},
+  g2after(){g2Join('tesa');},
+  post(dt){if(S.state!=='play')return;g10Channel(dt);if(M.id!=='g1c10cellar')return;const f=chs('g1c10').flags,e=enemies.find(o=>o.kind==='g_goldheart'&&!o.gone);if(!e)return;e.g2boss=true;if(e.gb){e.x=e.gb.home;e.vx=0;}
+    if(!e.onTwo)e.onTwo=o=>{f.names=(f.names||0)+1;const NM=['테사가 오벌린에게 건넨다.','테사가 미아에게 건넨다.','테사가 바름에게 건넨다.','테사가 돈마에게 건넨다.','케달이…'];
+      floats.push({x:o.x+o.w/2,y:o.y-40,t:'"'+NM[Math.min(f.names-1,4)]+'"',life:2.4,col:'#fff2c8'});g2Banner('이름이 건네졌다 · '+f.names+'/5');
+      o.hp-=Math.round(o.hpMax*0.22);o.flash=0.3;if(o.hp<=0){o.hp=0;defeatEnemy(o);return;}later(3,()=>{if(!o.gone){g2TwoReset(o,450);g2Banner('창고가 다시 숨을 쉰다 · 막 450');}});};
+    f.swell=(f.swell||0)+dt;if(f.swell>14&&live().filter(o=>o.kind==='g_drop20').length<6){f.swell=0;g2Banner('부푸는 소리…');later(2,()=>{if(e.gone)return;for(const dc of [-8,8,0]){const a=mkMob('g_drop20',Math.round((e.x+e.w/2)/TS)+dc,dc?15:11,null);a.temp=true;a.hpShow=3;enemies.push(a);}});}},
+  guide(st){const m=g10Ser(),e=g10Two();if(!e||!m)return st.b.n1done&&!st.b.n2?{c:67,label:'둘째 창고'}:st.b.n2done&&!st.b.kedal?{c:104,label:'케달'}:null;
+    const ec=Math.round((e.x+e.w/2)/TS),pc=Math.round((P.x+P.w/2)/TS),far=M.id==='g1c10cellar'?G10_DOOR.R:ec+7;
+    const held=m.hold&&Math.abs(m.hold.x/TS-far)<5&&m.stage>=1;if(!held)return {c:far,label:'세라핀 대기 (T)',mate:{id:'serafin',c:far}};
+    const T=e.two;return {c:ec-Math.ceil(e.w/TS/2)-2,label:'왼쪽에서 R 길게',hold:T.L>20||T.R<=0};},
+  hud(){const e=g10Two();if(!e||!e.two)return;const T=e.two;const W=120;
+    rr(480-W-6,60,W,10,3,'#262c38');rr(480-W-6,60,W*T.L/T.max,10,3,T.L>0?'#ffc860':'#5a5040');rr(486,60,W,10,3,'#262c38');rr(486,60,W*T.R/T.max,10,3,T.R>0?'#ffc860':'#5a5040');
+    otxt('왼쪽 면 '+Math.ceil(T.L)+' · 오른쪽 면 '+Math.ceil(T.R)+(chs('g1c10').flags.names?' · 이름 '+chs('g1c10').flags.names+'/5':''),480,88,13,'#ffe2a6','#000000','center','800');}});
+{const _dm=drawMates;drawMates=function(cam){_dm(cam);for(const f of g2fx)if(f.k==='beam2'&&f.e&&!f.e.gone){const a=f.t/f.T;g.strokeStyle='rgba(200,180,255,'+a+')';g.lineWidth=1;g.beginPath();g.moveTo(f.x0-cam.x,f.y0-cam.y);g.lineTo(f.e.x+f.e.w/2-cam.x,f.e.y+f.e.h/2-cam.y);g.stroke();}};}
+
+/* ===== 2탄 1부 11~12장 (원고 11~12, 기획서 v1.5 5-1) — 1부 끝 =====
+   11장 「원 밖의 점」: 미루 수첩에 열다섯 해 전 원과 바깥 점을 다시 그리기 · 등지기 1번의 지도 · 고람의 돛 없는 뼈배 · 얼음 끝에서 "기다려. 가고 있어."
+   12장 「늦은 해」: 고람 합류(편성 3칸) · 진수 90초 방어(실패 없음, 뼈배 등잔으로 몰려드는 방울) · 루센 · 카논 · 원 밖 · 해가 란 위에서 멈춘다. */
+function g11Draw(){const f=chs('g1c11').flags,n=f.dr||0;const Q=[
+  ['(미루가 수첩을 펴고 숯을 쥐여 준다.) 해가 도는 길. 원부터.',[['끝을 이어 닫는다',0],['끝을 조금 벌려 둔다',1]],'닫으면 안 돌아올 것 같아서… 그렇게 그렸어. 끝은 벌려.'],
+  ['여기가 처음. 여기가 녹스. 여기가 아르타. …그리고 하나 더 찍었어.',[['원 안, 처음 옆에',0],['원 밖, 손가락 한 마디쯤',1]],'아니. 안이 아니었어. 밖이었어. 아무도 없는 데.'],
+  ['세온이 깨서 내 옆에 왔어. 이건 뭐냐고 물었어. 그리고—',[['점을 지웠다',0],['원에서 점까지 짧게 줄을 그었다',1]],'아니. 세온은 아무것도 안 지웠어.']];
+  if(n>=Q.length){f.drawn=1;return;}const [q,ops,bad]=Q[n];
+  talk('miru','미루',[q],ops.map(([l,ok])=>({label:l,good:!!ok,fn:()=>{if(ok){f.dr=n+1;floats.push({x:P.x+5,y:P.y-20,t:'수첩 '+(n+1)+'/3',life:1,col:'#ffe08a'});g11Draw();}else talk('miru','미루',[bad],null,g11Draw);}})));}
+function g11Answer(){talk('dawn','새벽',['(얼음 끝. 바다가 부른다. "세온." 다시. "세온.") 뭐라고 대답할까.'],[
+  {label:'"세온은 여기 없어. …내 이름을 가져가."',fn:()=>talk('miru','미루',['(새벽의 손목을 잡는다.) 안 돼. 그건 세온이 한 대답이야.'],null,g11Answer)},
+  {label:'(아무 말도 하지 않는다)',fn:()=>talk('miru','미루',['그것도 대답이야. …정말 그거야?'],null,g11Answer)},
+  {label:'"기다려. 가고 있어."',good:true,fn:()=>{chs('g1c11').flags.ans=1;}}]);}
+g2Chapter({id:'g1c11',num:'1부 「늦은 해」 · 11장',title:'원 밖의 점',short:'1부 11장',prev:'g1c10',
+  maps:[
+    {id:'g1c11eira',name:'에이라 · 마지막 등 (아침)',cols:84,rows:20,theme:'g_eira_hall',bright:0.38,ground:16,safe:true,
+      plats:[[50,60,13]],props:[[6,'pillar'],[16,'lamp'],[34,'shelf'],[66,'lamp'],[78,'pillar']],start:{c:5,r:15},
+      npcs:[{id:'lena',c:44,r:15},{id:'g2vend3',c:10,r:15},{id:'goram',c:70,r:15,after:'map'},{id:'nel',c:74,r:15,after:'map'}],
+      portals:[{c:81,r:15,to:'g1c11ice',label:'얼음 끝으로',need:'letters'}]},
+    {id:'g1c11ice',name:'에이라 · 얼음 끝',cols:80,rows:20,theme:'g_dock',bright:0.42,ground:16,
+      props:[[10,'rock'],[30,'bone'],[52,'rock'],[74,'lamp']],start:{c:4,r:15},portals:[{c:2,r:15,to:'g1c11eira',label:'마지막 등으로'}]}],
+  beats:[
+    {id:'start',when:{map:'g1c11eira'},card:true,scene:[
+      ['miru','미루','얼마나?'],['dawn','새벽','(오른손을 든다. 빛 사이로 등잔이 비친다.) 손가락 끝까지.'],
+      ['miru','미루','어제는 두 번이었지.'],['dawn','새벽','오늘은 아직 한 번.'],
+      ['ina','이나','녹스 서기들이 쓰던 방식으로 재 봤어. 깜빡이기 전보다 깜빡인 다음이 덜 녹았어. 해가 그 숨 한 번 사이에 뭘 두고 왔어. 아니면 뭘 떼어 주고 왔어.'],
+      ['echo','에코','(바다 쪽에서 소리를 흉내 낸다. 어제보다 크다.)'],['ina','이나','가까워진 게 아니야. 세진 거야. …또 그 소리 들었지.'],['dawn','새벽','대답해 달래.']],hint:'미루의 수첩 (왼쪽)'},
+    {id:'note',when:{map:'g1c11eira',at:{c:22,r:15,label:'미루의 수첩'}},scene:[
+      ['miru','미루','처음에서도 이렇게 그렸어. 기둥 앞에 모래가 있었잖아. 하얀 모래. 다들 잠들었을 때 나 혼자 깨서 그렸어.']],fn:()=>g11Draw()},
+    {id:'drawn',when:{map:'g1c11eira',cond:()=>!!chs('g1c11').flags.drawn},scene:[
+      ['dawn','새벽','왜 찍었어?'],['miru','미루','세온도 그렇게 물었어. 나는 모른다고 했어. 모르는 데라고. 그래도 있을 것 같다고.'],
+      ['dawn','새벽','세온은 뭐랬어?'],['miru','미루','웃었어. 그리고 그 점 옆에 손가락으로 줄을 하나 그었어. 원에서 점까지. 짧게.'],
+      ['miru','미루','(새벽의 숯 끝을 본다.) …똑같이 긋네.'],['dawn','새벽','몰라. 그냥 그렇게 그어져.']],hint:'레나의 지도 상자'},
+    {id:'map',when:{map:'g1c11eira',at:{c:40,r:15,label:'등지기 1번의 지도 상자'}},scene:[
+      ['miru','미루','레나 언니. 그 지도.'],['lena','레나','등지기 1번이 남긴 거야. 브란이 그랬어. 등을 처음 세운 사람.'],
+      ['miru','미루','(뼈 종이 위의 점과 수첩의 점을 겹친다.) 거의 같아. 내가 조금 더 멀어.'],
+      ['ina','이나','(점 옆의 두 글자. 렌즈 같은 동그라미.) 녹스 글자가 아니야. 녹스 서고에 이런 건 없었어.'],
+      ['echo','에코','(꽃담의 목소리로, 두 음절을 읽는다.)'],
+      ['ina','이나','그 사람이 그 이름을 들었어. 관에서 깬 남자가 불렀다던 이름. 에코는 들은 것만 흉내 내. 그러니까 이 소리는 어디선가 들은 거야.']],toast:'점 = 란 (처음과 녹스 사이)'},
+    {id:'letters',when:{map:'g1c11eira',talk:'goram'},scene:[
+      ['goram','고람','(넬과 함께 배에서 내린다. 여든셋. 손이 뼈 깎는 칼처럼 굳었다.) 썰물 동굴 요람 자리 뼈로 깎았다. 요람 자리.'],
+      ['dawn','새벽','돛은요?'],['goram','고람','달려고 했지. 안 달렸어. 돛이 필요 없는 배야. 혼자 란 쪽을 가리킨다.'],
+      ['nel','넬','편지 둘. 카논의 테사가 들러 달래. 대원장이 썼대. "빌린 자: 란." …그리고 이건 내 딸들이.'],
+      ['dawn','새벽','("빈손 아니어도 돌아와." 셋의 글씨가 다 달랐다.)'],
+      ['lena','레나','얼마나 남았어.'],['ina','이나','깜빡임이 사흘에 하나씩 늘고 있어. 길이도. 해가 렌즈 쪽으로 당겨질 때마다 새벽도 같이 당겨져. 새벽은 해의 빛으로 된 아이니까.'],
+      ['lena','레나','(지도 상자를 고람에게 내민다.) 가져가. 나는 남는 사람이야. 등은 내가 지켜. 꽃담이 돌아오면 불이 켜져 있어야 집을 찾지.']],toast:'얼음 끝으로 (오른쪽)'},
+    {id:'edge',when:{map:'g1c11ice',x:[66,78]},fn:()=>g11Answer()},
+    {id:'answer',when:{map:'g1c11ice',cond:()=>!!chs('g1c11').flags.ans},flash:0.5,scene:[
+      ['dawn','새벽','기다려. 가고 있어. 이름은 안 줘. 그래도 가.'],
+      ['echo','에코','(꽃담의 목소리로) 들었어요.'],['dawn','새벽','(수평선 끝에 등 하나가 켜졌다.)'],
+      ['miru','미루','대답했어?'],['dawn','새벽','응.'],['miru','미루','뭐라고.'],['dawn','새벽','기다리라고.'],['miru','미루','이름은?'],['dawn','새벽','안 줬어.']],finish:true}],
+  finish:{coin:2000,items:[['hp3',4],['mp2',4]],sub:'"기다려. 가고 있어."',info:'2부 항해 준비'},
+  guide(st){if(M.id!=='g1c11eira')return M.id==='g1c11ice'&&!st.b.edge?{c:72,label:'얼음 끝'}:null;if(!st.b.note)return {c:22,label:'수첩'};if(st.b.drawn&&!st.b.map)return {c:40,label:'지도 상자'};if(st.b.map&&!st.b.letters)return {c:70,label:'고람'};if(st.b.letters)return {c:81,label:'얼음 끝'};return null;}});
+
+/* ---------- 12장 · 늦은 해 ---------- */
+const G12D={lamp:48,dur:90};
+function g12Def(){const st=chs('g1c12');return M.id==='g1c12dock'&&st.b.start&&!st.b.defend;}
+{const _um=updateMob;updateMob=function(e,dt){if(e.kind!=='g_lampdrop'||e.gone)return _um(e,dt);const f=chs('g1c12').flags,lx=G12D.lamp*TS+8,ex=e.x+e.w/2,dir=Math.sign(lx-ex);
+  const block=mates.find(m=>!m.down&&m.d.role==='tank'&&Math.abs(m.x+m.w/2-ex)<24&&Math.sign(lx-(m.x+m.w/2))===dir);
+  e.vx=block?0:dir*MOBS.g_lampdrop.spd;e.face=dir;e.vy=Math.min((e.vy||0)+900*dt,400);moveX(e,e.vx*dt);moveY(e,e.vy*dt);e.flash=Math.max(0,(e.flash||0)-dt);
+  if(block&&S.time-(block.blkFt||0)>1.2){block.blkFt=S.time;floats.push({x:block.x+5,y:block.y-16,t:'막음',life:0.6,col:'#ffb070'});}
+  if(Math.abs(lx-ex)<14){e.gone=true;f.lamp=Math.max(0,(f.lamp==null?100:f.lamp)-6);burst(lx,e.y,'#ffc860',10,70);if(f.lamp<=0){f.lamp=50;g2Banner('고람이 불을 나눠 등잔을 다시 켠다');}}};}
+g2Chapter({id:'g1c12',num:'1부 「늦은 해」 · 12장',title:'늦은 해',short:'1부 12장',prev:'g1c11',
+  g2party:()=>['goram'].concat((S.g2.party||[]).filter(x=>x!=='goram'&&MATES[x]&&!MATES[x].guest)).slice(0,3),
+  maps:[
+    {id:'g1c12dock',name:'에이라 · 뼈배 진수대',cols:96,rows:22,theme:'g_dock',bright:0.46,ground:18,
+      plats:[[20,30,15],[66,76,15]],props:[[6,'fire'],[30,'bone'],[44,'ship'],[60,'bone'],[90,'fire']],start:{c:40,r:17},
+      npcs:[{id:'lena',c:10,r:17},{id:'g2vend3',c:16,r:17}],
+      portals:[{c:93,r:17,to:'g2f_dock',label:'G05 · 진수대 얼음 만',needCh:'g1c12'}]},
+    {id:'g1c12sea',name:'공허 입구 · 원 밖',cols:80,rows:20,theme:'g_voidedge',bright:0.3,ground:16,
+      props:[[8,'bone'],[40,'lamp'],[72,'bone']],start:{c:20,r:15}}],
+  beats:[
+    {id:'start',when:{map:'g1c12dock'},card:true,scene:[
+      ['goram','고람','(새 뼈배 옆에서. 크론족 열술의 숨이 뼈에서 김처럼 오른다.) 다 됐다. 배는 혼자 간다. 내가 밀 필요도 없어.'],
+      ['goram','고람','늙은이도 하나 태워라. 불을 나눌 줄은 안다. 고임엔 열이 안 통하지만, 몸으로는 막을 수 있지.'],
+      ['ina','이나','(얼음 만을 가리킨다.) 방울이 등잔 냄새를 맡았어. 양쪽에서.'],
+      ['goram','고람','진수하는 동안 등을 지켜라. 나는 뱃머리에 서마. 날랜 애들은 양옆에.']],
+      fn:()=>{g2Join('goram',{cap:3,party:true});chs('g1c12').flags.lamp=100;chs('g1c12').flags.defT=0;g2Banner('고람 합류 · 편성 3칸');},
+      toast:'고람 합류 — 편성 3칸',hint:'진수 90초 방어 — 고람을 등잔 앞에 대기(고르기 → T), 딜러는 양옆. 실패는 없다'},
+    {id:'defend',when:{map:'g1c12dock',cond:()=>(chs('g1c12').flags.defT||0)>=G12D.dur},scene:[
+      ['goram','고람','(마지막 방울이 뱃전에서 터진다.) 됐다. 등잔은 살았다.'],
+      ['dawn','새벽','(돛 없는 뼈배가 혼자 얼음 만을 미끄러져 나갔다.)']],flash:0.4},
+    {id:'lusen',when:{map:'g1c12dock'},scene:[
+      ['dawn','새벽','(엿새 뒤. 루센.) '],
+      ['nelkid','넬의 딸','(셋이 새벽의 손바닥에 숯으로 원을 그린다.)'],['dawn','새벽','벌어졌는데.'],['nelkid','넬의 딸','일부러.'],['nelkid','넬의 딸','닫히면 안 돌아올 것 같아서.'],
+      ['goram','고람','(넬에게) 너는 남는 다리야. 루센에 사람이 있어야 우리가 돌아올 데가 있지. 썰물 동굴에 남은 뼈 지켜. 내가 돌아오면 또 깎을 거야.'],
+      ['nel','넬','배가 없다더니.'],['goram','고람','돛이 없다는 거였어.']]},
+    {id:'kanon',when:{map:'g1c12dock'},scene:[
+      ['dawn','새벽','(카논.)'],['kedal','케달','돛 없는 배에 딸을 태우는군. 우리 집안은 정말 수치를 모른다.'],
+      ['kedal','케달','창고는 다 내놓았다. 천삼백오십구 개. 하나도 안 남기고. (작은 호박빛 등잔을 내민다.) 이건 내가 만든 거다. 사흘 전에. 창고에서 꺼낸 게 아니다. 그러니 세지 마라.'],
+      ['serafin','세라핀','(새벽의 손바닥을 본다.) 루센 아이가 그렸구나.'],['dawn','새벽','어떻게 알아요?'],['serafin','세라핀','끝을 일부러 벌렸으니까. 어른은 그렇게 안 그려.'],
+      ['serafin','세라핀','카논은 내가 센다. 고임도, 등잔도, 사람도. 해가 늦으면 늦은 날수를 센다. 너는 그걸 세라. 어디가 벌어져 있는지. 돌아올 때 그리로 들어오면 된다.'],
+      ['tesa','테사','(장부를 안고 뱃전에 오른다.) 셈은 내가 해.']],go:{map:'g1c12sea',c:20,r:15}},
+    {id:'edge',when:{map:'g1c12sea',x:[30,50]},shake:0.5,scene:[
+      ['dawn','새벽','(아흐레. 원 밖. 곡선 위에 세 빛이 보였다.)'],['ina','이나','처음. 녹스. 아르타.'],['miru','미루','우리가 밖에 있는 거야.'],
+      ['tesa','테사','(새벽의 손바닥 숯 원을 본다.) 셋이 잘 그렸네.'],
+      ['dawn','새벽','(깜빡임. 숨 세 번. 오른손이 사라졌다. 숯 원만 허공에 남았다. 미루가 그 원을 두 손으로 감쌌다. 손이 돌아왔다.)'],
+      ['miru','미루','무서워?'],['dawn','새벽','손이 없어졌을 때?'],['miru','미루','아니. 그 소리.'],
+      ['dawn','새벽','무서워. 근데 무서운 건 그 소리가 아니야. …내가 이름을 주고 싶어질까 봐.'],
+      ['miru','미루','세온은 대답했어. 기둥 앞에서. 내 이름을 가져가라고. 너는 기다리라고 했어. 그거 달라. 나는 그게 달라서 좋아.'],
+      ['echo','에코','(젊고 지친 남자의 목소리로) 조금만 더… 붙잡았어.']]},
+    {id:'stop',when:{map:'g1c12sea',x:[50,72]},flash:1,scene:[
+      ['ina','이나','안 움직여.'],['tesa','테사','해가 안 움직여. 아침 세 번째 조각부터 똑같아. 해가 멈춰 있어.'],
+      ['dawn','새벽','(수평선에 둥글고 도는 빛. 빛 기둥이 해를 받치고 있었다. 깜빡임이 멈췄다. 새벽의 몸이 온전해졌다. 그게 오히려 무서웠다.)'],['dawn','새벽','오늘이에요.'],
+      ['tesa','테사','(붙잡은 빛 칸에 쓴다.) "란 — 해." (칸 없는 줄에) "아르타, 봄. 오지 않음."']],finish:true}],
+  finish:{coin:3000,items:[['hp3',6],['mp3',4],['g2m_ex_goram1',1]],sub:'1부 「늦은 해」 끝 — 란 — 해. 아르타, 봄. 오지 않음.',info:'고람 합류 · 편성 3칸 · 사냥터 G05 · 2부 「바깥」은 다음 업데이트'},
+  g2after(){S.g2.party=['goram'].concat((S.g2.party||[]).filter(x=>x!=='goram')).slice(0,3);if(S.g2.party.length<3)for(const id of S.g2.rost)if(!S.g2.party.includes(id)&&S.g2.party.length<3)S.g2.party.push(id);},
+  post(dt){if(!g12Def()||S.state!=='play')return;const f=chs('g1c12').flags;f.defT=(f.defT||0)+dt;f.spT=(f.spT||0)+dt;
+    if(f.spT>=3&&f.defT<G12D.dur-4&&live().filter(e=>e.kind==='g_lampdrop').length<14){f.spT=0;for(const c of [3,92]){const e=mkMob('g_lampdrop',c,17,null);e.temp=true;e.hpShow=3;enemies.push(e);}}
+    if(f.defT>=G12D.dur)for(const e of live())if(e.kind==='g_lampdrop'){e.gone=true;burst(e.x+e.w/2,e.y,'#cfe6ff',8,50);}},
+  things(cam){if(M.id!=='g1c12dock')return;const f=chs('g1c12').flags,X=Math.round(G12D.lamp*TS+8-cam.x),Y=Math.round(18*TS-cam.y);
+    g.fillStyle='#5a4a32';g.fillRect(X-2,Y-30,4,30);g.fillStyle='rgba(255,200,110,'+(0.4+0.5*(f.lamp==null?1:f.lamp/100))+')';g.fillRect(X-5,Y-38,10,8);},
+  lights(cam){if(M.id==='g1c12dock'){const f=chs('g1c12').flags;light(G12D.lamp*TS+8-cam.x,18*TS-34-cam.y,60+60*((f.lamp==null?100:f.lamp)/100),'rgba(255,200,120,A)');}},
+  hud(){if(!g12Def())return;const f=chs('g1c12').flags,left=Math.max(0,Math.ceil(G12D.dur-(f.defT||0)));rr(400,56,160,12,4,'#262c38');rr(400,56,160*(f.lamp==null?100:f.lamp)/100,12,4,'#ffc860');
+    otxt('진수 '+left+'초 · 뼈배 등잔 '+Math.round(f.lamp==null?100:f.lamp),480,88,14,'#ffe2a6','#000000','center','800');},
+  guide(st){if(g12Def()){const gm=mates.find(m=>m.id==='goram');if(gm&&!(gm.hold&&Math.abs(gm.hold.x/TS-G12D.lamp)<4))return {c:G12D.lamp,label:'고람 대기 (T)',mate:{id:'goram',c:G12D.lamp}};}return null;}});
+/* 상점 상인 (8-6): 카논 = 잉크골(M2) · 에이라 = 긴 밤(M3) */
+defLook('g2vend2',{hs:'bob',hair:['#4a3a32','#32261e','#1e1612'],coat:['#5a6a9a','#3e4c7a','#28304e'],scarf:['#e0b850','#b08a30','#6a5018']});
+defLook('g2vend3',{hs:'braids',hair:['#e8e4dc','#c0bab0','#8a847a'],coat:['#4a5a6a','#36424e','#222a32'],scarf:['#ffcf8a','#d8a060','#8a6030']});
+Object.assign(NPCNAME,{g2vend2:'잉크골 재봉사',g2vend3:'에이라 뼈 장인'});
+{const V={g2vend2:2,g2vend3:3};const _nt=npcTalk;npcTalk=function(id){if(g2On()&&V[id]){g2MateShop(V[id],id);return;}
+  /* 2탄 장의 말 걸기 박자가 먼저 — 1탄 허브·퀘스트 래퍼(예: 에코)가 가로채지 않게 */const ch=chOf(M.id);if(g2On()&&ch&&ch.g2&&!chDone(ch.id))for(const b of ch.beats){const w=b.when||{};if(w.talk===id&&(!w.map||w.map===M.id)&&beatReady(ch,b)){runBeat(ch,b);return;}}_nt(id);};}
+
 </script>
 </body>
 </html>

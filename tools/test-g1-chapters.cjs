@@ -14,21 +14,24 @@ storage.set('borrowed-sun-geonnen-1_legacy',JSON.stringify({v:1,unlock:{at:'2026
 storage.set('borrowed-sun-maple-1',JSON.stringify({map:'town',lv:40,clear:true,chs:{p3c12:{done:true}}}));
 const run=load('geonnen/index.html');
 /* 대사·카드·장 끝 화면을 넘기고, 고르는 말은 첫 번째(성향 창은 「그만두기」) */
-run(`globalThis.__adv=function(){let n=0;while(n++<400){if(S.state==='talk'&&S.talk){const T=S.talk;if(T.choices){const i=T.choices.findIndex(c=>c.label==='그만두기');chooseTalk(i>=0?i:0);}else{T.i=T.lines.length-1;T.ch=T.lines[T.i].length;advanceTalk();}continue;}
+run(`globalThis.__adv=function(){let n=0;while(n++<400){if(S.state==='talk'&&S.talk){const T=S.talk;if(T.choices){let i=T.choices.findIndex(c=>c.good);if(i<0)i=T.choices.findIndex(c=>c.label==='그만두기');chooseTalk(i>=0?i:0);}else{T.i=T.lines.length-1;T.ch=T.lines[T.i].length;advanceTalk();}continue;}
   if(S.state==='chcard'){S.state='play';const f=S.c4.afterCard;S.c4.afterCard=null;if(f)f();continue;}if(S.state==='chend'){endCard(true);continue;}if(S.state==='dead'){respawn();continue;}break;}};
 globalThis.__tick=function(n,bot){for(let i=0;i<n;i++){while(__tq.length)__tq.shift()();if(bot)bot();step(1/60);for(const k in pressed)pressed[k]=false;__adv();}};
 globalThis.__at=function(c,r){P.x=c*TS+3;P.y=(r+1)*TS-P.h;P.vx=P.vy=0;for(const m of mates){m.x=P.x-10;m.y=P.y;}};
 /* 사냥 봇: 1.5초마다 가장 낮은 단계 동료에게 건넴, 광이 모자라면 받기, 테사 2단이면 지금 써, 갇힌 사람 이름을 알면 그 앞에서 R 길게 */
-globalThis.__bt=0;globalThis.__bot=function(god){__bt+=1/60;if(god){C.seon.hp=C.seon.st.hpMax;}if(god==='all')for(const m of mates){if(m.down)mateRise(m,1);m.hp=m.hpMax;}keys.repay=false;
+globalThis.__bt=0;globalThis.__bot=function(god){__bt+=1/60;if(god){C.seon.hp=C.seon.st.hpMax;}if(god==='all')for(const m of mates){if(m.down)mateRise(m,1);m.hp=m.hpMax;}keys.repay=false;keys.attack=false;
+  const gd=typeof g2Guide==='function'&&g2Guide();
+  if(gd&&gd.mate){const m=mates.find(o=>o.id===gd.mate.id);if(m){if(m.stage<2){m.x=P.x;m.y=P.y;m.hold=null;g2GiveShort({target:m,free:true,quiet:true});}else{m.x=gd.mate.c*TS+3;m.y=P.y;m.vx=0;m.hold={x:m.x+m.w/2};}}return;}
+  if(gd&&gd.hold!=null){P.x=gd.c*TS+8-P.w/2;if(gd.hold){keys.repay=true;if(!__held4){__held4=1;pressed.repay=true;}}else __held4=0;return;}
   const B=enemies.find(e=>e.gb&&!e.gone);if(B&&Math.abs(B.x+B.w/2-P.x)<90){const L=B.x-200,R=B.x+200;P.x=L>3*TS?L:R;}
   const dn=mates.find(m=>m.down&&(!B||Math.abs(B.x-m.x)>110));if(dn&&S.g2.fade<90){P.x=dn.x;P.y=dn.y;keys.repay=true;if(!__held3){__held3=1;pressed.repay=true;}return;}__held3=0;
   const t=typeof g5TrapNear==='function'&&g5Arena()?g5Traps().find(t=>t.known&&!t.freed):null;
   if(t){P.x=t.c*TS+8-P.w/2;keys.repay=true;if(__bt>0.5&&!__held){__held=1;pressed.repay=true;}return;}__held=0;
   const mk=typeof g2MakNear==='function'&&g2MakNear();if(mk&&!mates.some(m=>m.stage>0)&&C.seon.L>Lmx(C.seon)*0.3){keys.repay=true;if(!__held2){__held2=1;pressed.repay=true;}return;}__held2=0;
-  if(__bt>=1.5){__bt=0;const L=mates.filter(m=>!m.down).sort((a,b)=>a.stage-b.stage);if(L[0]&&L[0].stage<3){S.g2.sel=mates.indexOf(L[0]);pressed.repay=true;}
+  if(__bt>=1.5){__bt=0;const L=mates.filter(m=>!m.down).sort((a,b)=>a.stage-b.stage);if(L[0]&&L[0].stage<3){S.g2.sel=mates.indexOf(L[0]);if(g2HoldNear())g2GiveShort({target:L[0],quiet:true});else pressed.repay=true;}
     if(C.seon.L<Lmx(C.seon)*0.3&&S.g2.knots>0)pressed.claim=true;const te=mates.find(m=>m.id==='tesa'&&m.stage>=2&&m.skillCd<=0);if(te){S.g2.sel=mates.indexOf(te);pressed.cmdOrder=true;}}
-  const tg=live().sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x))[0];if(tg&&Math.abs(tg.x-P.x)>140){keys.right=tg.x>P.x;keys.left=tg.x<P.x;}else{keys.right=keys.left=false;}};
-globalThis.__held=0;globalThis.__held2=0;globalThis.__held3=0;`);
+  const tg=live().sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x))[0];const near=!mates.length||S.g2.pov!=='dawn';if(tg&&Math.abs(tg.x-P.x)>(near?40:140)){keys.right=tg.x>P.x;keys.left=tg.x<P.x;}else{keys.right=keys.left=false;if(tg&&near&&!(tg.mak>0)){P.face=Math.sign(tg.x-P.x)||1;keys.attack=true;}}};
+globalThis.__held=0;globalThis.__held4=0;globalThis.__held2=0;globalThis.__held3=0;`);
 run('g2NewGame()');run('__adv()');
 assert.equal(run('M.id'),'g1c1tower');assert.equal(run('mates.map(m=>m.id).join()'),'miru');assert.equal(run('C.seon.name'),'새벽');
 assert.equal(run("frames('seon')===frames('dawn')"),true,'dawn body art');
@@ -53,9 +56,18 @@ function drive(chId,maxSec){const t0=run('S.time');let guard=0;
 for(const id of ['g1c1','g1c2','g1c3','g1c4','g1c5'])drive(id,600);
 console.log(log.join('\n'));
 assert.equal(run("S.g2.party.join()"),'miru,tesa');assert.equal(run('S.g2.knotMax'),3);assert.ok(run('S.lv')>=12,'level target after 1-5');
+/* M3: 1부 6~12장 */
+for(const id of ['g1c6','g1c7','g1c8','g1c9','g1c10','g1c11','g1c12'])drive(id,900);
+console.log(log.slice(6).join('\n'));
+assert.equal(run('S.g2.cap'),3);assert.equal(run("S.g2.rost.slice().sort().join()"),'goram,ina,miru,tesa');assert.equal(run('S.g2.party.length'),3);assert.equal(run('S.g2.party[0]'),'goram');
+assert.ok(run('S.lv')>=24,'level target after part 1');assert.ok(run("(S.inv.mate||[]).length+Object.values(S.g2.meq).filter(q=>q.mk).length")>=3,'mate gear collected');
+/* 동료 장비 입히기 · 편성 바꾸기 */
+run("loadMap('g1c6kanon',null)");assert.equal(run("g2mWear('miru','g2m_lcoat_02')"),true);assert.ok(run("g2mStats('miru').hp")>=18);
+assert.equal(run("g2mOk('miru','g2m_hammer_01')")!==null,true);run("S.g2.combatT=0;g2PartyToggle('ina')");assert.equal(run("S.g2.party.includes('ina')"),false);run("g2PartyToggle('tesa');g2PartyToggle('ina')");
+run("S.win='g2mates';for(let t=0;t<3;t++){S.g2.mwTab=t;renderHUD();}S.win=null");
 /* 저장 → 이어하기 */
-run('saveG2()');const sv=JSON.parse(storage.get('borrowed-sun-geonnen-1'));assert.ok(sv.ch&&sv.ch.g1c5&&sv.ch.g1c5.done,'chapter progress saved');
-run("S.state='title';continueGame()");run('__adv()');assert.equal(run('S.state'),'play');assert.equal(run("mates.map(m=>m.id).join()"),'miru,tesa');assert.equal(run('S.lv'),sv.lv);
+run('saveG2()');const sv=JSON.parse(storage.get('borrowed-sun-geonnen-1'));assert.ok(sv.ch&&sv.ch.g1c12&&sv.ch.g1c12.done,'chapter progress saved');
+run("S.state='title';continueGame()");run('__adv()');assert.equal(run('S.state'),'play');assert.equal(run("mates.map(m=>m.id).join()"),run("S.g2.party.join()"));assert.equal(run('S.lv'),sv.lv);assert.equal(run('S.g2.cap'),3);assert.ok(run("S.g2.meq.miru.mc")==='g2m_lcoat_02');
 /* 1탄 키는 2탄에서 건드리지 않는다 */
 assert.equal(JSON.parse(storage.get('borrowed-sun-maple-1')).lv,40);
 /* 새벽 스킬: 1장 뒤 「한 결 건넴」은 배울 수 있고, 2부 기술은 잠김 */
