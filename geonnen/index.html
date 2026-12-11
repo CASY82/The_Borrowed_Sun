@@ -13965,10 +13965,10 @@ const G2Art=(()=>{const old=window.GameArt,images={},ids=['miru','tesa'],files={
 /* 2탄 전용 배경·장비·스킬 이미지. 맵 충돌, 아이템 수치와 스킬 판정에는 관여하지 않는다. */
 const G2ExpansionArt=(()=>{
   const previous=window.GameArt;
-  const files={a:'g2-world-a-v1.png',b:'g2-world-b-v1.png',items:'g2-item-icons-v1.png',skills:'g2-skill-icons-v1.png'};
+  const files={a:'g2-world-a-v1.png',b:'g2-world-b-v1.png',items:'g2-item-icons-v1.png',skills:'g2-skill-icons-v1.png',tiles:'g2-terrain-v1.png'};
   const images={};
   const ready=Promise.all(Object.entries(files).map(([key,file])=>new Promise(resolve=>{
-    const im=images[key]=new Image();im.onload=()=>resolve();im.onerror=()=>{previous.errors.push(file);resolve();};im.src='../assets/'+file;
+    const im=images[key]=new Image();im.onload=()=>{if(key==='tiles')lvKey=-1;resolve();};im.onerror=()=>{previous.errors.push(file);resolve();};im.src='../assets/'+file;
   })));
   /* 1탄과 같은 장소는 이미 공개된 배경을 그대로 쓴다. */
   const reuse={g_ashisle:'ashisle',g_eira_hall:'eira_hall',g_eira_ice:'eira_ice',g_irene:'irene',g_iresea:'innersea',g_origin:'origin',g_shadow:'shadeworld'};
@@ -14009,6 +14009,26 @@ const G2ExpansionArt=(()=>{
   g2NodeIcon=function(mid,k,x,y){const cells=mateCells[mid],n=cells?.[k+1],im=images.skills;
     if(n==null||!im?.naturalWidth)return previousNodeIcon(mid,k,x,y);
     u.imageSmoothingEnabled=false;u.drawImage(im,...rect(im,n,6,6),x,y,32,32);
+  };
+  /* 충돌 격자는 보존하고 시각 타일만 이미지로 덮는다. 정적 레벨 캔버스를 다시 만든 경우에만 실행. */
+  const previousRenderLevel=renderLevel;
+  renderLevel=function(){const oldKey=lvKey;previousRenderLevel();const im=images.tiles;
+    if(!g2On()||!im?.naturalWidth||oldKey===lvKey)return;
+    const ctx=lvCanvas.getContext('2d');ctx.save();ctx.imageSmoothingEnabled=false;
+    const ice=M.theme.includes('ice')||M.theme==='g_eira_hall';
+    const amber=['g_goim','g_gold','g_stack'].includes(M.theme);
+    const deck=['g_voiddeck','g_pier','g_dock','g_ranport','g_harbor','g_inside'].includes(M.theme);
+    for(let r=0;r<M.rows;r++)for(let c=0;c<M.cols;c++){
+      const t=M.grid[r][c],above=r>0?M.grid[r-1][c]:'.';let n;
+      if(t==='#')n=ice?5:amber?7:above==='#'?1:0;
+      else if(t==='=')n=deck?6:2;
+      else if(t==='H')n=3;
+      else if(t==='|')n=4;
+      else continue;
+      const source=rect(im,n,4,2),crop=(n===0||n===2||n===5||n===6||n===7)?0.43:0;
+      ctx.drawImage(im,source[0],source[1]+source[3]*crop,source[2],source[3]*(1-crop),c*TS,r*TS,TS,TS);
+    }
+    ctx.restore();
   };
   return {files,lookup,reuse,skillIndex,itemKind,ready};
 })();
