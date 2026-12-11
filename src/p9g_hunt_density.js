@@ -1,7 +1,7 @@
 /* Population grows with active time in the current hunting map; reset on entry. */
 const HuntDensity=(()=>{
  let elapsed=0,tick=0;
- function templates(){return (M.spawns||[]).filter(sp=>{const d=MOBS[sp.mob];return d&&d.xp>0&&!/boss|_e$/.test(sp.mob)&&!d.noReward;});}
+ function templates(){return (M.spawns||[]).filter(sp=>{const d=MOBS[sp.mob];return d&&d.xp>0&&!/boss|_e$/.test(sp.mob)&&!d.noReward&&!d.elite&&!d.boss;/* 엘리트(2탄 g_store 등 이름에 _e가 없는 것)는 늘리지 않는다 — 장 목표 엘리트가 수십 마리로 불어나던 문제 */});}
  function localKind(){const ts=templates();if(!ts.length)return null;return ts[Math.floor(Math.random()*ts.length)].mob;}
  const oldLoad=loadMap;loadMap=function(...args){elapsed=0;tick=0;return oldLoad(...args);};
  const oldTick=respawnTick;respawnTick=function(dt){oldTick(dt);

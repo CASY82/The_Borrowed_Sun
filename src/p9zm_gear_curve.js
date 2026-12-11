@@ -27,4 +27,7 @@ function gcMigrateInst(x){if(!x||typeof x!=='object'||typeof x.id!=='string'||!x
 function gcMigrateAll(){let n=0;const seen=new Set();const walk=(o,d)=>{if(!o||typeof o!=='object'||seen.has(o)||d>5)return;seen.add(o);if(typeof o.id==='string'&&o.r){n+=gcMigrateInst(o);return;}
    for(const k in o)walk(o[k],d+1);};walk(S.inv,0);for(const id in C)walk(C[id].eq,0);if(S.stash)walk(S.stash,0);
   if(n){for(const id in C)try{calc(C[id]);}catch(_){}}return n;}
+/* 새 곡선으로 굴린 장비는 옮김 표시를 달고 나온다 — 표시가 없으면 불러올 때마다 옛 값으로 보고 한 번 더 올려 버린다 */
+{const _re=rollEquip;rollEquip=function(id,ctx){const o=_re(id,ctx);if(o&&typeof o==='object'&&o.r)o.gc=1;return o;};}
+{const _es=enSet;enSet=function(t,v){const old=enGet(t);if(old&&typeof old==='object'&&old.gc&&v){v=typeof v==='string'?{id:v,en:0,fc:0}:v;v.gc=old.gc;}return _es(t,v);};}
 {const _c=continueGame;continueGame=function(){_c();try{const n=gcMigrateAll();if(n){save();logMsg('장비 능력치 곡선이 바뀌어 가진 장비 '+n+'개의 능력치를 새로 맞췄다','#ffe08a');}}catch(e){}};}

@@ -57,7 +57,9 @@ function applyBeat(ch,b){if(b.items)for(const [id,n] of b.items){addItem(id,n);l
   if(b.toast)toast(b.toast,3);if(b.hint)hint(ch.id+b.id,b.hint);if(b.flash)S.flash=b.flash;if(b.shake)S.shake=b.shake;if(b.heal)for(const id in C)C[id].hp=C[id].st.hpMax;
   if(b.bright!=null&&b.brightMap){MAPS[b.brightMap].bright=b.bright;lvKey=-1;}
   if(b.go){loadMap(b.go.map,null);if(b.go.c!=null){P.x=b.go.c*TS+3;P.y=(b.go.r+1)*TS-P.h;}}
-  if(b.fn)b.fn();if(b.finish)later(0.8,()=>finishChapter(ch));}
+  if(b.fn)b.fn();if(b.finish){const q={t:0.8,fn:()=>finishChapter(ch)};tq.push(q);CH_FIN[ch.id]=q;}}
+/* 끝 박자 뒤 0.8초 사이에 맵이 바뀌거나(죽음·포털 — loadMap이 tq를 비운다) 저장 후 다시 불러오면 장이 끝나지 않고 멈춘다 → 장 맵에서 다시 마무리 */
+const CH_FIN={};function chFinPending(id){const q=CH_FIN[id];return !!(q&&!q.done&&tq.includes(q));}
 let CH_T=null;
 function chTarget(ch){if(!CH_T){CH_T={};const lv=CHAPTERS.map(c=>{let m=0;for(const md of c.maps){const M=MAPS[md.id];for(const s of (M&&M.spawns)||[]){const id=Array.isArray(s)?s[2]:(s.mob||s.id);const d=MOBS[id];if(d)m=Math.max(m,d.lv);}}for(const b of c.beats)if(b.boss&&MOBS[b.boss.mob])m=Math.max(m,MOBS[b.boss.mob].lv-1);return m;});
   let prev=21,pi=-1;for(let i=0;i<=lv.length;i++){if(i===lv.length||lv[i]){const nv=i===lv.length?prev+(i-pi):lv[i];for(let j=pi+1;j<i;j++)lv[j]=prev+(nv-prev)*(j-pi)/(i-pi);if(i<lv.length){prev=lv[i];pi=i;}}}
@@ -93,6 +95,7 @@ const _projHostile=()=>{for(const p of proj){if(!p.hostile)continue;if(overlap(P
 
 /* ---------- 매 프레임 ---------- */
 function engPre(dt){if(S.state!=='play')return false;const ch=chOf(M.id);if(!ch)return false;if(ch.prev&&!chDone(ch.prev))return false;const st=chs(ch.id);if(st.done||st.running||st.bossOn)return false;
+  {const fin=ch.beats.filter(b=>b.finish);if(fin.length&&fin.every(b=>st.b[b.id])&&!chFinPending(ch.id)){finishChapter(ch);return true;}}
   for(const b of ch.beats){if(!beatReady(ch,b))continue;const w=b.when||{};
     if(w.map&&w.map!==M.id)continue;if(!w.map&&!w.talk&&!w.at&&M.id!==ch.maps[0].id)continue;
     if(w.talk||w.at)continue;

@@ -96,7 +96,7 @@ function updateMate(m,dt){m.inv=Math.max(0,m.inv-dt);m.bubT-=dt;m.skillCd-=dt;m.
   m.retT-=dt;if(m.retT<=0){m.retT=G2C.retarget;const nt=pickTarget(m);if(nt!==m.tgt){m.tgt=nt;m.bestD=1e9;m.stuckT=0;}}
   if(m.tgt&&m.tgt.gone)m.tgt=null;
   const dawnX=P.x+P.w/2,distDawn=Math.abs(m.x-P.x)+Math.abs(m.y-P.y)*0.5;
-  if(distDawn>G2C.teleFar){m.farT+=dt;if(m.farT>G2C.teleFarT)mateTele(m);}else m.farT=0;
+  if(distDawn>G2C.teleFar&&!m.hold){m.farT+=dt;if(m.farT>G2C.teleFarT)mateTele(m);}else m.farT=0;/* T 대기 중인 동료는 멀어져도 새벽 곁으로 끌려오지 않는다 */
   const slot=mates.indexOf(m);
   if(m.hold){mateMove(m,m.hold.x,null,dt);}
   else if(S.g2.rallyT>0||!m.tgt){const off=m.d.role==='support'?-P.face*(46+slot*12):-P.face*(90+slot*30);mateMove(m,dawnX+off,P.y+P.h,dt,S.g2.rallyT>0?1.3:1);}

@@ -32,7 +32,7 @@ loadKeys();
 
 function drawKeysWin(){const x=70,y=34,w=820,h=450;panel(x,y,w,h,'키 설정');
   txt('바꿀 항목을 누르고 새 키를 누르세요. 이미 쓰는 키면 그 항목에서 빠집니다. Esc 취소 · Enter와 Esc는 고정',x+16,y+50,12,'#7a6a50','left','600');
-  let cx=x+14,cy=y+64;const colW=(w-49)/4;let col=0;
+  let cx=x+14,cy=y+64;const nCol=Math.max(4,KEY_ACTIONS.length),colW=(w-28-7*(nCol-1))/nCol;let col=0;/* 2탄은 「지휘」 열이 하나 더 — 칸을 나눠 창 안에 둔다 */
   for(const [grp,list] of KEY_ACTIONS){cx=x+14+col*(colW+7);cy=y+64;col++;
     txt(grp,cx+4,cy+15,12,'#a8743a','left','900');cy+=22;
     for(const [a,nm] of list){const cap=S.keyCap===a,codes=codesFor(a);const hov=mouse.x>=cx&&mouse.x<cx+colW&&mouse.y>=cy&&mouse.y<cy+25;

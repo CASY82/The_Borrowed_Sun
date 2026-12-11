@@ -23,6 +23,10 @@ function g2QDone(q){return !!(S.quests[q]&&(S.quests[q].st==='done'||S.quests[q]
 function g2GateOk(id){if(!g2Pace())return true;const p=g2PrevCh(id);if(!p||chs(id).started||chDone(id))return true;
   const q=g2GateQ(id);return S.lv>=g2GateLv(id)&&(!q||g2QDone(q));}
 {const _go=g2GoChapter;g2GoChapter=function(id){if(!g2GateOk(id)){S.g2.readyFor=id;S.win='g2ready';if(S.state==='chend')S.state='play';return;}S.g2.readyFor=null;return _go(id);};}
+/* 문(포털)으로 다음 장 첫 맵에 걸어 들어가면 장이 저절로 시작돼 문턱을 건너뛰었다(1부 4·5장, 2부 3장, 3부 1장 — G09 입구 문이 3부 1장 첫 맵) → 문 앞에서 준비 창 */
+{const _gm=goMap;goMap=function(id){if(g2Pace()){const ch=chOf(id),b0=ch&&ch.g2&&ch.beats[0];
+    if(b0&&b0.when&&b0.when.map===id&&!chs(ch.id).started&&!chDone(ch.id)&&!g2GateOk(ch.id)){S.g2.readyFor=ch.id;S.win='g2ready';return;}}
+  return _gm.apply(this,arguments);};}
 {const _fc=finishChapter;finishChapter=function(ch){_fc(ch);if(!ch||!ch.g2||!S.chEnd||!g2Pace())return;const nx=g2NextCh(ch.id);if(nx&&!g2GateOk(nx)){const n=g2ChDef(nx),q=g2GateQ(nx);
     S.chEnd.btn='다음 장 준비 (Enter)';S.chEnd.info+=' · 다음 장 「'+n.title+'」: Lv '+g2GateLv(nx)+(q?' + 「'+QUESTS[q].name+'」':'');}};}
 /* 준비 퀘스트가 열리는 사냥터: 퀘스트에 field 가 적혀 있다. 받기 전에도 그 사냥터로 갈 수 있게 연다 */

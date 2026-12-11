@@ -3,6 +3,9 @@
 const G2_KILLS=()=>S.g2.kill||(S.g2.kill={});
 {const _de=defeatEnemy;defeatEnemy=function(e){const was=e.gone;_de(e);if(g2On()&&!was&&e.gone){const K=G2_KILLS();K[e.kind]=(K[e.kind]||0)+1;K['@'+M.id]=(K['@'+M.id]||0)+1;}};}
 const g2KillsIn=id=>(G2_KILLS()['@'+id]||0);
+/* 처치 수 · 받기 횟수는 장 박자 조건(사냥 n마리 · 첫 받기)이 읽는다 — 저장에 남겨 다시 불러와도 처음부터 세지 않게 */
+{const _sz=g2Serialize;g2Serialize=function(){const o=_sz();o.kill=S.g2.kill||{};o.recvN=S.g2.recvN||0;o.hints=S.hints||{};return o;};}
+{const _in=g2InitState;g2InitState=function(o){_in(o);o=o||{};S.g2.kill=o.kill&&typeof o.kill==='object'?Object.assign({},o.kill):{};S.g2.recvN=o.recvN||0;if(o.hints&&typeof o.hints==='object'&&S.hints)Object.assign(S.hints,o.hints);};}
 {const _rc=g2Receive;g2Receive=function(){const k=S.g2.knots;_rc();if(S.g2.knots<k)S.g2.recvN=(S.g2.recvN||0)+1;};}
 g2Chapter({id:'g1c1',num:'1부 「늦은 해」 · 1장',title:'사흘 늦은 봄',short:'1부 1장',g2party:['miru'],
   maps:[

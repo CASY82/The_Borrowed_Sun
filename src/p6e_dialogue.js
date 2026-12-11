@@ -22,7 +22,9 @@ function splitNarr(npc,who,lines){const segs=[];const push=(n,w,l)=>{const last=
 const _talk_d=talk;talk=function(npc,who,lines,choices,after){lines=(lines||[]).map(String);if(typeof rewLines==='function')lines=rewLines(lines);
   const segs=(npc==='')?[{npc:NARR,who:'',lines:lines.map(l=>l.replace(/^\((.*)\)$/s,'$1'))}]:splitNarr(npc,who,lines);
   for(const s of segs){const W=s.npc===NARR?630:510;s.lines=s.lines.flatMap(l=>talkPages(l,W));}
-  if(!segs.length)return _talk_d(npc,who,lines,choices,after);
+  /* 빈 줄만 있는 칸은 뺀다 (빈 쪽이 남으면 대화 상자가 T.lines[T.i]를 못 읽어 멈춘다) */
+  for(let i=segs.length-1;i>=0;i--)if(!segs[i].lines.length)segs.splice(i,1);
+  if(!segs.length)return _talk_d(npc,who,['…'],choices,after);
   const go=i=>{const s=segs[i],last=i===segs.length-1;_talk_d(s.npc,s.who,s.lines,last?choices:null,last?after:()=>go(i+1));};go(0);};
 /* 해설 칸: 같은 상자, 초상과 이름표 없이 넓게 */
 const _drawTalk_d=drawTalk;drawTalk=function(){const T=S.talk;if(!T||T.npc!==NARR)return _drawTalk_d();const x=140,y=300,w=680,h=170;

@@ -58,9 +58,21 @@ for(const [ch,npc,field,name,need,start,done] of G2_PREP){const N=g2QNeed(need,f
     reward:{xp:{k:0.3},coin:()=>S.lv*50,items:[[pot,3]]},onDone:()=>{if(g2GateOk(ch))later(0.4,()=>{S.g2.readyFor=ch;S.win='g2ready';});else toast('준비 퀘스트 끝 · 레벨 '+g2GateLv(ch)+'이 되면 다음 장',3);}};}
 for(const [id,npc,field,name,need,pre,start,done] of G2_SIDE){const N=g2QNeed(need,field),pot=(G2_FIELDS15.find(f=>f[0]===field)||[])[6]||'hp2';
   QUESTS['g2s_'+id]={kind:'side',name,npc,field,preCh:pre,need:N,blurb:g2QBlurb(N),start,prog:g2QProg(N),done,reward:{xp:{k:0.4},coin:()=>S.lv*60,items:[[pot,4]]}};}
+/* 맨 아래 바닥 줄: 맵 정의의 ground 는 q10 이전 맵(G01 루센 갯바위 등)엔 옮겨지지 않아서, 예전 기본값 22 로는 넬·넬네 아이가 바닥(25) 위 허공에 떠 말을 걸 수 없었다 */
+function g2FloorR(md,c){if(md.ground!=null)return md.ground-1;const G=md.grid;if(G)for(let r=md.rows-2;r>=0;r--)if(G[r+1][c]==='#'&&G[r][c]!=='#')return r;return md.start?md.start.r:22;}
 /* 주는 사람을 그 사냥터 입구에 세운다 — 받을 수 있거나, 하는 중이거나, 보상을 받을 때만 보인다 */
 function g2QNpcShow(npc,field){for(const q in QUESTS){const Q=QUESTS[q];if(Q.npc!==npc||Q.field!==field||!/^g2[ps]_/.test(q))continue;if(qActive(q)||qAvail(q))return true;}return false;}
 {const at={};for(const q in QUESTS){const Q=QUESTS[q];if(!/^g2[ps]_/.test(q))continue;const k=Q.field+'|'+Q.npc;if(at[k])continue;const md=MAPS[Q.field];if(!md)continue;
-  const n=md.npcs.length;at[k]=1;const gr=md.ground!=null?md.ground-1:22;md.npcs.push({id:Q.npc,c:12+(n-1)*4,r:gr,show:()=>g2On()&&g2QNpcShow(Q.npc,Q.field)});}}
+  const n=md.npcs.length;at[k]=1;let c=12+(n-1)*4;while(md.npcs.some(o=>Math.abs(o.c-c)<3))c+=3;md.npcs.push({id:Q.npc,c,r:g2FloorR(md,c),show:()=>g2On()&&g2QNpcShow(Q.npc,Q.field)});}}
 /* 장 끝 화면에서 Enter → 준비 창(문턱이 있으면) · 준비 퀘스트를 받으면 그 사냥터가 지도에 열린다 */
 {const _qa=qAccept;qAccept=function(qid){_qa(qid);const Q=QUESTS[qid];if(g2On()&&Q&&Q.field){S.g2.fvis=S.g2.fvis||{};S.g2.fvis[Q.field]=1;}};}
+/* 사냥터 입구의 주는 사람: 장 대사·가게 래퍼(q8 녹스 서기·레나 · q7f/q11a 뼈 장인 가게)가 말을 먼저 가로채면 준비 퀘스트를 영영 못 받는다(1부 7·10장, 2부 1·6장 문턱이 막힘)
+   → 그 퀘스트의 사냥터에서는 준비·곁이야기 대화를 먼저 처리한다 */
+function g2FieldQTalk(id){const ch=chOf(M.id);if(ch&&ch.g2&&chs(ch.id).started&&!chDone(ch.id))return false;/* G01 갯바위처럼 장 맵이기도 한 곳: 장 진행 중엔 장 대사가 먼저 */
+  const L=Object.keys(QUESTS).filter(q=>/^g2[ps]_/.test(q)&&QUESTS[q].npc===id&&QUESTS[q].field===M.id);if(!L.length)return false;
+  const rdy=L.find(q=>qReady(q));if(rdy){talk(id,NPCNAME[id],[].concat(QUESTS[rdy].done),[{label:'보상 받기',fn:()=>completeQuest(rdy)}]);return true;}
+  const av=L.filter(q=>qAvail(q));
+  if(av.length>1){talk(id,NPCNAME[id],['무슨 일로 왔어?'],av.slice(0,4).map(k=>({label:'「'+QUESTS[k].name+'」',fn:()=>later(0.05,()=>offerQuest(id,k))})).concat([{label:'그만두기',fn:()=>{}}]));return true;}
+  if(av.length){offerQuest(id,av[0]);return true;}
+  const on=L.find(q=>qActive(q));if(on){talk(id,NPCNAME[id],[qStep(on).prog||QUESTS[on].prog]);return true;}return false;}
+{const _nt=npcTalk;npcTalk=function(id){if(g2On()&&M&&g2FieldQTalk(id))return;_nt(id);};}
