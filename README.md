@@ -54,3 +54,5 @@
 ## 이미지 통합 검증
 `bash build.sh` 후 `node tools/test-art-integration.cjs`로 검사합니다.
 Sites 배포본의 캐릭터 7명과 배경 5종을 사용하며, 해당 이미지가 없는 후반부는 기존 전용 렌더러를 유지합니다.
+
+- 2탄 전용 몬스터 그림·아이템 (2026-12-11): `q16_g2_mobart`(2탄 몬스터 96종을 「고임」 계열 15갈래 전용 그림으로 — 방울·꼬임나방·벌레·창고 고임·창고 심장·묵은해·셈틀·톱니·렌즈 조각·꺼진 아기해·아래불·갱도 박쥐·회색 손·거품·묶인 그림자, 지역별 변형), `q16b_g2_items`(새벽 장비 6단계×5부위 30종 · 몹 레벨 단계 드롭 · 사냥터 주인 1개 보장 · 2탄 물약 이름/빛깔 · 동료 장비 상인을 상점 창으로). 테스트 `node tools/test-g2-items-art.cjs`, 화면 `node tools/mg2mobs.js [폴더]`. 1탄 요람섬 레이드 보스 넷은 `p9zw_raid_bosses`(테스트 `tools/test-raid-bosses.cjs`, 화면 `tools/mraid.js`).
