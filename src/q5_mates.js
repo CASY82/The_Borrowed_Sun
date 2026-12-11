@@ -12,9 +12,9 @@ Object.assign(MATES,{
     skill:{name:'흘림꾼 명단',cd:12},say:{skill:'적었어.',call:'테사.',low:'…'}}});
 Object.assign(MATES.miru,{wk:'orb',coat:'light'});MATES.miru.skill.name='몸빛 덮개';Object.assign(MATES.tesa,{wk:'ledger',coat:'light'});
 const G2_ROLE={support:'서포트',debuff:'디버퍼',ranged:'원거리',tank:'탱커',guest:'손님'};
-const G2_SKDESC={miru:'파티 전원 보호막(최대 HP 20%) 6초 · 추위를 막는다 · HP 50% 아래 아군 회복',tesa:'앞 고임의 막 −30% · 8초 동안 받는 피해 +20% · 갇힌 이름을 읽는다',
+const G2_SKDESC={miru:'파티 전원(새벽 포함) 보호막(최대 HP 20%) 6초 · 추위를 막는다 · HP 50% 아래 아군 회복',tesa:'앞 고임의 막 −30% · 8초 동안 받는 피해 +20% · 갇힌 이름을 읽는다',
   ina:'3초 안에 다른 동료가 쓴 기술을 에코가 60%로 한 번 더 · 없으면 물살 화살 다섯 발',goram:'6초 도발 + 버팀(받는 피해 −40%, 밀리지 않음) · 추위를 녹인다 · 고임 막은 못 깎는다',
-  haze:'렌즈 박자 — 4초 동안 동료 공격 +15%',serafin:'흘림꾼 명단 — 앞의 적 하나 받는 피해 +20%'};
+  haze:'렌즈 박자 — 5초 동안 동료 공격 +15%, 박자에 맞은 공격 2배 · 공격 속도 +20%',serafin:'흘림꾼 명단 — 앞의 적과 곁의 둘(최대 3)에 표식 8초: 받는 피해 +20%, 고임 막 −15%'};
 
 /* ---------- 용병 장비 (8-6) ---------- */
 const G2M_TIER={1:{lv:1,nm:'견습',atk:8,hp:10,def:3,price:400},2:{lv:10,nm:'잉크골',atk:16,hp:18,def:5,price:2600},3:{lv:20,nm:'긴 밤',atk:26,hp:28,def:8,price:7800}};
@@ -47,7 +47,7 @@ function g2mGive(mid,id){/* 합류 지급: 칸이 비면 바로 입힌다 */cons
   if(!S.g2.mgHint){S.g2.mgHint=1;hint('g2mgear','동료 장비를 얻었다 — H 동료 관리 창 「장비」 탭에서 입힌다 (동료 가방)');}return true;};}
 {const _mc=mateCalc;mateCalc=function(m){const f=m.d.guest?{hp:0}:g2mStats(m.id);m.hpMul=(m.hpMul0||1)*(1+(f.hp||0)/100);_mc(m);};}
 {const _md=mateDmg;mateDmg=function(m,mult,e){const f=m.d.guest?{atk:0}:g2mStats(m.id);let v=_md(m,mult,e)*(1+(f.atk||0)/100);if(S.g2.beatT>S.time)v*=1.15;if(e&&e.g2mark2>S.time)v*=1.2;return Math.max(1,Math.round(v));};}
-{const _hm=hurtMate;hurtMate=function(m,d,fx){const f=m.d.guest?{def:0}:g2mStats(m.id);let dd=d*(1-(f.def||0)/100);const arm=m.armorT>S.time;if(arm)dd*=0.6;
+{const _hm=hurtMate;hurtMate=function(m,d,fx){const f=m.d.guest?{def:0}:g2mStats(m.id);let dd=d*(1-(f.def||0)/100);const arm=m.armorT>S.time;if(arm)dd*=g2TV('goram','armor',0.6);if(G2_ATK&&G2_ATK.g2weak>S.time)dd*=0.8;
   const vx=m.vx,vy=m.vy,og=m.onGround;_hm(m,dd,fx);if(arm&&!m.down){m.vx=vx;m.vy=vy;m.onGround=og;}};}
 /* 받기 때 「긴 밤 배급」 3셋: 편성 동료 HP +3% */
 {const _rc=g2Receive;g2Receive=function(){const k=S.g2.knots;_rc();if(S.g2.knots<k)for(const m of mates){const f=g2mStats(m.id);if(f.recvHp&&!m.down)m.hp=Math.min(m.hpMax,m.hp+m.hpMax*f.recvHp/100);}};}
@@ -69,29 +69,29 @@ function g2MateShop(tier,who){const L=[];for(const k of ['orb','ledger','tidebow
 
 /* ---------- 고유 기술 (3-2): 미루 몸빛 덮개 · 테사 막 −30% · 이나·에코 따라 하기 · 고람 불을 나누자 · 손님 ---------- */
 function g2SkSpend(m){m.stage--;m.decayT=G2C.decay;const f=m.d.guest?{}:g2mStats(m.id);m.skillCd=m.d.skill.cd*(1-(f.skcd||0)/100);mateSay(m,m.d.say.skill);S.g2.stats.skills++;}
-function g2Shield(pct,src){for(const o of mates)if(!o.down){o.shield={amt:Math.round(o.hpMax*pct),t:6};g2fx.push({k:'orb',x0:src.x,y0:src.y,to:o,t:0.4,T:0.4,col:'#ffcf8a'});}S.g2.warmT=S.time+6;}
+function g2Shield(pct,src){pct*=g2TV('miru','shield',1);for(const o of mates)if(!o.down){o.shield={amt:Math.round(o.hpMax*pct),t:6};g2fx.push({k:'orb',x0:src.x,y0:src.y,to:o,t:0.4,T:0.4,col:'#ffcf8a'});}S.g2.dshield={amt:Math.round(C.seon.st.hpMax*pct),t:6};g2fx.push({k:'cover',x:src.x+src.w/2,y:src.y+src.h,t:0.9,T:0.9});S.g2.warmT=S.time+6;}
 function g2Volley(m,n,mult){const L=live().filter(e=>Math.abs(e.x-m.x)<m.d.range+60&&Math.abs(e.y-m.y)<120);if(!L.length)return false;
   for(let i=0;i<n;i++){const e=L[i%L.length];later(0.1*i,()=>{if(!e.gone){g2fx.push({k:'shot',x0:m.x+m.w/2,y0:m.y+8,e,t:0.18,T:0.18,col:m.d.col});hitMobBy(e,mateDmg(m,mult,e),m,0);}});}return true;}
-function g2Taunt(m,sec){m.taunt=S.time+sec;m.armorT=S.time+sec;S.g2.warmT=Math.max(S.g2.warmT||0,S.time+sec);for(const e of live())if(Math.abs(e.x-m.x)<260){e.g2rt=0;e.g2tgt=m;}
+function g2Taunt(m,sec){if(m.id==='goram')sec*=g2TV('goram','tauntT',1);const rad=m.id==='goram'?g2TV('goram','tauntR',260):260;m.taunt=S.time+sec;m.armorT=S.time+sec;m.tauntT0=S.time;m.tauntDur=sec;S.g2.warmT=Math.max(S.g2.warmT||0,S.time+sec);for(const e of live())if(Math.abs(e.x-m.x)<rad){e.g2rt=0;e.g2tgt=m;e.g2taunted=S.time+sec;}g2fx.push({k:'fire',m,t:0.8,T:0.8});
   burst(m.x+m.w/2,m.y+m.h/2,'#ffb070',24,110);}
 {const _ms=mateSkill;mateSkill=function(m,forced){const d=m.d;
   if(d.role==='support'||d.role==='debuff'){const st=m.stage,t=m.tgt;const ok=_ms(m,forced);if(!ok)return ok;
     if(d.role==='support'){const hurt=[...mates.filter(o=>!o.down&&o.hp<o.hpMax*0.6)].length+(C.seon.hp<C.seon.st.hpMax*0.6?1:0);g2Shield(hurt>=2||enemies.some(e=>e.gb&&!e.gone)||forced?0.2:0.12,m);}
-    else if(t&&!t.gone&&t.mak>0)g2MakHit(t,t.mak*0.3,m);
+    else if(t&&!t.gone)g2TesaRead(m,t);
     if(!m.d.guest){const f=g2mStats(m.id);if(f.skcd)m.skillCd*=1-f.skcd/100;}
     S.g2.lastSk={m,role:d.role,t:S.time,e:t};return ok;}
   if(m.down||m.stage<2||m.skillCd>0)return false;
-  if(d.role==='ranged'){const L=S.g2.lastSk,rep=L&&L.m!==m&&S.time-L.t<3&&!L.m.down;
+  if(d.role==='ranged'){const L=S.g2.lastSk,rep=L&&L.m!==m&&S.time-L.t<g2TV('ina','echoWin',3)&&!L.m.down,rp=g2TV('ina','echoPow',1);
     if(!forced&&!rep&&!(live().filter(e=>Math.abs(e.x-m.x)<260).length>=3||m.tgt&&(m.tgt.elite||m.tgt.gb)))return false;
-    if(rep){const e=m.tgt&&!m.tgt.gone?m.tgt:L.e;if(L.role==='support'){for(const o of mates)if(!o.down)o.hp=Math.min(o.hpMax,o.hp+o.hpMax*0.1);g2Shield(0.12,m);}
-      else if(L.role==='debuff'&&e&&!e.gone){e.g2read=S.time+5;if(e.mak>0)g2MakHit(e,e.mak*0.18,m);g2Volley(m,3,0.36);}
-      else if(L.role==='tank')g2Taunt(m,3.6);else g2Volley(m,3,0.6);
+    if(rep){const e=m.tgt&&!m.tgt.gone?m.tgt:L.e;if(L.role==='support'){for(const o of mates)if(!o.down)o.hp=Math.min(o.hpMax,o.hp+o.hpMax*0.1*rp);g2Shield(0.12*rp,m);}
+      else if(L.role==='debuff'&&e&&!e.gone){e.g2read=S.time+5;if(e.mak>0)g2MakHit(e,e.mak*0.18*rp,m);g2Volley(m,3,0.36*rp);}
+      else if(L.role==='tank')g2Taunt(m,3.6*rp);else g2Volley(m,3,0.6*rp);if(g2TV('ina','echoCd',0)&&!L.m.down)L.m.skillCd*=0.5;g2fx.push({k:'echoW',m,t:0.9,T:0.9});
       floats.push({x:m.x+5,y:m.y-26,t:'에코 · 따라 하기',life:1,col:'#c8d8ff'});}
-    else if(!g2Volley(m,5,0.7))return false;
+    else if(!g2Volley(m,g2TV('ina','volley',5),0.7))return false;
     g2SkSpend(m);S.g2.lastSk={m,role:'ranged',t:S.time-9};return true;}
   if(d.role==='tank'){const threat=live().filter(e=>e.g2tgt&&Math.abs(e.x-m.x)<300).length;
     if(!forced&&!(threat>=3||C.seon.hp<C.seon.st.hpMax*0.5||enemies.some(e=>e.gb&&!e.gone)))return false;g2Taunt(m,6);g2SkSpend(m);S.g2.lastSk={m,role:'tank',t:S.time};return true;}
-  if(d.role==='guest'){if(m.id==='haze'){S.g2.beatT=S.time+4;g2Banner('하제 · 렌즈 박자');}else{const e=m.tgt&&!m.tgt.gone?m.tgt:null;if(!e&&!forced)return false;if(e){e.g2mark2=S.time+8;e.g2read=S.time+4;}}
+  if(d.role==='guest'){if(m.id==='haze'){S.g2.beatT=S.time+5;g2Banner('하제 · 렌즈 박자 — 박자에 맞은 동료 공격 2배');g2fx.push({k:'lensR',m,t:1.2,T:1.2});}else{const e=m.tgt&&!m.tgt.gone?m.tgt:null;if(!e&&!forced)return false;if(e)g2SerafinMark(m,e);}
     g2SkSpend(m);return true;}
   return _ms(m,forced);};}
 /* 고람: 고임 막에는 열이 안 통한다(막 피해 0) · 넉백 셋 배 */
@@ -124,7 +124,7 @@ G2_KEYS.KeyH='g2Mates';g2BindKeys();(KEY_ACTIONS.find(g=>g[0]==='지휘 (건넨 
 {const _up=updatePlayer;updatePlayer=function(dt){_up(dt);if(g2On()&&S.state==='play'&&pressed.g2Mates)toggleWin('g2mates');};}
 {const _rh=renderHUD;renderHUD=function(){_rh();if(g2On()&&S.win==='g2mates'&&(S.state==='play'||S.state==='pause'))try{drawG2Mates();}catch(e){console.error(e);}};}
 function g2Rost(){return (S.g2.rost||['miru']).filter(id=>MATES[id]&&!MATES[id].guest);}
-function drawG2Mates(){const x=90,y=34,w=600,h=460,G=S.g2;panel(x,y,w,h,'동료 관리 (H)');const tabs=['편성','장비','행동 설정'];
+function drawG2Mates(){const x=90,y=34,w=600,h=460,G=S.g2;panel(x,y,w,h,'동료 관리 (H)');const tabs=['편성','장비','기술','행동 설정'];
   tabs.forEach((t,i)=>btn(x+14+i*96,y+38,90,24,t,()=>{G.mwTab=i;},G.mwTab===i));
   const R=g2Rost(),fixed=g2Fixed(),fight=G.combatT>0;
   if(G.mwTab===0){/* 편성 칸 */for(let i=0;i<3;i++){const sx=x+14+i*192,sy=y+72,open=i<(G.cap||1),id=(G.party||[])[i];
@@ -153,6 +153,7 @@ function drawG2Mates(){const x=90,y=34,w=600,h=460,G=S.g2;panel(x,y,w,h,'동료 
       btn(x+520,cy+9,58,24,'입히기',()=>g2mWear(id,bid),false,!!why||fight);});
     if(B.length>7){btn(x+256,y+h-40,40,22,'◀',()=>{G.mwPage=Math.max(0,G.mwPage-1);});btn(x+300,y+h-40,40,22,'▶',()=>{G.mwPage=G.mwPage+1;});}
     if(!B.length)txt('비어 있음 — 사냥터 고임에서 떨어지거나 상점에서 산다',x+420,y+130,11,'#8a7a60','center','600');}
+  else if(G.mwTab===2){g2DrawTreeTab(x,y,w,h,R);}
   else{txt('공격적: 넓게 사냥하고 기술을 바로 쓴다 · 균형: 기본 · 방어적: 새벽 곁에서만 싸운다',x+w/2,y+88,11,'#5a4a30','center','600');
     R.forEach((id,i)=>{const cy=y+104+i*50,cur=(G.ai||{})[id]||'balanced';rr(x+14,cy,w-28,44,6,'#fff8ea','#c8b48a');txt(MATES[id].name,x+26,cy+27,14,'#3a2a10','left','900');
       Object.keys(G2_AI).forEach((k,j)=>btn(x+220+j*118,cy+10,110,24,G2_AI[k],()=>{G.ai=G.ai||{};G.ai[id]=k;save();},cur===k));});
