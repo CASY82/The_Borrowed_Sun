@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const art=fs.readFileSync('src/q4_dawn_art.js','utf8');
+const png=fs.readFileSync('assets/dawn-player-v1.png');assert.equal(png.subarray(1,4).toString(),'PNG');
+const calls=[];let active=false,loaded;
+const old={ready:Promise.resolve(),errors:[],has:id=>id==='seon',draw:(ctx,id)=>calls.push('old:'+id)};
+const c={window:{GameArt:old},Image:class{set src(v){this._src=v;loaded=this;}get src(){return this._src;}naturalWidth=0;naturalHeight=0;},g2On:()=>active,S:{g2:{fade:20}}};
+vm.createContext(c);vm.runInContext(art,c);const next=c.window.GameArt;
+assert.equal(loaded.src,'../assets/dawn-player-v1.png');
+const ctx={save(){},restore(){},translate(){},scale(){},drawImage(){calls.push('dawn');},globalAlpha:1};
+next.draw(ctx,'seon',0,0);assert.deepEqual(calls,['old:seon']);
+loaded.naturalWidth=png.readUInt32BE(16);loaded.naturalHeight=png.readUInt32BE(20);loaded.onload();
+active=true;next.draw(ctx,'seon',0,0,'idle');assert.deepEqual(calls,['old:seon','dawn']);
+active=false;next.draw(ctx,'seon',0,0);assert.deepEqual(calls,['old:seon','dawn','old:seon']);
+assert.ok(fs.readFileSync('geonnen/index.html','utf8').includes('dawn-player-v1.png'));
+assert.ok(!fs.readFileSync('index.html','utf8').includes('dawn-player-v1.png'));
+console.log('PASS: dawn sprite is isolated to sequel and the original protagonist remains in game one');

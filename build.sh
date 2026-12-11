@@ -5,7 +5,7 @@ SUN1=['p0_art.js','p0b_expansion_art.js','p0c_story_cast.js','p0d_world_art.js',
 # 2탄 산출물에서 뺄 1탄 전용. 1단계 = 1탄 쪽 연결 파일만 (2단계부터 1탄 9~36장 등을 더한다)
 SUN1_ONLY={'p9zv_sequel_link.js'}
 # 2탄 전용 — q0 은 모든 1탄 덧씌우기 뒤에 와야 save · continueGame · newGame 을 가장 바깥에서 가로챈다
-SUN2_Q=['q0_sun2_core.js','q2_party.js','q3_dawn.js','qm1_proto.js']
+SUN2_Q=['q0_sun2_core.js','q2_party.js','q3_dawn.js','qm1_proto.js','q4_dawn_art.js']
 SUN2=[f for f in SUN1 if f not in SUN1_ONLY]+SUN2_Q
 def splice(page,files,out,assets=None):
   src=open(page,encoding='utf-8').read()
