@@ -14,22 +14,23 @@ const G2AT_CH={g1c1:'lusen',g1c2:'lusen',g1c3:'kanon',g1c4:'kanon',g1c5:'kanon',
   g3c1:'lusen',g3c2:'kanon',g3c3:'gordin',g3c4:'irene',g3c5:'irene',g3c6:'lusen',g3c7:'lusen',g3c8:'irene',g3c9:'void',g3c10:'floor',g3c11:'floor',g3c12:'lusen'};
 const G2AT_F=[['g1c2rocks','lusen',-10,-12],['g2f_canal','kanon',-12,10],['g2f_irene','irene',-12,10],['g2f_gold','kanon',12,-12],['g2f_dock','eira',-14,-8],
   ['g2f_port','ran',-16,12],['g2f_tower','ran',16,12],['g2f_dead','knot',-12,10],['g2f_sky','lusen',14,-14],['g2f_echo','void',14,12]];
-/* 단계마다 세계 전체를 통째로 옮긴다(모양 유지) — 3단계(3부 11장 뒤)에 처음·란·아르타가 공허 자리에서 맞닿는다 */
-const G2AT_SH={first:[120,12],ran:[80,16],arta:[-53,-18],nox:[-50,10]};
+/* 아르타(대륙)는 제자리. 공허를 떠돌던 처음·란이 단계마다 통째로 아르타 쪽으로 밀려와 3단계(3부 11장 뒤)에 맞닿는다 */
+const G2AT_SH={first:[173,30],ran:[133,34],arta:[0,0],nox:[0,0]};
+function g2AtC(){const f=[0,0.3,0.6,1][g2AtStage()];return [Math.round(196+40*f),Math.round(104+8*f)];}
 function g2AtStage(){return chDone('g3c11')?3:chDone('g3c8')?2:chDone('g2c12')?1:0;}
 function g2AtPos(k){const p=G2AT_PL[k],s=g2AtStage();if(!p)return [0,0];let [,x,y,w]=p;
   /* 공허가 좁아질수록 둘레 세계가 가운데로 다가온다 · 요람섬은 2부 끝에 루센 하늘로 */
   const f=[0,0.3,0.6,1][s],sh=G2AT_SH[w];
   if(sh){x=Math.round(x+sh[0]*f);y=Math.round(y+sh[1]*f);}
-  if(k==='knot'){x=Math.round(x+(G2AT_C[0]-x)*f*0.4);y=Math.round(y+(G2AT_C[1]-y)*f*0.4);if(s>=3){x=196;y=152;}}
-  if(k==='void'&&s>=3)y=96;
+  if(k==='knot'){x=Math.round(x+(g2AtC()[0]-x)*f*0.4);y=Math.round(y+(g2AtC()[1]-y)*f*0.4);if(s>=3){x=226;y=166;}}
+  if((k==='void'||k==='floor')&&s>=3){x=236;y=112;}
   if(k==='cradle'&&s>=1){const l=g2AtPos('lusen');x=l[0]-12;y=l[1]-22;}
   return [x,y];}
 function g2AtBase(){const s=g2AtStage(),key='s'+s+(chDone('g2c11')?'m':'');g2AtBase.c=g2AtBase.c||{};if(g2AtBase.c[key])return g2AtBase.c[key];
   const cv=mkC(AT_W,AT_H),x=cv.getContext('2d');atSea(x,17);
   /* 공허: 빛을 되돌리지 않는 회색 */
   const vr=[[74,52],[56,40],[38,28],[0,0]][s];
-  if(vr[0]){for(let yy=G2AT_C[1]-vr[1]-4;yy<=G2AT_C[1]+vr[1]+4;yy++)for(let xx=G2AT_C[0]-vr[0]-4;xx<=G2AT_C[0]+vr[0]+4;xx++){const a=Math.atan2(yy-G2AT_C[1],xx-G2AT_C[0]),k=1+0.12*Math.sin(a*5+1)+0.06*Math.sin(a*11),d=Math.hypot((xx-G2AT_C[0])/vr[0],(yy-G2AT_C[1])/vr[1])/k;
+  if(vr[0]){for(let yy=g2AtC()[1]-vr[1]-4;yy<=g2AtC()[1]+vr[1]+4;yy++)for(let xx=g2AtC()[0]-vr[0]-4;xx<=g2AtC()[0]+vr[0]+4;xx++){const a=Math.atan2(yy-g2AtC()[1],xx-g2AtC()[0]),k=1+0.12*Math.sin(a*5+1)+0.06*Math.sin(a*11),d=Math.hypot((xx-g2AtC()[0])/vr[0],(yy-g2AtC()[1])/vr[1])/k;
     if(d>1)continue;x.fillStyle=d>0.92?'#4a4c56':atRnd(xx*13+yy,5)<0.06?'#3a3c44':d<0.35?'#26272c':'#303238';x.fillRect(xx,yy,1,1);}}
   /* 처음 */
   {const [cx,cy]=g2AtPos('first');atBlob(x,cx,cy,26,30,1,['#ffffff','#e8ecf4','#d8dce8','#ffffff']);x.fillStyle='#ffffff';x.fillRect(cx-1,cy-14,3,16);x.fillStyle='#b8c0d0';x.fillRect(cx+2,cy-14,1,16);
@@ -47,7 +48,7 @@ function g2AtBase(){const s=g2AtStage(),key='s'+s+(chDone('g2c11')?'m':'');g2AtB
     atBlob(x,ix,iy,13,10,10,s>=1?['#e8d8b0','#8ab0a0','#6a9a8a','#c8e0d8']:['#3a6a94','#2a5a84','#1c4a74','#4a7aa4']);x.fillStyle='#f0f0f0';x.fillRect(ix-1,iy-7,2,6);
     for(let t=0;t<26;t++){const px=Math.round(lx-30+atRnd(t,51)*120),py=Math.round(ky-24+atRnd(t+9,51)*50);if(Math.hypot((px-(lx+kx+ex)/3)/56,(py-(ly+ky+ey)/3)/28)<0.7)atTree(x,px,py,'#2a5a22','#4a3018');}}
   /* 죽은 섬들 · 매듭섬 · 요람섬 */
-  if(s<3){[[-34,-20],[36,22],[-20,30],[40,-24]].forEach(([dx,dy],i)=>{const f=[1,0.8,0.6][s];atBlob(x,Math.round(G2AT_C[0]+dx*f),Math.round(G2AT_C[1]+dy*f),5,4,20+i,['#8a8a90','#5a5a60','#4a4a50','#6a6a70']);});}
+  if(s<3){[[-34,-20],[36,22],[-20,30],[40,-24]].forEach(([dx,dy],i)=>{const f=[1,0.8,0.6][s];atBlob(x,Math.round(g2AtC()[0]+dx*f),Math.round(g2AtC()[1]+dy*f),5,4,20+i,['#8a8a90','#5a5a60','#4a4a50','#6a6a70']);});}
   {const [cx,cy]=g2AtPos('knot');atBlob(x,cx,cy,9,6,31,['#a8a8ae','#6a6a70','#55555c','#8a8a90']);x.fillStyle='#c8c8d0';for(let i=-6;i<=6;i+=3)x.fillRect(cx+i,cy-1,2,1);}
   {const [cx,cy]=g2AtPos('cradle');atBlob(x,cx,cy,9,5,33,['#d8d0c0','#9a9080','#7a7060','#c8c0b0']);for(let i=-6;i<=6;i+=3){x.fillStyle='#e8e0d0';x.fillRect(cx+i,cy+4,1,3);x.fillRect(cx+i-1,cy+7,3,1);}}
   /* 원: 처음 → 란 → 녹스 → 아르타 (2부 11장 뒤 — 끝이 벌어진 원) · 원 밖 점에서 원까지 짧은 줄 */
