@@ -5,7 +5,7 @@
 function isSun2(){return true;}
 const SUN1_SAVE_KEYS=[SAVE_KEY,SAVE_KEY+'_x'];
 const G2_SAVE_FORMAT='the-borrowed-sun-2-save',G2_SAVE_VERSION=1,G2_SAVE_KEYS=[G2_KEY,G2_LEGACY_KEY];
-const G2_LV_MAX=150;
+const G2_LV_MAX=250;/* 사용자 결정 2026-12-11: 1탄과 같은 Lv250 + 3차 각성 */
 /* 안전장치: 이 페이지에서 무엇이 부르든 1탄 저장 키에는 쓰거나 지우지 못한다 */
 (function(){const blocked=k=>SUN1_SAVE_KEYS.includes(String(k));const warn=(op,k)=>{try{console.warn('[건넨 해] 1탄 저장 키 '+op+' 차단: '+k);}catch(_){}};
   const SP=typeof Storage!=='undefined'&&Storage.prototype&&typeof Storage.prototype.setItem==='function'?Storage.prototype:null;

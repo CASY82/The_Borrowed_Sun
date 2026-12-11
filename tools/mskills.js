@@ -24,5 +24,10 @@ const PORT=9765+Math.floor(Math.random()*300),ROOT=path.resolve(__dirname,'..'),
     await page.evaluate(()=>{const S=__bs.S;S.g2.side={lens:1,exec:1};Object.assign(C.seon.sk,{give1:8,pull:3,chaing:5,twolamp:2,lend:1,share:6,lens:2,thread:4,exec:1,circle:1,noon:5,knot:4,warmhand:3,step2:2});S.win='skill';S.skPage='base';S.skTab='atk';S.skSel='lend';});await sleep(400);await shot('sk-09-dawn-tree-give');
     await page.evaluate(()=>{__bs.S.skTab='def';__bs.S.skSel='lens';});await sleep(300);await shot('sk-10-dawn-tree-knot');
     await page.evaluate(()=>{__bs.S.skTab='pas';__bs.S.skSel='carry';});await sleep(300);await shot('sk-11-dawn-tree-palm');
+    await page.evaluate(()=>{const S=__bs.S;S.lv=120;S.aw=S.aw||{};S.aw.seon={1:'done',2:'done',3:'done'};S.aw.bran=S.aw.bran||{};S.aw.prog=S.aw.prog||{};C.seon.spFree=99;Object.assign(C.seon.sk,{d1b0_core:5,d1b0_act:3,d1b0_boost:2,d1b0_act2:1,d1b0_mas:2});S.win='skill';S.skPage='aw';S.skStage='aw1';S.skBranch='atk';S.skSel='d1b0_act';});await sleep(400);await shot('sk-12-awaken1-build');
+    await page.evaluate(()=>{Object.assign(C.seon.sk,{d1d_in:3,d1d_tog:2});__bs.S.skBranch='def';__bs.S.skSel='d1d_tog';});await sleep(300);await shot('sk-13-awaken1-def');
+    await page.evaluate(()=>{Object.assign(C.seon.sk,{dm2_call:2,dm2_strike:1});__bs.S.skStage='aw2';__bs.S.skBranch='sum';__bs.S.skSel='dm2_strike';});await sleep(300);await shot('sk-14-awaken2-mates');
+    await page.evaluate(()=>{__bs.S.skStage='aw3';__bs.S.skBranch='atk';__bs.S.skSel=null;});await sleep(300);await shot('sk-15-awaken3-build');
+    await page.evaluate(()=>{const S=__bs.S;S.aw.seon={};S.skStage='aw1';S.skBranch='atk';});await sleep(300);await shot('sk-16-awaken1-trial');
     assert.deepEqual(errs,[]);console.log('PASS: mate skill effects, guest skills, mate skill tree tab, dawn side skills, 0 page errors');
   }finally{await browser.close();srv.kill();}})().catch(e=>{console.error(e);process.exit(1);});

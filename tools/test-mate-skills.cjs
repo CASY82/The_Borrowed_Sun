@@ -92,11 +92,11 @@ T("S.state='title';continueGame()");T('__adv()');ok('이어하기 · 트리 유�
 /* 새벽 스킬 트리 · 1탄 세온·브란과 같은 틀(탭마다 6개, 선행 줄, 줄 레벨) */
 ok('새벽 · 탭마다 6개(건넴·매듭·손바닥)',['atk','def','pas'].every(t=>T(`SKILLS.seon.filter(s=>s.tab==='${t}').length`)===6));
 ok('새벽 · 모든 칸이 맨 아래 하나로 이어짐',['atk','def','pas'].every(t=>T(`(()=>{const L=SKILLS.seon.filter(s=>s.tab==='${t}'),last=L.find(s=>s.row===4);const seen=new Set();const go=id=>{if(seen.has(id))return;seen.add(id);for(const p of skDef(C.seon,id).pre)go(p);};go(last.id);return seen.size===6&&last.pre.length===2;})()`)));
-ok('새벽 · 줄 레벨 1·6·14·26·42',T('ROW_LV.join()')==='1,6,14,26,42');
+ok('새벽 · 줄 레벨 1탄과 같음(1·3·6·9·12)',T('ROW_LV.join()')==='1,3,6,9,12');
 T("S.lv=30;C.seon.sk={};C.seon.spFree=50;S.g2.side={lens:1,exec:1}");
 ok('선행 없이 못 배움',/선행/.test(T("canLearn(C.seon,skDef(C.seon,'chaing'))")));
 T("addSP('give1')");ok('선행 배우면 열림',T("canLearn(C.seon,skDef(C.seon,'chaing'))")===null);
-ok('줄 레벨 잠김(Lv30에 맨 아래 Lv42)',/Lv 42/.test(T("C.seon.sk.lend=1;C.seon.sk.twolamp=1;canLearn(C.seon,skDef(C.seon,'again'))")));
+ok('줄 레벨 잠김(Lv10에 맨 아래 Lv12)',/Lv 12/.test(T("S.lv=10;C.seon.sk.lend=1;C.seon.sk.twolamp=1;const r=canLearn(C.seon,skDef(C.seon,'again'));S.lv=30;r")));
 T("loadMap('g2f_dock',null);S.g2.party=['miru','tesa'];g2SyncParty(['miru','tesa']);"+prep+"S.g2.sel=1;C.seon.L=Lmx(C.seon);C.seon.cd.lend=0;C.seon.keys.A='lend';C.seon.sk.lend=10");
 T("useSkill('A')");ok('손등 맞대기 · 고른 동료 6초 강화',T('mates[1].lendT')===6&&Math.abs(T('mates[1].lendP')-0.35)<0.02);
 ok('손등 맞대기 · 피해 증가',T(`(()=>{const m=mates[1],e=__E[0]||live()[0];const R0=Math.random;Math.random=()=>0.5;const a=mateDmg(m,1,e);m.lendT=0;const b=mateDmg(m,1,e);m.lendT=6;Math.random=R0;return a/b;})()`)>1.3);

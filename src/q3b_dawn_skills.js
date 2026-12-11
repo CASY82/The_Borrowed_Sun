@@ -41,8 +41,7 @@ const DAWN_SKILLS=[
     desc:l=>'건넴 사거리 +'+(l*8)+'px · 동료 빛이 썩기까지 +'+(l*2)+'%'}),
   SK({id:'echo',tab:'pas',row:4,col:1,ic:'shout',name:'되울림',max:20,pre:['step2','carry'],
     desc:l=>'동료 고유 기술의 '+Math.round(5+l)+'%가 0.6초 뒤 위력 50%로 한 번 더'})];
-/* 2탄은 각성이 없으니 줄 레벨을 이야기 길이(Lv1→60)에 맞춰 넓힌다 (1탄 산출물엔 이 파일이 없다) */
-if(isSun2){ROW_LV.splice(0,ROW_LV.length,1,6,14,26,42);TABS[0][1]='건넴';TABS[1][1]='매듭';TABS[2][1]='손바닥';}
+if(isSun2){TABS[0][1]='건넴';TABS[1][1]='매듭';TABS[2][1]='손바닥';}/* 줄 레벨은 1탄 그대로(1·3·6·9·12), 그 뒤는 각성(q9) */
 const G2_SKID=new Set(DAWN_SKILLS.map(s=>s.id));
 const G2_BASE={giveRange:G2C.giveRange,decay:G2C.decay,recvCd:G2C.recvCd,reviveT:G2C.reviveT};
 const G2_TABLBL={atk:'건넴',def:'매듭',pas:'손바닥'};
@@ -106,4 +105,3 @@ let G2_ECHO=1;
   for(const m of mates)if(m.shield&&!m.down){const X=Math.round(m.x+m.w/2-cam.x),Y=Math.round(m.y+m.h/2-cam.y);g.strokeStyle='rgba(255,230,150,'+(0.4+0.3*Math.sin(S.time*6))+')';g.beginPath();g.arc(X,Y,14,0,7);g.stroke();}};}
 /* HUD 아래 칸 이름 */
 if(isSun2){HUD_DR=['받기','건네기'];HUD_SHOW_H=false;}
-if(isSun2)AW_TABS.length=0;/* 2탄 새벽은 1탄 각성 탭이 없다 */
