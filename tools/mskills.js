@@ -21,6 +21,8 @@ const PORT=9765+Math.floor(Math.random()*300),ROOT=path.resolve(__dirname,'..'),
     await page.evaluate(()=>{mateSkill(mates.find(m=>m.id==='haze'),true);const s=mates.find(m=>m.id==='serafin');s.tgt=live()[0];mateSkill(s,true);});await sleep(500);await shot('sk-06-guests');
     await setup(['miru','tesa','ina'],"__bs.S.win='g2mates';__bs.S.g2.mwTab=2;__bs.S.g2.mwSel=0;for(const e of enemies)e.gone=true;__bs.S.g2.combatT=0;g2TreePick('miru',0,0);g2TreePick('miru',2,1)");await sleep(400);await shot('sk-07-tree-miru');
     await page.evaluate(()=>{__bs.S.g2.mwSel=3;__bs.S.g2.combatT=0;g2TreePick('goram',0,1);g2TreePick('goram',1,0);g2TreePick('goram',3,1);});await sleep(300);await shot('sk-08-tree-goram');
-    await page.evaluate(()=>{__bs.S.g2.side={lens:1,exec:1};__bs.S.win='skill';__bs.S.skTab='def';__bs.S.skSel='lens';});await sleep(400);await shot('sk-09-dawn-side-skills');
+    await page.evaluate(()=>{const S=__bs.S;S.g2.side={lens:1,exec:1};Object.assign(C.seon.sk,{give1:8,pull:3,chaing:5,twolamp:2,lend:1,share:6,lens:2,thread:4,exec:1,circle:1,noon:5,knot:4,warmhand:3,step2:2});S.win='skill';S.skPage='base';S.skTab='atk';S.skSel='lend';});await sleep(400);await shot('sk-09-dawn-tree-give');
+    await page.evaluate(()=>{__bs.S.skTab='def';__bs.S.skSel='lens';});await sleep(300);await shot('sk-10-dawn-tree-knot');
+    await page.evaluate(()=>{__bs.S.skTab='pas';__bs.S.skSel='carry';});await sleep(300);await shot('sk-11-dawn-tree-palm');
     assert.deepEqual(errs,[]);console.log('PASS: mate skill effects, guest skills, mate skill tree tab, dawn side skills, 0 page errors');
   }finally{await browser.close();srv.kill();}})().catch(e=>{console.error(e);process.exit(1);});

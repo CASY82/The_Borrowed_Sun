@@ -89,6 +89,22 @@ ok('집행 표식 · F 집중 표적 +10%',T(`__E[${xi}].g2exec>S.time`)&&T(`(()
 /* 저장 */
 T('saveG2()');const sv=JSON.parse(storage.get('borrowed-sun-geonnen-1'));ok('저장 · 트리·사이드',sv.mtree&&sv.mtree.goram&&sv.mtree.goram[2]===1&&sv.side.lens===1);
 T("S.state='title';continueGame()");T('__adv()');ok('이어하기 · 트리 유지',T("g2TV('goram','hp',1)")===1.2);
+/* 새벽 스킬 트리 · 1탄 세온·브란과 같은 틀(탭마다 6개, 선행 줄, 줄 레벨) */
+ok('새벽 · 탭마다 6개(건넴·매듭·손바닥)',['atk','def','pas'].every(t=>T(`SKILLS.seon.filter(s=>s.tab==='${t}').length`)===6));
+ok('새벽 · 모든 칸이 맨 아래 하나로 이어짐',['atk','def','pas'].every(t=>T(`(()=>{const L=SKILLS.seon.filter(s=>s.tab==='${t}'),last=L.find(s=>s.row===4);const seen=new Set();const go=id=>{if(seen.has(id))return;seen.add(id);for(const p of skDef(C.seon,id).pre)go(p);};go(last.id);return seen.size===6&&last.pre.length===2;})()`)));
+ok('새벽 · 줄 레벨 1·6·14·26·42',T('ROW_LV.join()')==='1,6,14,26,42');
+T("S.lv=30;C.seon.sk={};C.seon.spFree=50;S.g2.side={lens:1,exec:1}");
+ok('선행 없이 못 배움',/선행/.test(T("canLearn(C.seon,skDef(C.seon,'chaing'))")));
+T("addSP('give1')");ok('선행 배우면 열림',T("canLearn(C.seon,skDef(C.seon,'chaing'))")===null);
+ok('줄 레벨 잠김(Lv30에 맨 아래 Lv42)',/Lv 42/.test(T("C.seon.sk.lend=1;C.seon.sk.twolamp=1;canLearn(C.seon,skDef(C.seon,'again'))")));
+T("loadMap('g2f_dock',null);S.g2.party=['miru','tesa'];g2SyncParty(['miru','tesa']);"+prep+"S.g2.sel=1;C.seon.L=Lmx(C.seon);C.seon.cd.lend=0;C.seon.keys.A='lend';C.seon.sk.lend=10");
+T("useSkill('A')");ok('손등 맞대기 · 고른 동료 6초 강화',T('mates[1].lendT')===6&&Math.abs(T('mates[1].lendP')-0.35)<0.02);
+ok('손등 맞대기 · 피해 증가',T(`(()=>{const m=mates[1],e=__E[0]||live()[0];const R0=Math.random;Math.random=()=>0.5;const a=mateDmg(m,1,e);m.lendT=0;const b=mateDmg(m,1,e);m.lendT=6;Math.random=R0;return a/b;})()`)>1.3);
+T("C.seon.sk.carry=10;C.seon.sk.warmhand=10;C.seon.sk.remain=10;g2PartyTick(0.01)");
+ok('멀리 닿는 빛 · 건넴 사거리 +80',T('G2C.giveRange')===260+80);ok('따뜻한 손 · 받기 재사용 −15%',Math.abs(T('G2C.recvCd')-6*0.85)<1e-9);
+T("mates[0].hp=0;mates[0].down=true;mateRise(mates[0],0.3)");ok('남은 불 · 일으키면 HP 더, 빛 1단',T('mates[0].stage')===1&&Math.abs(T('mates[0].hp/mates[0].hpMax')-0.45)<0.01);
+T("C.seon.sk.carry=0;C.seon.sk.warmhand=0;C.seon.sk.remain=0;g2PartyTick(0.01)");ok('기본값 복구',T('G2C.giveRange')===260&&T('G2C.recvCd')===6);
+T("S.win='skill';for(const t of ['atk','def','pas']){S.skTab=t;S.skSel=null;renderHUD();}S.win=null");ok('새벽 스킬 창 3탭 그리기',true);
 /* 창 그리기 (오류 없이) */
 T("S.win='g2mates';for(let t=0;t<4;t++){S.g2.mwTab=t;for(let k=0;k<4;k++){S.g2.mwSel=k;renderHUD();}}S.win=null");ok('동료 관리 창 4탭 그리기',true);
 console.log(results.join('\n'));console.log('test-mate-skills OK');

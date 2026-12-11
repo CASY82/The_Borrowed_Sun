@@ -121,12 +121,6 @@ function g2SerafinMark(m,e){const L=[e].concat(live().filter(o=>o!==e&&Math.abs(
   for(const o of L){o.g2mark2=S.time+8;o.g2read=Math.max(o.g2read||0,S.time+4);if(o.mak>0)g2MakHit(o,o.mak*0.15,m);g2fx.push({k:'seal',x0:m.x+m.w/2,y0:m.y+6,e:o,t:0.6,T:0.6});}}
 
 /* ---------- 사이드 기술 (기획서 4-7 · 5-1): 「렌즈 한 줌」(6장 「렌즈지기의 손」) · 「집행 표식」(8장 「보증인의 눈」) ---------- */
-DAWN_SKILLS.push(
-  SK({id:'lens',tab:'def',row:0,col:2,ic:'eye',sh:'렌즈',name:'렌즈 한 줌',active:true,cost:0,cd:30,max:20,g2side:'lens',
-    desc:l=>'고른 동료 빛 +1단 — 광을 쓰지 않고 엷어지지도 않는다 · 600px · 재사용 '+(30-l*0.5).toFixed(1)+'초'}),
-  SK({id:'exec',tab:'def',row:2,col:2,ic:'stamp',name:'집행 표식',max:20,g2side:'exec',
-    desc:l=>'F 집중으로 가리킨 적에 표식 6초 — 동료가 주는 피해 +'+(10+l*0.5).toFixed(1)+'%'}));
-G2_SKID.add('lens');G2_SKID.add('exec');
 {const _cl=canLearn;canLearn=function(ch,s){if(isSun2&&s.g2side&&!(S.g2.side||{})[s.g2side])return s.g2side==='lens'?'1부 6장 사이드 「렌즈지기의 손」 뒤에 열림':'1부 8장 사이드 「보증인의 눈」 뒤에 열림';return _cl(ch,s);};}
 {const _cd=skCdAt;skCdAt=function(ch,s,r){if(s&&s.id==='lens')return 30-rank(ch,'lens')*0.5;return _cd(ch,s,r);};}
 {const _sc=g2SkillCast;g2SkillCast=function(sid,ch,s,l){if(sid!=='lens')return _sc(sid,ch,s,l);const m=selMate();if(!m||m.down){toast('고른 동료가 없다',1.2);return false;}

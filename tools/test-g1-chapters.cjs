@@ -72,5 +72,5 @@ run("S.state='title';continueGame()");run('__adv()');assert.equal(run('S.state')
 assert.equal(JSON.parse(storage.get('borrowed-sun-maple-1')).lv,40);
 /* 새벽 스킬: 1장 뒤 「한 결 건넴」은 배울 수 있고, 2부 기술은 잠김 */
 assert.equal(run("canLearn(C.seon,skDef(C.seon,'give1'))===null||canLearn(C.seon,skDef(C.seon,'give1'))==='SP 없음'"),true);
-assert.match(run("canLearn(C.seon,skDef(C.seon,'thread'))"),/이야기|뒤에 열림|Lv/);
+assert.match(run("canLearn(C.seon,skDef(C.seon,'thread'))"),/선행|Lv/);
 console.log('test-g1-chapters OK');
