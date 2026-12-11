@@ -23,7 +23,9 @@ function mateSay(m,t,dur){m.bub=t;m.bubT=dur||1.8;}
 function g2Banner(t){S.g2.banner={t,life:1.4};}
 /* 피해 기준(8-2): 같은 레벨 1탄 캐릭터의 맨 공격 = 100 — 같은 레벨 일반 몹(K 1.0)을 다섯 대에 잡는 값. 새벽의 AP·장비와 묶지 않는다 */
 function refDmg(){const L=S.lv;return (40+3.4*L*L)/5+10;}
-function mateDmg(m,mult,e){let v=refDmg()*m.d.atk/100*STAGE_MULT[m.stage]*mult*rnd(0.9,1.1);if(e&&e.g2read>S.time)v*=1.3;if(S.g2.rallyT>0)v=0;return Math.max(1,Math.round(v));}
+/* 동료 기술 피해 비율 상향 (2026-12-11 사용자 요청) — 기본 공격(G2_MATE_BASIC)만 빼고 동료 고유 기술·트리 기술·새벽이 동료 힘을 빌리는 기술 모두 */
+const G2_MATE_SKUP=1.5;let G2_MATE_BASIC=false;
+function mateDmg(m,mult,e){let v=refDmg()*m.d.atk/100*STAGE_MULT[m.stage]*mult*rnd(0.9,1.1);if(!G2_MATE_BASIC)v*=G2_MATE_SKUP;if(e&&e.g2read>S.time)v*=1.3;if(S.g2.rallyT>0)v=0;return Math.max(1,Math.round(v));}
 function hitMobBy(e,dmg,src,kb){if(!e||e.gone||dmg<=0)return;e.hp-=dmg;e.flash=0.1;e.hpShow=4;e.g2dmg=e.g2dmg||{};e.g2dmg[src.id]=(e.g2dmg[src.id]||0)+dmg;
   dmgs.push({x:e.x+e.w/2,y:e.y-6,v:dmg,life:1,vy:-30,kind:'deal',stack:(e.dmgStack=(e.dmgStack||0)+1)});
   if(!e.g2boss){e.stun=Math.max(e.stun||0,0.15);e.vx=kb||0;}burst(e.x+e.w/2,e.y+e.h/2,src.d?src.d.col:'#e6f2ff',5,70);
@@ -107,7 +109,7 @@ function updateMate(m,dt){m.inv=Math.max(0,m.inv-dt);m.bubT-=dt;m.skillCd-=dt;m.
     if(dxe<=m.d.range+e.w/2&&dye<46){m.face=Math.sign(ex-(m.x+m.w/2))||m.face;
       if(m.stage>=2&&m.skillCd<=0)mateSkill(m,false);
       if(m.atkCd<=0&&S.g2.rallyT<=0){m.atkCd=m.d.cd*(m.stage>=3?0.85:1);m.atkAnim=0.2;
-        g2fx.push({k:'shot',x0:m.x+m.w/2,y0:m.y+8,e,t:0.18,T:0.18,col:m.d.col});const dmg=mateDmg(m,1,e);later(0.15,()=>{if(!e.gone)hitMobBy(e,dmg,m,Math.sign(ex-m.x)*40);});}}}
+        g2fx.push({k:'shot',x0:m.x+m.w/2,y0:m.y+8,e,t:0.18,T:0.18,col:m.d.col});G2_MATE_BASIC=true;let dmg;try{dmg=mateDmg(m,1,e);}finally{G2_MATE_BASIC=false;}later(0.15,()=>{if(!e.gone)hitMobBy(e,dmg,m,Math.sign(ex-m.x)*40);});}}}
   m.atkAnim=Math.max(0,(m.atkAnim||0)-dt);}
 function mateRise(m,pct){m.down=false;m.hp=Math.max(1,Math.round(m.hpMax*pct));m.revive=0;m.inv=1.2;m.stage=0;burst(m.x+m.w/2,m.y+m.h/2,'#fff2c8',22,90);mateSay(m,'…돌아왔어.');}
 /* ---------- 새벽의 지휘: 건넴(R) · 받기(D) · 고르기(Q, 3~5) · 명령(W F G T) ---------- */
