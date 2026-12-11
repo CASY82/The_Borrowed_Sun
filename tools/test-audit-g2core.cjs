@@ -28,6 +28,10 @@ const ms=JSON.parse(run('JSON.stringify(mainStory())'));assert.match(ms.t,/늦�
 assert.deepEqual(JSON.parse(run('JSON.stringify(mainTarget().maps)')),['g1c1tower']);
 run("chs('g1c1').done=true;chs('g1c1').started=true");assert.match(run('mainStory().t'),/2장/);assert.equal(run('mainTarget().maps[0]'),run("g2ChDef('g1c2').maps[0].id"));
 run("chs('g1c1').done=false");ok.push('main story follows sun2 chapters');
+/* 3b) T 대기: 새벽이 멀리 가도(420px+) 대기 자리를 지킨다 — 순간이동으로 끌려왔다 다시 걸어가는 왕복이 없다 */
+run("loadMap('g2f_canal',null);S.talk=null;S.state='play';for(const e of enemies)e.gone=true;for(const sp of M.spawns)sp.timer=999;const m=mates[0];m.x=P.x;m.y=P.y;S.g2.sel=0;g2CmdHold();P.x+=700;");
+run("for(let i=0;i<60*8;i++){step(1/60);for(const k in pressed)pressed[k]=false;if(S.state!=='play'){S.talk=null;S.state='play';}}");
+assert.ok(run('Math.abs(mates[0].x+mates[0].w/2-mates[0].hold.x)<40'),'held mate stays at its post');ok.push('hold vs far teleport');
 /* 4) 쓰러짐 창: 2탄은 「마을로」가 아니다 */
 run("S.state='dead';S.deadT=0;renderHUD()");assert.ok(run("S.hits.some(h=>h.fn===respawn)"));run("respawn()");assert.equal(run('S.state'),'play');ok.push('dead window');
 /* 5) 처치 수 · 받기 횟수 · 힌트가 저장에 남는다 */
@@ -47,5 +51,9 @@ run2("S.lv=12;S.coins=5;S.state='pause'");
   assert.equal(run2('S.lv'),77,'imported save loaded into the running game');assert.equal(run2('S.coins'),4321);run2('save()');assert.equal(JSON.parse(storage.get('borrowed-sun-geonnen-1')).lv,77,'autosave keeps the import');ok.push('import mid-game');
   /* 8) 터치 버튼: 2탄 줄(건네기 · 명령 · 동료 창)이 붙는다 */
   assert.match(html,/\['repay','건네기'\],\['cmdOrder','지금 써'\]/);assert.match(html,/b-g2mates/);ok.push('touch pad row');
+  /* 9) 「빌린 태양」 저장 없이(파일로 해금) 2탄 저장만 있을 때 타이틀 Enter = 이어하기 (두 번 눌러도 새로 시작으로 덮지 않음) */
+  storage.delete('borrowed-sun-maple-1');const keep=storage.get('borrowed-sun-geonnen-1');const run3=load('geonnen/index.html');
+  run3("S.state='title';for(let i=0;i<2;i++){pressed.ok=true;step(1/60);for(const k in pressed)pressed[k]=false;if(S.state!=='title')break;}");
+  assert.equal(run3('S.lv'),77,'title Enter continues the sun2 save');assert.equal(storage.get('borrowed-sun-geonnen-1'),keep);storage.set('borrowed-sun-maple-1',sun1);ok.push('title Enter without sun1 save');
   assert.equal(storage.get('borrowed-sun-maple-1'),sun1,'sun1 save untouched');
   console.log('PASS: '+ok.join(' · '));})().catch(e=>{console.error(e);process.exitCode=1;});
