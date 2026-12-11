@@ -47,6 +47,20 @@ function g2GoChapter(id){const ch=g2ChDef(id);if(!ch)return;const md=ch.maps[0];
   if(ch.g2after)try{ch.g2after();}catch(e){console.error(e);}
   if(nx){const n=g2ChDef(nx);S.chEnd.btn=n.num+' 「'+n.title+'」 (Enter)';S.chEnd.next=()=>g2GoChapter(nx);}
   else{S.chEnd.btn='계속 (Enter)';S.chEnd.info+=' · 다음 장은 다음 업데이트에서 이어진다';S.chEnd.next=null;}save();};}
+/* 퀘스트 창 「메인 이야기」 · 안내 화살: 1탄 서장~3부 대신 2탄 장(G2_CH)을 따른다 */
+function g2MainCh(){return G2_CH.find(c=>!chDone(c))||null;}
+{const _ms=mainStory;mainStory=function(){if(!g2On())return _ms();const id=g2MainCh();if(!id)return {t:'「건넨 해」 · 지금까지의 이야기 완결',lines:['열린 장을 모두 마쳤다. 다음 장은 다음 업데이트에서 이어진다.']};
+  const ch=g2ChDef(id),st=chs(id);
+  if(!st.started){const L=['다음 장 · M 지도의 「지금 장으로」로 간다'];if(typeof g2GateOk==='function'&&!g2GateOk(id)){const q=g2GateQ(id);L.push('준비: Lv '+g2GateLv(id)+(q&&QUESTS[q]?' · 「'+QUESTS[q].name+'」':''));}return {t:ch.num+' · '+ch.title,lines:L};}
+  const b=ch.beats.find(b=>!st.b[b.id]&&beatReady(ch,b))||ch.beats.find(b=>!st.b[b.id]);
+  return {t:ch.num+' · '+ch.title,lines:['현재 목표: '+((b&&b.hint)||'대화를 이어 가자'),b&&b.when&&b.when.map&&MAPS[b.when.map]?'장소: '+MAPS[b.when.map].name:'']};};}
+{const _mt=mainTarget;mainTarget=function(){if(!g2On())return _mt();const id=g2MainCh();if(!id)return null;const ch=g2ChDef(id),st=chs(id);
+  if(!st.started){const md=ch.maps[0];return {maps:[md.id],label:ch.short+' 「'+ch.title+'」',pt:()=>md.start?tileP(md.start.c,md.start.r):null};}
+  const b=ch.beats.find(b=>!st.b[b.id]&&beatReady(ch,b))||ch.beats.find(b=>!st.b[b.id]),w=b&&b.when;
+  if(!w||!w.map||!MAPS[w.map])return {maps:[S.map],label:(b&&b.hint)||'이야기를 이어 가자',pt:()=>null};
+  const lab=(w.at&&w.at.label)||MAPS[w.map].name;
+  if(w.talk){const n=(MAPS[w.map].npcs||[]).find(n=>n.id===w.talk);if(n)return {maps:[w.map],label:lab,pt:()=>tileP(n.c,n.r)};}
+  return {maps:[w.map],label:lab,pt:()=>w.at?tileP(w.at.c,w.at.r):w.x?{x:(w.x[0]+Math.min(w.x[1],MAPS[w.map].cols-3))/2*TS,y:P.y}:null};};}
 /* ---------- 편성 · 시점 ---------- */
 const G2_MSTORE={};
 function g2SyncParty(list){const keep={};for(const m of mates)G2_MSTORE[m.id]=m;
@@ -90,6 +104,9 @@ function g2Continue(o){reset();for(const k in G2_MSTORE)delete G2_MSTORE[k];mate
 respawn=function(){if(!g2On())return;const loss=Math.round(needXP(S.lv)*0.03);S.xp=Math.max(0,S.xp-loss);C.seon.down=false;calc(C.seon);C.seon.hp=C.seon.st.hpMax;S.g2.fade=0;S.g2.fadeOn=false;S.g2.called=0;
   S.state='play';const ch=chOf(S.map);const back=ch&&!chDone(ch.id)?S.map:(S.g2.home&&MAPS[S.g2.home]?S.g2.home:S.map);loadMap(back,null);
   const md=MAPS[back];if(md&&md.start){P.x=md.start.c*TS+3;P.y=(md.start.r+1)*TS-P.h;}P.inv=1.5;toast('다시 일어났다 · EXP -'+loss);save();};
+/* 쓰러짐 창: 2탄은 마을로 돌아가지 않는다(장 안이면 그 맵 입구, 아니면 쉬던 곳) — 1탄 「마을로」 문구 대신 */
+{const _dd=drawDead;drawDead=function(){if(!g2On())return _dd();u.fillStyle='rgba(10,8,20,0.6)';u.fillRect(0,0,UW,UH);rr(UW/2-200,200,400,120,12,'#fbf5e6','#7a5a2a');txt('새벽의 빛이 잠깐 꺼졌다',UW/2,244,20,'#3a2a10','center','800');
+  txt('이 길의 입구나 쉬던 곳에서 다시 일어난다 · 경험치 조금 잃음',UW/2,274,13,'#7a6a50','center','600');if(S.deadT<=0)btn(UW/2-80,284,160,28,'다시 일어나기 (Enter)',respawn);};}
 /* ---------- 사냥터 (8-8 G01 · G02) — G01은 1부 2장 갯바위 맵이 그대로 사냥터가 된다 ---------- */
 buildMap({id:'g2f_canal',name:'G02 · 잉크골 뒷수로',cols:120,rows:26,theme:'g_inkcanal',bright:0.32,ground:23,
   plats:[[8,22,19],[30,46,19],[56,70,19],[80,96,19],[102,114,19],[16,34,15],[44,60,15],[70,88,15],[94,110,15],[26,40,11],[58,74,11],[86,100,11]],

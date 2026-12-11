@@ -75,6 +75,7 @@ function dropLoot(e){const d=e.d,st=A().st;const n=Math.round(rnd(d.coin[0],d.co
   if(n>0)spawn('coin',n);for(const [id,p] of d.drops){if(Math.random()<p*st.dropMul)spawn(id,1);}}
 function startAttack(step){P.atkStep=step;P.atkDur=step===3?0.36:0.27;P.atkT=P.atkDur;P.atkHit.clear();P.atkShot=false;P.comboT=0;P.atkQ=false;}
 function usePotion(id){const n=S.inv.use[id]||0;if(!n){toast(ITEMS[id].name+'이 없다 · 바르트 잡화점');return;}const it=ITEMS[id],ch=A();
+  if(!it.heal){toast(it.desc||(it.name+'은(는) 여기서 쓸 수 없다'),3);return;}
   if(it.heal.L&&!it.heal.hp&&ch.L>=Lmx(ch)){toast('광이 가득하다');return;}
   if(it.heal.hp){if(ch.hp>=ch.st.hpMax){toast('HP가 가득하다');return;}ch.hp=Math.min(ch.st.hpMax,ch.hp+it.heal.hp);floats.push({x:P.x+5,y:P.y-8,t:'+'+it.heal.hp+' HP',life:0.9,col:'#9cf29a'});}
   if(it.heal.L){ch.L=Math.min(Lmx(ch),ch.L+it.heal.L);floats.push({x:P.x+5,y:P.y-8,t:'+'+it.heal.L+' 광',life:0.9,col:'#ffe08a'});}

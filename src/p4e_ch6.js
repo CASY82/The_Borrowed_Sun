@@ -204,6 +204,8 @@ const _npcTalk1=npcTalk;npcTalk=function(id){const c6=S.c6;
     talk(id,NPCNAME[id],[L]);return;}
   _npcTalk1(id);};
 function ch6Pre(dt){const c6=S.c6;if(!c6)return;
+  /* 세라핀 장면이 다 끝난 뒤(sceneDone) 1.6초 사이에 맵이 바뀌면 6장이 끝나지 않는다 → 바로 마무리 (불러오기는 장면을 다시 튼다) */
+  if(c6.sceneDone&&!c6.done&&!c6.serafin&&S.state==='play'&&!tq.some(q=>q.fn===finishCh6)){finishCh6();return true;}
   if(M.id==='bela1'&&!c6.started&&S.state==='play'){startCh6();return true;}
   if(M.id==='bela1'&&!c6.mossMet&&P.x<20*TS&&S.state==='play'&&c6.started){mossScene();return true;}
   if(M.id==='salgu'&&c6.stage==='forest'&&S.state==='play'){miruScene();return true;}

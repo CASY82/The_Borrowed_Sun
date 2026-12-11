@@ -65,3 +65,7 @@ for(const [ch,before,map,mob,pre,post] of G2_MIDS){const def=g2ChDef(ch);if(!def
 function g2MidOn(){const ch=chOf(M.id);return !!(ch&&ch.g2&&chs(ch.id).bossOn==='mid');}
 {const _sb=spawnGBoss;spawnGBoss=function(ch,b){_sb(ch,b);if(g2On()&&b.id==='mid')for(const o of enemies)if(!o.gb&&!o.gone){o.gone=true;o.dis=0.5;o.noReward=true;}};}
 {const _rt=respawnTick;respawnTick=function(dt){if(g2On()&&g2MidOn())return;return _rt(dt);};}
+/* 중간보스는 쓰러져도 같은 맵에서 다시 일어나 곧바로 다시 붙는다. 출구 문이 없는 맵(2부 1·7·8장, 3부 3·4·7·10장 등)에선 S.bossActive 때문에 지도 이동도 막혀
+   레벨이 모자라면 빠져나갈 길이 없었다 → 싸움에서 떨어져 있으면(combatT 0) 지도로 물러날 수 있다. 다음에 그 맵에 오면 다시 나온다 */
+{const _ag=g2AtGo;g2AtGo=function(id){const ch=g2On()&&g2MidOn()&&!(S.g2.combatT>0)?chOf(M.id):null;if(!ch)return _ag(id);
+  const st=chs(ch.id),ba=S.bossActive;st.bossOn=null;S.bossActive=false;const ok=_ag(id);if(!ok){st.bossOn='mid';S.bossActive=ba;}else toast('중간보스에게서 물러났다 · 그 맵에 다시 가면 또 나온다',2.4);return ok;};}
