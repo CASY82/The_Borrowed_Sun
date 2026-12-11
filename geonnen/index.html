@@ -11942,7 +11942,7 @@ g2Chapter({id:'g1c12',num:'1부 「늦은 해」 · 12장',title:'늦은 해',sh
       ['ina','이나','안 움직여.'],['tesa','테사','해가 안 움직여. 아침 세 번째 조각부터 똑같아. 해가 멈춰 있어.'],
       ['dawn','새벽','(수평선에 둥글고 도는 빛. 빛 기둥이 해를 받치고 있었다. 깜빡임이 멈췄다. 새벽의 몸이 온전해졌다. 그게 오히려 무서웠다.)'],['dawn','새벽','오늘이에요.'],
       ['tesa','테사','(붙잡은 빛 칸에 쓴다.) "란 — 해." (칸 없는 줄에) "아르타, 봄. 오지 않음."']],finish:true}],
-  finish:{coin:3000,items:[['hp3',6],['mp3',4],['g2m_ex_goram1',1]],sub:'1부 「늦은 해」 끝 — 란 — 해. 아르타, 봄. 오지 않음.',info:'고람 합류 · 편성 3칸 · 사냥터 G05 · 2부 「바깥」은 다음 업데이트'},
+  finish:{coin:3000,items:[['hp3',6],['mp3',4],['g2m_ex_goram1',1]],sub:'1부 「늦은 해」 끝 — 란 — 해. 아르타, 봄. 오지 않음.',info:'고람 합류 · 편성 3칸 · 사냥터 G05'},
   g2after(){S.g2.party=['goram'].concat((S.g2.party||[]).filter(x=>x!=='goram')).slice(0,3);if(S.g2.party.length<3)for(const id of S.g2.rost)if(!S.g2.party.includes(id)&&S.g2.party.length<3)S.g2.party.push(id);},
   post(dt){if(!g12Def()||S.state!=='play')return;const f=chs('g1c12').flags;f.defT=(f.defT||0)+dt;f.spT=(f.spT||0)+dt;
     if(f.spT>=3&&f.defT<G12D.dur-4&&live().filter(e=>e.kind==='g_lampdrop').length<14){f.spT=0;for(const c of [3,92]){const e=mkMob('g_lampdrop',c,17,null);e.temp=true;e.hpShow=3;enemies.push(e);}}
@@ -12059,7 +12059,7 @@ let G2_SUB=false;
   if(src.id==='tesa'&&g2TV('tesa','pierce',0)){const b=live().find(o=>o!==e&&Math.abs(o.y-e.y)<50&&Math.sign(o.x-e.x)===Math.sign(e.x-src.x)&&Math.abs(o.x-e.x)<90);if(b){G2_SUB=true;try{_hb(b,Math.max(1,Math.round(dmg*0.5)),src,0);}finally{G2_SUB=false;}}}};}
 {const _md=mateDmg;mateDmg=function(m,mult,e){let v=_md(m,mult,e);if(e&&e.g2read>S.time&&g2TV('tesa','mark2',0))v*=1.12;if(e&&e.g2exec>S.time)v*=1.1+g2Rank('exec')*0.005;
   if(S.g2.beatT>S.time){const p=g2BeatPh();if(p<0.16||p>0.9){v*=2;m.beatHit=S.time;}}return Math.max(1,Math.round(v));};}
-{const _mc=mateCalc;mateCalc=function(m){m.hpMul0=m.id==='goram'?g2TV('goram','hp',1):1;_mc(m);};}
+{const _mc=mateCalc;mateCalc=function(m){m.hpMul0=g2TV(m.id,'hp',1);_mc(m);};}
 {const _mm=mateMove;mateMove=function(m,gx,gy,dt,sp){if(m.shield&&m.shield.amt>0&&g2TV('miru','coverSpd',0)&&mates.some(o=>o.id==='miru'))sp=(sp||1)*1.2;return _mm(m,gx,gy,dt,sp);};}
 {const _hm=hurtMate;hurtMate=function(m,d,fx){const had=m.shield&&m.shield.amt>0;_hm(m,d,fx);if(had&&!(m.shield&&m.shield.amt>0)&&!m.down&&g2TV('miru','shieldHeal',0)&&mates.some(o=>o.id==='miru')){m.hp=Math.min(m.hpMax,m.hp+m.hpMax*0.1);floats.push({x:m.x+5,y:m.y-22,t:'덮개가 풀리며 +10%',life:0.9,col:'#ffcf8a'});}};}
 {const _rc=g2Receive;g2Receive=function(){const b=G2C.recvPct,on=g2TV('miru','recv',0)&&mates.some(o=>o.id==='miru'&&!o.down);if(on)G2C.recvPct=b*1.15;try{_rc();}finally{G2C.recvPct=b;}};}
@@ -12428,6 +12428,802 @@ let g2AwGiveN=0;
   txtFit('각성 스킬 = 고른 동료 빛 다시 차오름 · 궁극기 = 동료 전원 +1단',x+392,y+440,250,10,'#7a5a2a','700');};}
 /* 1탄 「소환」 자리는 2탄에선 「동료」 */
 {const _push=TABS.push;TABS.push=function(...a){return _push.apply(this,a.map(t=>t&&t[0]==='sum'?['sum','동료']:t));};}
+
+/* ===== 2탄 M4 · 2부 「바깥」 세계 — 꽃담 동료 · 란 배경 · 몹 · 사냥터 G06~G08 · 2부 장치 (기획서 v1.5 5-2 · 7-8 · 7-9 · 8-8) =====
+   장치: 기억 거품(공허 · 닿으면 도감) · 호박 웅덩이(밟으면 광·빛 단계가 샌다, 건네면 마름) · 몸 풀림(새벽 광 최대 감소) ·
+   묶인 그림자(동료 하나를 4초 묶음, 건네면 풀림) · 매듭 칸(동료마다 매듭 — 묵은해의 당김을 막는다) · 「란에 해가 멈춘 날 N」·기둥 기울기 HUD. */
+G2_TGT.g2c1=28;Object.assign(G2_TGT,{g2c2:30,g2c3:32,g2c4:34,g2c5:36,g2c6:38,g2c7:40,g2c8:42,g2c9:45,g2c10:47,g2c11:49,g2c12:50});
+/* ---------- 사람 ---------- */
+defLook('kkotdam',{hs:'nel',skin:['#f4eef8','#d8d0e0','#a098a8'],hair:['#ffffff','#e8e8f0','#c0c0cc'],eye:'#e0a030',coat:['#e8c890','#c8a060','#8a6a38'],
+  scarf:['#ffe08a','#e0b050','#a07a28'],pants:['#c8a070','#a07c50','#6a5030'],boot:['#f4eef8','#d8d0e0','#a098a8']});
+defLook('ranp',{hs:'bart',skin:['#d8a070','#b07a4a','#7a4e2a'],hair:['#3a2a1a','#261a10','#140e08'],coat:['#d8b880','#b89458','#7a6038'],scarf:['#ffd890','#d8a860','#8a6a30'],noBlush:true});
+defLook('ranchild',{hs:'bob',skin:['#e0a878','#b88050','#7e5430'],hair:['#4a3020','#30201a','#1a100a'],coat:['#f0d0a0','#d0a870','#8a6a40']});
+defLook('kkotmom',{hs:'braids',skin:['#e8c8a8','#c8a080','#8a6a50'],hair:['#e8e4dc','#c0bab0','#8a847a'],coat:['#c8a070','#a07c50','#6a5030'],skirt:true});
+defLook('lenskeeper',{hs:'nel',skin:['#e0b088','#c08a60','#8a5a38'],hair:['#2a1a10','#1a100a','#0e0804'],coat:['#e8d0a0','#c8a870','#8a6a40'],scarf:['#ffe08a','#e0b050','#a07a28']});
+defLook('g2vend4',{hs:'bart',skin:['#d8a070','#b07a4a','#7a4e2a'],hair:['#e8e4dc','#c0bab0','#8a847a'],coat:['#8a5a2a','#6a421e','#3e2610'],scarf:['#ffd890','#d8a860','#8a6a30'],noBlush:true});
+Object.assign(NPCNAME,{ranp:'란 사람',ranchild:'란 아이',kkotmom:'꽃담 어머니',lenskeeper:'렌즈지기',g2vend4:'란 뼈 장인',kkotdam:'꽃담'});
+/* ---------- 꽃담 · 동료 (로스터 5) ---------- */
+MATES.kkotdam={name:'꽃담',role:'beat',hp:95,atk:70,range:38,cd:0.7,art:'kkotdam',col:'#ffe08a',wk:'lensblade',coat:'light',
+  skill:{name:'렌즈 반 바퀴',cd:11},say:{skill:'한 바퀴의 반.',call:'새벽 씨.',low:'물약이 없어요.'}};
+G2_ROLE.beat='박자 딜러';G2_SKDESC.kkotdam='3초 동안 파티 전원 박자 맞춤(박자에 맞은 공격 2배) · 꽃담은 그동안 당김을 한 번 무효 · 3타마다 박자 일격';
+{const _ms=mateSkill;mateSkill=function(m,forced){if(m.d.role!=='beat')return _ms(m,forced);if(m.down||m.stage<2||m.skillCd>0)return false;
+  if(!forced&&!(live().some(e=>Math.abs(e.x-m.x)<220&&(e.elite||e.gb||e.boss))||live().filter(e=>Math.abs(e.x-m.x)<200).length>=3))return false;
+  S.g2.beatT=Math.max(S.g2.beatT||0,S.time+3);m.pullImm=1;g2fx.push({k:'lensR',m,t:1.2,T:1.2});g2Banner('꽃담 · 렌즈 반 바퀴 — 3초 박자 맞춤');g2SkSpend(m);S.g2.lastSk={m,role:'beat',t:S.time,e:m.tgt};return true;};}
+/* 꽃담 기본 공격: 3타째는 박자 일격(×2) */
+{const _md=mateDmg;mateDmg=function(m,mult,e){let v=_md(m,mult,e);if(m&&m.id==='kkotdam'){m.combo=((m.combo||0)+1)%3;if(m.combo===0){v*=2;if(e)floats.push({x:e.x+e.w/2,y:e.y-22,t:'박자',life:0.6,col:'#ffe08a'});}}return v;};}
+/* 꽃담 스킬 트리 (q8 형식) */
+G2_TREE.kkotdam=[
+  [{n:'반 바퀴 더',d:'렌즈 반 바퀴 3초 → 4.5초',fx:{beatT:1.5}},{n:'물가에 서기',d:'꽃담이 받는 피해 −25%',fx:{dr:0.75}}],
+  [{n:'올라가는 음',d:'박자 일격 ×2 → ×2.6',fx:{beatHit:1.3}},{n:'가슴 빛',d:'꽃담 최대 HP +20%',fx:{hp:1.2}}],
+  [{n:'여섯 음',d:'렌즈 반 바퀴 재사용 −30%',fx:{cd:0.7}},{n:'당김 끊기',d:'당김 무효가 두 번',fx:{pull2:1}}],
+  [{n:'열두 음',d:'박자 맞춤 동안 동료 전원 공격 빈도 +25%',fx:{aspd:1}},{n:'엄마의 칸',d:'꽃담이 쓰러지면 한 번 HP 40%로 일어남 (전투마다)',fx:{rise:1}}]];
+{const _ms=mateSkill;mateSkill=function(m,forced){const ok=_ms(m,forced);if(ok&&m.id==='kkotdam'){S.g2.beatT+=g2TV('kkotdam','beatT',0);if(g2TV('kkotdam','pull2',0))m.pullImm=2;}return ok;};}
+{const _hm=hurtMate;hurtMate=function(m,d,fx){if(m&&m.id==='kkotdam')d*=g2TV('kkotdam','dr',1);_hm(m,d,fx);if(m&&m.id==='kkotdam'&&m.down&&g2TV('kkotdam','rise',0)&&!m.rose){m.rose=1;mateRise(m,0.4);}};}
+{const _pt=g2PartyTick;g2PartyTick=function(dt){_pt(dt);if(!S.g2)return;if(S.g2.combatT<=0)for(const m of mates)m.rose=0;
+  if(S.g2.beatT>S.time&&g2TV('kkotdam','aspd',0)&&mates.some(m=>m.id==='kkotdam'&&!m.down))for(const m of mates)if(!m.down)m.atkCd-=dt*0.25;};}
+G2_NGLY.kkotdam=['hour','shield','arrow','heart','loop','tie','star','heart'];
+/* ---------- 용병 장비 4~6단계 (란 · 매듭섬 · 메아리) ---------- */
+Object.assign(G2M_TIER,{4:{lv:30,nm:'란',atk:38,hp:40,def:11,price:16000},5:{lv:40,nm:'매듭섬',atk:52,hp:54,def:14,price:30000},6:{lv:50,nm:'메아리',atk:68,hp:70,def:18,price:52000}});
+Object.assign(G2M_SETNM,{4:'란 렌즈지기',5:'매듭섬 그물',6:'소리배'});
+for(const t of [4,5,6]){const T=G2M_TIER[t],tt='0'+t;
+  for(const k in G2M_WK)ITEMS['g2m_'+k+'_'+tt]={name:T.nm+' '+G2M_WK[k].nm,type:'mgear',who:'mate',mslot:'mw',kind:k,tier:t,reqLv:T.lv,stats:{atk:T.atk},price:Math.round(T.price*1.5),desc:G2M_WK[k].nm+' — '+({miru:'미루',tesa:'테사',ina:'이나·에코',goram:'고람',kkotdam:'꽃담'})[G2M_WK[k].who]+' 전용'};
+  ITEMS['g2m_lcoat_'+tt]={name:T.nm+' 가벼운 옷',type:'mgear',who:'mate',mslot:'mc',kind:'light',tier:t,reqLv:T.lv,stats:{hp:T.hp,def:T.def},price:T.price,desc:'가벼운 옷 — 미루·테사·이나·꽃담'};
+  ITEMS['g2m_hcoat_'+tt]={name:T.nm+' 무거운 옷',type:'mgear',who:'mate',mslot:'mc',kind:'heavy',tier:t,reqLv:T.lv,stats:{hp:Math.round(T.hp*1.4),def:T.def+3},price:T.price,desc:'무거운 옷 — 고람'};
+  ITEMS['g2m_kp_'+tt]={name:T.nm+' 정표',type:'mgear',who:'mate',mslot:'mk',kind:'kp',tier:t,reqLv:T.lv,stats:{atk:Math.round(T.atk*0.4),hp:Math.round(T.hp*0.4)},price:T.price,desc:'공용 정표 — 누구나'};}
+ITEMS.g2m_ex_kkot1={name:'꽃담의 첫 쪽지',type:'mgear',who:'mate',mslot:'mk',kind:'ex',owner:'kkotdam',tier:4,reqLv:30,stats:{atk:16,hp:16,skcd:8},price:0,desc:'이름 정표 · 2부 2장 — "돌려주러 올게요. 봄이 오면."'};
+ITEMS.g2m_ex_miru2={name:'미루의 매듭장부',type:'mgear',who:'mate',mslot:'mk',kind:'ex',owner:'miru',tier:5,reqLv:42,stats:{atk:14,hp:30,skcd:10},price:0,desc:'이름 정표 · 2부 8장 — 누가 누구에게 이름을 걸었는지만 적는 장부'};
+ITEMS.g2m_ex_tesa3={name:'테사의 「건넬 빛」 칸',type:'mgear',who:'mate',mslot:'mk',kind:'ex',owner:'tesa',tier:5,reqLv:40,stats:{atk:22,hp:18,skcd:10},price:0,desc:'이름 정표 · 2부 7장 — 괄호를 지운 칸'};
+/* 꽃담이 로스터에 있으면 렌즈 날도 판다 (q5 g2MateShop과 같은 말 고르기 가게) */
+function g2MateShop(tier,who){const ks=['orb','ledger','tidebow','hammer'];if((S.g2.rost||[]).includes('kkotdam'))ks.push('lensblade');const L=ks.map(k=>'g2m_'+k+'_0'+tier);L.push('g2m_lcoat_0'+tier,'g2m_hcoat_0'+tier,'g2m_kp_0'+tier);
+  const ch=L.filter(id=>ITEMS[id]).map(id=>({label:ITEMS[id].name+' · '+ITEMS[id].price+' 광닢',fn:()=>{if(S.coins<ITEMS[id].price){toast('광닢이 모자라다',1.4);}else if(addItem(id,1)){S.coins-=ITEMS[id].price;toast(ITEMS[id].name+' · 동료 가방',1.6);save();}g2MateShop(tier,who);}}));
+  ch.push({label:'그만두기',fn:()=>{}});talk(who||'','동료 장비',['(가진 광닢 '+S.coins+') 동료 장비는 H 동료 관리 창 「장비」 탭에서 입힌다.'],ch);}
+/* ---------- 몹 색 · 배경 ---------- */
+Object.assign(RAMPS,{g_deckdrop:{base:'norm',ramp:['#0a0a1a','#6a5aa0','#e8dcff']},g_portdrop:{base:'norm',ramp:['#3a1a02','#e08a20','#fff0a0']},
+  g_towerworm:{base:'moth',ramp:['#2a1404','#c07028','#ffd890']},g_bound:{base:'wisp',ramp:['#0a0a10','#4a4a5a','#a8a8b8']},
+  g_lensshard:{base:'norm',ramp:['#4a2a02','#ffb030','#fff8d0']},g_oldsun:{base:'boss',ramp:['#1a0c02','#8a5414','#e8c070']}});
+defTheme('g_voiddeck',{sky:['#000108','#0a0c1c'],far:['#04061a','#080a20'],shape:'waves',tiles:{top:'#d8c8a0',topLt:'#f0e4c4',body:'#6a5a3e',bodyLt:'#7a6a4a',bodyDk:'#3a301e'},accent:'#fff0c0',
+  part:{kind:'rise',col:'#e8dcff',sp:0.05,size:2},lightCol:'rgba(255,240,200,A)',stars:true});
+defTheme('g_ranport',{sky:['#6a2a0a','#ffb060'],far:['#8a4214','#a8561e'],shape:'city',tiles:{top:'#e0c088',topLt:'#f8e0b0',body:'#8a6438',bodyLt:'#9a7444',bodyDk:'#5a3e1e'},accent:'#ffd060',
+  part:{kind:'rise',col:'#ffd890',sp:0.12,size:1},lightCol:'rgba(255,200,110,A)',sun:'#fff0b0'});
+defTheme('g_rantower',{sky:['#2a1404','#5a2e0c'],far:['#3a1c08','#4a240a'],shape:'cave',tiles:{top:'#c89a5a',topLt:'#e8c080',body:'#5a3c1c',bodyLt:'#6a4824',bodyDk:'#30200c'},accent:'#ffd890',
+  part:{kind:'rise',col:'#ffe0a0',sp:0.08,size:1},lightCol:'rgba(255,214,140,A)'});
+defTheme('g_archive',{sky:['#140c04','#2a1a0a'],far:['#1e1408','#2a1c0c'],shape:'cave',tiles:{top:'#a8885a',topLt:'#c8a874',body:'#3e2c18',bodyLt:'#4a3620',bodyDk:'#22180c'},accent:'#ffe0a0',
+  part:{kind:'drift',col:'#ffe8c0',sp:0.03,size:1},lightCol:'rgba(255,220,160,A)'});
+defTheme('g_origin',{sky:['#e8ecf4','#ffffff'],far:['#d8dce8','#e8ecf4'],shape:'none',tiles:{top:'#f4f4f8',topLt:'#ffffff',body:'#c8ccd8',bodyLt:'#d8dce6',bodyDk:'#a8acb8'},accent:'#ffffff',
+  part:{kind:'drift',col:'#ffffff',sp:0.05,size:2},lightCol:'rgba(255,255,255,A)'});
+defTheme('g_shadow',{sky:['#02040c','#0a1022'],far:['#060a18','#0a1022'],shape:'waves',tiles:{top:'#3a4a6a',topLt:'#5a6a8a',body:'#141c2e',bodyLt:'#1a2438',bodyDk:'#0a0e1a'},accent:'#c8d8ff',
+  part:{kind:'drift',col:'#c8d8ff',sp:0.06,size:1},lightCol:'rgba(200,216,255,A)',stars:true});
+defTheme('g_ashisle',{sky:['#1a1a1e','#4a4a52'],far:['#2a2a30','#363640'],shape:'hills',tiles:{top:'#7a7a82',topLt:'#9a9aa2',body:'#3a3a40',bodyLt:'#46464c',bodyDk:'#222226'},accent:'#e8e0d0',
+  part:{kind:'fall',col:'#c8c8cc',sp:0.06,size:1},lightCol:'rgba(230,224,210,A)'});
+defTheme('g_lenstop',{sky:['#8a3a0a','#ffd080'],far:['#a8561e','#c06a28'],shape:'spires',tiles:{top:'#f0d8a0',topLt:'#fff0c8',body:'#a07a40',bodyLt:'#b08a4c',bodyDk:'#6a4e24'},accent:'#fff4c0',
+  part:{kind:'rise',col:'#fff0b0',sp:0.14,size:1},lightCol:'rgba(255,226,150,A)',sun:'#fff8d0'});
+defTheme('g_harbor',{sky:['#1a0a02','#4a2008'],far:['#2a1204','#3a1a06'],shape:'waves',tiles:{top:'#b08048',topLt:'#d0a060',body:'#4a2e12',bodyLt:'#58381a',bodyDk:'#2a1a08'},accent:'#ffb040',
+  part:{kind:'rise',col:'#ffb860',sp:0.1,size:2},lightCol:'rgba(255,180,90,A)'});
+defTheme('g_inside',{sky:['#2a1a08','#6a4a1e'],far:['#3a2610','#4a3014'],shape:'cave',tiles:{top:'#d8b880',topLt:'#f0d8a0',body:'#6a5030',bodyLt:'#7a5c38',bodyDk:'#3a2c18'},accent:'#fff0c8',
+  part:{kind:'drift',col:'#fff0c8',sp:0.04,size:2},lightCol:'rgba(255,236,190,A)'});
+/* ---------- 몹 (7-9) ---------- */
+const g2T4=['g2m_lcoat_04','g2m_hcoat_04','g2m_kp_04','g2m_orb_04','g2m_ledger_04','g2m_tidebow_04','g2m_hammer_04','g2m_lensblade_04'],g2T5=g2T4.map(id=>id.replace('_04','_05'));
+g2Mob('g_deckdrop',{name:'공허 거품 고임',lv:27,K:2,vk:'g_deckdrop',s:1.05,spd:34,mak:100,drops:[['hp3',0.06],['mp3',0.04]].concat(g2gear(g2T3,0.004))});
+g2Mob('g_portdrop',{name:'항구 고임',lv:29,K:2,vk:'g_portdrop',s:1.1,spd:30,mak:110,split:1,drops:[['hp3',0.06],['mp3',0.05]].concat(g2gear(g2T4,0.004))});
+g2Mob('g_portdrop33',{name:'항구 고임',lv:33,K:2,vk:'g_portdrop',s:1.15,spd:32,mak:130,split:1,drops:[['hp3',0.06],['mp3',0.05]].concat(g2gear(g2T4,0.004))});
+g2Mob('g_portstore',{name:'호박 창고 고임',lv:32,K:2.2,vk:'g_store3',s:1.5,spd:20,mak:420,elite:true,drops:[['hp3',0.6],['g2m_ex_kkot1',0.05]].concat(g2gear(g2T4,0.03))});
+g2Mob('g_towerworm',{name:'탑 파먹는 고임',lv:31,K:2,vk:'g_towerworm',bw:20,bh:14,s:1.2,spd:70,fly:true,mak:80,drops:[['hp3',0.06]].concat(g2gear(g2T4,0.003))});
+g2Mob('g_towerworm36',{name:'탑 파먹는 고임',lv:36,K:2,vk:'g_towerworm',bw:20,bh:14,s:1.25,spd:74,fly:true,mak:100,drops:[['hp3',0.06],['mp3',0.05]].concat(g2gear(g2T4,0.003))});
+g2Mob('g_bound',{name:'묶인 그림자',lv:41,K:2,vk:'g_bound',bw:16,bh:24,s:1.1,spd:46,bind:1,drops:[['hp3',0.07],['mp3',0.05]].concat(g2gear(g2T5,0.004))});
+g2Mob('g_bound45',{name:'묶인 그림자',lv:45,K:2,vk:'g_bound',bw:16,bh:24,s:1.15,spd:50,bind:1,drops:[['hp4',0.05],['mp3',0.06]].concat(g2gear(g2T5,0.004))});
+g2Mob('g_harbordrop',{name:'묵은 고임 방울',lv:46,K:2,vk:'g_oldsun',s:1,spd:34,mak:160,drops:[['hp4',0.05]].concat(g2gear(g2T5,0.004))});
+g2Mob('g_lensshard',{name:'렌즈 넘침 조각',lv:44,vk:'g_lensshard',s:0.7,spd:0,mak:20,xp:30,drops:[]});
+/* B05 묵은해 (7-10: Lv47 · K2 · 부 마지막 ×18 → HP 271,820 · 막 600) */
+defMob('g_oldsun',{name:'묵은해',lv:47,hp:271820,atk:180,xp:38000,coin:[9000,12000],vk:'g_oldsun',s:3,spd:0,charge:0,mak:600,drops:[['hp4',1],['g2m_ex_miru2',0.4]]});
+/* 항구 고임: 풀리면 둘로 나뉜다 */
+{const _hv=harvest;harvest=function(e,full){const was=e.gone;_hv(e,full);if(!g2On()||was||!MOBS[e.kind]||!MOBS[e.kind].split||e.temp)return;
+  for(const dc of [-1,1]){const c=Math.max(2,Math.min(M.cols-3,Math.round((e.x+e.w/2)/TS)+dc)),r=Math.floor((e.y+e.h)/TS)-1;const o=mkMob('g_deckdrop',c,r,null);o.temp=true;o.hp=o.hpMax=Math.round(e.hpMax*0.25);o.mak=o.makMax=30;o.hpShow=3;enemies.push(o);}};}
+/* 묶인 그림자: 닿은 동료를 4초 묶는다. 그 동료에게 건네면 풀린다 */
+{const _um=updateMob;updateMob=function(e,dt){_um(e,dt);if(!g2On()||e.gone||!MOBS[e.kind]||!MOBS[e.kind].bind)return;e.bindCd=(e.bindCd||0)-dt;
+  if(e.bindCd>0)return;const m=mates.find(o=>!o.down&&!(o.bound>0)&&Math.abs(o.x-e.x)<20&&Math.abs(o.y-e.y)<30);if(m){m.bound=4;e.bindCd=6;floats.push({x:m.x+5,y:m.y-22,t:'묶였다 · 건네면 풀린다',life:1.4,col:'#a8a8b8'});}};}
+{const _mm=mateMove;mateMove=function(m,tx,ty,dt){if(m.bound>0){m.vx=0;return;}return _mm(m,tx,ty,dt);};}
+{const _gs=g2GiveShort;g2GiveShort=function(o){const m=(o&&o.target)||selMate(),b=m&&m.bound>0;const r=_gs(o);if(r&&b){m.bound=0;floats.push({x:m.x+5,y:m.y-26,t:'그림자가 풀려 사라진다',life:1.2,col:'#e8e0d0'});}return r;};}
+{const _pt=g2PartyTick;g2PartyTick=function(dt){_pt(dt);for(const m of mates)if(m.bound>0)m.bound-=dt;};}
+/* buildMap은 정해진 칸만 옮긴다 → 2부 장치 칸(pools · bubbles · ground)도 옮긴다 */
+{const _bm=buildMap;buildMap=function(d){const m=_bm(d);if(d.pools)m.pools=d.pools;if(d.bubbles)m.bubbles=d.bubbles;if(d.ground!=null)m.ground=d.ground;return m;};}
+/* ---------- 매듭 칸 (2부 10장 · 7-6): 동료마다 하나, 묵은해의 당김을 막는다 ---------- */
+function g2Knotted(id){return !!(S.g2.mknot&&S.g2.mknot[id]);}
+function g2TieKnot(id){S.g2.mknot=S.g2.mknot||{};if(S.g2.mknot[id])return;S.g2.mknot[id]=1;S.g2.knotMax=Math.min(5,Math.max(S.g2.knotMax,Object.keys(S.g2.mknot).length));
+  const m=mates.find(o=>o.id===id);if(m)burst(m.x+m.w/2,m.y+6,'#fff2c8',14,70);floats.push({x:P.x+5,y:P.y-26,t:(MATES[id]?MATES[id].name:id)+' 매듭',life:1.4,col:'#fff2c8'});}
+{const _in=g2InitState;g2InitState=function(o){_in(o);o=o||{};S.g2.mknot=o.mknot||{};S.g2.bubbles=o.bubbles||{};S.g2.dayN=o.dayN||0;S.g2.tilt=o.tilt||0;S.g2.unravel=o.unravel||0;};}
+{const _sz=g2Serialize;g2Serialize=function(){const o=_sz();Object.assign(o,{mknot:S.g2.mknot,bubbles:S.g2.bubbles,dayN:S.g2.dayN,tilt:S.g2.tilt,unravel:S.g2.unravel});return o;};}
+/* ---------- 몸 풀림 (2부 5장): 새벽 광 최대 −(15·단계)% ---------- */
+{const _cl=calc;calc=function(ch){const r=_cl(ch);if(g2On()&&ch===C.seon&&ch.st&&S.g2&&S.g2.unravel){ch.st.Lmax=Math.max(10,Math.round((ch.st.Lmax||60)*(1-0.15*S.g2.unravel)));ch.L=Math.min(ch.L,ch.st.Lmax);}return r;};}
+/* ---------- 기억 거품 (2부 1장 · R6) ---------- */
+const G2_BUB=[
+ {id:'b_wave',nm:'파도 소리',say:'(쏴아 — 누구의 바다인지 모르는 소리)'},{id:'b_bell',nm:'종소리',say:'(멀리서 한 번, 이렌의 종)'},{id:'b_child',nm:'아이 웃음',say:'(하, 하하 — 이름 없는 웃음)'},
+ {id:'b_oar',nm:'노 젓는 소리',say:'(삐걱, 삐걱 — 돛 있던 시절의 배)'},{id:'b_rain',nm:'빗소리',say:'(아르타의 비. 긴 밤 전의)'},{id:'b_song',nm:'자장가 네 음',say:'(란 노래의 처음 네 음 — 꽃담이 기억하던 데까지)'},
+ {id:'b_door',nm:'문 두드리는 소리',say:'(똑, 똑. 대답이 없다)'},{id:'b_count',nm:'세는 소리',say:'(하나, 둘, 셋… 누군가 빚을 센다)'},{id:'b_wind',nm:'바람 소리',say:'(녹스 씨앗 들판을 지나는 바람)'},
+ {id:'b_name',nm:'이름 부르는 소리',say:'(누군가를 부른다. 이름은 이미 먹혔다)'},{id:'b_fire',nm:'불 튀는 소리',say:'(크론족 화로. 고람이 고개를 든다)'},{id:'b_cry',nm:'우는 소리',say:'(오래된 울음. 주인이 없다)'},
+ {id:'s_lamp',nm:'첫 등대의 손',seon:1,say:'(기침하는 노인의 데인 손. "왔구나." 두 손 사이의 불)'},
+ {id:'s_cave',nm:'어둠 속 아이 손',seon:1,say:'(차갑고 작은 손. "나 놓으면 안 돼.")'},
+ {id:'s_sand',nm:'모래 원 밖의 점',seon:1,say:'(모래에 그린 원. 원 밖의 점에 줄을 긋는 아이 손)'}];
+function g2BubbleGet(b){S.g2.bubbles=S.g2.bubbles||{};if(S.g2.bubbles[b.id])return;S.g2.bubbles[b.id]=1;const n=Object.keys(S.g2.bubbles).length;
+  g2Banner((b.seon?'새벽에게만 온 거품 · ':'기억 거품 · ')+b.nm+' ('+n+'/'+G2_BUB.length+')');floats.push({x:P.x+5,y:P.y-30,t:b.say,life:2.4,col:b.seon?'#fff2c8':'#c8d8ff'});
+  const ec=mates.find(m=>m.id==='ina');if(ec&&!b.seon)mateSay(ec,'(에코가 흉내 낸다) '+b.say.replace(/[()]/g,''),2.2);}
+/* 맵 정의에 bubbles:[[c,r,id],...] 를 두면 떠오르는 거품을 그리고 닿으면 줍는다 */
+function g2BubList(){const md=MAPS[M.id];return md&&md.bubbles?md.bubbles:[];}
+{const _pt=g2PartyTick;g2PartyTick=function(dt){_pt(dt);if(!g2On()||S.state!=='play')return;for(const [c,r,id] of g2BubList()){if(S.g2.bubbles&&S.g2.bubbles[id])continue;
+  const x=c*TS+8,y=r*TS+Math.sin(S.time*1.5+c)*6;if(Math.abs(P.x+P.w/2-x)<18&&Math.abs(P.y+P.h/2-y)<28){const b=G2_BUB.find(o=>o.id===id);if(b)g2BubbleGet(b);}}};}
+{const _dw=drawWorldThings;drawWorldThings=function(cam){_dw(cam);if(!g2On())return;for(const [c,r,id] of g2BubList()){if(S.g2.bubbles&&S.g2.bubbles[id])continue;const b=G2_BUB.find(o=>o.id===id);
+  const X=Math.round(c*TS+8-cam.x),Y=Math.round(r*TS+Math.sin(S.time*1.5+c)*6-cam.y),R=b&&b.seon?9:6;g.strokeStyle=b&&b.seon?'rgba(255,240,200,0.9)':'rgba(200,216,255,0.8)';g.lineWidth=1;
+  g.beginPath();g.arc(X,Y,R,0,7);g.stroke();g.fillStyle=b&&b.seon?'rgba(255,240,200,0.25)':'rgba(200,216,255,0.18)';g.fill();g.fillStyle='#ffffff';g.fillRect(X-R/2,Y-R/2,2,2);}};}
+/* ---------- 호박 웅덩이 (2부 2장~): 맵의 pools:[[c0,c1],...] — 밟으면 광 −3%/초, 동료 빛 썩음 빨라짐. R 길게(웅덩이 위) 로 말린다 ---------- */
+function g2PoolF(){const ch=chOf(M.id);if(ch&&ch.g2)return chs(ch.id).flags;S.g2.poolF=S.g2.poolF||{};return S.g2.poolF[M.id]=S.g2.poolF[M.id]||{};}
+function g2PoolAt(x){const md=MAPS[M.id];if(!md||!md.pools)return null;const dry=g2PoolF().dry||{};
+  return md.pools.find((p,i)=>!dry[i]&&x>=p[0]*TS&&x<=(p[1]+1)*TS)||null;}
+{const _pt=g2PartyTick;g2PartyTick=function(dt){_pt(dt);if(!g2On()||S.state!=='play')return;const md=MAPS[M.id];if(!md||!md.pools)return;
+  if(g2PoolAt(P.x+P.w/2)&&P.onGround){const ch=C.seon;ch.L=Math.max(0,ch.L-Lmx(ch)*0.03*dt);if(!S.g2.poolHint){S.g2.poolHint=1;hint('g2pool','호박 웅덩이 — 광이 샌다. 위에서 R 길게 = 건네서 말린다');}}
+  for(const m of mates)if(!m.down&&m.stage>0&&g2PoolAt(m.x+m.w/2))m.decayT-=dt;};}
+G2_HOLD.unshift({near:()=>!!(MAPS[M.id]&&MAPS[M.id].pools&&g2PoolAt(P.x+P.w/2)),tick:()=>{const md=MAPS[M.id],i=md.pools.indexOf(g2PoolAt(P.x+P.w/2)),f=g2PoolF();
+  f.dryP=f.dryP||{};f.dryP[i]=(f.dryP[i]||0)+G2C.holdTick;const c=Lmx(C.seon)*G2C.holdCost;if(C.seon.L>=c)C.seon.L-=c;else S.g2.fade=Math.min(100,S.g2.fade+G2C.fadeHold);burst(P.x+P.w/2,P.y+P.h,'#ffd890',6,40);
+  if(f.dryP[i]>=1.5){f.dry=f.dry||{};f.dry[i]=1;f.dryN=(f.dryN||0)+1;g2Banner('웅덩이가 말랐다 — 받는 쪽이 생기면 고임은 풀린다');}}});
+{const _dw=drawWorldThings;drawWorldThings=function(cam){_dw(cam);if(!g2On())return;const md=MAPS[M.id];if(!md||!md.pools)return;const dry=g2PoolF().dry||{};
+  md.pools.forEach((p,i)=>{if(dry[i])return;const gy=(md.ground!=null?md.ground:18)*TS;const X0=Math.round(p[0]*TS-cam.x),W=(p[1]-p[0]+1)*TS,Y=Math.round(gy-cam.y);
+    g.fillStyle='rgba(255,176,60,'+(0.45+0.15*Math.sin(S.time*3+i))+')';g.fillRect(X0,Y-3,W,4);g.fillStyle='rgba(255,230,160,0.5)';for(let k=0;k<W;k+=9)g.fillRect(X0+k+((S.time*20+k)%9|0)%9,Y-4,2,1);});};}
+/* ---------- 2부 HUD: 란에 해가 멈춘 날 · 기둥 기울기 ---------- */
+{const _rh=renderHUD;renderHUD=function(){_rh();if(!g2On()||S.state==='title'||S.win)return;const ch=chOf(M.id);if(!ch||!ch.g2||!/^g2c/.test(ch.id))return;
+  const G=S.g2;if(!G.dayN&&!G.tilt)return;rr(UW-176,130,166,40,6,'rgba(26,14,4,0.78)','#a8783a');txt('란에 해가 멈춘 날 '+(G.dayN||0),UW-93,146,11,'#ffe2a6','center','800');
+  txt('처음의 기둥 · 손가락 '+(G.tilt||0),UW-93,162,11,G.tilt>=2?'#ffb0a0':'#e8dcc0','center','700');if(G.unravel)txt('몸 풀림 '+G.unravel+' · 광 최대 −'+(15*G.unravel)+'%',UW-93,184,10,'#ffb0a0','center','700');};}
+/* ---------- 사냥터 G06 · G07 · G08 ---------- */
+buildMap({id:'g2f_port',name:'G06 · 란 항구 호박 둑',cols:124,rows:26,theme:'g_ranport',bright:0.55,ground:23,
+  plats:[[8,22,19],[30,46,19],[56,72,19],[82,98,19],[104,118,19],[18,34,15],[46,62,15],[74,90,15],[98,112,15],[28,42,11],[60,76,11],[90,104,11]],
+  climbs:[[12,19,22],[40,15,18],[66,11,14],[94,15,18],[110,19,22]],props:[[6,'lamp'],[26,'ship'],[58,'pillar'],[88,'stall'],[120,'lamp']],pools:[[48,52],[96,100]],
+  spawns:[[18,22,'g_portdrop'],[34,22,'g_portdrop'],[58,22,'g_portdrop'],[70,22,'g_portdrop33'],[86,22,'g_portdrop'],[104,22,'g_portdrop33'],[14,18,'g_portdrop'],[38,18,'g_portdrop33'],[62,18,'g_portdrop'],[90,18,'g_portdrop33'],
+    [24,14,'g_portdrop'],[52,14,'g_portdrop33'],[80,14,'g_portdrop'],[106,14,'g_portdrop33'],[34,10,'g_portdrop33'],[68,10,'g_portdrop'],[116,22,'g_portstore']],
+  portals:[{c:2,r:22,to:'g2c2port',label:'란 항구로'}],start:{c:4,r:22}});
+buildMap({id:'g2f_tower',name:'G07 · 바닷가 탑 아래층',cols:124,rows:26,theme:'g_rantower',bright:0.4,ground:23,
+  plats:[[8,22,19],[30,46,19],[56,72,19],[82,98,19],[104,118,19],[18,34,15],[46,62,15],[74,90,15],[98,112,15],[28,42,11],[60,76,11],[90,104,11]],
+  climbs:[[12,19,22],[40,15,18],[66,11,14],[94,15,18],[110,19,22]],props:[[6,'pillar'],[30,'shelf'],[58,'pillar'],[88,'shelf'],[120,'pillar']],
+  spawns:[[18,22,'g_towerworm'],[34,22,'g_portdrop33'],[50,22,'g_towerworm'],[66,22,'g_portdrop33'],[84,22,'g_towerworm36'],[100,22,'g_portdrop33'],[14,18,'g_towerworm'],[38,18,'g_towerworm36'],[62,18,'g_portdrop33'],[90,18,'g_towerworm36'],
+    [24,14,'g_towerworm36'],[52,14,'g_portdrop33'],[80,14,'g_towerworm36'],[106,14,'g_towerworm36'],[34,10,'g_towerworm36'],[68,10,'g_towerworm36'],[116,22,'g_portstore']],
+  portals:[{c:2,r:22,to:'g2c2port',label:'란 항구로'}],start:{c:4,r:22}});
+buildMap({id:'g2f_dead',name:'G08 · 죽은 섬 잿빛 해안',cols:124,rows:26,theme:'g_ashisle',bright:0.34,ground:23,
+  plats:[[8,22,19],[30,46,19],[56,72,19],[82,98,19],[104,118,19],[18,34,15],[46,62,15],[74,90,15],[98,112,15],[28,42,11],[60,76,11],[90,104,11]],
+  climbs:[[12,19,22],[40,15,18],[66,11,14],[94,15,18],[110,19,22]],props:[[6,'ruin'],[30,'bone'],[58,'ruin'],[88,'bone'],[120,'ruin']],
+  spawns:[[18,22,'g_bound'],[34,22,'g_bound'],[50,22,'g_bound45'],[66,22,'g_bound'],[84,22,'g_bound45'],[100,22,'g_bound45'],[14,18,'g_bound'],[38,18,'g_bound45'],[62,18,'g_bound'],[90,18,'g_bound45'],
+    [24,14,'g_bound45'],[52,14,'g_bound'],[80,14,'g_bound45'],[106,14,'g_bound45'],[34,10,'g_bound45'],[68,10,'g_bound45'],[116,22,'g_harbordrop']],
+  portals:[{c:2,r:22,to:'g2c8knot',label:'매듭섬으로'}],start:{c:4,r:22}});
+/* ---------- 장의 「R 길게 자리」 (2·3부 공용): ch.spots(st) → [{id,c,r,sec,label,cost,map,done(f)}] ----------
+   깨우기 · 이름 부르기 · 밸브 · 돌려보내기 같은 '받는 쪽이 있는 건넴'. 다 채우면 st.flags.hd[id]=1, hdN 증가. */
+function g2Spots(){const ch=chOf(M.id);if(!ch||!ch.g2||!ch.spots||chDone(ch.id))return [];const st=chs(ch.id),hd=st.flags.hd||{};
+  let L=[];try{L=ch.spots(st)||[];}catch(e){L=[];}return L.filter(s=>!hd[s.id]&&(!s.map||s.map===M.id));}
+function g2SpotY(s){const md=MAPS[M.id];return s.r!=null?(s.r+1)*TS:((md&&md.ground!=null?md.ground:18))*TS;}
+function g2SpotNear(){const cx=P.x+P.w/2,by=P.y+P.h;return g2Spots().find(s=>Math.abs(s.c*TS+8-cx)<30&&Math.abs(g2SpotY(s)-by)<34&&(!s.gate||s.gate()));}
+G2_HOLD.unshift({near:()=>!!g2SpotNear(),tick:()=>{const s=g2SpotNear(),ch=chOf(M.id),f=chs(ch.id).flags;f.hp=f.hp||{};
+  if(s.beat&&!(g2BeatPh()<0.2||g2BeatPh()>0.85)){if(S.time-(f.beatMiss||0)>0.8){f.beatMiss=S.time;floats.push({x:P.x+5,y:P.y-22,t:'박자가 아니다',life:0.6,col:'#ffb0a0'});}f.hp[s.id]=0;return;}
+  f.hp[s.id]=(f.hp[s.id]||0)+G2C.holdTick;const c=Lmx(C.seon)*G2C.holdCost*(s.cost==null?1:s.cost)*g2GiveCostMul();if(C.seon.L>=c)C.seon.L-=c;else S.g2.fade=Math.min(100,S.g2.fade+G2C.fadeHold);
+  S.g2.lastGive=S.time;burst(s.c*TS+8,g2SpotY(s)-14,s.col||'#ffe2a6',6,40);
+  if(f.hp[s.id]>=(s.sec||1)){f.hd=f.hd||{};f.hd[s.id]=1;f.hdN=(f.hdN||0)+1;burst(s.c*TS+8,g2SpotY(s)-14,s.col||'#fff2c8',16,80);if(s.say)floats.push({x:s.c*TS+8,y:g2SpotY(s)-34,t:s.say,life:1.8,col:s.col||'#fff2c8'});if(s.done)s.done(f);}}});
+{const _dw=drawWorldThings;drawWorldThings=function(cam){_dw(cam);if(!g2On())return;const ch=chOf(M.id);const f=ch?chs(ch.id).flags:{};
+  for(const s of g2Spots()){const X=Math.round(s.c*TS+8-cam.x),Y=Math.round(g2SpotY(s)-14-cam.y),p=Math.min(1,((f.hp||{})[s.id]||0)/(s.sec||1)),col=s.col||'#ffe2a6';
+    g.strokeStyle='rgba(255,236,190,'+(0.35+0.25*Math.sin(S.time*4+s.c))+')';g.lineWidth=1;g.beginPath();g.arc(X,Y,9,0.3,Math.PI*2-0.1);g.stroke();
+    if(p>0){g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.arc(X,Y,9,-Math.PI/2,-Math.PI/2+p*Math.PI*2);g.stroke();}
+    if(s.beat){const ph=g2BeatPh();g.fillStyle=ph<0.2||ph>0.85?'#ffe08a':'rgba(255,224,138,0.3)';g.fillRect(X-1,Y-1,3,3);}
+    if(s.label&&Math.abs(X-(P.x+P.w/2-cam.x))<120){g.font='bold 8px '+F;g.textAlign='center';g.fillStyle='#000000';g.fillText(s.label,X+1,Y-13);g.fillStyle=col;g.fillText(s.label,X,Y-14);}}};}
+function g2SpotGuide(st){const s=g2Spots()[0];return s?{c:s.c,r:s.r,hold:true,label:s.label||'R 길게'}:null;}
+/* 거품 길잡이: 아직 안 주운 거품 (seon 우선) */
+function g2BubGuide(seonFirst){const L=g2BubList().filter(([c,r,id])=>!(S.g2.bubbles||{})[id]);if(!L.length)return null;const pick=(seonFirst&&L.find(b=>(G2_BUB.find(o=>o.id===b[2])||{}).seon))||L[0];return {c:pick[0],r:pick[1]+2,bub:true,label:'거품'};}
+function g2BubN(seon){return G2_BUB.filter(b=>!!b.seon===!!seon&&(S.g2.bubbles||{})[b.id]).length;}
+/* 2부부터는 사냥이 길어 장 보상이 목표를 넘기기 쉽다 → 이미 목표 레벨이면 장 보상 EXP는 다음 레벨의 25%만 */
+{const _cx=chapterXP;chapterXP=function(ch){if(!ch||!ch.g2||!/^g[23]c/.test(ch.id))return _cx(ch);const t=chTarget(ch);let need=-S.xp;for(let l=S.lv;l<t;l++)need+=needXP(l);return Math.round(Math.max(need,needXP(S.lv)*0.25));};}
+
+/* ===== 2탄 2부 「바깥」 1~4장 (원고 13~16, 기획서 v1.5 5-2) =====
+   1장 「먹지 않는 바다」: 공허 갑판 열엿새 · 기억 거품 도감(15) · 새벽에게만 오는 거품 셋 · 갑판 조우 · 란 도착.
+   2장 「큰 렌즈」: 란 항구 · 호박 웅덩이 말리기 · 꽃담 합류(로스터 5) · 하제 첫 대면 · 렌즈 박자 HUD · G06.
+   3장 「탑 속의 잠」: 꽃담 시점 + 손님 미루 · 39층 탑 오르기 · 바닷가 탑 구조전(16개 층 내려보내기) · B03 「탑을 먹는 고임」 · G07.
+   4장 「처음 받은 자」: 기록관 도장 해독(테사 고정) · 처음 받은 자의 도장 = 끝이 벌어진 원 · 하제의 계획. */
+Object.assign(NPCNAME,{haze:'하제'});
+/* ---------- 1장 · 공허 갑판 ---------- */
+const G21_BUB=[[14,18,'b_wave'],[22,14,'b_bell'],[30,18,'b_child'],[38,10,'s_lamp'],[46,14,'b_oar'],[54,18,'b_rain'],[60,10,'b_song'],[66,14,'b_door'],
+  [72,18,'b_count'],[78,10,'s_cave'],[84,14,'b_wind'],[90,18,'b_name'],[96,14,'b_fire'],[100,18,'b_cry'],[104,10,'s_sand']];
+g2Chapter({id:'g2c1',num:'2부 「바깥」 · 1장',title:'먹지 않는 바다',short:'2부 1장',prev:'g1c12',
+  maps:[
+    {id:'g2c1deck',name:'공허 항로 · 뼈배 갑판',cols:112,rows:24,theme:'g_voiddeck',bright:0.3,ground:20,
+      plats:[[18,28,16],[40,50,16],[62,70,16],[80,90,16],[94,100,16],[34,42,12],[56,64,12],[74,82,12],[100,108,12]],climbs:[[20,16,19],[44,16,19],[64,16,19],[84,16,19],[36,12,15],[58,12,15],[76,12,15],[102,12,15]],
+      props:[[6,'ship'],[30,'bone'],[52,'lamp'],[70,'bone'],[92,'lamp'],[108,'ship']],start:{c:5,r:19},bubbles:G21_BUB,
+      spawns:[[26,19,'g_deckdrop'],[36,19,'g_deckdrop'],[48,19,'g_deckdrop'],[58,19,'g_deckdrop'],[68,19,'g_deckdrop'],[86,19,'g_deckdrop'],[44,15,'g_deckdrop'],[66,15,'g_deckdrop'],[86,15,'g_deckdrop']]},
+    {id:'g2c1ran',name:'란 · 렌즈가 보이는 바다',cols:80,rows:22,theme:'g_ranport',bright:0.55,ground:18,safe:true,
+      props:[[8,'ship'],[30,'pillar'],[50,'pillar'],[70,'lamp']],start:{c:6,r:17}}],
+  beats:[
+    {id:'start',when:{map:'g2c1deck'},card:true,scene:[
+      ['dawn','새벽','(원 밖. 뼈배가 빛으로 바닥을 만들며 공허 위를 건넌다. 열엿새가 걸린다고 고람이 말했다.)'],
+      ['goram','고람','배가 길을 깐다. 뼈가 기억하는 길이야. 우리는 그 위를 걷기만 하면 돼.'],
+      ['ina','이나','(배 밖을 본다.) 이상해. 공허가 이름을 안 먹어. 대신 뭘 올려 보내.'],
+      ['dawn','새벽','(공허 바닥에서 거품이 떠오른다. 알밤만 한 것, 주먹만 한 것, 머리만 한 것.)'],
+      ['tesa','테사','먹은 것들이에요. 장부에 없는 것들.'],['echo','에코','(거품이 터질 때마다 그 소리를 따라 한다. 파도. 종. 웃음.)']],
+      fn:()=>{S.g2.dayN=1;S.g2.tilt=0;},hint:'떠오르는 기억 거품에 닿으면 도감에 남는다 · 하늘의 날은 「란에 해가 멈춘 날」'},
+    {id:'bub',when:{map:'g2c1deck',cond:()=>g2BubN(false)>=5},scene:[
+      ['ina','이나','에이라 밤 이후로 공허 소리가 달라졌어. 전에는 먹는 소리였어. 지금은… 내쉬는 소리야.'],
+      ['tesa','테사','(장부를 펴다가 만다.) 건네는 걸지도 몰라요. 받을 사람이 없어서 그냥 올려 보내는.'],
+      ['echo','에코','(주인 없는 거품이 터지고 가라앉는다. 에코가 그 소리를 한 번 더 낸다. 아무도 대답하지 않는다.)']],toast:'갑판에 고임이 오른다'},
+    {id:'enc',when:{map:'g2c1deck',cond:()=>g2KillsIn('g2c1deck')>=10},scene:[
+      ['goram','고람','(뱃전에 붙은 마지막 방울을 망치로 떨군다.) 좁은 갑판에서는 서는 자리가 싸움이야. 앞에 설 사람, 옆에 설 사람.'],
+      ['miru','미루','(새벽의 손바닥을 본다.) 숯 원, 아직 있네.']],hint:'새벽에게만 오는 거품이 있다 — 하얀 테두리'},
+    {id:'seon',when:{map:'g2c1deck',cond:()=>g2BubN(true)>=3},flash:0.3,scene:[
+      ['dawn','새벽','(손바닥 숯 원으로 거품 셋이 들어왔다. 첫째: 루센 첫 등대. 기침하는 노인의 데인 손. "왔구나." 두 손 사이의 불.)'],
+      ['dawn','새벽','(둘째: 어둠 속 아이 손. 차갑고 작은 손. "나 놓으면 안 돼.")'],
+      ['dawn','새벽','(셋째: 하얀 모래에 그린 원. 원 밖의 점에 줄을 긋는 아이 손.)'],
+      ['dawn','새벽','미루. 어두운 데서 누가 손을 잡았어. 차가운 손.'],['miru','미루','…모르겠어.'],
+      ['dawn','새벽','(미루는 알고 있었다. 새벽도 그걸 알았다. 셋째 거품 얘기는 하지 않았다.)']]},
+    {id:'cross',when:{map:'g2c1deck',x:[104,110]},go:{map:'g2c1ran',c:6,r:17},scene:[
+      ['goram','고람','열엿새. 다 왔다.']]},
+    {id:'ran',when:{map:'g2c1ran',x:[30,60]},flash:0.6,scene:[
+      ['dawn','새벽','(뜨거운 바람. 수평선에 탑 꼭대기만 한 렌즈. 물방울 속에 작은 해가 들어 있었다.)'],
+      ['dawn','새벽','(탑이 수십 개. 아래층만 밝다. 부두에 렌즈지기 뼈배 셋.)'],
+      ['ina','이나','저기. 등.'],['dawn','새벽','(부두 끝에서 누군가 등잔을 흔든다. 세 번, 쉬고, 세 번.)'],['miru','미루','꽃담이야.'],
+      ['tesa','테사','(렌즈를 본다.) …넘치고 있어요. 호박빛이.']],finish:true}],
+  finish:{coin:3200,items:[['hp3',6],['mp3',4]],sub:'공허는 먹지 않았다. 내쉬었다.',info:'기억 거품 도감 · 「란에 해가 멈춘 날」 HUD'},
+  post(dt){if(M.id==='g2c1deck')S.g2.dayN=Math.max(S.g2.dayN||1,Math.min(16,1+Math.floor((g2BubN(false)+g2BubN(true))*15/15)));},
+  g2after(){S.g2.dayN=16;},
+  guide(st){if(M.id!=='g2c1deck')return null;if(st.b.enc&&!st.b.seon)return g2BubGuide(true);if(!st.b.bub)return g2BubGuide(false);if(st.b.seon)return {c:106,label:'란 쪽으로'};return null;}});
+
+/* ---------- 2장 · 큰 렌즈 ---------- */
+g2Chapter({id:'g2c2',num:'2부 「바깥」 · 2장',title:'큰 렌즈',short:'2부 2장',prev:'g2c1',
+  maps:[
+    {id:'g2c2port',name:'란 항구',cols:110,rows:24,theme:'g_ranport',bright:0.55,ground:20,
+      plats:[[60,72,17],[80,92,17],[96,106,17],[66,76,13],[88,98,13]],climbs:[[64,17,19],[84,17,19],[70,13,16],[92,13,16]],
+      props:[[4,'ship'],[14,'stall'],[26,'pillar'],[40,'lamp'],[52,'pillar'],[78,'stall'],[102,'lamp']],pools:[[30,34],[44,48],[86,90]],start:{c:6,r:19},
+      npcs:[{id:'ranp',c:20,r:19},{id:'ranchild',c:24,r:19},{id:'g2vend4',c:10,r:19},{id:'kkotdam',c:56,r:19,after:'dry',before:'kkot'},{id:'haze',c:100,r:19,after:'hunt'},{id:'lenskeeper',c:106,r:19}],
+      spawns:[[64,19,'g_portdrop'],[72,19,'g_portdrop'],[80,19,'g_portdrop'],[90,19,'g_portdrop'],[68,16,'g_portdrop'],[88,16,'g_portdrop'],[72,12,'g_portdrop'],[94,12,'g_portdrop']],
+      portals:[{c:2,r:19,to:'g2f_port',label:'G06 · 란 항구 호박 둑',need:'kkot'},{c:108,r:19,to:'g2c3tower',label:'꽃담네 탑으로',needCh:'g2c2'}]}],
+  beats:[
+    {id:'start',when:{map:'g2c2port'},card:true,scene:[
+      ['dawn','새벽','(란 항구는 뜨거웠다. 렌즈에서 흘러넘친 호박빛이 뼈 홈통을 타고 부두로 내려온다.)'],
+      ['dawn','새벽','(사람들이 그릇으로 그 빛을 받아 바다에 붓는다. 바다 위에 호박빛이 넓게 퍼져 있다.)'],
+      ['ranp','란 사람','(입을 둥글게 모았다가 편다. 말이다. 마르고 햇빛에 탄 얼굴, 가슴에 렌즈와 같이 도는 빛.)'],
+      ['echo','에코','(란 말을 그대로 따라 한다. 란 사람이 놀라서 웃는다.)'],
+      ['tesa','테사','받는 사람 없이 붓는 거예요. 그러면 커지기만 해요. 아르타에서 봤어요.']],hint:'부두의 뼈 홈통 (왼쪽 기둥)'},
+    {id:'trough',when:{map:'g2c2port',at:{c:26,r:19,label:'뼈 홈통'}},scene:[
+      ['ina','이나','(홈통 아래 웅덩이를 본다.) 밟으면 빛이 새. 새벽은 더 그래. 새벽은 해의 빛으로 된 아이니까.'],
+      ['miru','미루','받는 쪽이 생기면 고임은 풀려. 1부에서 배웠잖아. 웅덩이 위에서 길게 건네 봐.']],hint:'호박 웅덩이 위에서 R 길게 — 웅덩이 둘을 말린다'},
+    {id:'dry',when:{map:'g2c2port',cond:()=>(chs('g2c2').flags.dryN||0)>=2},scene:[
+      ['dawn','새벽','(웅덩이가 말랐다. 그 자리의 판자가 따뜻하다.)'],
+      ['kkotdam','꽃담','(부두 끝에서 맨발로 뛰어온다.) 새벽 씨!']],toast:'꽃담이 왔다'},
+    {id:'kkot',when:{map:'g2c2port',talk:'kkotdam'},scene:[
+      ['kkotdam','꽃담','(에이라 말투 그대로.) 브란 씨가 건넨 빛을 공허 너머에서 느꼈어요. 여기가— (가슴을 짚는다.) 여기가 따뜻해졌어요.'],
+      ['dawn','새벽','쪽지 아직 갖고 있어. "돌려주러 올게요. 봄이 오면."'],['kkotdam','꽃담','계속 가지고 있어요. 봄이 아직 안 왔으니까.'],
+      ['ranp','란 사람','(꽃담을 란 이름으로 부른다.)'],['kkotdam','꽃담','(그쪽으로 돌아보고 대답한다. 새벽이 "꽃담" 하고 부르자 그쪽으로도 대답한다.) 둘 다 제 이름이에요.'],
+      ['kkotdam','꽃담','같이 갈게요. 저는 렌즈지기 집안 아이라 박자를 알아요. 박자에 맞추면 두 배로 들어가요.']],
+      fn:()=>{g2Join('kkotdam');g2mGive('kkotdam','g2m_lensblade_04');g2mGive('kkotdam','g2m_lcoat_04');g2Banner('꽃담 합류 · 로스터 다섯');},
+      toast:'꽃담 합류 — H 「편성」에서 고른다 · 렌즈 박자 HUD',hint:'항구 동쪽 고임을 정리하자 (10) · G06 (왼쪽 끝) 열림'},
+    {id:'hunt',when:{map:'g2c2port',cond:()=>g2KillSum(['g_portdrop','g_portdrop33'])>=10},scene:[
+      ['kkotdam','꽃담','항구 고임은 풀리면 둘로 나뉘어요. 작은 쪽까지 다 받아 줘야 해요.'],
+      ['kkotdam','꽃담','…셈지기가 오셨어요.']],hint:'부두 끝의 하제'},
+    {id:'haze',when:{map:'g2c2port',talk:'haze'},scene:[
+      ['haze','하제','(젊고 지친 얼굴. 맨발. 뼈 판에 줄과 동그라미를 긁고 있다. 가슴의 빛이 렌즈보다 한 박자 먼저 돈다.)'],
+      ['haze','하제','렌즈로 봤다. 모래에 그린 원. 그리고 바깥의 점. 열다섯 해 전이다. 그때부터 기다렸다.'],
+      ['miru','미루','(얼굴이 굳는다.) 그건 내가 그린 거야.'],['haze','하제','알고 있다. 그 점이 란이다. 너희 원에는 없던 자리.'],
+      ['haze','하제','나는 렌즈지기였다. 지금은 마지막 셈지기다. 해가 머무는 날마다 한 층씩 깬다. 열엿새. 열여섯 층.'],
+      ['haze','하제','란의 봄은 천 년 늦었다.'],['dawn','새벽','해를 돌려줘요. 아르타에 봄이 안 와요.'],
+      ['haze','하제','너희 원에 우리가 없었다. 그러니 이제 우리 원에 너희가 없다.']],flash:0.4,finish:true}],
+  finish:{coin:3600,items:[['hp3',6],['mp3',6]],sub:'"너희 원에 우리가 없었다. 그러니 이제 우리 원에 너희가 없다."',info:'꽃담 합류(로스터 5) · 란 허브 · 사냥터 G06 · 렌즈 박자'},
+  g2after(){S.g2.dayN=Math.max(S.g2.dayN,16);},
+  idle:{ranp:'(입을 둥글게 모았다 편다. 에코가 옆에서 따라 하자 웃는다.)',ranchild:'(빈 손바닥을 해 쪽으로 든다. 란 인사다.)',lenskeeper:'(렌즈 박자에 맞춰 가슴 빛이 돈다. 말이 없다.)'},
+  guide(st){if(M.id!=='g2c2port')return null;if(st.b.trough&&!st.b.dry){const md=MAPS[M.id],dry=g2PoolF().dry||{},i=md.pools.findIndex((p,k)=>!dry[k]);if(i>=0)return {c:md.pools[i][0]+2,hold:true,label:'웅덩이 말리기'};}
+    if(st.b.dry&&!st.b.kkot)return {c:56,label:'꽃담'};if(st.b.hunt&&!st.b.haze)return {c:100,label:'하제'};return null;}});
+/* 란 뼈 장인 = 용병 장비 4단계(란) */
+{const _nt=npcTalk;npcTalk=function(id){if(g2On()&&id==='g2vend4'){g2MateShop(S.lv>=40&&chDone('g2c8')?5:4,id);return;}_nt(id);};}
+
+/* ---------- 3장 · 탑 속의 잠 (꽃담 시점) ---------- */
+/* 39층 탑: 4칸마다 한 층. 맵 아래가 1층 */
+const G23_FL=(()=>{const L=[];for(let i=0;i<17;i++){const r=69-i*4,left=i%2===0;L.push(left?[3,22,r]:[18,37,r]);}return L;})();
+const G23_CLB=[[19,69,72]].concat(G23_FL.slice(0,16).map(([a,b,r],i)=>[i%2===0?20:19,r-4,r-1]));
+/* 바닷가 탑(25층): 구조할 16개 층 · 고임은 아래부터 차오른다(층당 8초) */
+const G23S={base:73,floors:16,rise:8};
+function g23ShoreFl(i){return G23_FL[i][2];}
+function g23Amber(){const f=chs('g2c3').flags;return f.amT?Math.min(G23S.floors+2,f.amT/G23S.rise):0;}
+function g23On(){const st=chs('g2c3');return M.id==='g2c3shore'&&st.b.shore&&!st.b.rescued;}
+defMob('g_towereat',{name:'탑을 먹는 고임',lv:31,hp:31000,atk:140,xp:3400,coin:[2000,2400],vk:'g_store3',s:2.1,spd:16,charge:0,summon:'g_towerworm',mak:420,drops:[['hp3',1],['g2m_kp_04',0.5]]});
+g2Chapter({id:'g2c3',num:'2부 「바깥」 · 3장',title:'탑 속의 잠',short:'2부 3장',prev:'g2c2',pov:'kkotdam',g2party:['miru'],
+  maps:[
+    {id:'g2c3tower',name:'란 · 일곱째 탑 (물가에 서는 사람들)',cols:40,rows:76,theme:'g_rantower',bright:0.42,ground:73,
+      plats:G23_FL.map(([a,b,r])=>[a,b,r]),climbs:G23_CLB,
+      props:[[6,'pillar'],[34,'pillar']],start:{c:5,r:72},
+      npcs:[{id:'ranchild',c:30,r:40},{id:'kkotmom',c:30,r:47,showIf:()=>false}],
+      spawns:[[14,71,'g_towerworm'],[28,67,'g_towerworm'],[12,59,'g_towerworm'],[30,51,'g_towerworm'],[12,43,'g_towerworm'],[28,35,'g_towerworm'],[12,27,'g_towerworm'],[28,19,'g_towerworm']]},
+    {id:'g2c3shore',name:'란 · 바닷가 탑 (25층)',cols:40,rows:76,theme:'g_harbor',bright:0.36,ground:73,
+      plats:G23_FL.map(([a,b,r])=>[a,b,r]),climbs:G23_CLB,
+      props:[[6,'pillar'],[34,'pillar']],start:{c:5,r:72}}],
+  beats:[
+    {id:'start',when:{map:'g2c3tower'},card:true,scene:[
+      ['kkotdam','꽃담','(꽃담의 눈으로.) 부두에서 일곱째 탑. 서른아홉 층. 문 위 도장은 동그라미에 세 획 — 물가에 서는 사람들. 우리 집안이에요.'],
+      ['kkotdam','꽃담','렌즈가 천 바퀴 돌면 하루. 셈지기가 판에 원을 하나 그리면 한 층이 깨요.'],
+      ['miru','미루','(호박빛에 젖은 발목으로 계단을 오른다.) 뜨거워. 루센 모래 같아.'],
+      ['kkotdam','꽃담','엄마는 31층, 아빠는 33층. 아빠는 보름 더 걸려요. 가장 높은 탑은 백 층이 넘어요. 백 날.']],
+      hint:'꽃담 시점 — 박자(위 HUD)에 맞춰 치면 2.5배 · 위로 오른다'},
+    {id:'wake',when:{map:'g2c3tower',y:42},scene:[
+      ['kkotdam','꽃담','(벽 속 뼈 관으로 빛이 오른다. 씨앗이 종이처럼 펼쳐져 사람이 된다. 첫 숨. 기침.)'],
+      ['ranchild','란 아이','(다섯 살쯤. 옆 칸은 처음부터 비어 있다.) …엄마.'],
+      ['kkotdam','꽃담','(뜨거운 손을 잡는다.) 엄마는 곧 와. 해가 오고 있어.'],
+      ['ranchild','란 아이','(미루의 찬 손을 만진다.) 차가워. 따뜻하게 해 줄게.'],
+      ['miru','미루','(웃는다. 손을 빼지 않는다.) …아르타는 백 날 동안 봄이 없어.'],['kkotdam','꽃담','여기 아이들은 천 년을 기다렸어요.']]},
+    {id:'top',when:{map:'g2c3tower',y:10},scene:[
+      ['miru','미루','(꼭대기 창 앞. 숨을 고른다.) 꽃담. 하나 말할게. 모래 원 밖의 점에서 원까지 줄을 그은 거. 그거 내가 안 그었어.'],
+      ['kkotdam','꽃담','그럼 누가요.'],['miru','미루','세온이. 나는 점만 찍었어. 이어 준 건 세온이야.'],
+      ['kkotdam','꽃담','(브란이 해 준 말을 떠올린다.) "이름은 갚는 게 아니라 부르는 거다." 브란 씨가 그랬어요.'],
+      ['kkotdam','꽃담','(창밖. 동쪽 끝 가장 낮은 탑. 바다의 호박빛이 바깥 계단을 타고 오른다.) …바닷가 탑이에요!']],
+      go:{map:'g2c3shore',c:5,r:72},flash:0.4},
+    {id:'shore',when:{map:'g2c3shore'},scene:[
+      ['kkotdam','꽃담','스물다섯 층. 아래 열여섯 층이 깼어요. 계단은 하나뿐이에요.'],
+      ['miru','미루','위에서부터 무너지고, 아래부터 차올라. 깬 사람들을 깨워서 내려보내자. 층마다 손을 내밀면 돼.']],
+      fn:()=>{const f=chs('g2c3').flags;f.amT=0;f.saved=0;f.lost=0;},hint:'층마다 R 길게 = 깨워서 내려보내기 · 호박빛이 아래부터 차오른다 (실패는 없다)'},
+    {id:'rescued',when:{map:'g2c3shore',cond:()=>{const f=chs('g2c3').flags;return (f.saved||0)+(f.lost||0)>=G23S.floors;}},scene:[
+      ['kkotdam','꽃담','(마지막 사람이 계단 밑으로 내려갔다.)'],
+      ['miru','미루','(뒤돌아본다.) 고임이 탑 밑동에서 뭉쳐. 탑을 먹는 거야.']]},
+    {id:'boss',when:{map:'g2c3shore',x:[2,38]},boss:{mob:'g_towereat',c:30,r:72},scene:[
+      ['kkotdam','꽃담','박자를 들어요. 하나, 둘—'],['miru','미루','막은 내가 덮을게. 너는 쳐.']],
+      after:[
+        ['kkotdam','꽃담','(고임이 터지며 가라앉았다. 탑은 위에서부터 무너졌다. 모든 가슴 빛이 한 박자 멈췄다.)'],
+        ['dawn','새벽','(늦게 도착한 새벽과 하제가 무너진 탑 앞에 섰다. 렌즈가 다시 돌며 넘쳤다.)'],
+        ['haze','하제','(판에 줄 하나를 긋고, 아무 말도 하지 않는다.)']],finish:true}],
+  finish:{coin:4200,items:[['hp3',8],['mp3',6],['g2m_ex_kkot1',1]],sub:'바닷가 탑은 위에서부터 무너졌다.',info:'꽃담 시점 · B03 · 사냥터 G07 (란 항구 → 탑 아래층)'},
+  spots(st){if(M.id!=='g2c3shore'||!st.b.shore||st.b.rescued)return [];const a=g23Amber();const L=[];
+    for(let i=0;i<G23S.floors;i++){if(i<Math.floor(a))continue;const fl=G23_FL[i];L.push({id:'fl'+i,c:i%2===0?8:32,r:g23ShoreFl(i)-1,sec:0.5,cost:0.6,label:(i+1)+'층',
+      done:f=>{f.saved=(f.saved||0)+1;g2Banner((i+1)+'층 사람들이 계단으로 내려간다 ('+f.saved+'/'+G23S.floors+')');}});}return L;},
+  post(dt){if(!g23On()||S.state!=='play')return;const f=chs('g2c3').flags;f.amT=(f.amT||0)+dt;const a=Math.floor(g23Amber());
+    for(let i=0;i<Math.min(a,G23S.floors);i++){const hd=f.hd||{};if(!hd['fl'+i]){f.hd=f.hd||{};f.hd['fl'+i]=1;f.lost=(f.lost||0)+1;g2Banner((i+1)+'층이 잠겼다 — 미루가 몇을 업고 내려온다');}}
+    const ay=(G23S.base-a*4)*TS;if(P.y+P.h>ay+4){const ch=C.seon;ch.L=Math.max(0,ch.L-Lmx(ch)*0.04*dt);}},
+  things(cam){if(M.id!=='g2c3shore'||!chs('g2c3').b.shore)return;const a=g23Amber(),Y=Math.round((G23S.base-a*4)*TS-cam.y);g.fillStyle='rgba(255,170,60,0.32)';g.fillRect(0,Y,UW,Math.max(0,G23S.base*TS-cam.y-Y+40));
+    g.fillStyle='rgba(255,220,140,0.7)';for(let x=0;x<UW;x+=7)g.fillRect(x,Y+Math.round(Math.sin(S.time*3+x*0.2)*1.5),4,1);},
+  hud(){if(!g23On())return;const f=chs('g2c3').flags;otxt('내려보낸 층 '+(f.saved||0)+' · 잠긴 층 '+(f.lost||0)+' / '+G23S.floors,480,88,14,'#ffe2a6','#000000','center','800');},
+  guide(st){if(M.id==='g2c3tower'){if(!st.b.wake)return {c:10,r:41,label:'위로'};if(!st.b.top)return {c:10,r:9,label:'꼭대기 창'};}if(g23On())return g2SpotGuide(st);return null;}});
+
+/* ---------- 4장 · 처음 받은 자 (테사 고정) ---------- */
+function g24Read(){const f=chs('g2c4').flags,n=f.rd||0;const Q=[
+  ['tesa','테사','(레나 공책. 왼쪽에 란 글자, 오른쪽에 에이라 말. 물음표가 많다.) 문 위의 동그라미부터요. 동그라미 하나는—',[['해',0],['가문',1],['사람 하나',0]],'아니에요. 탑마다 동그라미가 하나씩이에요. 탑이 곧 집안이니까.'],
+  ['haze','하제','동그라미 안의 줄은.',[['사람 수',1],['층 수',0],['갚은 빚',0]],'층은 동그라미로 센다. 줄은 아니다.'],
+  ['tesa','테사','동그라미 바깥에 붙은 줄은요. 짧은 것, 긴 것.',[['들고 남 — 시집 장가, 배에 실려 나간 아이',1],['죽은 사람',0],['깬 층',0]],'아니요. 꽃담 씨네 도장 바깥에 짧은 줄이 하나 있어요. 꽃담 씨가 배에 실려 나간 해예요.'],
+  ['ina','이나','그럼 이건. 닫힌 원을 가로지르는 줄.',[['건넨다',0],['잠든다',0],['묶음 — 아르타 말로 「빌린다」',1]],'(에코가 아르타 장부청 서기의 목소리로 「빌린다」를 읽는다.) …봐. 같은 모양이야.']];
+  if(n>=Q.length){f.read=1;return;}const [who,nm,q,ops,bad]=Q[n];
+  talk(who,nm,[q],ops.map(([l,ok])=>({label:l,good:!!ok,fn:()=>{if(ok){f.rd=n+1;floats.push({x:P.x+5,y:P.y-20,t:'도장 해독 '+(n+1)+'/4',life:1,col:'#ffe08a'});g24Read();}else talk(who,nm,[bad],null,g24Read);}})));}
+g2Chapter({id:'g2c4',num:'2부 「바깥」 · 4장',title:'처음 받은 자',short:'2부 4장',prev:'g2c3',
+  g2party:()=>['tesa'].concat((S.g2.party||[]).filter(x=>x!=='tesa'&&MATES[x]&&!MATES[x].guest)).slice(0,3),
+  maps:[
+    {id:'g2c4archive',name:'란 · 기록관 (렌즈 탑 밑)',cols:100,rows:30,theme:'g_archive',bright:0.36,ground:26,
+      plats:[[14,26,23],[34,46,23],[56,68,23],[76,88,23],[24,36,19],[50,62,19],[72,84,19],[38,48,15],[62,72,15]],climbs:[[16,23,25],[40,23,25],[60,23,25],[80,23,25],[28,19,22],[54,19,22],[76,19,22],[42,15,18],[66,15,18]],
+      props:[[6,'shelf'],[20,'shelf'],[32,'pillar'],[48,'shelf'],[70,'pillar'],[86,'shelf'],[96,'pillar']],start:{c:4,r:25},
+      npcs:[{id:'haze',c:90,r:25,after:'bottom'}],
+      spawns:[[22,25,'g_towerworm'],[36,25,'g_towerworm36'],[52,25,'g_towerworm'],[66,25,'g_towerworm36'],[30,18,'g_towerworm'],[58,18,'g_towerworm36'],[44,14,'g_towerworm36']]}],
+  beats:[
+    {id:'start',when:{map:'g2c4archive'},card:true,scene:[
+      ['dawn','새벽','(무너진 탑의 씨앗은 비어 있었다. 차가웠다. 이름을 몰라서 건넬 수 없었다. 건네려던 빛은 고임으로 흘러 부풀었다.)'],
+      ['tesa','테사','이름을 알아야 해요. 받는 사람이 있어야 건넴이 돼요.'],
+      ['dawn','새벽','(렌즈 탑 밑, 둥글게 판 구덩이. 바닥부터 꼭대기까지 수만 개의 도장.)'],['ina','이나','기록관이야. 란의 장부.']],hint:'레나의 공책을 펼치자 (테사 곁)'},
+    {id:'note',when:{map:'g2c4archive',at:{c:12,r:25,label:'레나의 공책'}},fn:()=>g24Read()},
+    {id:'read',when:{map:'g2c4archive',cond:()=>!!chs('g2c4').flags.read},scene:[
+      ['tesa','테사','동그라미는 가문, 안의 줄은 사람 수, 바깥 줄은 들고 남. 그리고 닫힌 원에 가로줄은 묶음. 빌린다.'],
+      ['ina','이나','에이라 마지막 등 장부 맨 위에도 이 모양이 있었어.'],['tesa','테사','…아르타 장부청 도장이에요. 똑같아요.']],hint:'벽을 따라 맨 아래로 (오른쪽 끝) · 벌레 고임을 정리하자'},
+    {id:'clear',when:{map:'g2c4archive',cond:()=>g2KillsIn('g2c4archive')>=8},toast:'맨 아래 벽이 보인다'},
+    {id:'bottom',when:{map:'g2c4archive',x:[84,96]},flash:0.5,scene:[
+      ['dawn','새벽','(맨 아래 벽. 사람 머리만 한 도장 하나. 끝이 벌어진 원.)'],
+      ['tesa','테사','이건 묶음이 아니에요. 가로줄이 없어요. 끝이 열려 있어요.'],['ina','이나','건넴이야.'],
+      ['haze','하제','(언제 왔는지, 그 앞에 서 있다.) 처음 받은 자의 도장이다. 첫 셈지기. 이름은 없다.'],
+      ['haze','하제','처음에는 건넸다. 나흘째 밤에 틈을 막는 줄을 그었다. 무서워서. 그때부터 빌림이 됐다.'],
+      ['dawn','새벽','(조각 기억: 하얀 돌. 끝이 올라가는 손이 두 글자를 밀어 넣는다.)']]},
+    {id:'plan',when:{map:'g2c4archive',talk:'haze'},scene:[
+      ['haze','하제','볼모법. 빌리는 자는 이름을 처음의 기둥에 맡긴다. 그게 원을 따라 퍼졌다. 녹스는 씨앗 깊이로, 아르타는 장부청으로. 추심관은 아르타가 만든 것이다.'],
+      ['haze','하제','렌즈로 처음을 봤다. 온통 희다. 사람이 없다. 기둥 하나에 일곱 이름, 밑동에 두 글자.'],
+      ['haze','하제','탑을 다 깨우면 렌즈에 껍질을 한 겹 더 두른다. 해를 영원히 여기 둔다.'],
+      ['miru','미루','처음은 어떡하고.'],['haze','하제','처음은 이미 죽은 세계다. 죽은 세계에 해를 돌려주는 건 쏟는 거다.'],
+      ['ina','이나','(새벽을 본다.) 새벽은 란에서는 안 깜빡여. 해가 여기 있으니까. 해가 돌면, 처음 쪽으로 가면—'],
+      ['haze','하제','그래서 돌리지 않는다.'],['dawn','새벽','(렌즈가 하제 없이 한 박자 늦게 돌고 있었다.)']],finish:true}],
+  finish:{coin:4600,items:[['hp3',8],['mp3',8],['g2m_kp_04',1]],sub:'처음에는 건넸다. 나흘째 밤에 틈을 막았다.',info:'도장 해독 · 처음 받은 자의 도장'},
+  g2after(){S.g2.dayN=Math.max(S.g2.dayN,18);},
+  guide(st){if(M.id!=='g2c4archive')return null;if(!st.b.note)return {c:12,label:'레나의 공책'};if(st.b.read&&st.b.clear&&!st.b.bottom)return {c:90,label:'맨 아래 벽'};if(st.b.bottom&&!st.b.plan)return {c:90,label:'하제'};return null;}});
+
+/* ===== 2탄 2부 「바깥」 5~8장 (원고 17~20, 기획서 v1.5 5-2) =====
+   5장 「기둥이 기운다」: 기울기 HUD 손가락 1 → 2 · 몸 풀림(새벽 광 최대 감소) · 환시 — 하얀 바다의 기둥 · 고람의 매듭 · 새벽이 렌즈를 기울이고 쓰러진다.
+   6장 「두 글자」: 에코 시점 · 소리 실 셋 따라가기 · 에코의 고민(이름을 줄까, 미루의 첫 부름을 틀까) · 손가락 셋이 돌아온다.
+   7장 「셈지기 둘」: 테사 시점 + 이나 + 손님 하제 · 뼈 판 셈(줄=탑 · 동그라미=층 · 점=깬 층) · 네 세계 원 셈 · 「건넬 빛」 첫 기입.
+   8장 「매듭섬, 다시 매듭섬」: 묶인 그림자 · 닫힌 원 장부 · 미루의 모래 그림(가운데 기둥) · 죽은 섬 추격 갑판 방어 · G08. */
+/* ---------- 5장 · 기둥이 기운다 ---------- */
+g2Chapter({id:'g2c5',num:'2부 「바깥」 · 5장',title:'기둥이 기운다',short:'2부 5장',prev:'g2c4',
+  maps:[
+    {id:'g2c5dock',name:'란 · 렌즈지기 부두 (밤)',cols:104,rows:24,theme:'g_harbor',bright:0.34,ground:20,
+      plats:[[20,32,17],[44,56,17],[66,78,17],[86,98,17],[28,40,13],[56,66,13],[78,90,13]],climbs:[[24,17,19],[48,17,19],[70,17,19],[90,17,19],[32,13,16],[60,13,16],[82,13,16]],
+      props:[[4,'ship'],[16,'lamp'],[38,'pillar'],[62,'lamp'],[84,'pillar'],[100,'lamp']],start:{c:6,r:19},
+      npcs:[{id:'goram',c:12,r:19,after:'walk'},{id:'haze',c:94,r:19,after:'knot'}],
+      spawns:[[28,19,'g_portdrop33'],[40,19,'g_towerworm36'],[54,19,'g_portdrop33'],[68,19,'g_towerworm36'],[80,19,'g_portdrop33'],[50,16,'g_towerworm36'],[72,16,'g_portdrop33'],[60,12,'g_towerworm36']]},
+    {id:'g2c5pillar',name:'환시 · 하얀 바다의 기둥',cols:80,rows:22,theme:'g_origin',bright:0.8,ground:18,safe:true,
+      props:[[40,'pillar']],start:{c:6,r:17}}],
+  beats:[
+    {id:'start',when:{map:'g2c5dock'},card:true,scene:[
+      ['haze','하제','(뼈 판. 원 열여덟, 줄 하나.) 스무날째다. 저녁에 스무 번째 원을 그린다.'],
+      ['dawn','새벽','(손가락 끝이 빛 실로 풀려 하얀 쪽으로 나부낀다. 깜빡임과 달리, 돌아오지 않는다.)'],
+      ['ina','이나','몸이 풀리고 있어. 새벽이 쥘 수 있는 빛도 같이 줄어.'],
+      ['echo','에코','(공허 건너편을 본다.) 돌이 울어.']],
+      fn:()=>{S.g2.dayN=20;S.g2.tilt=1;S.g2.unravel=1;calc(C.seon);},toast:'몸 풀림 1 — 새벽 광 최대 −15%',hint:'적게 쥔 빛으로 버티기 — 동료는 0~1단이어도 싸운다 · 부두 끝 렌즈 아래로'},
+    {id:'walk',when:{map:'g2c5dock',cond:()=>g2KillsIn('g2c5dock')>=10},scene:[
+      ['goram','고람','(그물 바늘을 꺼낸다.) 손 줘 봐. 오른손.'],
+      ['goram','고람','(세 손가락에서 풀린 실을 하나씩 매듭짓는다. 매듭마다 고람의 손등 빛이 조금씩 빠진다.) 고람이 새벽에게 건넨다.'],
+      ['goram','고람','매듭은 당기는 게 아니다. 놓아두는 거다. 실이 더 안 풀리게.'],['dawn','새벽','고람 손이 어두워져요.'],['goram','고람','늙은 손이다. 원래 어둡다.']],
+      toast:'고람의 매듭 — 오른손 세 손가락',hint:'렌즈 아래 하제에게'},
+    {id:'knot',when:{map:'g2c5dock',x:[86,100]},scene:[
+      ['haze','하제','렌즈로 봐라. 처음의 기둥이다.']],go:{map:'g2c5pillar',c:6,r:17}},
+    {id:'vision',when:{map:'g2c5pillar',x:[28,52]},flash:0.6,scene:[
+      ['dawn','새벽','(온통 하얀 바다. 기둥 하나. 낮인데 손가락 하나만큼 기울어 있다.)'],
+      ['dawn','새벽','(기둥의 일곱 이름이 깜빡인다. 밑동의 두 글자가 번져 있다.)'],
+      ['haze','하제','(목소리만.) 기둥은 해가 처음을 지날 때 빛을 받아 버틴다. 올해는 해가 안 지나갔다. 밤이면 손가락 둘.'],
+      ['haze','하제','넘어지면 맡긴 이름이 풀린다. 이름도 죽은 거다.'],['ina','이나','(목소리만.) 다 죽진 않았어.']],
+      go:{map:'g2c5dock',c:92,r:19},fn:()=>{S.g2.tilt=1;}},
+    {id:'ask',when:{map:'g2c5dock',talk:'haze'},scene:[
+      ['tesa','테사','(장부의 붙잡은 빛 칸에 새 줄을 쓴다.) "처음 — 기둥. 스무날. 기울기 손가락 하나."'],
+      ['miru','미루','하제. 한 바퀴만. 처음을 한 번 지나가게만 해 줘.'],
+      ['haze','하제','한 바퀴는 한 해다. 꽃담의 어머니는 31층에 있다. 열하루 남았다. 아버지는 33층이다.'],
+      ['haze','하제','만 명과 하나다.'],['dawn','새벽','(그 말을 할 때, 하제의 가슴 빛이 한 번 렌즈와 같은 박자로 돌았다.)']]},
+    {id:'night',when:{map:'g2c5dock',at:{c:98,r:19,label:'렌즈 기울이는 손잡이'}},shake:0.6,scene:[
+      ['dawn','새벽','(밤. 혼자 렌즈를 기울였다. 이나와 에코가 따라왔다.)'],
+      ['dawn','새벽','(실이 보였다. 새벽의 가슴뼈에서 기둥 밑동의 두 글자까지 이어진 실.)'],
+      ['dawn','새벽','(왼손이 다 풀렸다. 무릎이 꺾였다.)'],
+      ['dawn','새벽','(두 글자가 풀리며 누군가를 부르는 소리가 났다.)'],['echo','에코','(두 음절로 따라 한다.)'],
+      ['ina','이나','(창백하다.) 에코, 그건—'],['dawn','새벽','(그의 이름이 아닌 이름으로.)']],
+      fn:()=>{S.g2.tilt=2;S.g2.unravel=2;calc(C.seon);},finish:true}],
+  finish:{coin:5000,items:[['hp3',10],['mp3',8]],sub:'기둥은 밤이면 손가락 둘만큼 기운다.',info:'처음의 기둥 기울기 · 몸 풀림 2 (광 최대 −30%)'},
+  guide(st){if(M.id!=='g2c5dock')return null;if(st.b.walk&&!st.b.knot)return {c:92,label:'렌즈 아래'};if(st.b.vision&&!st.b.ask)return {c:94,label:'하제'};if(st.b.ask&&!st.b.night)return {c:98,label:'렌즈 손잡이'};return null;}});
+
+/* ---------- 6장 · 두 글자 (에코 시점) ---------- */
+function g26Choose(){talk('echo','에코',['(이나가 잠든 사이. 에코는 그 이름을 갖고 있다. 열다섯 해 전 그늘계에서 떨어져 내려온 두 음절. 한 번도 낸 적 없는 소리.)','실은 그 이름을 찾아와 에코 쪽으로 감긴다. 어떻게 할까.'],[
+  {label:'그 이름을 새벽에게 준다',fn:()=>talk('haze','하제',['주면 실은 다 돌아온다. 대신 밑동이 빈다. 기둥은 그날 밤 넘어지고 일곱 이름이 떨어진다.'],null,()=>talk('ina','이나',['(잠결에) 그 이름으로 대답하면… 새벽이 새벽이 아닐 수도 있어.'],null,g26Choose))},
+  {label:'아무 소리도 내지 않는다',fn:()=>talk('echo','에코',['(실이 한 가닥 더 풀린다. 새벽의 손목까지.) …이건 아니야.'],null,g26Choose)},
+  {label:'공허 여드레째 터진 거품 — 썰물 동굴의 첫 부름을 낸다',good:true,fn:()=>{chs('g2c6').flags.call=1;}}]);}
+g2Chapter({id:'g2c6',num:'2부 「바깥」 · 6장',title:'두 글자',short:'2부 6장',prev:'g2c5',pov:'echo',g2party:[],
+  maps:[
+    {id:'g2c6shadow',name:'란 · 그림자 쪽 (에코가 듣는 란)',cols:100,rows:24,theme:'g_shadow',bright:0.26,ground:20,
+      plats:[[16,28,17],[38,50,17],[60,72,17],[80,92,17],[26,36,13],[52,62,13],[74,84,13],[40,48,9]],climbs:[[20,17,19],[42,17,19],[64,17,19],[84,17,19],[30,13,16],[56,13,16],[78,13,16],[44,9,12]],
+      props:[[6,'ship'],[24,'pillar'],[46,'lamp'],[68,'pillar'],[94,'ship']],start:{c:5,r:19},
+      spawns:[[24,19,'g_bound'],[44,19,'g_towerworm36'],[66,19,'g_bound'],[86,19,'g_towerworm36'],[56,16,'g_bound'],[78,12,'g_towerworm36']]}],
+  beats:[
+    {id:'start',when:{map:'g2c6shadow'},card:true,scene:[
+      ['echo','에코','(에코의 귀로.) 나는 내 소리가 없어. 들은 소리를 다 붙잡아 둬. 에코 목소리는 여러 소리를 섞은 거야.'],
+      ['echo','에코','새벽이 쓰러진 밤부터 실이 세 가닥 보여. 하나는 하얀 쪽으로, 하나는 렌즈로, 하나는— 나한테로.'],
+      ['echo','에코','이나는 자. 나는 좀 돌아다녀도 돼. 멀리는 안 돼.']],hint:'에코 시점 — 소리 실 셋을 따라가 R 길게로 듣는다'},
+    {id:'threads',when:{map:'g2c6shadow',cond:()=>(chs('g2c6').flags.hdN||0)>=3},scene:[
+      ['echo','에코','첫째 실은 하얀 쪽. 둘째 실은 렌즈. 셋째 실은… 내가 가진 이름으로 감겨.'],
+      ['echo','에코','열다섯 해 전. 그늘계. 이렌 우물 아래, 공허 바닥 가까운 데. 세온이 기둥에 맡기기 전에 자기 입으로 마지막으로 말한 이름이 떨어져 내려왔어.'],
+      ['echo','에코','이나가 말렸어. "우리 게 아니니까." 그래서 한 번도 안 냈어.']]},
+    {id:'choose',when:{map:'g2c6shadow',at:{c:46,r:8,label:'실이 모이는 자리'}},fn:()=>g26Choose()},
+    {id:'call',when:{map:'g2c6shadow',cond:()=>!!chs('g2c6').flags.call},flash:0.6,scene:[
+      ['echo','에코','(루센 이른 아침, 첫 빛과 함께 먹힌 소리. 썰물 동굴. 젊은 미루의 목소리.)'],
+      ['echo','미루의 목소리','…안녕. … 이름 없으면 내가 지어 줄게. 지금 해가 오고 있어. … 새벽.'],
+      ['dawn','새벽','(실이 돌아온다.)'],['miru','미루','(달려온다.) 새벽.'],['tesa','테사','새벽.'],['ina','이나','(깨어서) 새벽.'],['goram','고람','이놈, 새벽아.'],
+      ['dawn','새벽','(왼손 엄지, 검지, 중지가 돌아왔다. 약지와 새끼는 실로 남았다. 고람이 두 매듭을 지었다.)'],
+      ['echo','에코','내려놓은 걸 다시 쥐어 주면 건네는 게 아니라 돌려보내는 거야.'],
+      ['haze','하제','(그림자만 흔들린다. 부르지는 않는다.) 그 이름. 버리지 마라.'],
+      ['echo','에코','(공허가 처음으로 부르는 소리를 낸다. 에코는 처음으로 따라 하지 못한다.) …부르는 쪽도 불리는 쪽도 아직 이름이 없어.']],
+      fn:()=>{S.g2.unravel=1;calc(C.seon);},finish:true}],
+  finish:{coin:5400,items:[['hp3',10],['mp3',10]],sub:'"내려놓은 걸 다시 쥐어 주면 건네는 게 아니라 돌려보내는 거야."',info:'에코 시점 · 소리 실 · 몸 풀림 2 → 1'},
+  spots(st){if(M.id!=='g2c6shadow')return [];return [{id:'t1',c:30,r:12,sec:1,label:'첫째 실 (하얀 쪽)',col:'#ffffff',say:'하얗고 가는 소리. 처음 쪽.'},
+    {id:'t2',c:66,r:16,sec:1,label:'둘째 실 (렌즈)',col:'#ffd890',say:'천 바퀴에 한 번 우는 유리 소리.'},{id:'t3',c:88,r:19,sec:1,label:'셋째 실 (에코)',col:'#c8d8ff',say:'두 음절. 에코 쪽으로 감긴다.'}];},
+  guide(st){if(M.id!=='g2c6shadow')return null;if(!st.b.threads)return g2SpotGuide(st);if(!st.b.choose)return {c:46,r:8,label:'실이 모이는 자리'};return null;}});
+
+/* ---------- 7장 · 셈지기 둘 (테사 시점 + 이나 + 손님 하제) ---------- */
+function g27Count(){const f=chs('g2c7').flags,n=f.ct||0;const Q=[
+  ['haze','하제','(뼈 판 뒷면. 줄이 일흔둘, 줄마다 동그라미, 몇 개엔 점.) 읽어 봐라, 장부쟁이.',[['줄 = 사람, 동그라미 = 빚',0],['줄 = 탑, 동그라미 = 층, 점 = 깬 층',1],['줄 = 날, 동그라미 = 해',0]],'아니다. 판 앞면이 날이다. 뒷면은 도시다.'],
+  ['tesa','테사','(셈한다.) 탑 일흔둘. 잠든 사람이 백만 조금 못 되고, 깬 사람이 이십만 남짓. 가장 높은 탑이 107층이면, 지금 21층까지 깼으니까—',[['86일 더',1],['107일 더',0],['21일 더',0]],'(테사가 다시 센다.) 아니에요. 깬 층은 빼야 해요.'],
+  ['ina','이나','해 한 바퀴는 열두 달이야. 지금은 처음 두 달, 녹스 다섯 달, 아르타 다섯 달. 원을 넓혀 란을 넣으면 처음 한 달, 란 서너 달, 녹스 넉 달, 아르타 서너 달. 그럼 아르타의 긴 밤은.',[['일곱 달 그대로',0],['아홉 달',1],['다섯 달',0]],'아니야. 봄 여름이 짧아지는 만큼 밤이 길어져.'],
+  ['ina','이나','녹스 씨앗 들판은 해 한 번에 한 뼘. 서른 번 더 필요해. 해가 엷어지면.',[['서른 번 그대로',0],['예순 번 — 한 세대 늦어',1],['열다섯 번',0]],'엷은 해는 씨앗 하나를 하루 내내 적셔야 펼친다. 두 배가 걸려.']];
+  if(n>=Q.length){f.counted=1;return;}const [who,nm,q,ops,bad]=Q[n];
+  talk(who,nm,[q],ops.map(([l,ok])=>({label:l,good:!!ok,fn:()=>{if(ok){f.ct=n+1;floats.push({x:P.x+5,y:P.y-20,t:'셈 '+(n+1)+'/4',life:1,col:'#ffe08a'});g27Count();}else talk(who,nm,[bad],null,g27Count);}})));}
+g2Chapter({id:'g2c7',num:'2부 「바깥」 · 7장',title:'셈지기 둘',short:'2부 7장',prev:'g2c6',pov:'tesa',g2party:['ina','haze'],
+  maps:[
+    {id:'g2c7count',name:'란 · 기록관 셈방',cols:90,rows:24,theme:'g_archive',bright:0.4,ground:20,
+      plats:[[18,30,17],[42,54,17],[64,76,17],[28,38,13],[54,64,13]],climbs:[[22,17,19],[46,17,19],[68,17,19],[32,13,16],[58,13,16]],
+      props:[[6,'shelf'],[14,'lamp'],[36,'shelf'],[60,'shelf'],[82,'lamp']],start:{c:5,r:19},
+      npcs:[{id:'goram',c:10,r:19}],
+      spawns:[[30,19,'g_towerworm36'],[50,19,'g_portdrop33'],[72,19,'g_towerworm36'],[48,16,'g_portdrop33'],[60,12,'g_towerworm36']]}],
+  beats:[
+    {id:'start',when:{map:'g2c7count'},card:true,scene:[
+      ['tesa','테사','(테사의 눈으로. 케달 등잔을 켜고, 기록관 맨 아래 벽을 옮겨 적는다.) 해가 머문 지 스무나흘. 기둥 기울기 손가락 셋.'],
+      ['tesa','테사','새벽 실은 매일 나와요. 둘, 다섯, 일곱 가닥. 에코의 옛 부름은 두 번째부터 안 들었어요. 미루 씨가 직접 부르면 한두 가닥.'],
+      ['goram','고람','나머지는 내가 맺는다. 스물둘.'],['tesa','테사','(고람의 손등 밝기가 절반이다. 장부에 적지 않는다.)']],
+      fn:()=>{S.g2.dayN=24;S.g2.tilt=2;},hint:'테사 시점 — 고임을 정리하고, 셈방 안쪽의 하제에게'},
+    {id:'clean',when:{map:'g2c7count',cond:()=>g2KillsIn('g2c7count')>=6},toast:'셈방 안쪽 — 하제의 뼈 판'},
+    {id:'board',when:{map:'g2c7count',at:{c:80,r:19,label:'하제의 뼈 판'}},fn:()=>g27Count()},
+    {id:'counted',when:{map:'g2c7count',cond:()=>!!chs('g2c7').flags.counted},scene:[
+      ['tesa','테사','기둥은 안 넘어져요. 란은 1년 안에 다 깨요. 대신 아르타는 아홉 달 밤, 녹스는 한 세대 늦어요.'],
+      ['tesa','테사','(장부 「건넬 빛」 칸의 괄호를 지운다. 처음으로 쓴다.)'],
+      ['tesa','테사','"아르타가 란에게 건넨다 — 두 달." "녹스가 란에게 건넨다 — 한 달." "란이 처음에게 건넨다 — 지나갈 길."'],
+      ['haze','하제','네가 줄 수 없는 걸 적는군.'],['tesa','테사','물으려고 세는 거예요.'],['haze','하제','…세지 마라. 가지려고는.'],
+      ['haze','하제','(펜을 받아 끝이 벌어진 원을 그리려다, 손이 먼저 줄을 긋는다. 묶음이 된다.) 손이 먼저 안다.'],
+      ['haze','하제','원이 넓어지면 길어진다. 해가 엷어진다. 씨앗은 하루 내내 빛을 마셔야 펼쳐진다. 반만 펼쳐진 씨앗을… 본 적이 있다.'],
+      ['haze','하제','해 보는 동안 우리는 무엇을 걸지? 엷은 해로는 탑 하나도 못 깨운다.'],
+      ['tesa','테사','(장부에) "해의 진하기 — 아직 세지 않음."']],finish:true}],
+  finish:{coin:5800,items:[['hp3',10],['mp3',10],['g2m_ex_tesa3',1]],sub:'"세지 마라. 가지려고는."',info:'테사 시점 · 네 세계 원 셈 · 테사의 「건넬 빛」 칸'},
+  guide(st){if(M.id!=='g2c7count')return null;if(st.b.clean&&!st.b.board)return {c:80,label:'뼈 판'};return null;}});
+
+/* ---------- 8장 · 매듭섬 ---------- */
+function g28Sand(){const f=chs('g2c8').flags,n=f.sd||0;const Q=[
+  ['miru','미루','(물가 모래에 원을 그린다. 처음, 녹스, 아르타. 그리고 란.) 원 위에 넷. 그리고—',[['원을 닫는다',0],['원 가운데에 점 하나',1],['원 밖에 점 하나 더',0]],'닫힌 원은 이 섬이야. 다 같이 붙잡고만 있다가, 하룻밤에 다 꺼졌어.'],
+  ['miru','미루','가운데 점이 처음이야. 원에 없고, 누구한테도 안 걸린 기둥. 모두가 거기 매달려. 그럼 이 줄은—',[['가운데에서 원 위 점마다 (바퀴살)',1],['점에서 점으로 (갈고리)',0]],'그건 이 섬 장부야. 이름에서 이름으로. 밖도 안도 없어.']];
+  if(n>=Q.length){f.sand=1;return;}const [who,nm,q,ops,bad]=Q[n];
+  talk(who,nm,[q],ops.map(([l,ok])=>({label:l,good:!!ok,fn:()=>{if(ok){f.sd=n+1;g28Sand();}else talk(who,nm,[bad],null,g28Sand);}})));}
+const G28={dur:60,lamp:40};
+function g28Def(){const st=chs('g2c8');return M.id==='g2c8deck'&&st.b.chase&&!st.b.escaped;}
+g2Chapter({id:'g2c8',num:'2부 「바깥」 · 8장',title:'매듭섬, 다시 매듭섬',short:'2부 8장',prev:'g2c7',
+  maps:[
+    {id:'g2c8knot',name:'매듭섬 · 잿빛 해안',cols:110,rows:24,theme:'g_ashisle',bright:0.32,ground:20,
+      plats:[[18,30,17],[40,52,17],[62,74,17],[84,96,17],[28,38,13],[54,64,13],[76,86,13]],climbs:[[22,17,19],[44,17,19],[66,17,19],[88,17,19],[32,13,16],[58,13,16],[80,13,16]],
+      props:[[6,'ship'],[16,'ruin'],[34,'bone'],[50,'ruin'],[70,'bone'],[92,'ruin'],[104,'bone']],start:{c:6,r:19},
+      spawns:[[26,19,'g_bound'],[38,19,'g_bound'],[54,19,'g_bound45'],[70,19,'g_bound'],[86,19,'g_bound45'],[46,16,'g_bound'],[68,16,'g_bound45'],[82,12,'g_bound45']],
+      portals:[{c:108,r:19,to:'g2f_dead',label:'G08 · 죽은 섬 잿빛 해안',needCh:'g2c8'}]},
+    {id:'g2c8deck',name:'공허 가장자리 · 뼈배 갑판 (추격)',cols:96,rows:22,theme:'g_voiddeck',bright:0.3,ground:18,
+      plats:[[20,30,15],[66,76,15]],props:[[6,'bone'],[40,'lamp'],[56,'lamp'],[90,'bone']],start:{c:44,r:17}}],
+  beats:[
+    {id:'start',when:{map:'g2c8knot'},card:true,scene:[
+      ['dawn','새벽','(뼈배로 반나절. 공허 가장자리의 회색 섬. 미루, 고람, 그리고 이나 발밑에서 길게 따라온 에코.)'],
+      ['dawn','새벽','(몸 없는 그림자 수백. 손목끼리 끈과 매듭으로 그물처럼 묶여 있다. 소리가 없다.)'],
+      ['miru','미루','여기 와 봤어. 세온이랑. 세온이 매듭을 풀려다 못 풀었어.']],hint:'묶인 그림자는 동료를 4초 묶는다 — 그 동료에게 건네면 풀린다 · 물가의 뼈 판 장부로'},
+    {id:'shadows',when:{map:'g2c8knot',cond:()=>g2KillSum(['g_bound','g_bound45'])>=10},toast:'물가의 뼈 판 장부'},
+    {id:'ledger',when:{map:'g2c8knot',at:{c:60,r:19,label:'뼈 판 장부'}},scene:[
+      ['dawn','새벽','(이름에서 이름으로 갈고리를 건 닫힌 원. 밖도 안도 없다.)'],
+      ['miru','미루','한 명이 꺼지자 차례로 꺼졌대. 하룻밤에 다.'],
+      ['miru','미루','세온이 그랬어. "다 같이 붙잡고만 있으면 아무도 붙잡혀 있지 않은 거야."']],fn:()=>g28Sand()},
+    {id:'sand',when:{map:'g2c8knot',cond:()=>!!chs('g2c8').flags.sand},scene:[
+      ['miru','미루','닫힌 원도 죽어. 하제 원. 기둥 없는 원도 죽어. 이 섬.'],
+      ['miru','미루','볼모법은 거꾸로 알아들은 거야. 처음은 원에 없어. 아무한테도 안 걸렸어. 그런데 다 거기 매달려.'],
+      ['miru','미루','세온은 이름을 맡긴 게 아니었어. 준 거야.'],
+      ['dawn','새벽','둘 다 해야 해. 원 넓히고, 기둥 세우고.'],['dawn','새벽','…해가 아니어도 돼.'],
+      ['dawn','새벽','(끈 끝이 풀린 아이 그림자 하나. 더 엷다. 어디론가 간 것 같다.)'],
+      ['goram','고람','(손등이 거의 회색이다.) 배로. 섬이 움직인다.']],hint:'뼈배로 (오른쪽)'},
+    {id:'chase',when:{map:'g2c8knot',x:[100,108]},go:{map:'g2c8deck',c:44,r:17},scene:[
+      ['ina','이나','죽은 섬들이 따라와. 검은 섬, 탑 박힌 섬, 끊긴 뼈다리. 해가 멈춘 란 쪽으로.']],
+      fn:()=>{const f=chs('g2c8').flags;f.defT=0;f.lamp=100;}},
+    {id:'escaped',when:{map:'g2c8deck',cond:()=>(chs('g2c8').flags.defT||0)>=G28.dur},flash:0.6,scene:[
+      ['dawn','새벽','(마지막 그림자가 뱃전에서 떨어졌다.)'],
+      ['dawn','새벽','(요람 수천 개가 달린, 높이 뜬 섬이 보였다. 뼈배 바닥, 요람 자리 뼈가 따뜻해졌다.)'],
+      ['dawn','새벽','(실이 처음으로 뒤쪽에서도 약하게 당겨졌다.)'],['ina','이나','요람섬이야.']],finish:true}],
+  finish:{coin:6400,items:[['hp4',4],['mp3',10],['g2m_ex_miru2',1]],sub:'다 같이 붙잡고만 있으면 아무도 붙잡혀 있지 않다.',info:'죽은 섬 · 사냥터 G08 · 미루의 매듭장부'},
+  post(dt){if(!g28Def()||S.state!=='play')return;const f=chs('g2c8').flags;f.defT=(f.defT||0)+dt;f.spT=(f.spT||0)+dt;
+    if(f.spT>=4.5&&f.defT<G28.dur-4&&live().length<8){f.spT=0;for(const c of [3,92]){const e=mkMob(Math.random()<0.5?'g_bound':'g_harbordrop',c,17,null);e.temp=true;e.hpShow=3;enemies.push(e);}}
+    for(const e of live())if(Math.abs(e.x+e.w/2-(G28.lamp*TS+8))<16&&S.time-(e.lampT||0)>1){e.lampT=S.time;f.lamp=Math.max(0,f.lamp-5);if(f.lamp<=0){f.lamp=50;g2Banner('고람이 불을 나눠 등잔을 다시 켠다');}}
+    if(f.defT>=G28.dur)for(const e of live())if(e.temp){e.gone=true;burst(e.x+e.w/2,e.y,'#e8e0d0',8,50);}},
+  hud(){if(!g28Def())return;const f=chs('g2c8').flags,left=Math.max(0,Math.ceil(G28.dur-(f.defT||0)));rr(400,56,160,12,4,'#262c38');rr(400,56,160*f.lamp/100,12,4,'#ffc860');
+    otxt('추격 '+left+'초 · 뼈배 등잔 '+Math.round(f.lamp),480,88,14,'#ffe2a6','#000000','center','800');},
+  guide(st){if(M.id==='g2c8knot'){if(st.b.shadows&&!st.b.ledger)return {c:60,label:'뼈 판 장부'};if(st.b.sand&&!st.b.chase)return {c:104,label:'뼈배'};}return null;}});
+
+/* ===== 2탄 2부 「바깥」 9~12장 (원고 21~24, 기획서 v1.5 5-2 · 7-3 · 7-10) — 2부 끝 =====
+   9장 「꽃담의 선택」: 꽃담 시점 · 렌즈 꼭대기 박자 밸브(올라가는 쪽 여섯 음) · 하제와 마주침 · B04 「렌즈 넘침」 탈출.
+   10장 「묵은해」: B05 — 박자 당김(매듭 없는 동료 빛 −1 · 끌려감) · 부두 사람 여덟 이름 부르기(막 −10%) · 미루의 매듭 · 하제가 삼켜진다 · 겹건넴(W 길게).
+   11장 「넓어지는 원」: 묵은해 속 하제의 기억 방 넷(렌즈 · 떠난 뼈배 · 요람섬 · 빈 요람) · B06 · 원을 넓히는 의식 · 열두 음 · 하제가 잠든다.
+   12장 「바깥의 바깥」: 란과 작별 · 공허 귀로 아흐레 · 썰물 동굴의 넓은 원 · 요람섬 · 바다가 "세온"을 부른다. */
+/* ---------- 박자 누르기 자리 (9장 밸브 · 3부 의식 공용): ch.beatKeys(st) → [{id,c,r,n,label}] — 가까이서 R을 박자에 맞춰 누른다 ---------- */
+let G2_BEATWIN=0.18;/* 넉넉하게 옵션이면 넓힌다 */
+function g2BeatHit(){const p=g2BeatPh();return p<G2_BEATWIN||p>1-G2_BEATWIN;}
+function g2BeatKeyNear(){const ch=chOf(M.id);if(!ch||!ch.g2||!ch.beatKeys||chDone(ch.id))return null;const st=chs(ch.id),f=st.flags;let L=[];try{L=ch.beatKeys(st)||[];}catch(e){}
+  return L.find(k=>!(f.bk&&f.bk[k.id]>=k.n)&&Math.abs(k.c*TS+8-(P.x+P.w/2))<34&&(k.r==null||Math.abs((k.r+1)*TS-(P.y+P.h))<34))||null;}
+{const _up=updatePlayer;updatePlayer=function(dt){const k=g2On()&&S.state==='play'&&pressed.repay?g2BeatKeyNear():null;if(k)pressed.repay=false;_up(dt);if(!k)return;const ch=chOf(M.id),f=chs(ch.id).flags;f.bk=f.bk||{};
+  if(g2BeatHit()){f.bk[k.id]=(f.bk[k.id]||0)+1;burst(k.c*TS+8,(k.r!=null?(k.r+1)*TS:P.y+P.h)-16,'#ffe08a',10,60);floats.push({x:k.c*TS+8,y:P.y-24,t:(k.notes?k.notes[f.bk[k.id]-1]:'')||('음 '+f.bk[k.id]+'/'+k.n),life:0.9,col:'#ffe08a'});
+    if(f.bk[k.id]>=k.n&&k.done)k.done(f);}
+  else{f.bk[k.id]=Math.max(0,(f.bk[k.id]||0)-1);floats.push({x:P.x+5,y:P.y-24,t:'박자가 아니다',life:0.7,col:'#ffb0a0'});}};}
+{const _dw=drawWorldThings;drawWorldThings=function(cam){_dw(cam);if(!g2On())return;const ch=chOf(M.id);if(!ch||!ch.g2||!ch.beatKeys||chDone(ch.id))return;const st=chs(ch.id),f=st.flags;let L=[];try{L=ch.beatKeys(st)||[];}catch(e){}
+  const on=g2BeatHit();for(const k of L){const n=(f.bk&&f.bk[k.id])||0;if(n>=k.n)continue;const X=Math.round(k.c*TS+8-cam.x),Y=Math.round((k.r!=null?(k.r+1)*TS:(MAPS[M.id].ground||18)*TS)-18-cam.y);
+    g.strokeStyle=on?'#ffe08a':'rgba(255,224,138,0.35)';g.lineWidth=on?2:1;g.beginPath();g.arc(X,Y,on?11:8,0,7);g.stroke();
+    for(let i=0;i<k.n;i++){g.fillStyle=i<n?'#ffe08a':'rgba(255,255,255,0.25)';g.fillRect(X-k.n*3+i*6,Y+14,4,3);}
+    if(k.label){g.font='bold 8px '+F;g.textAlign='center';g.fillStyle='#000';g.fillText(k.label,X+1,Y-14);g.fillStyle='#ffe08a';g.fillText(k.label,X,Y-15);}}};}
+function g2BeatGuide(st){const ch=chOf(M.id);if(!ch||!ch.beatKeys)return null;const f=st.flags;const k=(ch.beatKeys(st)||[]).find(k=>!(f.bk&&f.bk[k.id]>=k.n));return k?{c:k.c,r:k.r,beatPress:true,label:k.label||'박자에 R'}:null;}
+
+/* ---------- 9장 · 꽃담의 선택 (꽃담 시점) ---------- */
+const G29_NOTES=['도','레','미','파','솔','라'];
+const G29F={beat:2.4};/* 렌즈 넘침: 호박 물줄기가 박자 셋마다 쏟아진다 */
+function g29Fall(){const st=chs('g2c9');return M.id==='g2c9fall'&&st.b.flee&&!st.b.out;}
+function g29Pour(){return (S.time%G29F.beat)<0.9;}
+const G29_COL=[14,24,34,46,58,70,82,96,108,120];
+g2Chapter({id:'g2c9',num:'2부 「바깥」 · 9장',title:'꽃담의 선택',short:'2부 9장',prev:'g2c8',pov:'kkotdam',g2party:[],
+  maps:[
+    {id:'g2c9lens',name:'란 · 렌즈 탑',cols:60,rows:44,theme:'g_lenstop',bright:0.5,ground:41,
+      plats:[[4,20,37],[24,40,37],[40,56,33],[22,38,29],[4,20,25],[24,40,21],[40,56,17],[22,38,13],[14,46,9]],
+      climbs:[[18,37,40],[38,33,36],[42,29,32],[24,25,28],[18,21,24],[38,17,20],[42,13,16],[30,9,12]],
+      props:[[6,'pillar'],[54,'pillar']],start:{c:5,r:40},
+      npcs:[{id:'kkotmom',c:10,r:36},{id:'lenskeeper',c:48,r:32}],
+      spawns:[[30,40,'g_lensshard'],[46,40,'g_lensshard'],[12,36,'g_lensshard'],[48,32,'g_lensshard'],[30,28,'g_lensshard'],[12,24,'g_lensshard'],[32,20,'g_lensshard']]},
+    {id:'g2c9fall',name:'렌즈 탑 → 항구 (렌즈 넘침)',cols:132,rows:22,theme:'g_harbor',bright:0.4,ground:18,
+      plats:[[20,30,15],[50,60,15],[80,90,15],[104,114,15]],props:[[4,'pillar'],[40,'lamp'],[76,'pillar'],[126,'lamp']],start:{c:4,r:17}}],
+  beats:[
+    {id:'start',when:{map:'g2c9lens'},card:true,scene:[
+      ['kkotdam','꽃담','(꽃담의 눈으로.) 엄마가 깼어요. 31층 열두 번째 칸. 제가 어릴 때 손톱으로 낸 흠이 있었어요.'],
+      ['kkotmom','꽃담 어머니','(란 이름을 부른다.) …컸구나.'],['kkotdam','꽃담','엄마.'],
+      ['kkotdam','꽃담','우리 집안은 밖을 볼 사람을 하나 남겨요. 그게 저였어요. 그래서 배에 실려 나갔어요.'],
+      ['kkotdam','꽃담','오늘 밤 하제가 닫는 노래로 렌즈에 한 겹 더 둘러요. 란 노래는 하나뿐이에요. 열두 음 자장가. 내려가면 닫히고, 올라가면 열려요.'],
+      ['kkotdam','꽃담','…먼저 올라갈 거예요.']],
+      fn:()=>{S.g2.dayN=Math.max(S.g2.dayN,30);},hint:'꽃담 시점 — 렌즈 꼭대기로. 렌즈 넘침 조각은 박자에 맞춰 치면 잘 깨진다'},
+    {id:'top',when:{map:'g2c9lens',y:8},scene:[
+      ['kkotdam','꽃담','(렌즈 꼭대기. 물방울 속의 해가 천 번 돌면 하루.) 박자를 들어요. 하나— 둘—'],
+      ['kkotdam','꽃담','올라가는 쪽으로. 여섯 음까지만. 절반이면 금이 가요.']],hint:'박자 밸브 — 박자(빛나는 원)에 맞춰 R을 눌러 여섯 음'},
+    {id:'valve',when:{map:'g2c9lens',cond:()=>{const f=chs('g2c9').flags;return ((f.bk||{}).valve||0)>=6;}},flash:0.8,scene:[
+      ['kkotdam','꽃담','(렌즈 껍질에 금이 갔다. 처음 쪽으로 하얀 빛 줄기 하나.)'],['kkotdam','꽃담','물가에 서는 사람이 처음에게 건넨다.'],
+      ['haze','하제','(가슴 빛이 렌즈와 박자가 어긋나 멈췄다. 올라온다.) 한 줄로는 기둥 못 선다. 탑 하나가 늦어진다.'],
+      ['kkotdam','꽃담','알아요. 그래도 한 줄은 지나가요.'],
+      ['haze','하제','(렌즈 박자가 바뀐다. 항구의 고임이 한 점으로 가라앉았다가, 기둥처럼 솟는다.) …넘친다. 내려가라. 지금.']],go:{map:'g2c9fall',c:4,r:17}},
+    {id:'flee',when:{map:'g2c9fall'},scene:[['kkotdam','꽃담','(호박 물줄기가 박자에 맞춰 쏟아진다. 쏟아지는 틈을 읽어야 해요.)']],
+      hint:'B04 렌즈 넘침 — 물줄기가 쏟아지기 직전(주황 표시)엔 서지 말 것 · 오른쪽 끝 항구까지'},
+    {id:'out',when:{map:'g2c9fall',x:[124,130]},scene:[
+      ['kkotdam','꽃담','(항구. 숨을 쉰다. 뒤에서 렌즈 탑의 하얀 줄기가 아직 서 있다.)'],
+      ['miru','미루','(달려와 꽃담을 붙잡는다.) 새벽 실이 하나 느슨해졌어. 하얀 쪽 실.'],
+      ['kkotdam','꽃담','아빠는 33층이에요. 이틀 더.']],finish:true}],
+  finish:{coin:7200,items:[['hp4',6],['mp3',10]],sub:'물가에 서는 사람이 처음에게 건넨다.',info:'꽃담 시점 · 박자 밸브 · B04 렌즈 넘침'},
+  beatKeys(st){if(M.id!=='g2c9lens'||!st.b.top)return [];return [{id:'valve',c:30,r:8,n:6,label:'렌즈 밸브',notes:G29_NOTES}];},
+  post(dt){if(!g29Fall()||S.state!=='play')return;const f=chs('g2c9').flags;if(!g29Pour()){f.hitT=0;return;}const cx=(P.x+P.w/2)/TS;
+    for(const c of G29_COL)if(Math.abs(cx-c)<1.6&&S.time-(f.hitT||0)>0.9){f.hitT=S.time;const ch=C.seon;ch.hp=Math.max(1,ch.hp-Math.round(ch.st.hpMax*0.12));ch.L=Math.max(0,ch.L-Lmx(ch)*0.05);P.vx=-120;S.shake=4;floats.push({x:P.x+5,y:P.y-20,t:'호박 물줄기',life:0.8,col:'#ffb040'});}},
+  things(cam){if(M.id!=='g2c9fall')return;const ph=S.time%G29F.beat,pour=ph<0.9,warn=ph>G29F.beat-0.6;for(const c of G29_COL){const X=Math.round(c*TS+8-cam.x);if(X<-30||X>UW+30)continue;
+    if(pour){g.fillStyle='rgba(255,170,50,0.75)';g.fillRect(X-12,0,24,18*TS-cam.y);g.fillStyle='rgba(255,230,160,0.9)';for(let y=0;y<18*TS-cam.y;y+=9)g.fillRect(X-10+((S.time*40+y)%20|0),y,2,5);}
+    else if(warn){g.fillStyle='rgba(255,140,40,0.35)';g.fillRect(X-12,18*TS-cam.y-6,24,6);}}},
+  guide(st){if(M.id==='g2c9lens'){if(!st.b.top)return {c:30,r:8,label:'렌즈 꼭대기'};return g2BeatGuide(st);}if(g29Fall())return {c:127,label:'항구'};return null;}});
+
+/* ---------- 겹건넴 (W 길게, 기획서 7-3) — 10장에서 열린다: 곁의 동료 전원에게 한 단씩, 하나당 비용 80% ---------- */
+{const _pt=g2PartyTick;g2PartyTick=function(dt){_pt(dt);if(!g2On()||!S.g2||S.state!=='play')return;const G=S.g2;
+  if(!keys.cmdOrder){G.dblT=0;G.dblUsed=false;return;}if(!G.dbl||G.dblUsed)return;G.dblT=(G.dblT||0)+dt;if(G.dblT<0.6)return;G.dblUsed=true;
+  let n=0;for(const m of mates)if(!m.down&&m.stage<3&&g2GiveShort({target:m,free:true,quiet:true,costMul:0.8}))n++;if(n){g2Banner('겹건넴 · '+n+'명에게 한 단씩');g2SkFx(P.x+P.w/2,P.y+P.h/2,'255,236,180',120);}};}
+
+/* ---------- 10장 · 묵은해 (B05) ---------- */
+const G210_NAMES=[['어머니',8],['부두의 늙은 어부',18],['그릇 나르는 아이',28],['홈통지기',38],['젊은 렌즈지기',62],['탑 사람 둘',72],['접힌 층 (대답 없음)',84],['케달의 등잔',94]];
+function g210Boss(){return enemies.find(e=>e.kind==='g_oldsun'&&!e.gone);}
+function g210On(){return M.id==='g2c10harbor'&&!!chs('g2c10').bossOn&&!!g210Boss();}
+function g210Knot(){const L=mates.filter(m=>!m.d.guest&&!g2Knotted(m.id));if(!L.length)return null;g2TieKnot(L[0].id);return L[0];}
+g2Chapter({id:'g2c10',num:'2부 「바깥」 · 10장',title:'묵은해',short:'2부 10장',prev:'g2c9',
+  g2party:()=>['kkotdam'].concat((S.g2.party||[]).filter(x=>x!=='kkotdam'&&MATES[x]&&!MATES[x].guest)).slice(0,3),
+  maps:[
+    {id:'g2c10harbor',name:'란 · 항구 바닥',cols:104,rows:24,theme:'g_harbor',bright:0.32,ground:20,
+      plats:[[20,32,17],[70,82,17]],props:[[4,'ship'],[14,'lamp'],[46,'pillar'],[58,'pillar'],[90,'lamp'],[100,'ship']],start:{c:10,r:19},
+      npcs:G210_NAMES.map(([n,c],i)=>({id:i%2?'ranp':'ranchild',c,r:19,showIf:()=>!chDone('g2c10')}))}],
+  beats:[
+    {id:'start',when:{map:'g2c10harbor'},card:true,scene:[
+      ['dawn','새벽','(솟은 고임이 탑 사이 하늘에서 둥글게 뭉쳐 돈다. 빛이 안으로만 감긴다. 탁하고 무겁다. 오래 둔 등잔 기름 같다.)'],
+      ['tesa','테사','카논 오르반 집안 창고에 수십 년 묵은 등잔이 있었어요. 우리는 그걸 묵은해라고 불렀어요.'],
+      ['dawn','새벽','(창마다 호박빛 실로 빛을 빨아간다. 새벽의 실이 세 갈래가 된다. 하얀 쪽, 섬들, 그리고 머리 위 묵은해. 셋째가 가장 굵다.)'],
+      ['tesa','테사','(장부를 편다.) "빌린 자: 란. 빌린 것: 묵은해." —(묵은해가 커지고, 테사의 빛이 빨려 간다. 장부에 묶음 표시가 저절로 생긴다.)'],
+      ['kkotdam','꽃담','렌즈지기 셋이 닫는 노래를 불러요. …묵은해가 박자를 따라 해요. 한 번도 깨어 있던 적이 없어서 재울 수가 없어요.'],
+      ['echo','에코','저건 아무도 안 불러.']],hint:'미루에게 — 매듭'},
+    {id:'knot',when:{map:'g2c10harbor',talk:'miru'},scene:[
+      ['miru','미루','고람 손은 이제 안 돼. 내가 맬게. 매듭이 있으면 저게 당겨도 안 끌려가.'],
+      ['miru','미루','실이 모자라. 지금은 둘. 이름을 불러서 실을 끊을 때마다 하나씩 더 맬게.']],
+      fn:()=>{g210Knot();g210Knot();},toast:'매듭 둘 — 매듭 있는 동료를 앞에, 없는 동료는 뒤로(G 모여)',hint:'B05 묵은해 — 2초마다 매듭 없는 동료의 빛을 당긴다 · 부두 사람 앞에서 R 길게 = 이름 부르기(막 −10%)'},
+    {id:'boss',when:{map:'g2c10harbor',x:[2,100]},boss:{mob:'g_oldsun',c:52,r:12},
+      after:[
+        ['dawn','새벽','(묵은해가 줄었다. 그래도 탑 열 층만 하다. 건넬 빛에 끝이 있었다.)'],
+        ['haze','하제','(셈만 하던 하제가 말한다.) 묵은해는 렌즈를 넘치게 한 자기 박자를 찾아온다. 내 박자다.'],
+        ['haze','하제','꽃담. 물가에 서라. 물에 들어가지 말고.'],
+        ['haze','하제','(가슴 빛을 묵은해보다 한 박자 먼저 돌려, 줄기에서 떼어 낸다.) 하제가—'],
+        ['dawn','새벽','(받을 이름을 말하지 못하고, 하제가 삼켜졌다. 묵은해가 하제를 품고 항구 바닥에 내려앉았다.)'],
+        ['dawn','새벽','(렌즈가 천 년 만에 멈췄다. 하얀 줄기는 깜빡였지만 꺼지지 않았다.)'],
+        ['dawn','새벽','아무도 안 불렀어. 하제는.'],['miru','미루','내가 부를게. 계속.'],['dawn','새벽','계속 불러 줘. 그럼 돌아올게.'],
+        ['dawn','새벽','(맨발 자국마다 숯 원. 에코가 그 위에 끝을 얹어 돌아오는 길을 표시한다. 새벽이 걸어 들어간다.)']],finish:true}],
+  finish:{coin:9000,items:[['hp4',8],['mp3',12]],sub:'"계속 불러 줘. 그럼 돌아올게."',info:'B05 묵은해 · 매듭 칸 5 · 겹건넴 (W 길게)'},
+  g2after(){for(const id of S.g2.rost||[])if(MATES[id]&&!MATES[id].guest){S.g2.mknot=S.g2.mknot||{};S.g2.mknot[id]=1;}S.g2.knotMax=Math.max(S.g2.knotMax,5);S.g2.dbl=1;},
+  spots(st){if(!g210On())return [];return G210_NAMES.map(([n,c],i)=>({id:'nm'+i,c,sec:1,label:n,col:'#ffe2a6',say:i===6?'(대답이 없다. 그래도 씨앗이 따뜻해진다)':'"'+n+'에게 건넨다"',
+    done:()=>{const e=g210Boss();if(e&&e.makMax){e.mak=Math.max(0,e.mak-e.makMax*0.1);e.makT=S.time;}const m=g210Knot();g2Banner('실이 끊겼다 · 막 −10%'+(m?' · '+m.d.name+' 매듭':''));}}));},
+  post(dt){if(!g210On()||S.state!=='play')return;const f=chs('g2c10').flags,e=g210Boss();e.g2boss=true;if(e.gb){e.x=e.gb.home;e.vx=0;e.vy=0;e.y=20*TS-e.h-4+Math.sin(S.time*1.2)*3;}
+    f.pullT=(f.pullT||0)+dt;f.songT=(f.songT||0)+dt;
+    if(f.songT>=6){f.songT=0;f.grow=Math.min(10,(f.grow||0)+1);g2Banner('렌즈지기 노래 — 묵은해가 박자를 따라 커진다');}
+    if(f.pullT>=2){f.pullT=0;const kk=mates.find(m=>m.id==='kkotdam'&&m.pullImm>0&&S.g2.beatT>S.time);
+      if(S.g2.pullImm>S.time||kk){if(kk)kk.pullImm--;floats.push({x:e.x+e.w/2,y:e.y+e.h+6,t:'당김 무효',life:0.8,col:'#ffe08a'});return;}
+      const ex=e.x+e.w/2;let n=0;for(const m of mates){if(m.down||g2Knotted(m.id))continue;if(m.stage>0){m.stage--;n++;}const d=Math.sign(ex-(m.x+m.w/2));m.x+=d*40;g2fx.push({k:'pull',m,t:0.5,T:0.5,x:ex,y:e.y+e.h/2});}
+      const c=C.seon;c.L=Math.max(0,c.L-Lmx(c)*0.05*(1+(f.grow||0)*0.05));if(n)floats.push({x:ex,y:e.y+e.h+6,t:'당김 · 빛 −'+n,life:0.8,col:'#ffb070'});}
+    /* 60% · 40%: 묵은해가 다시 감긴다 — 막이 30% 돌아오고, 매듭 둘이 미지근해진다(6초 뒤 미루가 다시 맨다) */
+    for(const th of [0.6,0.4])if(e.hp<=e.hpMax*th&&!(f.wrap||{})[th]){f.wrap=f.wrap||{};f.wrap[th]=1;e.mak=Math.round(e.makMax*0.3);e.makT=S.time;S.shake=6;
+      const L=mates.filter(m=>g2Knotted(m.id)&&m.id!=='kkotdam').slice(0,2);for(const m of L){delete S.g2.mknot[m.id];m.reknotT=6;}g2Banner('묵은해가 다시 감긴다 — 막 30% · 매듭이 미지근해졌다 (6초 뒤 미루가 다시 맨다)');}
+    for(const m of mates)if(m.reknotT>0){m.reknotT-=dt;if(m.reknotT<=0)g2TieKnot(m.id);}
+    if(e.hp<=e.hpMax*0.2&&!e.gone){e.hp=0;harvest(e,true);}},
+  things(cam){if(!g210On())return;const e=g210Boss();const ex=e.x+e.w/2-cam.x,ey=e.y+e.h/2-cam.y;g.lineWidth=1;
+    for(const m of mates){if(m.down)continue;const k=g2Knotted(m.id);g.strokeStyle=k?'rgba(255,242,200,0.25)':'rgba(255,170,60,'+(0.35+0.3*Math.sin(S.time*6))+')';g.beginPath();g.moveTo(ex,ey);g.quadraticCurveTo((ex+m.x-cam.x)/2,ey+40,m.x+m.w/2-cam.x,m.y-cam.y);g.stroke();
+      if(k){g.fillStyle='#fff2c8';g.fillRect(Math.round(m.x+m.w/2-cam.x-2),Math.round(m.y-cam.y-14),4,4);}}
+    const R=e.w*0.6*(1+(chs('g2c10').flags.grow||0)*0.03);g.strokeStyle='rgba(232,192,112,0.35)';g.beginPath();g.arc(ex,ey,R,S.time%6.28,S.time%6.28+5);g.stroke();},
+  hud(){if(!g210On())return;const f=chs('g2c10').flags,n=Object.keys(f.hd||{}).length,k=mates.filter(m=>g2Knotted(m.id)).length,t=2-(f.pullT||0);
+    otxt('이름 '+n+'/8 · 매듭 '+k+'/'+mates.filter(m=>!m.d.guest).length+' · 당김까지 '+t.toFixed(1)+'초',480,88,13,'#ffe2a6','#000000','center','800');},
+  guide(st){if(M.id!=='g2c10harbor')return null;if(!st.b.knot)return {c:12,label:'미루'};if(g210On()){const s=g2Spots()[0];if(s&&C.seon.L>Lmx(C.seon)*0.25)return {c:s.c,hold:true,label:s.label};}return null;}});
+{const _um=updateMob;updateMob=function(e,dt){if(e.kind==='g_oldsun'&&e.gb){e.vx=0;e.vy=0;e.flash=Math.max(0,(e.flash||0)-dt);return;}return _um(e,dt);};}
+/* 묵은해는 고정(공중) — 동료 공격이 닿도록 아래로 넓은 몸 */
+defMob('g_oldsun',Object.assign({},MOBS.g_oldsun,{bw:34,bh:30,fly:true,summon:'g_harbordrop'}));
+
+/* ---------- 11장 · 넓어지는 원 (B06 묵은해 · 안) ---------- */
+const G211_ROOMS=[{c:16,nm:'렌즈',say:'천 년 동안 렌즈가 먼 해의 가장자리 빛을 바늘 끝만큼 모았다. 렌즈지기와 그 아이들만 안 접혔다.'},
+  {c:42,nm:'떠난 뼈배',say:'열두 살 하제가 뼈 잔 하나의 빛을 누이 씨앗에 부었다. 반만 펼쳐졌다. 한쪽 눈, 반쪽 손. 숨을 내쉬지 못했다.'},
+  {c:68,nm:'요람섬',say:'"반만 펼쳐진 것은 란에 둘 수 없다." 렌즈지기 배로 공허 가장자리 요람섬에. 뼈 요람 수천. 여기도 저기도 아닌 것을 담는 곳.'},
+  {c:94,nm:'빈 요람',say:'반쪽 손이 손가락을 잡았다. 누이 이름 두 음절을 요람 끈에 매듭으로 매었다. 그 뒤로 누구에게도 「건넨다」를 붙이지 않았다. 셈만 했다.'}];
+function g211Ritual(){const f=chs('g2c11').flags,n=f.rt||0;const Q=[
+  ['dawn','새벽','(하제 앞에 원을 그린다. 처음, 녹스, 아르타.) 란은 어디에.',[['원 밖, 그대로',0],['원 위, 처음과 녹스 사이',1]],'그럼 또 바깥의 점이야. 열다섯 해 전처럼.'],
+  ['haze','하제','넓히면 길어진다. 해가 엷어진다. 테사 셈보다 오래. 몇 해일지 모른다.',[['그래도 넓힌다 — 란은 매해 석 달, 진한 해를 짧게',1],['란을 다 깨울 때까지 해를 둔다',0]],'(하제가 판을 본다.) 그건 내 원이다. 닫힌 원.'],
+  ['dawn','새벽','원의 끝은.',[['잇는다',0],['손가락 한 마디만큼 벌려 둔다',1]],'닫으면 안 돌아올 것 같아서. 루센 아이들이 그랬어.'],
+  ['haze','하제','…무섭다.',[['"하제는 내가 부를게."',1],['"무서워하지 마."',0]],'(하제의 가슴 빛이 멈춘다.) 그건 셈이다.']];
+  if(n>=Q.length){f.ritual=1;return;}const [who,nm,q,ops,bad]=Q[n];
+  talk(who,nm,[q],ops.map(([l,ok])=>({label:l,good:!!ok,fn:()=>{if(ok){f.rt=n+1;floats.push({x:P.x+5,y:P.y-20,t:'원 '+(n+1)+'/4',life:1,col:'#fff2c8'});g211Ritual();}else talk(who,nm,[bad],null,g211Ritual);}})));}
+g2Chapter({id:'g2c11',num:'2부 「바깥」 · 11장',title:'넓어지는 원',short:'2부 11장',prev:'g2c10',
+  maps:[
+    {id:'g2c11inside',name:'묵은해 속 · 하제의 기억',cols:112,rows:22,theme:'g_inside',bright:0.4,ground:18,
+      plats:[[8,22,15],[34,48,15],[60,74,15],[86,100,15]],props:[[4,'pillar'],[28,'ship'],[54,'bone'],[80,'bone'],[106,'pillar']],pools:[[24,28],[50,54],[76,80]],start:{c:4,r:17},
+      npcs:[{id:'haze',c:104,r:17}],
+      spawns:[[20,17,'g_harbordrop'],[44,17,'g_harbordrop'],[70,17,'g_harbordrop'],[96,17,'g_harbordrop']]},
+    {id:'g2c11lens',name:'란 · 렌즈 꼭대기 (열두 음)',cols:70,rows:22,theme:'g_lenstop',bright:0.6,ground:18,safe:true,
+      props:[[10,'pillar'],[35,'lamp'],[60,'pillar']],start:{c:6,r:17}}],
+  beats:[
+    {id:'start',when:{map:'g2c11inside'},card:true,scene:[
+      ['dawn','새벽','(묵은해 안은 미지근하다. 실 끝을 녹여 간다. 바깥에서 미루가 같은 박자로 계속 부른다. "새벽." "새벽.")'],
+      ['dawn','새벽','(하제가 웅크려 있다. 몸에서 거품이 밀려 나온다. 기억이다.)']],
+      hint:'방마다 하제의 기억 거품을 줍고(R 길게) — 웅덩이는 무겁다, 동료를 앞세워 건너자'},
+    {id:'rooms',when:{map:'g2c11inside',cond:()=>(chs('g2c11').flags.hdN||0)>=4},flash:0.4,scene:[
+      ['dawn','새벽','(네 방의 거품이 다 모였다. 하제는 매해 요람섬에 갔다. 열다섯 해 전 해가 기울 때 섬이 공허 안쪽으로 떠내려갔다.)'],
+      ['dawn','새벽','(올해 하제는 에이라로 꽃담을 데리러 갔다.)'],['dawn','새벽','(판에 새겨진 말. "엷은 해로는 아무도 깨울 수 없다.")']],hint:'하제에게 (오른쪽 끝)'},
+    {id:'ritual',when:{map:'g2c11inside',talk:'haze'},fn:()=>g211Ritual()},
+    {id:'widen',when:{map:'g2c11inside',cond:()=>!!chs('g2c11').flags.ritual},flash:1,scene:[
+      ['dawn','새벽','란도 기둥에 매달려. 볼모가 아니야.'],
+      ['dawn','새벽','(하제의 가슴 빛이 미루 목소리 박자와 나란해진다. 하제가 끝이 벌어진 원 위에 손을 얹는다.)'],
+      ['haze','하제','란이 처음에게 건넨다.'],
+      ['dawn','새벽','(묵은해가 하얀 줄기를 따라 처음 쪽으로 빨려 나가며 걷힌다. 하얀 쪽이 대답하듯 밝아진다. 새벽 가슴뼈의 실이 한 번 울린다.)'],
+      ['haze','하제','(테사 장부 「건넬 빛」 칸에 끝 벌어진 원과 란 글자를 쓴다.) "란이 처음에게 건넨다 — 처음 받은 것을."'],
+      ['tesa','테사','(판은 받지 않는다.) 세지 마. 가지려고는.']],go:{map:'g2c11lens',c:6,r:17}},
+    {id:'song',when:{map:'g2c11lens'},scene:[
+      ['kkotdam','꽃담','일곱째 음부터예요. 지난번은 여섯까지 갔으니까.'],['haze','하제','(렌즈지기들과 나란히 선다.) 함께.']],
+      hint:'열두 음 — 꽃담·하제·렌즈지기와 함께, 박자에 맞춰 R (일곱째 음부터)'},
+    {id:'open',when:{map:'g2c11lens',cond:()=>((chs('g2c11').flags.bk||{}).song||0)>=6},flash:1.2,scene:[
+      ['dawn','새벽','(열두째 음. 숨을 내쉬는 소리. 새벽이 냈다.)'],
+      ['dawn','새벽','(렌즈 껍질이 다 열렸다. 접힌 층마다 빛. 빛은 방향을 알았다. 해가 원을 따라 녹스 쪽으로 움직였다.)'],
+      ['dawn','새벽','(하얀 줄기는 남아, 해가 한 바퀴 돌아올 때까지 처음의 기둥을 받쳤다.)'],
+      ['kkotdam','꽃담','아빠는… 다음 해까지 접힌 채예요. 여덟 달.'],
+      ['dawn','새벽','(실이 더는 풀리지 않는다. 손가락은 돌아오지 않았지만, 당김이 기다리는 힘으로 바뀌었다.)'],
+      ['haze','하제','(렌즈지기 자리에 눕는다. 열두 살 이후 처음으로 잠이 든다.)'],['dawn','새벽','하제.'],['haze','하제','(가슴 빛이 한 번 돈다.)'],
+      ['dawn','새벽','(매듭섬도, 다른 섬들도 해 쪽으로 돌아섰다. 요람섬의 요람들이 흔들림을 멈추고 해 쪽으로 기울었다. 한 요람에서 반쪽 손이 매듭을 쥐고 나왔다. 섬이 움직이기 시작했다.)']],
+      fn:()=>{S.g2.unravel=0;S.g2.tilt=0;calc(C.seon);},finish:true}],
+  finish:{coin:9600,items:[['hp4',8],['mp4',4]],sub:'란이 처음에게 건넨다 — 처음 받은 것을.',info:'B06 묵은해 · 안 · 몸 풀림이 멈췄다 · 해가 다시 돈다'},
+  spots(st){if(M.id!=='g2c11inside')return [];const n=(st.flags.hdN||0);const r=G211_ROOMS[n];return r?[{id:'rm'+n,c:r.c,sec:1.5,label:'기억 · '+r.nm,col:'#fff0c8',say:r.say}]:[];},
+  beatKeys(st){if(M.id!=='g2c11lens')return [];return [{id:'song',c:35,n:6,label:'열두 음 (7~12)',notes:['일곱','여덟','아홉','열','열하나','열둘 — 숨']}];},
+  guide(st){if(M.id==='g2c11inside'){if(!st.b.rooms)return g2SpotGuide(st);if(!st.b.ritual)return {c:104,label:'하제'};}if(M.id==='g2c11lens')return g2BeatGuide(st);return null;}});
+{const _md=mateDmg;mateDmg=function(m,mult,e){/* 11장 웅덩이: 무거운 호박빛 — 웅덩이 위 동료는 힘이 빠진다 */let v=_md(m,mult,e);if(M.id==='g2c11inside'&&m&&g2PoolAt(m.x+m.w/2))v*=0.6;return v;};}
+
+/* ---------- 12장 · 바깥의 바깥 (2부 끝) ---------- */
+function g212Draw(){const f=chs('g2c12').flags,n=f.dr||0;const Q=[
+  ['miru','미루','(썰물 동굴. 열다섯 해 전 아기를 부르고 원을 그린 자리. 숯을 쥔다.) 점부터. 순서대로.',[['처음 → 녹스 → 아르타',0],['처음 → 란 → 녹스 → 아르타',1]],'란이 빠졌어. 이제 원 위에 있어.'],
+  ['miru','미루','가운데는.',[['비워 둔다',0],['기둥 점 하나, 그리고 바퀴살',1]],'매듭섬에서 그렸잖아. 다 거기 매달려.'],
+  ['dawn','새벽','(처음 점 앞의 틈에 손바닥을 댄다.)',[['"이제 닫자."',0],['"닫지 마. 바깥이 아직 있어."',1]],'(미루가 숯을 멈춘다.) …매듭섬. 요람섬. 공허 바닥.']];
+  if(n>=Q.length){f.drawn=1;return;}const [who,nm,q,ops,bad]=Q[n];
+  talk(who,nm,[q],ops.map(([l,ok])=>({label:l,good:!!ok,fn:()=>{if(ok){f.dr=n+1;floats.push({x:P.x+5,y:P.y-20,t:'수첩 '+(n+1)+'/3',life:1,col:'#ffe08a'});g212Draw();}else talk(who,nm,[bad],null,g212Draw);}})));}
+g2Chapter({id:'g2c12',num:'2부 「바깥」 · 12장',title:'바깥의 바깥',short:'2부 12장',prev:'g2c11',
+  maps:[
+    {id:'g2c12ran',name:'란 · 해 떠난 항구',cols:96,rows:22,theme:'g_ranport',bright:0.45,ground:18,safe:true,
+      props:[[4,'ship'],[20,'stall'],[40,'pillar'],[60,'lamp'],[80,'stall']],start:{c:8,r:17},
+      npcs:[{id:'kkotdam',c:44,r:17},{id:'haze',c:70,r:17,after:'kkot'},{id:'goram',c:24,r:17},{id:'ranchild',c:30,r:17}],
+      portals:[{c:94,r:17,to:'g2c12void',label:'뼈배 — 귀로',need:'haze'}]},
+    {id:'g2c12void',name:'공허 귀로 (아흐레)',cols:110,rows:22,theme:'g_voiddeck',bright:0.32,ground:18,
+      plats:[[24,34,15],[56,66,15],[84,94,15]],props:[[6,'ship'],[50,'lamp'],[104,'ship']],start:{c:6,r:17},
+      spawns:[[30,17,'g_harbordrop'],[48,17,'g_deckdrop'],[70,17,'g_harbordrop'],[88,17,'g_deckdrop']]},
+    {id:'g2c12home',name:'루센 · 썰물 동굴',cols:80,rows:22,theme:'lusen_dusk',bright:0.36,ground:18,safe:true,
+      props:[[8,'rock'],[30,'lamp'],[56,'rock'],[72,'bone']],start:{c:6,r:17},npcs:[{id:'nel',c:16,r:17}]}],
+  beats:[
+    {id:'start',when:{map:'g2c12ran'},card:true,scene:[
+      ['miru','미루','(미루의 눈으로.) 해가 떠난 란. 렌즈가 녹스 쪽 해의 끝빛을 나눠 받는다. 낮엔 붉고, 밤엔 푸르다.'],
+      ['miru','미루','탑은 더 안 깨. 그래도 무너지지도 않아. 사람들이 서로 이름을 부르며 빛을 나눠. 항구엔 그냥 뜨거운 물.'],
+      ['goram','고람','(사흘째 일어났다. 손등은 회색, 손끝만 조금 호박빛.) 31층 옆 칸 빈 란 아이가 매일 내 이름을 란 소리로 잘못 불러. 내 이름이 여기 말로 하나 더 생겼다.']],hint:'꽃담에게'},
+    {id:'kkot',when:{map:'g2c12ran',talk:'kkotdam'},scene:[
+      ['kkotdam','꽃담','저는 남아요. 아빠는 33층이에요. 해가 돌아오면 이틀. 렌즈지기한테 올라가는 노래를 가르칠 거예요.'],
+      ['kkotdam','꽃담','(뼈 조각 쪽지를 내민다. 란 글자와 에이라 말.) "봄은 매해 와요. 이제는." 둘 다 레나 언니한테 전해 주세요.'],
+      ['kkotdam','꽃담','부르면 갈게요. 렌즈지기 배는 빨라요.']],toast:'꽃담은 란에 남는다 — 동료로는 계속 부를 수 있다 (H 편성)',hint:'하제에게'},
+    {id:'haze',when:{map:'g2c12ran',talk:'haze'},scene:[
+      ['haze','하제','(사흘을 잤다. 노래를 배웠다. 가슴 빛이 렌즈와 같은 박자다. 빈 손바닥을 해 쪽으로 든다. 란 인사.)'],
+      ['haze','하제','요람섬은 해를 따라간다. 나는 못 간다. 여기서 센다.'],
+      ['dawn','새벽','하제의 누나라고 불러 줄게.']],hint:'뼈배로 (오른쪽 끝) — 귀로'},
+    {id:'void',when:{map:'g2c12void',x:[40,70]},scene:[
+      ['dawn','새벽','(공허 귀로. 거품이 없다. 숨만 쉰다.)'],['ina','이나','대답을 기다리는 것처럼.'],
+      ['echo','에코','(이나의 빛을 받은 뒤로 남의 목소리를 덜 낸다.)'],
+      ['tesa','테사','열엿새가 아흐레가 됐어요. 공허가 좁아졌어요. 가장자리 섬들이 원 쪽으로 끌려와요. 요람섬이 가장 빨라요.'],
+      ['dawn','새벽','(하늘 곡선 위에 빛이 넷. 처음은 희고, 란은 푸른빛과 호박빛 — 새벽 하늘 같은 빛, 처음 쪽으로 하얀 줄기. 녹스는 검붉고 해가 그 위에. 아르타는 엷다.)'],
+      ['tesa','테사','(장부. "란 — 해" 옆에 「놓음」. "아르타, 봄. 오지 않음" 옆에 「오는 중」. "해의 진하기 — 아직 세지 않음" 아래에.) "엷어짐. 얼마나인지는 녹스 서기들에게 물어야 함. 씨앗 들판이 알 것. / 그래도 네 개."']]},
+    {id:'land',when:{map:'g2c12void',x:[100,108]},go:{map:'g2c12home',c:6,r:17},scene:[['dawn','새벽','(루센. 아르타는 긴 밤. 넬과 딸 셋이 맞는다. 테사의 카논 배는 사흘 뒤.)']]},
+    {id:'cave',when:{map:'g2c12home',at:{c:40,r:17,label:'썰물 동굴의 원'}},fn:()=>g212Draw()},
+    {id:'drawn',when:{map:'g2c12home',cond:()=>!!chs('g2c12').flags.drawn},flash:0.6,shake:0.6,scene:[
+      ['miru','미루','(처음 · 란 · 녹스 · 아르타. 가운데 기둥 점. 바퀴살. 끝은 손가락 한 마디만큼 벌어진 원.)'],
+      ['dawn','새벽','(요람섬이 루센 바다 위 하늘에 멈췄다. 요람들이 해가 아니라 썰물 동굴 쪽으로 기울었다.)'],
+      ['dawn','새벽','(뼈배 요람 자리가 뜨거워졌다. 새벽 가슴뼈의 실이 하얀 쪽과 섬 사이에서 흔들린다.)'],
+      ['echo','에코','(바다 쪽으로 끌려 늘어난다.) 무언가가 가져가고 있어.'],
+      ['dawn','새벽','(바다가 에코의 목소리로 부른다. "세온." 미루가 새벽을 부르던 박자로. 에코는 입을 열지 않았다.)'],
+      ['dawn','새벽','(새벽이, 대답하는 사람처럼 고개를 돌렸다.)']],finish:true}],
+  finish:{coin:12000,items:[['hp4',10],['mp4',6]],sub:'2부 「바깥」 끝 — 바다가 "세온"을 불렀다.',info:'2부 끝 · 란 · 공허 · 죽은 섬 자유 출입 · 3부 「메아리」로'},
+  g2after(){S.g2.dayN=0;S.g2.tilt=0;},
+  guide(st){if(M.id==='g2c12ran'){if(!st.b.kkot)return {c:44,label:'꽃담'};if(!st.b.haze)return {c:70,label:'하제'};return {c:94,label:'뼈배'};}if(M.id==='g2c12void')return st.b.void?{c:104,label:'루센'}:{c:55,label:'귀로'};
+    if(M.id==='g2c12home'&&!st.b.cave)return {c:40,label:'썰물 동굴'};return null;}});
 
 </script>
 </body>

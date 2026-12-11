@@ -97,7 +97,7 @@ let G2_SUB=false;
   if(src.id==='tesa'&&g2TV('tesa','pierce',0)){const b=live().find(o=>o!==e&&Math.abs(o.y-e.y)<50&&Math.sign(o.x-e.x)===Math.sign(e.x-src.x)&&Math.abs(o.x-e.x)<90);if(b){G2_SUB=true;try{_hb(b,Math.max(1,Math.round(dmg*0.5)),src,0);}finally{G2_SUB=false;}}}};}
 {const _md=mateDmg;mateDmg=function(m,mult,e){let v=_md(m,mult,e);if(e&&e.g2read>S.time&&g2TV('tesa','mark2',0))v*=1.12;if(e&&e.g2exec>S.time)v*=1.1+g2Rank('exec')*0.005;
   if(S.g2.beatT>S.time){const p=g2BeatPh();if(p<0.16||p>0.9){v*=2;m.beatHit=S.time;}}return Math.max(1,Math.round(v));};}
-{const _mc=mateCalc;mateCalc=function(m){m.hpMul0=m.id==='goram'?g2TV('goram','hp',1):1;_mc(m);};}
+{const _mc=mateCalc;mateCalc=function(m){m.hpMul0=g2TV(m.id,'hp',1);_mc(m);};}
 {const _mm=mateMove;mateMove=function(m,gx,gy,dt,sp){if(m.shield&&m.shield.amt>0&&g2TV('miru','coverSpd',0)&&mates.some(o=>o.id==='miru'))sp=(sp||1)*1.2;return _mm(m,gx,gy,dt,sp);};}
 {const _hm=hurtMate;hurtMate=function(m,d,fx){const had=m.shield&&m.shield.amt>0;_hm(m,d,fx);if(had&&!(m.shield&&m.shield.amt>0)&&!m.down&&g2TV('miru','shieldHeal',0)&&mates.some(o=>o.id==='miru')){m.hp=Math.min(m.hpMax,m.hp+m.hpMax*0.1);floats.push({x:m.x+5,y:m.y-22,t:'덮개가 풀리며 +10%',life:0.9,col:'#ffcf8a'});}};}
 {const _rc=g2Receive;g2Receive=function(){const b=G2C.recvPct,on=g2TV('miru','recv',0)&&mates.some(o=>o.id==='miru'&&!o.down);if(on)G2C.recvPct=b*1.15;try{_rc();}finally{G2C.recvPct=b;}};}

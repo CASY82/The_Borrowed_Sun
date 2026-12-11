@@ -103,7 +103,7 @@ g2Chapter({id:'g1c12',num:'1부 「늦은 해」 · 12장',title:'늦은 해',sh
       ['ina','이나','안 움직여.'],['tesa','테사','해가 안 움직여. 아침 세 번째 조각부터 똑같아. 해가 멈춰 있어.'],
       ['dawn','새벽','(수평선에 둥글고 도는 빛. 빛 기둥이 해를 받치고 있었다. 깜빡임이 멈췄다. 새벽의 몸이 온전해졌다. 그게 오히려 무서웠다.)'],['dawn','새벽','오늘이에요.'],
       ['tesa','테사','(붙잡은 빛 칸에 쓴다.) "란 — 해." (칸 없는 줄에) "아르타, 봄. 오지 않음."']],finish:true}],
-  finish:{coin:3000,items:[['hp3',6],['mp3',4],['g2m_ex_goram1',1]],sub:'1부 「늦은 해」 끝 — 란 — 해. 아르타, 봄. 오지 않음.',info:'고람 합류 · 편성 3칸 · 사냥터 G05 · 2부 「바깥」은 다음 업데이트'},
+  finish:{coin:3000,items:[['hp3',6],['mp3',4],['g2m_ex_goram1',1]],sub:'1부 「늦은 해」 끝 — 란 — 해. 아르타, 봄. 오지 않음.',info:'고람 합류 · 편성 3칸 · 사냥터 G05'},
   g2after(){S.g2.party=['goram'].concat((S.g2.party||[]).filter(x=>x!=='goram')).slice(0,3);if(S.g2.party.length<3)for(const id of S.g2.rost)if(!S.g2.party.includes(id)&&S.g2.party.length<3)S.g2.party.push(id);},
   post(dt){if(!g12Def()||S.state!=='play')return;const f=chs('g1c12').flags;f.defT=(f.defT||0)+dt;f.spT=(f.spT||0)+dt;
     if(f.spT>=3&&f.defT<G12D.dur-4&&live().filter(e=>e.kind==='g_lampdrop').length<14){f.spT=0;for(const c of [3,92]){const e=mkMob('g_lampdrop',c,17,null);e.temp=true;e.hpShow=3;enemies.push(e);}}
