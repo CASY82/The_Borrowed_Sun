@@ -24,7 +24,7 @@ const T=JSON.parse(run(`JSON.stringify((()=>{const o={prep:[],side:[],rec:0,boss
 ok(T.prep.length===35&&T.prep.every(q=>run(`G2_CH.includes('${q.slice(4)}')`)),'준비 퀘스트 35개 (1부 2장 ~ 3부 12장 각 1개)');
 ok(T.side.length===12&&T.rec===15&&T.boss===15,'곁이야기 12 · 기록원 의뢰 15 · 사냥터 주인 일일 15');
 assert.deepEqual(T.bad,[]);ok(true,'퀘스트마다 사냥터·주는 사람(그림·이름·자리)·재료·선행 장이 맞다');
-const F=JSON.parse(run(`JSON.stringify(G2AT_F.map(a=>[a[0],g2FieldLv(a[0]),!!G2_FMAT[a[0]],!!G2_FBOSS[a[0]],MOBS[(G2_FBOSS[a[0]]||[])[0]]?.lv]))`));
+const F=JSON.parse(run(`JSON.stringify(G2AT_F.filter(a=>!(typeof G2_WILD_IDS!=="undefined"&&G2_WILD_IDS.has(a[0]))).map(a=>[a[0],g2FieldLv(a[0]),!!G2_FMAT[a[0]],!!G2_FBOSS[a[0]],MOBS[(G2_FBOSS[a[0]]||[])[0]]?.lv]))`));
 ok(F.length===15&&F.every(f=>f[1]&&f[2]&&f[3]&&f[4]>f[1][1]),'사냥터 15곳 — 재료·사냥터 주인(최고 레벨+1) 모두');
 const lv=F.map(f=>f[1]).sort((a,b)=>a[0]-b[0]);let gap=0;for(let i=1;i<lv.length;i++)gap=Math.max(gap,lv[i][0]-lv[i-1][1]);
 ok(gap<=2,'몹 레벨 구간이 2~58까지 끊기지 않는다 (가장 큰 틈 '+gap+')');
