@@ -1,0 +1,23 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const store=new Map(),noop=()=>{};
+function boot(){const ctx=new Proxy({measureText:()=>({width:12}),getImageData:()=>({data:new Uint8ClampedArray(4)}),createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>k in o?o[k]:noop,set:(o,k,v)=>(o[k]=v,true)});
+ const el=()=>({getContext:()=>ctx,style:{},addEventListener:noop,appendChild:noop,append:noop,setAttribute:noop,remove:noop,click:noop,getBoundingClientRect:()=>({width:960,height:540}),classList:{add:noop,remove:noop,toggle:noop},querySelector:()=>el(),parentNode:{replaceChild:noop},cloneNode(){return el();}});
+ const c={console,document:{getElementById:()=>el(),createElement:()=>el(),addEventListener:noop,querySelector:()=>el(),querySelectorAll:()=>[],body:el()},Image:class{},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)},performance:{now:()=>0},requestAnimationFrame:noop,setTimeout:noop,setInterval:noop,addEventListener:noop,devicePixelRatio:1,innerWidth:1000,innerHeight:800,Uint8Array,Uint8ClampedArray,location:{hash:'',pathname:'/',search:''},history:{replaceState:noop},alert:noop,confirm:()=>true,Blob:class{},URL:{createObjectURL:()=>'',revokeObjectURL:noop}};c.window=c;
+ vm.createContext(c);const src=fs.readFileSync('index.html','utf8');vm.runInContext(src.slice(src.indexOf('<script>\n')+9,src.lastIndexOf('</script>')),c);return x=>vm.runInContext(x,c);}
+const run=boot();run('S.state="play";chs("p3c12").done=true;loadMap("town")');
+assert.equal(run("MAPS.town.portals.some(p=>p.to==='raid_cradle'&&!p.hidden())"),true);
+run("loadMap('raid_cradle','town')");assert.equal(run("raidRun.seals.filter(Boolean).length"),0);
+for(let i=0;i<3;i++)run(`useThing({k:'raidSeal',i:${i},x:${[18,40,62][i]}*TS,y:21*TS})`);
+assert.equal(run("MAPS.raid_cradle.portals.some(p=>p.to==='raid_circuit'&&!p.hidden())"),true);
+run("loadMap('raid_circuit','raid_cradle');S.fade=0;S.fadeTo=null;updateTQ(1/60)");
+assert.equal(run("enemies.filter(e=>e.kind==='post_raid'&&!e.gone).length"),1);
+assert.equal(run('S.bossActive'),true);
+run("raidRun.boss.hp=raidRun.boss.hpMax*.25;updateTQ(1/60)");assert.equal(run('raidRun.phase'),3);
+run('raidRun.clock=32;harvest(raidRun.boss,true)');assert.equal(run('raidState().clears'),1);assert.equal(run('raidState().best'),32);
+assert.equal(run("S.inv.etc.raid_thread"),5);assert.equal(run('S.bossActive'),false);
+run("loadMap('raid_cradle','raid_circuit');loadMap('raid_circuit','raid_cradle');S.fade=0;S.fadeTo=null;updateTQ(1/60);raidRun.clock=40;harvest(raidRun.boss,true)");
+assert.equal(run('raidState().clears'),2);assert.equal(run('S.inv.etc.raid_thread'),6);assert.equal(run('raidState().best'),32);
+run('save()');const r2=boot();r2('continueGame()');assert.equal(r2('raidState().clears'),2);
+assert.equal(r2("MAPS.town.portals.some(p=>p.to==='raid_cradle'&&!p.hidden())"),true);
+const sequel=fs.readFileSync('geonnen/index.html','utf8');assert.ok(!sequel.includes('RAID_SEALS'));assert.ok(!sequel.includes('raid-cradle-world-v1.png'));
+console.log('PASS: clear gate, three seals, boss spawn and phases, weekly/repeat rewards, save/reload, sequel isolation');
