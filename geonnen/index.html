@@ -9657,6 +9657,27 @@ drawAtlas=function(){const x=50,y=30,w=860,h=460,mx=x+14,my=y+70,SC=2;panel(x,y,
 {const b=typeof document!=='undefined'&&document.getElementById&&document.getElementById('b-map');
  if(b&&b.addEventListener)b.addEventListener('click',e=>{e.currentTarget.blur();if(S.state!=='play'&&S.state!=='pause')return;S.win=S.win==='atlas'?null:'atlas';S.atlasTab=S.atlasTab||'hunt';S.winSel=null;});}
 
+/* 지도 배경만 이미지로 교체한다. 좌표·현재 위치·툴팁·이동은 기존 drawAtlas 그대로. */
+const AtlasArt={};
+for(const [key,file] of [['arta','atlas-arta-v1.png'],['hunt','atlas-hunt-v1.png'],['expanded','atlas-expanded-v1.png']]){
+  const im=new Image();im.onload=()=>{atStoryBase.art=null;atHuntBase.art=null;if(typeof g2AtBase==='function')g2AtBase.art=null;};
+  im.onerror=()=>{if(typeof GameArt!=='undefined')GameArt.errors.push(file);};im.src='../assets/'+file;AtlasArt[key]=im;
+}
+const _atlasHuntBase=atHuntBase,_atlasStoryBase=atStoryBase;
+atHuntBase=function(){const im=AtlasArt.hunt;if(!im.naturalWidth)return _atlasHuntBase();if(atHuntBase.art)return atHuntBase.art;
+  const cv=mkC(AT_W,AT_H),x=cv.getContext('2d');x.drawImage(im,0,0,AT_W,AT_H);
+  /* 뱃길과 구간 연결선은 기존 데이터에서 다시 그려 이미지 위에 남긴다. */
+  for(let i=0;i<AT_HUB_POS.length-1;i++)atDots(x,AT_HUB_POS[i],AT_HUB_POS[i+1],'#d4c39b',4);
+  const nodes=atHuntNodes();for(const n of nodes){if(n.kind==='in'||n.kind==='dun'||n.kind==='evt'){
+    const h=nodes.find(o=>o.kind==='hub'&&o.hub===n.hub);atDots(x,[h.x,h.y],[n.x,n.y],'#fff0c6',2);
+  }else if(n.kind==='mid'||n.kind==='boss'){
+    const p=nodes.find(o=>o.band===n.band&&o.k===n.k-1);if(p)atDots(x,[p.x,p.y],[n.x,n.y],'#fff0c6',2);
+  }}return atHuntBase.art=cv;};
+atStoryBase=function(){const im=AtlasArt.arta;if(!im.naturalWidth)return _atlasStoryBase();if(atStoryBase.art)return atStoryBase.art;
+  const cv=mkC(AT_W,AT_H),x=cv.getContext('2d');x.drawImage(im,0,0,AT_W,AT_H);
+  for(let i=0;i<13;i++)atDots(x,AT_STORY[i].slice(1),AT_STORY[i+1].slice(1),'#ffe2a0',2);
+  return atStoryBase.art=cv;};
+
 /* ===== 빛병 단계 늘리기 =====
    광 최대치가 레벨·능력치로 60을 훌쩍 넘게 되어, 60 넘게 채우는 빛병을 단계별로 더한다.
    · 마을 상점: 그 마을 몬스터 레벨에 맞는 빛병 두 단계를 판다(어느 상점이든).
@@ -14905,6 +14926,26 @@ const G2ExpansionArt=(()=>{
   };
   return {files,lookup,reuse,skillIndex,itemKind,ready};
 })();
+
+/* 2탄은 1탄 아르타 그림을 그대로 축소 배치하고, 그 바깥 세계만 확장한다. */
+const _g2PixelBase=g2AtBase;
+g2AtBase=function(){const world=AtlasArt.expanded,arta=AtlasArt.arta;
+  if(!world.naturalWidth||!arta.naturalWidth)return _g2PixelBase();
+  const stage=g2AtStage(),rev=g2AtRev(),key=stage+':'+rev+':'+(chDone('g2c11')?1:0);
+  g2AtBase.art=g2AtBase.art||{};if(g2AtBase.art[key])return g2AtBase.art[key];
+  const cv=mkC(AT_W,AT_H),x=cv.getContext('2d');x.drawImage(world,0,0,AT_W,AT_H);
+  /* 같은 아르타 이미지를 사용한다. 해안 밖은 다른 세계 이미지가 이어진다. */
+  x.save();x.beginPath();x.ellipse(329,125,87,61,0,0,Math.PI*2);x.clip();x.drawImage(arta,0,0,arta.naturalWidth,arta.naturalHeight,242,64,174,122);x.restore();
+  /* 공허는 이야기 진행에 따라 줄어들고 마지막에는 사라진다. */
+  const sizes=[[74,52],[56,40],[38,28],[0,0]],r=sizes[stage];
+  if(r[0]){x.save();x.globalAlpha=.85;x.fillStyle='#383b49';x.beginPath();x.ellipse(196,100,r[0],r[1],0,0,Math.PI*2);x.fill();x.restore();}
+  else{x.fillStyle='#142438';x.beginPath();x.ellipse(196,100,52,32,0,0,Math.PI*2);x.fill();}
+  /* 단계에 맞는 항로와 네 세계의 열린 원을 이미지 위에 다시 놓는다. */
+  const keys=['first','ran','nox','kanon'],ring=keys.map(g2AtPos);
+  for(let i=0;i<keys.length;i++){if(!g2AtShown(keys[i])||!g2AtShown(keys[(i+1)%4]))continue;
+    if(!chDone('g2c11')&&(i===0||i===1))continue;if(i===3&&chDone('g2c11'))continue;
+    atDots(x,ring[i],ring[(i+1)%4],chDone('g2c11')?'#fff0c0':'#aa9e90',4);}
+  return g2AtBase.art[key]=cv;};
 
 </script>
 </body>
