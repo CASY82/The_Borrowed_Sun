@@ -23,6 +23,8 @@ globalThis.__at=function(c,r){P.x=c*TS+3;P.y=(r+1)*TS-P.h;P.vx=P.vy=0;for(const 
 globalThis.__bt=0;globalThis.__bot=function(god){__bt+=1/60;if(god){C.seon.hp=C.seon.st.hpMax;}if(god==='all')for(const m of mates){if(m.down)mateRise(m,1);m.hp=m.hpMax;}keys.repay=false;keys.attack=false;
   const gd=typeof g2Guide==='function'&&g2Guide();
   if(gd&&gd.mate){const m=mates.find(o=>o.id===gd.mate.id);if(m){if(m.stage<2){m.x=P.x;m.y=P.y;m.hold=null;g2GiveShort({target:m,free:true,quiet:true});}else{m.x=gd.mate.c*TS+3;m.y=P.y;m.vx=0;m.hold={x:m.x+m.w/2};}}return;}
+  if(gd&&gd.go){P.x=gd.c*TS+8-P.w/2;P.vx=0;return;}
+  if(gd&&gd.wait){keys.left=keys.right=false;return;}
   if(gd&&gd.beatPress){P.x=gd.c*TS+8-P.w/2;if(gd.r!=null){P.y=(gd.r+1)*TS-P.h;P.vy=0;}if(g2BeatHit()&&S.time-(globalThis.__bp||0)>0.5){globalThis.__bp=S.time;pressed.repay=true;}return;}
   if(gd&&gd.bub){P.x=gd.c*TS+8-P.w/2;P.y=(gd.r-1)*TS-P.h/2+4;P.vy=0;return;}
   if(gd&&gd.hold!=null){P.x=gd.c*TS+8-P.w/2;if(gd.r!=null){P.y=(gd.r+1)*TS-P.h;P.vy=0;}if(gd.hold){keys.repay=true;if(!__held4){__held4=1;pressed.repay=true;}}else __held4=0;return;}
