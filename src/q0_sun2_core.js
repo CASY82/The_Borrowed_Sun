@@ -17,7 +17,9 @@ const G2_LV_MAX=250;/* 사용자 결정 2026-12-11: 1탄과 같은 Lv250 + 3차 
 /* 2탄 저장 (M0: 아직 게임 상태가 없으므로 껍데기만. 필드는 G2_FIELDS.push로 늘린다 — 1탄 XKEYS 관례) */
 const G2_FIELDS=[];
 function loadG2(){return seqRead(G2_KEY);}
-function saveG2(){if(!S.g2||typeof g2Serialize!=='function')return;try{const o=Object.assign({v:1,story:'sun2'},g2Serialize());for(const k of G2_FIELDS)o[k]=S[k];localStorage.setItem(G2_KEY,JSON.stringify(o));}catch(_){}refreshLoad();}
+/* 이어하기 도중(g2Continue 안쪽 합류·맵 불러오기)에는 저장하지 않는다 — 바깥 덧씌우기(각성·2탄 퀘스트·펫 …)가 아직 되살리기 전이라 빈 값으로 덮인다 */
+let g2SaveHold=0;
+function saveG2(){if(g2SaveHold||!S.g2||typeof g2Serialize!=='function')return;try{const o=Object.assign({v:1,story:'sun2'},g2Serialize());for(const k of G2_FIELDS)o[k]=S[k];localStorage.setItem(G2_KEY,JSON.stringify(o));}catch(_){}refreshLoad();}
 save=function(){saveG2();};
 refreshLoad=function(){const b=document.getElementById('b-load');if(b)b.hidden=!(g2Unlocked()&&loadG2());};
 /* 게임 본체(g2NewGame · g2Continue)가 들어 있으면 준비됨. M2부터 1부 이야기로 시작한다 */
@@ -26,7 +28,7 @@ function newGameG2(){if(!g2Unlocked()){toast('「빌린 태양」 3부 12장을 
   if(!G2_READY){toast('「건넨 해」 1부 1장은 준비 중이다 · 다음 업데이트에서 이어진다',3.5);return;}
   if(loadG2()&&S.state==='title'&&!S.g2NewAsk){S.g2NewAsk=S.time;toast('새로 시작하면 지금 「건넨 해」 저장을 덮는다 · 3초 안에 한 번 더',3);return;}
   if(S.g2NewAsk&&S.time-S.g2NewAsk>3){S.g2NewAsk=S.time;toast('3초 안에 한 번 더 누르면 새로 시작',3);return;}S.g2NewAsk=0;g2NewGame();}
-function continueGameG2(){if(!g2Unlocked())return;const g=loadG2();if(!g||!g.lv){newGameG2();return;}if(!G2_READY){toast('「건넨 해」 1부 1장은 준비 중이다',3);return;}g2Continue(g);}
+function continueGameG2(){if(!g2Unlocked())return;const g=loadG2();if(!g||!g.lv){newGameG2();return;}if(!G2_READY){toast('「건넨 해」 1부 1장은 준비 중이다',3);return;}g2SaveHold++;try{g2Continue(g);}finally{g2SaveHold--;}}
 newGame=newGameG2;continueGame=continueGameG2;
 /* 「빌린 태양」으로 — 1탄 저장이 있으면 바로 이어하기 */
 function crossToSun1(){crossStory(SUN1_URL_FROM_G2+(seqRead(SAVE_KEY)?'#from=sun2':''),()=>{if(S.state!=='title'&&S.state!=='dead')save();});}
@@ -48,7 +50,9 @@ importPortableSave=async function(file){if(!file)return;
     for(const k of G2_SAVE_KEYS){const v=slots[k];if(v==null)continue;
       if(k===G2_LEGACY_KEY&&cur&&cur.unlock){const o=JSON.parse(v);if(!o.unlock){o.unlock=cur.unlock;localStorage.setItem(k,JSON.stringify(o));continue;}}
       localStorage.setItem(k,v);}
-    g2TitleMemo.reset();refreshLoad();toast('「건넨 해」 저장을 가져왔다',3);
+    g2TitleMemo.reset();refreshLoad();
+    /* 게임 도중(일시정지 메뉴)에 가져왔으면 바로 그 저장으로 이어 간다 — 지금 판이 다음 자동 저장으로 가져온 저장을 덮지 않게 */
+    if(S.state!=='title'&&loadG2()&&loadG2().lv)continueGame();toast('「건넨 해」 저장을 가져왔다',3);
   }catch(e){alert('저장 데이터를 가져오지 못했습니다: '+(e instanceof SyntaxError?'JSON 파일 형식을 확인해 주세요.':e.message));}};
 {const b=document.getElementById('b-save-export');if(b&&b.parentNode&&b.cloneNode){const nb=b.cloneNode(true);b.parentNode.replaceChild(nb,b);nb.addEventListener('click',()=>portableSave());}}
 {const b=document.getElementById('b-sun1');if(b&&b.addEventListener)b.addEventListener('click',e=>{if(e&&e.currentTarget&&e.currentTarget.blur)e.currentTarget.blur();crossToSun1();});}

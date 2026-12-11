@@ -8,6 +8,9 @@ const G2_KEYS={Digit3:'mate1',Digit4:'mate2',Digit5:'mate3',KeyW:'cmdOrder',KeyF
 function g2BindKeys(){for(const code in G2_KEYS){const a=G2_KEYS[code];if(!codesFor(a).length&&!KEYMAP[code])KEYMAP[code]=a;}}
 KEY_ACTIONS.push(['지휘 (건넨 해)',[['mate1','동료 칸 1 고르기'],['mate2','동료 칸 2 고르기'],['mate3','동료 칸 3 고르기'],['cmdOrder','지금 써'],['cmdFocus','집중'],['cmdRally','모여 (길게: 곁에 있어)'],['cmdHold','대기']]]);
 g2BindKeys();{const _lk=loadKeys;loadKeys=function(){_lk();g2BindKeys();};}
+/* 「처음 설정으로」는 1탄 기본 키만 되돌리므로 2탄 지휘 키를 다시 묶는다 · 전투 줄 이름도 2탄 말로 */
+{const _rk=resetKeys;resetKeys=function(){_rk();g2BindKeys();saveKeys();};}
+for(const [,l] of KEY_ACTIONS)for(const a of l){const n={claim:'받기 (매듭 풀기)',repay:'건네기 (길게: 일으키기)',tag:'동료 고르기'}[a[0]];if(n)a[1]=n;}
 let g2RHold=0,g2RTick=0,g2Revive=false,g2GHold=0,g2GLong=false;
 {const _up=updatePlayer;updatePlayer=function(dt){if(!g2On())return _up(dt);
   const pr={claim:pressed.claim,repay:pressed.repay,tag:pressed.tag};pressed.claim=pressed.repay=pressed.tag=false;const kr=keys.repay;keys.repay=false;

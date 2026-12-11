@@ -84,6 +84,6 @@ function drawPetWindow(){const x=150,y=38,w=660,h=460,active=petInfo(),owned=pet
     else txt('미보유',x+w-45,yy+35,12,'#8a8070','right','700');});
   txt('V: 열기/닫기 · 상점에서 구매한 펫은 여기에 모입니다.',x+18,y+h-13,11,'#7a6a50','left','600');}
 const _drawWin_pets=drawWin;drawWin=function(){if(S.win==='pet')return drawPetWindow();return _drawWin_pets();};
-if(!codesFor('winPet')&&!KEYMAP.KeyV)KEYMAP.KeyV='winPet'; // 기존 사용자 키 설정에도 새 단축키 제공
+if(!codesFor('winPet').length&&!KEYMAP.KeyV)KEYMAP.KeyV='winPet'; // 기존 사용자 키 설정에도 새 단축키 제공
 const _step_pets=step;step=function(dt){if(S.state==='play'&&pressed.winPet)toggleWin('pet');return _step_pets(dt);};
 document.getElementById('b-pet').addEventListener('click',e=>{e.currentTarget.blur();toggleWin('pet');});
