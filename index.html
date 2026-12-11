@@ -10578,7 +10578,8 @@ defMob('raid_page',{name:'빚의 여백 나방',lv:100,hp:9000,atk:150,xp:0,coin
 defMob('raid_shade',{name:'무대 뒤 그림자',lv:100,hp:11000,atk:160,xp:0,coin:[0,0],vk:'shadeink',s:1.3,spd:60,drops:[]});
 /* 이번 주 매듭은 주마다 돌고, 고람에게 말하면 다른 매듭으로 바꿀 수 있다 */
 function raidWeekBoss(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return RAID_BOSSES[Math.floor(d.getTime()/604800000)%RAID_BOSSES.length].k;}
-function raidPick(){const R=raidState();return RAID_BY[R.pick]?R.pick:raidWeekBoss();}
+/* 고람에게 고른 매듭은 그 주에만 걸린다 — 주가 바뀌면 다시 이번 주 매듭으로 돈다 (예전 저장의 pickWeek 없는 고름도 순환으로 돌아감) */
+function raidPick(){const R=raidState();return RAID_BY[R.pick]&&R.pickWeek===raidWeek()?R.pick:raidWeekBoss();}
 let raidFx={stamps:[],cogs:[],lights:null,dark:0,pull:0,lash:null,t:0};
 function raidFxReset(){raidFx={stamps:[],cogs:[],lights:null,dark:0,pull:0,lash:null,t:0,next:3,next2:6};}
 raidFxReset();
@@ -10596,8 +10597,9 @@ raidFxReset();
     '이번 주에 가장 세게 울리는 건 '+wk.where+'의 「'+wk.name+'」이다. 하지만 어느 매듭이든 풀면 같은 값을 쳐 주마.',
     '지금 홀에 걸린 매듭: 「'+cur.name+'」 ('+cur.where+'). '+cur.say,
     '돌기둥 셋의 빛을 건드린 뒤 홀로 들어가라. '+cur.hint+'.',
-    '완료 '+R.clears+'회 · 이번 주 추가 보상 '+(weekly?'수령 완료':'받을 수 있음')+(R.best?' · 최단 '+R.best+'초':'')+' · 다른 매듭으로 바꾸려면 고르세요 (Esc는 그대로)'],
-    others.map(b=>({label:b.name.split(' · ')[0],fn:()=>{R.pick=b.k;save();toast('홀에 걸린 매듭이 바뀌었다 · '+b.name,2.6);}})));};}
+    '완료 '+R.clears+'회 · 이번 주 추가 보상 '+(weekly?'수령 완료':'받을 수 있음')+(R.best?' · 최단 '+R.best+'초':'')+' · 다른 매듭으로 바꾸려면 고르세요 (이번 주만 · Esc는 그대로)'],
+    others.map(b=>b.k===wk.k?{label:'이번 주 매듭으로 · '+b.name.split(' · ')[0],fn:()=>{R.pick=null;R.pickWeek=null;save();toast('홀에 이번 주 매듭이 다시 걸렸다 · '+b.name,2.6);}}
+      :{label:b.name.split(' · ')[0],fn:()=>{R.pick=b.k;R.pickWeek=raidWeek();save();toast('이번 주 홀에 걸린 매듭이 바뀌었다 · '+b.name+' (다음 주엔 다시 돈다)',2.6);}}));};}
 /* ── 고유 패턴 ── */
 function raidHit(x0,x1,dmg){const cx=P.x+P.w/2;if(cx>x0&&cx<x1)hurtPlayer(dmg,(x0+x1)/2,true);}
 const RAID_FLOOR=21*TS;

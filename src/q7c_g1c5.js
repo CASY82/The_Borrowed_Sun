@@ -80,6 +80,8 @@ g2Chapter({id:'g1c5',num:'1부 「늦은 해」 · 5장',title:'고인 빛',shor
   finish:{coin:1200,items:[['hp2',5],['mp1',6]],sub:'해는 작년의 여든여덟 푼. 하루 만에.',info:'테사 합류 · 편성 2칸 · 매듭 3 · 동료 성향(균형·공격적·방어적)'},
   g2after(){S.g2.party=['miru','tesa'];S.g2.knotMax=Math.max(S.g2.knotMax,3);},
   post(dt){if(M.id!=='g1c5stack'||S.state!=='play')return;const st=chs('g1c5'),f=st.flags,e=g5Boss();if(!e)return;e.g2boss=true;
+    /* 다시 불러오거나 다시 나온 심장은 체력이 가득 — 지난번에 넘긴 50%·40% 고비 표시를 그 체력에 맞게 되돌려 연출이 다시 나오게 */
+    if(!e.g5seen){e.g5seen=1;if(e.hp>=e.hpMax*0.5)f.re50=0;if(e.hp>=e.hpMax*0.4)f.fade40=0;}
     const traps=g5Traps(),line=traps.filter(t=>t.freed);
     if(e.mak>0&&line.length)g2MakHit(e,3*line.length*dt,'line');
     f.lineT=(f.lineT||0)+dt;if(f.lineT>=7&&line.length){f.lineT=0;for(let i=0;i<line.length;i++){const m=mates.filter(o=>!o.down&&o.stage<2).sort((a,b)=>a.stage-b.stage)[0];if(!m)break;m.stage++;m.decayT=G2C.decay;g2fx.push({k:'orbF',x:traps[traps.indexOf(line[i])].c*TS+8,y:16*TS,to:m,t:0.6,T:0.6});floats.push({x:m.x+5,y:m.y-20,t:line[i].name+' → 빛 '+m.stage+'단',life:1,col:'#ffe08a'});}}

@@ -14,7 +14,7 @@ const first=run('S.talk.choices[0].label');run('chooseTalk(0)');
 assert.notEqual(run('raidState().pick'),undefined);
 const seen={};
 for(const k of ['knot','ledger','mask','gear']){
-  run(`raidState().pick='${k}';loadMap('raid_cradle','town');for(let i=0;i<3;i++)useThing({k:'raidSeal',i,x:0,y:0});loadMap('raid_circuit','raid_cradle');S.fade=0;S.fadeTo=null;S.state='play';updateTQ(1/60)`);
+  run(`raidState().pick='${k}';raidState().pickWeek=raidWeek();loadMap('raid_cradle','town');for(let i=0;i<3;i++)useThing({k:'raidSeal',i,x:0,y:0});loadMap('raid_circuit','raid_cradle');S.fade=0;S.fadeTo=null;S.state='play';updateTQ(1/60)`);
   assert.equal(run('raidRun.boss.rb'),k);assert.equal(run('raidRun.boss.d.name'),run(`RAID_BY['${k}'].name`));
   /* 30초 돌리며 패턴 관찰 (플레이어는 무적) */
   const obs=run(`(()=>{const o={stamps:0,cogs:0,lights:0,tp:0,adds:0,pull:0,lash:0,warn:0};let lx=raidRun.boss.x;raidRun.boss.hp=raidRun.boss.hpMax*.5;
@@ -33,6 +33,10 @@ assert.ok(seen.ledger.stamps>=2&&seen.ledger.adds>=1,'ledger: stamps + pages');
 assert.ok(seen.mask.lights>0&&seen.mask.tp>0,'mask: lights + teleport');
 assert.ok(seen.gear.cogs>0&&seen.gear.pull>0,'gear: cogs + pull');
 assert.equal(run('raidState().clears'),4);
-run('save()');const r2=boot();r2('continueGame()');assert.equal(r2('raidState().pick'),'gear');
+run('save()');const r2=boot();r2('continueGame()');assert.equal(r2('raidState().pick'),'gear');assert.equal(r2('raidPick()'),'gear');
+/* 고른 매듭은 그 주에만: 지난주에 고른 것은 순환으로 돌아가고, 고람에게 '이번 주 매듭으로'를 고를 수 있다 */
+r2("raidState().pickWeek='2000-1-3'");assert.equal(r2('raidPick()'),r2('raidWeekBoss()'));
+r2("raidState().pickWeek=raidWeek();raidState().pick=RAID_BOSSES.find(b=>b.k!==raidWeekBoss()).k;S.state='play';S.talk=null;loadMap('raid_cradle','town');npcTalk('goram')");
+const back=r2("S.talk.choices.findIndex(c=>c.label.startsWith('이번 주 매듭으로'))");assert.ok(back>=0,'reset choice');r2('chooseTalk('+back+')');assert.equal(r2('raidPick()'),r2('raidWeekBoss()'));
 const sequel=fs.readFileSync('geonnen/index.html','utf8');assert.ok(!sequel.includes('RAID_BOSSES'));
 console.log('PASS: 4 raid bosses — pick via Goram, weekly rotation, unique looks/patterns, rewards, save');
