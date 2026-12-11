@@ -22,4 +22,5 @@ function fboss(map){const run=load('geonnen/index.html');run('g2NewGame()');run(
     return MOBS[bid].name+' Lv'+lv+' HP '+hp+' · '+(e.gone||e.hp<=0?Math.round(t)+'초':'>600초 (남은 '+Math.round(e.hp/hp*100)+'%)')+' · 편성 '+mates.map(m=>m.id).join('/');})()`);}
 console.log('시험 심장 · 건넴 없음: '+arena(false));
 console.log('시험 심장 · 1.5초마다 건넴: '+arena(true));
-for(const map of ['g1c2rocks','g2f_gold','g2f_port','g2f_tower','g2f_dead','g2f_sky','g2f_echo'])console.log('사냥터 주인 · '+fboss(map));
+const maps=JSON.parse(load('geonnen/index.html')('JSON.stringify(Object.keys(G2_FBOSS))'));
+for(const map of maps)console.log('사냥터 주인 · '+fboss(map));

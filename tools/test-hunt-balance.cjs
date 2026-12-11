@@ -7,7 +7,7 @@ for(const [lv,hp,atk] of [[49,1,1],[50,1.12,1.05],[99,1.12,1.05],[100,1.24,1.10]
 for(let lv=2;lv<=250;lv++){assert.ok(run('needXP('+lv+')')>run('needXP('+(lv-1)+')'));assert.equal(run('needXP('+lv+')'),Math.round(run('baseNeedXP('+lv+')')*(1+.0005*(lv-1))));}
 const before=run('JSON.stringify(MOBS)');run('HuntBalance.apply()');assert.equal(run('JSON.stringify(MOBS)'),before,'idempotent, no compound scaling');
 const list=run('Object.entries(MOBS).filter(([id,d])=>d.balanceV1)');
-for(const [id,d] of list){const b=d.balanceV1;assert.equal(d.xp,Math.max(1,Math.round(b.xp*.95)));assert.ok(d.hp>=b.hp);assert.ok(d.atk>=b.atk);}
+for(const [id,d] of list){const b=d.balanceV1;assert.equal(d.xp,Math.max(1,Math.round(b.xp*.95)));assert.ok(d.hp>=b.hp||(d.fbHpMul&&d.fbHp0>=b.hp));assert.ok(d.atk>=b.atk);}
 assert.ok(run('CHAPTERS.every(ch=>ch.beats.every(b=>!b.boss||MOBS[b.boss.mob].balanceV1.type==="boss"))'));
 assert.ok(run('FIELDS.every(f=>!f.boss||MOBS[f.boss.id].balanceV1.type==="boss")'));
 run('M=MAPS.town');

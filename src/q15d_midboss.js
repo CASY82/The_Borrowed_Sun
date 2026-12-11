@@ -9,7 +9,7 @@ function g2MidTick(e,dt){const p=e.d.midp;e.g2boss=true;e.hpShow=99;
   if(p.summon){const [mob,cd,cap]=p.summon;e.suCd=(e.suCd==null?cd*0.5:e.suCd)-dt;if(e.suCd<=0){e.suCd=cd;const live=enemies.filter(o=>o.temp&&!o.gone&&o.from===e).length;
       for(let i=0;i<Math.min(2,Math.min(cap,2)-live);i++){const c=Math.max(2,Math.min(M.cols-3,Math.round((e.x+e.w/2)/TS)+(i?5:-5))),r=Math.floor((e.y+e.h)/TS)-1;const o=mkMob(mob,c,r,null);o.temp=true;o.from=e;o.hp=o.hpMax=Math.round(o.hpMax*0.3);if(o.mak)o.mak=o.makMax=Math.min(o.mak,20);o.noReward=false;o.hpShow=3;enemies.push(o);}
       if(cap-live>0)burst(e.x+e.w/2,e.y+e.h/2,'#ffd890',12,80);}}
-  if(p.shield)for(const [k,f] of [['sh5',0.5]])if(!e[k]&&e.hp<e.hpMax*f){e[k]=1;e.makMax=e.makMax||Math.round(e.hpMax*0.06);e.mak=e.makMax;g2Banner(e.d.name+' — 막이 다시 부푼다 (빛 1단 이상으로 깎는다)');}
+  if(p.shield)for(const [k,f] of [['sh5',0.5]])if(!e[k]&&e.hp<e.hpMax*f){e[k]=1;e.makMax=e.makMax||Math.round(e.fboss?Math.min(e.hpMax*0.06,400+(e.d.lv||1)*4):e.hpMax*0.06);/* 2026-12-11: 사냥터 주인은 체력 비례만 쓰면 G16~G24 막이 수만이 되어 10분 넘게 걸림 → 상한 (이야기 중간보스는 그대로) */e.mak=e.makMax;g2Banner(e.d.name+' — 막이 다시 부푼다 (빛 1단 이상으로 깎는다)');}
   if(p.pull){e.puCd=(e.puCd==null?p.pull:e.puCd)-dt;if(e.puT>0){e.puT-=dt;const dx=(e.x+e.w/2)-(P.x+P.w/2);if(Math.abs(dx)>24)moveX(P,Math.sign(dx)*95*dt);}
     else if(e.puCd<=0&&!(e.slT>0)){e.puCd=p.pull;e.puT=1.4;g2Banner(e.d.name+'이(가) 당긴다 — 반대로 버텨라');}}
   if(p.dash){e.daCd=(e.daCd==null?p.dash:e.daCd)-dt;if(e.daT>0){e.daT-=dt;moveX(e,e.daV*dt);}else if(e.daCd<=0&&!(e.slT>0)){e.daCd=p.dash;e.daT=0.55;e.daV=Math.sign(P.x-e.x||1)*280;e.face=Math.sign(e.daV);}}}
