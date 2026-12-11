@@ -139,7 +139,7 @@ g2Chapter({id:'g3c4',num:'3부 「메아리」 · 4장',title:'두 하늘',short
   maps:[
     {id:'g3c4lusen',name:'루센 · 첫 등대와 썰물',cols:96,rows:22,theme:'lusen_tower',bright:0.36,ground:18,
       props:[[6,'lamp'],[20,'house'],[40,'rock'],[60,'bone'],[80,'rock']],start:{c:6,r:17},
-      npcs:[{id:'nel',c:12,r:17},{id:'ina',c:84,r:17,after:'signal'}],
+      npcs:[{id:'nel',c:12,r:17}],
       spawns:[[30,17,'g_grayhand'],[48,17,'g_ashsun52'],[66,17,'g_grayhand']],
       portals:[{c:94,r:17,to:'g3c4sea',label:'뼈배 — 동쪽 속바다',need:'ina'}]},
     {id:'g3c4sea',name:'동쪽 속바다 (닷새 · 산호 바닥)',cols:110,rows:22,theme:'innersea',bright:0.4,ground:18,
@@ -158,7 +158,7 @@ g2Chapter({id:'g3c4',num:'3부 「메아리」 · 4장',title:'두 하늘',short
       ['nel','넬','(녹스가 같은 신호에 하나를 더 붙였다.) 받았다는 뜻이야.'],
       ['dawn','새벽','(가슴뼈에 새 당김이 생겼다. 하얀 쪽 말고. 아래쪽, 바다 쪽. 넓게.)'],
       ['dawn','새벽','(썰물에서 누군가 걸어 나온다.)']],hint:'썰물 쪽 (오른쪽)'},
-    {id:'ina',when:{map:'g3c4lusen',talk:'ina'},scene:[
+    {id:'ina',when:{map:'g3c4lusen',at:{c:84,r:17,label:'썰물에서 걸어 나온 사람'}},scene:[
       ['ina','이나','(열두 살 얼굴 그대로. 오백 년 잠.) 그늘계가 줄었어. 길이 이렌에서 바로 물로 나와. 이렌 위 바다는 세 길도 안 돼. 돔 뼈랑 종탑이 물 밖이야.'],
       ['ina','이나','(발밑의 에코가 회색 쪽으로 끝없이 늘어난다. 말도, 남의 목소리도 안 낸다.) 에코가 바다에 가고 싶어 해. 그게 무서워.'],
       ['ina','이나','같이 가 줄래. …혼자서는 못 가겠어.'],
