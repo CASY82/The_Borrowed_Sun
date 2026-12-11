@@ -1,7 +1,7 @@
 /* 2탄 의뢰 게시판 퀘스트 — G01 루센 갯바위의 「되셈회 의뢰 서기」. 유형 엔진은 p9zy_quest_types(공용).
    id는 2탄 qAvail 규칙(/^g2/)에 맞춰 g2t_*. 기획서 「퀘스트 다양화」 5절. */
 LOOK.g2qclerk=LOOK.g2scribe||LOOK.scribe;NPCNAME.g2qclerk='되셈회 의뢰 서기';
-if(MAPS.g1c2rocks&&!MAPS.g1c2rocks.npcs.some(n=>n.id==='g2qclerk'))MAPS.g1c2rocks.npcs.push({id:'g2qclerk',c:11,r:24});
+if(MAPS.g1c2rocks&&!MAPS.g1c2rocks.npcs.some(n=>n.id==='g2qclerk')){let c=11;while(MAPS.g1c2rocks.npcs.some(o=>Math.abs(o.c-c)<3))c+=3;MAPS.g1c2rocks.npcs.push({id:'g2qclerk',c,r:24});}
 const QT2=[
   /* 호위 */
   {id:'g2t_esc1',name:'뒷수로를 건너는 아이',lv:5,span:20,need:{type:'escort',map:'g2f_canal',who:'nelkid',from:0,to:12},
@@ -64,3 +64,6 @@ function qt2BountyRefresh(){if(!g2On())return;qtBountyRefresh(QT2_B,qt2Fields,['
 /* 2탄 장 대사 래퍼들(q7f·q15c)이 기록원 말을 먼저 가로채므로, 배달·선택은 맨 바깥에서 먼저 처리한다 */
 {const _nt=npcTalk;npcTalk=function(id){if(id==='g2qclerk')qt2BountyRefresh();if(qtTalk(id))return;_nt(id);};}
 {const _lm=loadMap;loadMap=function(id,from){if(S&&S.quests&&S.g2)qt2BountyRefresh();_lm(id,from);};}
+/* 받은 의뢰의 사냥터를 지도 「사냥터」 탭에 연다 — G07 바닷가 탑·G11 대서고·G13 기록관 구덩이는 이야기 쪽에 들어가는 문이 없어서, 의뢰를 받고도 갈 길이 없었다 */
+function qt2Maps(N){return [N.map].concat((N.spots||[]).map(s=>s[0]),N.to?Object.keys(MAPS).filter(k=>(MAPS[k].npcs||[]).some(n=>n.id===N.to)):[]).filter(m=>m&&G2AT_F.some(a=>a[0]===m));}
+{const _qa=qAccept;qAccept=function(qid){_qa(qid);if(!g2On()||!/^g2t_/.test(qid)||!qActive(qid))return;S.g2.fvis=S.g2.fvis||{};for(const m of qt2Maps(QUESTS[qid].need||{}))S.g2.fvis[m]=1;};}
