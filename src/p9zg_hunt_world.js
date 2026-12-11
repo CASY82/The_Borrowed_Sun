@@ -205,7 +205,7 @@ const _qTarget_hw=qTarget;qTarget=function(id){const n=id!=='__main'&&QUESTS[id]
 
 /* ---------- 지도 보기 (M) ---------- */
 KEY_ACTIONS.forEach(g=>{if(g[0]==='창'&&!g[1].some(a=>a[0]==='winMap'))g[1].splice(5,0,['winMap','지도']);});
-if(!codesFor('winMap').length&&!KEYMAP.KeyM)KEYMAP.KeyM='winMap';
+if(!codesFor('winMap').length&&!KEYMAP.KeyM)KEYMAP.KeyM='winMap';KEY_DEFAULT.KeyM='winMap';/* 「처음 설정으로」에도 M 지도를 남긴다 */
 const _updateTQ_map=updateTQ;updateTQ=function(dt){_updateTQ_map(dt);if(pressed.winMap&&S.state==='play'){S.win=S.win==='atlas'?null:'atlas';S.atlasTab=S.atlasTab||'hunt';}};
 function drawAtlas(){const x=50,y=30,w=860,h=460;panel(x,y,w,h,'지도 · 현재 '+(M?M.name:''));
   [['hunt','사냥 세계'],['world','마을·지역']].forEach(([k,n],i)=>btn(x+14+i*110,y+38,104,26,n,()=>{S.atlasTab=k;},S.atlasTab===k));

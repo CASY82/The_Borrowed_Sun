@@ -35,9 +35,11 @@ const _enName_lg=enName;enName=function(x){const it=ITEMS[iid(x)];const n=_enNam
 const _addItem_lg=addItem;addItem=function(id,n){const r=_addItem_lg(id,n);const it=ITEMS[id];if(it&&it.legend&&r!==false){toast('【전설】 '+it.name+' · 「'+it.set+'」 세트',4);logMsg('【전설】 '+it.name+'을(를) 얻었다','#ffa040');S.flash=Math.max(S.flash||0,0.3);}return r;};
 
 /* ---------- 특수 능력: 스킬 레벨 +, 재사용 대기 감소, 피해 증폭 ---------- */
+let SKLV_TMP=null;/* 스킬을 쓰는 동안만 얹는 +레벨 — 그 사이 저장(퀘스트 단계 완료 등)이 되면 빼고 적는다 */
+const _save_sklv=save;save=function(){const t=SKLV_TMP;if(t)t.ch.sk[t.sid]-=t.add;try{return _save_sklv();}finally{if(t)t.ch.sk[t.sid]+=t.add;}};
 const _useSkill_lg=useSkill;useSkill=function(slot){const ch=A(),sid=ch.keys[slot],add=(ch.st&&ch.st.sklv)||0,had=sid&&ch.sk[sid];
-  if(add&&had)ch.sk[sid]+=add;const before=sid?(ch.cd[sid]||0):0;
-  try{_useSkill_lg(slot);}finally{if(add&&had)ch.sk[sid]-=add;}
+  if(add&&had){ch.sk[sid]+=add;SKLV_TMP={ch,sid,add};}const before=sid?(ch.cd[sid]||0):0;
+  try{_useSkill_lg(slot);}finally{if(add&&had){SKLV_TMP=null;ch.sk[sid]-=add;}}
   const cdr=Math.min(40,(ch.st&&ch.st.cdr)||0);if(sid&&cdr&&(ch.cd[sid]||0)>before)ch.cd[sid]*=1-cdr/100;};
 const _hitMob_lg=hitMob;hitMob=function(e,m,kb,tag){const a=(A().st&&A().st.amp)||0;return _hitMob_lg(e,a?m*(1+a/100):m,kb,tag);};
 

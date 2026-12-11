@@ -52,9 +52,9 @@ function fx(dt){S.shake=Math.max(0,S.shake-dt*20);S.flash=Math.max(0,S.flash-dt*
 
 /* ====================== 루프 ====================== */
 let last=performance.now(),acc=0;
-function frame(now){const dt=Math.min(0.1,(now-last)/1000);last=now;acc+=dt;
-  while(acc>=1/60){acc-=1/60;if(step(1/60))for(const k in pressed)pressed[k]=false;}
-  try{renderWorld();renderHUD();}catch(err){console.error(err);}requestAnimationFrame(frame);}
+function frame(now){requestAnimationFrame(frame);/* 다음 프레임을 먼저 걸어 둔다: step 예외 한 번에 루프 전체가 멈추지 않게 */const dt=Math.min(0.1,(now-last)/1000);last=now;acc+=dt;
+  while(acc>=1/60){acc-=1/60;let ok;try{ok=step(1/60);}catch(err){for(const k in pressed)pressed[k]=false;throw err;}if(ok)for(const k in pressed)pressed[k]=false;}
+  try{renderWorld();renderHUD();}catch(err){console.error(err);}}
 addEventListener('keydown',e=>{if(e.code==='KeyC'&&S&&S.state==='title'&&loadData())continueGame();});
 reset();refreshLoad();requestAnimationFrame(frame);
 window.__bs={get S(){return S},get P(){return P},get C(){return C},get M(){return M},get enemies(){return enemies},get drops(){return drops},press,release,step,newGame,continueGame,loadMap,gainXP,addItem,npcTalk,defeatEnemy,hitMob,toggleWin};
