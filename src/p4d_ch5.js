@@ -61,9 +61,16 @@ function leaGone(){const c5=S.c5;c5.phase='dawn0';S.flash=0.4;
       ['bran','브란','거짓말이군.'],
       ['sar','사르',['희년회는 장부를 훔친다. 거짓말 하나 더한다고 달라지지 않는다.','등불길로는 가지 마라. 북쪽으로 가라. 벨라 숲을 지나면 반딧족들이 장사하러 다니는 옆길이 있다.','너는 빌리는 것만 할 줄 알지, 갚는 법은 모른다. 가다가 꺼진 횃대를 보거든 그걸 넣어라.']]],
       ()=>{addItem('reedgift',1);logMsg('사르의 붉은 갈대를 받았다','#ffb0a0');c5.ring=0.001;
-        later(2.5,()=>scene([['seon','세온','(북쪽 하늘. 지평선보다 한참 높은 곳에 연필로 엷게 그린 듯한 동그라미가 걸려 있다. 가장자리가 금빛으로 반짝이고, 안쪽만 하늘이 없다.)'],
+        C5_Q={t:2.5,fn:()=>scene([['seon','세온','(북쪽 하늘. 지평선보다 한참 높은 곳에 연필로 엷게 그린 듯한 동그라미가 걸려 있다. 가장자리가 금빛으로 반짝이고, 안쪽만 하늘이 없다.)'],
           ['sar','사르','작년엔 없었다. 올가을부터 새벽마다 저기 있다.'],
-          ['seon','세온','(동그라미를 보는 동안 내내 왼손이 따뜻하다. 그것이 자기를 알고 있다는 느낌이 들었다.)']],finishCh5));});});}
+          ['seon','세온','(동그라미를 보는 동안 내내 왼손이 따뜻하다. 그것이 자기를 알고 있다는 느낌이 들었다.)']],finishCh5)};tq.push(C5_Q);});});}
+/* 풀림·레아·새벽 사이는 later/임시 몹으로 이어진다 — 그 사이 저장 후 다시 불러오거나 맵을 옮기면 5장이 멈춘다 → 언덕에서 이어 붙인다 */
+let C5_Q=null;
+function ch5Resume(){const c5=S.c5;if(M.id!=='hilltop'||S.state!=='play')return false;
+  if(c5.phase==='unravel0'&&!tq.some(q=>q.fn===unravel)){unravel();return true;}
+  if(c5.phase==='leawalk'&&!enemies.some(e=>e.d&&e.d.lea&&!e.gone)){leaGone();return true;}
+  if(c5.phase==='dawn'&&c5.ring>0&&!(C5_Q&&tq.includes(C5_Q))){finishCh5();return true;}
+  return false;}
 function finishCh5(){const c5=S.c5;if(c5.done)return;c5.done=true;c5.phase='done';
   // 들개왕은 처치형 몬스터가 아니라 해방 연출로 끝난다. 완료 시 장 보스 드롭을 한 번 판정한다.
   if(typeof bossDrop==='function')bossDrop({d:{lv:Math.max(12,S.lv)}},{chapter:true});
@@ -99,7 +106,7 @@ function updateLea(e,dt){const c5=S.c5;e.vy=Math.min(e.vy+1000*dt,440);
   else{e.vx=0;moveY(e,e.vy*dt);}}
 
 /* ---------- 매 프레임 ---------- */
-function ch5Pre(dt){const c5=S.c5;if(!c5||!c5.started||c5.done)return false;
+function ch5Pre(dt){const c5=S.c5;if(!c5||!c5.started||c5.done)return false;if(ch5Resume())return true;
   if(M.kingin||c5.phase==='pour'){pressed.tag=false;}
   if(c5.phase==='approach'){c5.t+=dt;}
   return false;}

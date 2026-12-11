@@ -182,6 +182,8 @@ const _nearThings1=nearThings;nearThings=function(){const b=_nearThings1();const
 const _useThing1=useThing;useThing=function(it){if(it.k==='c8'){({owen:owenScene,door:doorScene,min:minutesScene,ledger:ledgerScene})[it.a]();return;}_useThing1(it);};
 
 function ch8Pre(dt){const c8=S.c8;if(!c8)return false;
+  /* 장부 장면 뒤 0.8초 사이에 맵이 바뀌거나 그때 저장된 것을 불러오면 8장이 끝나지 않는다 → 바로 마무리 */
+  if(c8.ledger&&!c8.done&&S.state==='play'&&!tq.some(q=>q.fn===finishCh8)){finishCh8();return true;}
   if(M.id==='inkgol'&&!c8.started&&S.state==='play'){startCh8();return true;}
   if(M.id==='inkgol'&&!c8.lena&&P.x>56*TS&&S.state==='play'){lenaScene();return true;}
   if(M.id==='canal'&&!c8.canalSeen&&S.state==='play'){canalScene();return true;}

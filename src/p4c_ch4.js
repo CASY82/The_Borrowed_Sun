@@ -191,13 +191,15 @@ function leaveShade(){S.c4.carry=false;S.c4.inShade=false;S.flash=1;S.c4.stage='
     ['seon','세온','한 마리가 다리에 붉은 천을 묶고 있었어요.'],
     ['sar','사르','(사르는 움직이지 않았다. 손목에 감긴 붉은 천, 아내의 것과 같은 천의 풀린 실밥이 바람에 날렸다. 둘 다 아무 말도 하지 않았다.)'],
     ['bran','브란','…조용하다.']],kingRises);}
+/* 들개왕 장면은 later로 이어진다 — 그 사이 맵을 옮기거나(loadMap이 tq를 비운다) 저장 후 다시 불러오면 4장이 'after'에 멈춘다 → 언덕에서 다시 잇는다 */
+let C4_KQ=null;const c4KingPending=()=>!!(C4_KQ&&tq.includes(C4_KQ));
 function kingRises(){S.c4.kingT=0.001;S.shake=3;toast('남쪽에서 개 울음이 하나, 둘, 스물…',3);
-  later(4.5,()=>scene([['sar','사르','오는군. 올 줄 알았다. 저 아이가 오르마에 들어온 그날부터.'],
+  C4_KQ={t:4.5,fn:()=>scene([['sar','사르','오는군. 올 줄 알았다. 저 아이가 오르마에 들어온 그날부터.'],
     ['sar','사르',['체불의 들개왕. 오르마 사람들은 그렇게 부른다. 십삼 년 전에 처음 나타났다.','그 뒤로 한 해에 한 번, 셈날 무렵에 온다. 동짓날, 온 아르타가 등불을 끄고 한 해 장부를 맞추는 날이지. 와서 한 사람씩 데려간다.']],
     ['seon','세온','데려간다고요?'],['sar','사르','먹지 않는다. 데려간다. 우리는 그 차이를 안다. …그런데 올해는 셈날이 아직인데.'],
     ['seon','세온',['(남쪽 지평선의 언덕이 몸을 일으킨다. 수백 마리의 들개가 엉겨 붙은 거대한 개. 횃대 돌기둥이 그 앞다리 무릎에 겨우 닿는다. 얼마. 얼마. 얼마.)','(들개왕의 머리를 이루는 개들이 일제히 언덕 위를, 세 사람 중 한 사람을 향한다. 왼손의 장부문이 하얗게 켜진다. 감춰도 빛이 손가락 사이로 샌다.)','(수백 개의 숨소리가 바뀌었다. 처음으로, 그늘계가 아닌 곳에서, 녹틸의 말이 또렷이 들렸다.)']],
     ['','','(수백 개의 숨소리가 한 목소리로) 찾았다.']],
-    ()=>{S.c4.found=0.001;S.shake=6;S.flash=0.5;later(3,()=>{if(qActive('q8'))S.quests.q8.n=1;completeQuest('q8');S.c4.done=true;S.c4.stage='done';S.chEnd={t1:'1부 「만기」 · 4장',t2:'긁힌 손의 언덕',sub:'들개왕이 세온을 찾았다.',info:'Lv '+S.lv+' · 그늘계 재시도 '+S.c4.fails+'번',btn:'5장 「들개왕」 시작 (Enter)',next:startCh5,alt:'잠시 사냥하기'};S.state='chend';S.c4.cardT=0;save();});}));}
+    ()=>{S.c4.found=0.001;S.shake=6;S.flash=0.5;C4_KQ={t:3,fn:()=>{if(qActive('q8'))S.quests.q8.n=1;completeQuest('q8');S.c4.done=true;S.c4.stage='done';S.chEnd={t1:'1부 「만기」 · 4장',t2:'긁힌 손의 언덕',sub:'들개왕이 세온을 찾았다.',info:'Lv '+S.lv+' · 그늘계 재시도 '+S.c4.fails+'번',btn:'5장 「들개왕」 시작 (Enter)',next:startCh5,alt:'잠시 사냥하기'};S.state='chend';S.c4.cardT=0;save();}};tq.push(C4_KQ);})};tq.push(C4_KQ);}
 
 /* ---------- NPC 대화 ---------- */
 const _npcTalk0=npcTalk;npcTalk=function(id){
@@ -219,6 +221,7 @@ function ch4Pre(dt){if(ch5Pre(dt))return;if(ch6Pre(dt))return;if(ch7Pre(dt))retu
   if(M.id==='orma1'&&!S.c4.started){startCh4();return;}
   if(M.id==='orma1'&&!S.c4.met&&P.x>56*TS&&S.state==='play'){meetSar();return;}
   if(M.id==='burrow'&&!S.c4.burrowSeen&&S.state==='play'){burrowIntro();return;}
+  if(M.id==='hilltop'&&S.c4.stage==='after'&&!S.c4.done&&S.state==='play'&&!c4KingPending()){kingRises();return;}
   if(M.id==='hilltop'&&S.c4.stage==='mia'&&P.x<7*TS&&S.state==='play'){toast('"세온!" 브란이 이름을 불렀다. 두 번.',2);enterShade();return;}}
 function ch4Post(dt){ch5Post(dt);ch6Post(dt);ch7Post(dt);ch8Post(dt);engPost(dt);const c4=S.c4;
   if(c4.kingT>0)c4.kingT+=dt;if(c4.found>0)c4.found+=dt;

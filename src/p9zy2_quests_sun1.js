@@ -65,7 +65,7 @@ for(const o of QT1)qtMake(Object.assign({npc:'qclerk'},o));
 /* 현상금 3건 (매일 바뀜) */
 const QT1_B=['qt_bty1','qt_bty2','qt_bty3'];
 QT1_B.forEach((id,i)=>qtMake({id,npc:'qclerk',name:'현상금',lv:10,span:999,repeat:'daily',k:.35,need:{type:'bounty',map:'orma1'},start:['오늘 수배된 몹이에요. 사냥터에 가면 이름 붙은 녀석이 있어요.'],prog:'현상수배 몹 처치.',done:['현상금이에요. 내일 또 새 수배가 붙어요.']}));
-function qt1Fields(){const L=[];for(const id in MAPS){if(bzStory(id))continue;const m=MAPS[id];if((m.spawns||[]).length<8||m.safe)continue;const lv=bzMapLv(m);if(lv&&lv[0]<=S.lv+6&&lv[1]>=S.lv-12)L.push(id);}return L;}
+function qt1Fields(){const L=[];for(const id in MAPS){if(bzStory(id))continue;const m=MAPS[id];if((m.spawns||[]).length<8||m.safe||m.tower)continue;/* 탑·던전 층은 아래층부터 올라가야 해서 수배지로 고르지 않는다 */const lv=bzMapLv(m);if(lv&&lv[0]<=S.lv+6&&lv[1]>=S.lv-12)L.push(id);}return L;}
 function qt1BountyRefresh(){qtBountyRefresh(QT1_B,qt1Fields,['밤길을 막는','빛을 훔친','장부를 찢은','등불을 꺼뜨린','배를 뒤집은','이름을 잊은']);}
 {const _nt=npcTalk;npcTalk=function(id){if(id==='qclerk')qt1BountyRefresh();_nt(id);};}
 {const _lm=loadMap;loadMap=function(id,from){if(S&&S.quests)qt1BountyRefresh();_lm(id,from);};}

@@ -32,5 +32,5 @@ const _harvest_rg2=harvest;harvest=function(e,full){const rb=e.rboss&&!e.gone;if
   _harvest_rg2(e,full);if(rb){S.bossActive=false;if(S.fb)delete S.fb[M.id];}};
 /* 제한 시간 층 · 잉크비 같은 지역 기믹은 지역 파일에서 regTick에 등록 */
 const REG_TICKS=[];const _updateTQ_rg=updateTQ;updateTQ=function(dt){_updateTQ_rg(dt);for(const f of REG_TICKS)f(dt);
-  if(M.timer&&S.floorT>0&&enemies.some(e=>!e.gone&&!e.temp)){S.floorT-=dt;if(S.floorT<=0){toast('시간이 다 됐다 · 1층부터 다시',3);goMap(M.towerStart);}}};
+  if(M.timer&&S.floorT>0&&enemies.some(e=>!e.gone&&!e.temp)){S.floorT-=dt;if(S.floorT<=0){toast('시간이 다 됐다 · 1층부터 다시',3);goMap(M.towerStart||(MAPS[M.tower+'_1']?M.tower+'_1':M.portals[0].to));/* 사냥 던전(hd*)은 towerStart가 없다 */}}};
 function setPlats(list,on){for(const [a,b,r] of list)for(let c=a;c<=b;c++){const t=M.grid[r][c];if(on&&t==='.')M.grid[r][c]='=';if(!on&&t==='=')M.grid[r][c]='.';}lvKey=-1;}

@@ -188,6 +188,8 @@ const _nearThings0=nearThings;nearThings=function(){const b=_nearThings0();if(M.
 const _useThing0=useThing;useThing=function(it){if(it.k==='mark'){readMark(it.mk);return;}_useThing0(it);};
 
 function ch7Pre(dt){const c7=S.c7;if(!c7)return false;updateFollow();
+  /* 포스터 장면 뒤 1초 사이에 맵이 바뀌거나 그때 저장된 것을 불러오면 7장이 끝나지 않는다 → 바로 마무리 */
+  if(c7.poster&&!c7.done&&S.state==='play'&&!tq.some(q=>q.fn===finishCh7)){finishCh7();return true;}
   if(M.id==='stair'&&!c7.done){for(const k of ['sk1','sk2','sk3','sk4','claim'])if(pressed[k]){pressed[k]=false;if(c7.lightWarn<=0){toast('"여기선 빌린 빛 켜지 마라. 계단이 싫어한다."',2.2);c7.lightWarn=2.5;}}}
   if(M.id==='haran'&&!c7.started&&S.state==='play'){startCh7();return true;}
   if(M.id==='haran'&&!c7.lakeSeen&&P.x>M.lake[0]*TS&&P.x<M.lake[1]*TS&&S.state==='play'){lakeScene();return true;}

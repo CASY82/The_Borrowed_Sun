@@ -18,17 +18,19 @@ const _talk_eg=talk;talk=function(npc,who,lines,choices,after){if(lines&&lines.l
 const _npcTalk_eg=npcTalk;npcTalk=function(id){const E=eg();
   if(id==='nono'){E.nono=(E.lastTalk==='nono'?(E.nono||0):0)+1;E.lastTalk='nono';if(E.nono>=7&&!(S.titles||[]).includes('손등 친구')){talk('nono','노노',['또요? …좋아요. 손등.']);giveTitle('손등 친구');return;}}else E.lastTalk=id;
   if(id==='echo'&&cleared()&&M.id==='p3c12lusen'&&E.recall12&&!(S.titles||[]).includes('갖고만 있는')){talk('echo','에코',['(두 글자. 미루의 목소리로. 그리고 멈춘다. 더 틀지 않는다.)']);giveTitle('갖고만 있는');return;}
-  if(id==='goram'&&M.id==='gordin'&&cleared()&&!A().eq.hat&&!E.hat){E.hat=1;talk('goram','고람',['(고람이 모자를 벗는다.)','아르타의 대장장이들은 그럴 때도 모자를 벗는다.']);const T=Math.max(5,Math.min(34,Math.floor((S.lv-10-55)/10)+15));const b=ITEMS['hatt'+T]||ITEMS.hatt10;
-    ITEMS.forge_hat={name:'화덕 모자',type:'equip',slot:'hat',who:'any',icon:'hat',color:['#ffd0a0','#c8642a','#4a1e0a'],stats:Object.assign({},b.stats,{int:(b.stats.int||0)+5}),price:0,reqLv:b.reqLv,desc:'고람이 한 번 만들어 준 모자'};addItem('forge_hat',1);E.hatLv=b.reqLv;save();return;}
+  if(id==='goram'&&M.id==='gordin'&&cleared()&&!A().eq.hat&&!E.hat){E.hat=1;talk('goram','고람',['(고람이 모자를 벗는다.)','아르타의 대장장이들은 그럴 때도 모자를 벗는다.']);const T=Math.max(5,Math.min(34,Math.floor((S.lv-10-55)/10)+15));const b=forgeHat(T);addItem('forge_hat',1);E.hatLv=b.reqLv;E.hatT=T;save();return;}
   if(id==='bart'&&S.coins===1000000&&!(S.titles||[]).includes('배급소 주인')){talk('bart','바르트',['백만 광닢이면 루센 배급소를 통째로 사겠네.']);giveTitle('배급소 주인');return;}
   if(id==='miru'&&M.id==='town'&&(S.visitDays||[]).length>=108&&!E.days108){E.days108=1;talk('miru','미루',['아흔에 열여덟을 더하면 백여덟.']);addItem('egg_ring2',1);save();return;}
   _npcTalk_eg(id);};
+/* 화덕 모자: 받은 때의 단계(E.hatLv)로 정의 — 불러오기 뒤에도 가방·장비의 모자가 정의를 찾도록 미리 하나 두고 이어하기에서 맞춘다 */
+function forgeHat(T){const b=ITEMS['hatt'+T]||ITEMS.hatt10;ITEMS.forge_hat={name:'화덕 모자',type:'equip',slot:'hat',who:'any',icon:'hat',color:['#ffd0a0','#c8642a','#4a1e0a'],stats:Object.assign({},b.stats,{int:(b.stats.int||0)+5}),price:0,reqLv:b.reqLv,desc:'고람이 한 번 만들어 준 모자'};return b;}
+forgeHat(10);
 ITEMS.egg_ring1={name:'원고 반지',type:'equip',slot:'ring',who:'any',icon:'ring',color:['#f4ecd8','#a8946a','#3a2e1a'],stats:{luk:10,int:10},price:0,reqLv:1,desc:'「빌린 태양 · 작가 미상」'};
 ITEMS.egg_ring2={name:'살구빛 두 줄',type:'equip',slot:'ring',who:'any',icon:'ring',color:['#ffe0c8','#f0a070','#8a4a2a'],stats:{luk:18,hp:300},price:0,reqLv:1,desc:'두 줄이 이어져 있다'};
 ITEMS.egg_ring3={name:'일곱 이름 반지',type:'equip',slot:'ring',who:'any',icon:'ring',color:['#fff4d8','#e0b860','#7a5a20'],stats:{str:7,dex:7,int:7,luk:7},price:0,reqLv:1,desc:'일곱 개의 이름'};
 ITEMS.dongji={name:'동짓밤 등잔',type:'use',icon:'potion',color:['#fff0c0','#e8a040','#7a4a10'],heal:{L:60},price:0,desc:'광 60 (빚을 먼저 갚음)'};
 /* 접속한 날 (E16) */
-const _continue_eg=continueGame;continueGame=function(){_continue_eg();if(S.statsMigrated){delete S.statsMigrated;save();}const d=dayKey();S.visitDays=S.visitDays||[];if(!S.visitDays.includes(d))S.visitDays.push(d);
+const _continue_eg=continueGame;continueGame=function(){_continue_eg();const hl=S.egg&&S.egg.hatLv;if(S.egg&&S.egg.hatT){forgeHat(S.egg.hatT);for(const id in C)calc(C[id]);}else if(hl){for(let T=5;T<=34;T++)if(ITEMS['hatt'+T]&&ITEMS['hatt'+T].reqLv===hl){forgeHat(T);for(const id in C)calc(C[id]);break;}}if(S.statsMigrated){delete S.statsMigrated;save();}const d=dayKey();S.visitDays=S.visitDays||[];if(!S.visitDays.includes(d))S.visitDays.push(d);
   const n=new Date(),mo=n.getMonth()+1,da=n.getDate();if(mo===3&&(da===20||da===21))later(1,()=>toast(cleared()?'그해 춘분, 해는 제날에 왔다. · 사냥터 EXP +20%':'춘분 · 사냥터 EXP +20%',4));if(mo===12&&(da===21||da===22))later(1,()=>toast('긴 밤이다. 등잔을 켜자.',4));};
 const isEquinox=()=>{const n=new Date();return n.getMonth()===2&&(n.getDate()===20||n.getDate()===21);},isSolstice=()=>{const n=new Date();return n.getMonth()===11&&(n.getDate()===21||n.getDate()===22);};
 const _gainXP_eg=gainXP;gainXP=function(n,wx,wy){if(S._hx&&M.field&&isEquinox())n=Math.round(n*1.2);return _gainXP_eg(n,wx,wy);};

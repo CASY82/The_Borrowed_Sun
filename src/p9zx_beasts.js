@@ -149,7 +149,7 @@ const BZ_DRAW={
 const BZ_LV=[70,200];
 function bzMapLv(m){let a=999,b=0;for(const s of m.spawns||[]){const d=MOBS[s.mob];if(d&&d.lv&&!d.bz){a=Math.min(a,d.lv);b=Math.max(b,d.lv);}}return a<999?[a,b]:null;}
 function bzStory(id){return /^(p\dc\d|c\d|g\dc\d|g2c|g3c|egg_|raid_|aw_|tut)/.test(id);}
-function bzPopulate(id){const m=MAPS[id];if(!m||m.bzDone||bzStory(id))return;m.bzDone=true;const sp=m.spawns||[];if(sp.length<6)return;
+function bzPopulate(id){const m=MAPS[id];if(!m||m.bzDone||bzStory(id)||m.tower)return;/* 탑·던전 층은 비워야 문이 열리고 마지막 자리가 「짙은」 몹이라 더하지 않는다 */m.bzDone=true;const sp=m.spawns||[];if(sp.length<6)return;
   const lv=bzMapLv(m);if(!lv)return;const mid=Math.round((lv[0]+lv[1])/2);if(mid<BZ_LV[0]||mid>BZ_LV[1])return;
   const set=BZ_SETS[bzSetFor(id,m.theme||'',m.name||'')],h=bzHash(id);
   const refOf=L=>{let best=null,bd=1e9;for(const s of sp){const d=MOBS[s.mob];if(!d||d.bz||d.boss||/boss|elite/.test(s.mob))continue;const dd=Math.abs(d.lv-L);if(dd<bd){bd=dd;best=d;}}return best;};
