@@ -7676,13 +7676,13 @@ const _continue_waypoint=continueGame;continueGame=function(){const d=loadData()
 };
 function waypointNear(){const p=M.waypoint;return !!p&&Math.hypot(P.x+P.w/2-(p.c*TS+8),P.y+P.h/2-((p.r+1)*TS-14))<28;}
 function waypointAvailable(){return S.state==='play'&&!S.talk&&!S.fade&&!S.bossActive&&waypointNear();}
-function openWaypoints(){if(!waypointAvailable())return;markVillage(S.map);S.waypointPage=0;S.win='waypoints';save();}
-function travelVillage(id){if(!waypointAvailable()||!VILLAGE_IDS.includes(id)||!S.visitedVillages?.[id]||id===S.map)return false;
- S.win=null;S.waypointTo=id;goMap(id);return true;
+function openWaypoints(){if(!waypointAvailable())return;markVillage(S.map);S.waypointPage=0;S.waypointFrom=S.map;S.win='waypoints';save();}
+function travelVillage(id){if(S.win!=='waypoints'||S.waypointFrom!==S.map||S.state!=='play'||S.fade||S.bossActive||!VILLAGE_IDS.includes(id)||!S.visitedVillages?.[id]||id===S.map)return false;
+ S.win=null;delete S.waypointFrom;S.waypointTo=id;goMap(id);return true;
 }
 const _nearThings_waypoint=nearThings;nearThings=function(){const near=_nearThings_waypoint();if(!M.waypoint||!waypointNear())return near;const p=M.waypoint;return {k:'waypoint',x:p.c*TS+8,y:(p.r+1)*TS-14};};
 const _useThing_waypoint=useThing;useThing=function(it){if(it.k==='waypoint'){openWaypoints();return;}return _useThing_waypoint(it);};
-function drawWaypoints(){const x=210,y=48,w=540,h=430;panel(x,y,w,h,'마을 이동진 · 무료');
+function drawWaypoints(){const x=210,y=48,w=540,h=430;panel(x,y,w,h,'마을 이동진');
  txt('방문한 마을을 선택하면 해당 마을의 이동진으로 이동합니다.',x+18,y+55,13,'#5a4a30');
  const page=clamp(S.waypointPage||0,0,Math.ceil(VILLAGE_IDS.length/6)-1);
  VILLAGE_IDS.slice(page*6,page*6+6).forEach((id,i)=>{const yy=y+72+i*47,known=!!S.visitedVillages?.[id],here=id===S.map;
