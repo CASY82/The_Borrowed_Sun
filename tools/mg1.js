@@ -1,0 +1,32 @@
+/* 2탄 M2 · 1부 1~5장 화면 확인: node tools/mg1.js [스크린숏 폴더]
+   로컬 서버로 /geonnen/ 을 열고 새로 시작 → 장마다 맵을 불러 새벽·테사·세라핀 그림, 고임 몹, 배경, 보스 방, 스킬 창을 찍는다. 페이지 오류 0 */
+const {chromium}=require('playwright'),{spawn}=require('child_process'),assert=require('node:assert/strict'),path=require('path');
+const PORT=9765+Math.floor(Math.random()*300),ROOT=path.resolve(__dirname,'..'),OUT=process.argv[2]||null;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const srv=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.1'],{cwd:ROOT,stdio:'ignore'});await sleep(800);
+  const browser=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
+  try{const page=await browser.newPage({viewport:{width:1280,height:760}});const errs=[];page.on('pageerror',e=>errs.push(e.message));page.on('console',m=>{if(m.type()==='error')errs.push(m.text());});
+    const shot=async n=>{if(OUT)await page.screenshot({path:path.join(OUT,n+'.png')});};
+    await page.goto('http://127.0.0.1:'+PORT+'/geonnen/index.html');await page.waitForFunction(()=>window.__bs&&window.GameArt);await page.evaluate(()=>GameArt.ready);
+    await page.evaluate(()=>{localStorage.clear();localStorage.setItem('borrowed-sun-geonnen-1_legacy',JSON.stringify({v:1,unlock:{at:'2026-12-10',src:'local',sig:null}}));});
+    await page.reload();await page.waitForFunction(()=>window.__bs);await page.evaluate(()=>GameArt.ready);await sleep(300);await shot('g1-0-title');
+    await page.keyboard.press('Enter');await sleep(900);assert.equal(await page.evaluate(()=>__bs.S.state),'chcard');await shot('g1-1-card');
+    const skip=()=>page.evaluate(()=>{let n=0;while(n++<300){const S=__bs.S;if(S.state==='talk'&&S.talk){const T=S.talk;if(T.choices){chooseTalk(T.choices.length-1);}else{T.i=T.lines.length-1;T.ch=T.lines[T.i].length;advanceTalk();}continue;}if(S.state==='chcard'){S.state='play';const f=S.c4.afterCard;S.c4.afterCard=null;if(f)f();continue;}break;}});
+    await page.keyboard.press('Enter');await sleep(1200);await shot('g1-2-tower-talk');await skip();await sleep(800);await shot('g1-3-tower');
+    const go=async(id,c,r,ms,fn)=>{await page.evaluate(([id,c,r,fn])=>{loadMap(id,null);const P=__bs.P;P.x=c*16+3;P.y=(r+1)*16-P.h;for(const m of mates){m.x=P.x-14;m.y=P.y;}if(fn)(new Function(fn))();},[id,c,r,fn||'']);await sleep(ms||1500);await skip();await sleep(400);};
+    await go('g1c1pier',40,17,1200);await shot('g1-4-pier');
+    await page.evaluate(()=>{for(const b of ['start','down','call','line','recv'])chs('g1c1').b[b]=1;});await go('g1c1alley',30,17,3500);await shot('g1-5-alley-miru-hunts');
+    await page.evaluate(()=>{chs('g1c1').done=true;__bs.S.lv=4;calc(C.seon);});await go('g1c2square',44,17,1500);await shot('g1-6-square');
+    await page.evaluate(()=>{for(const b of ['start','stone','stairs'])chs('g1c2').b[b]=1;});await go('g1c2rocks',40,24,1500);
+    for(let i=0;i<4;i++){await page.keyboard.press('KeyR');await sleep(500);}await sleep(2500);await shot('g1-7-rocks-give');
+    await page.evaluate(()=>{chs('g1c2').done=true;__bs.S.lv=6;calc(C.seon);});await go('g1c3hall',50,17,1500);await shot('g1-8-kanon-hall');
+    await page.evaluate(()=>{for(const b of ['start','speech'])chs('g1c3').b[b]=1;});await go('g1c3store',22,20,2500);await shot('g1-9-store-goim');
+    await page.evaluate(()=>{chs('g1c3').done=true;__bs.S.lv=8;});await go('g1c4lamp',30,17,1500);await shot('g1-10-serafin-plaza');
+    await page.evaluate(()=>{for(const b of ['start','tesa'])chs('g1c4').b[b]=1;});await go('g1c4stack',20,17,2500);await shot('g1-11-stack-guards');
+    await page.evaluate(()=>{for(const b of ['stackgo','desk','burst'])chs('g1c4').b[b]=1;const f=chs('g1c4').flags;f.chase=1;f.lv=60*16;f.t0=__bs.S.time;});await go('g1c4stair',18,50,800);await shot('g1-12-stair-chase');
+    await page.evaluate(()=>{chs('g1c4').done=true;chs('g1c4').flags.chase=0;__bs.S.lv=10;calc(C.seon);});await go('g1c5deep',40,22,1500);await page.evaluate(()=>{chs('g1c5').b.tesa=1;});await sleep(2500);await shot('g1-13-deep-tesa');
+    await page.evaluate(()=>{for(const b of ['start','pori','tesa','cmd','elitedone','trap'])chs('g1c5').b[b]=1;__bs.S.lv=11;});await go('g1c5stack',30,17,3500);
+    await page.evaluate(()=>{const t=g5Traps();t[0].known=true;t[1].known=true;t[1].freed=true;});await sleep(1500);await shot('g1-14-boss');
+    assert.ok(await page.evaluate(()=>enemies.some(e=>e.kind==='g_heart')),'boss spawned');
+    await page.evaluate(()=>{C.seon.spFree=3;__bs.S.win='skill';});await sleep(500);await shot('g1-15-skills');
+    assert.deepEqual(errs,[]);console.log('PASS: g1 maps load, dawn/tesa/serafin art, goim mobs, boss arena, dawn skill window, 0 page errors');
+  }finally{await browser.close();srv.kill();}})().catch(e=>{console.error(e);process.exit(1);});

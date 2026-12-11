@@ -1,0 +1,43 @@
+/* 2탄 M3 · 1부 6~12장 화면 확인: node tools/mg1b.js [스크린숏 폴더]
+   새로 시작 뒤 1~5장을 끝낸 상태로 놓고, 장마다 맵을 불러 이나·에코·고람·하제·꽃담 시점, 동료 관리 창 세 탭, 양면 고임, B02, 진수 방어, 사냥터 G03~G05를 찍는다. 페이지 오류 0 */
+const {chromium}=require('playwright'),{spawn}=require('child_process'),assert=require('node:assert/strict'),path=require('path');
+const PORT=9765+Math.floor(Math.random()*300),ROOT=path.resolve(__dirname,'..'),OUT=process.argv[2]||null;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const srv=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.1'],{cwd:ROOT,stdio:'ignore'});await sleep(800);
+  const browser=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
+  try{const page=await browser.newPage({viewport:{width:1280,height:760}});const errs=[];page.on('pageerror',e=>errs.push(e.message));page.on('console',m=>{if(m.type()==='error')errs.push(m.text());});
+    const shot=async n=>{if(OUT)await page.screenshot({path:path.join(OUT,n+'.png')});};
+    await page.goto('http://127.0.0.1:'+PORT+'/geonnen/index.html');await page.waitForFunction(()=>window.__bs&&window.GameArt);await page.evaluate(()=>GameArt.ready);
+    await page.evaluate(()=>{localStorage.clear();localStorage.setItem('borrowed-sun-geonnen-1_legacy',JSON.stringify({v:1,unlock:{at:'2026-12-10',src:'local',sig:null}}));});
+    await page.reload();await page.waitForFunction(()=>window.__bs);await page.evaluate(()=>GameArt.ready);await sleep(300);
+    await page.keyboard.press('Enter');await sleep(900);
+    const skip=()=>page.evaluate(()=>{let n=0;while(n++<300){const S=__bs.S;if(S.state==='talk'&&S.talk){const T=S.talk;if(T.choices){let i=T.choices.findIndex(c=>c.good);chooseTalk(i<0?T.choices.length-1:i);}else{T.i=T.lines.length-1;T.ch=T.lines[T.i].length;advanceTalk();}continue;}if(S.state==='chcard'){S.state='play';const f=S.c4.afterCard;S.c4.afterCard=null;if(f)f();continue;}break;}});
+    await skip();
+    const done=(ch,bs)=>page.evaluate(([ch,bs])=>{const st=chs(ch);for(const b of bs)st.b[b]=1;},[ch,bs]);
+    const go=async(id,c,r,ms,fn)=>{await page.evaluate(([id,c,r,fn])=>{if(__bs.S.state==='dead')respawn();calc(C.seon);C.seon.hp=C.seon.st.hpMax;__bs.S.state='play';loadMap(id,null);const P=__bs.P;P.x=c*16+3;P.y=(r+1)*16-P.h;for(const m of mates){m.x=P.x-14;m.y=P.y;}P.inv=999;if(fn)(new Function(fn))();},[id,c,r,fn||'']);await sleep(ms||1500);await skip();await sleep(400);};
+    await page.evaluate(()=>{for(const id of ['g1c1','g1c2','g1c3','g1c4','g1c5']){const st=chs(id);st.done=true;for(const b of CHAPTERS.find(c=>c.id===id).beats)st.b[b.id]=1;}
+      g2Join('tesa',{cap:2});__bs.S.g2.party=['miru','tesa'];__bs.S.lv=12;calc(C.seon);C.seon.hp=C.seon.st.hpMax;__bs.S.g2.knotMax=3;});
+    await done('g1c6',['start','table','tableok']);await page.evaluate(()=>g2Join('ina'));await go('g1c6kanon',26,17,1500);await shot('m3-01-kanon-lamp');
+    await page.evaluate(()=>{addItem('g2m_lcoat_02',1);addItem('g2m_tidebow_02',1);addItem('g2m_kp_02',1);__bs.S.win='g2mates';__bs.S.g2.mwTab=0;});await sleep(400);await shot('m3-02-window-party');
+    await page.evaluate(()=>{__bs.S.g2.mwTab=1;__bs.S.g2.mwSel=2;});await sleep(300);await shot('m3-03-window-gear');
+    await page.evaluate(()=>{__bs.S.g2.mwTab=2;});await sleep(300);await shot('m3-04-window-ai');
+    await page.evaluate(()=>{__bs.S.win=null;g2PartyToggle('tesa');g2PartyToggle('ina');});
+    await done('g1c6',['lamp','echo','soundok']);await go('g1c6irene',30,19,3000);await shot('m3-05-irene-dome');
+    await page.evaluate(()=>{for(const m of mates){m.stage=2;m.decayT=12;}});await go('g2f_irene',40,22,3500,'for(const m of mates){m.stage=2;m.decayT=12;}');await shot('m3-06-G03-hunt');
+    await page.evaluate(()=>{const st=chs('g1c6');st.done=true;__bs.S.lv=14;calc(C.seon);});await go('g1c7coffin',40,17,1200);await shot('m3-07-kkotdam-pov');
+    await done('g1c7',['start','wake']);await go('g1c7coffin',60,17,1200);await page.keyboard.down('KeyZ');await sleep(300);await page.keyboard.up('KeyZ');await shot('m3-08-haze-beat');
+    await done('g1c7',['faces','ice','boat1']);await go('g1c7bay',88,17,2000);await shot('m3-09-bay-boats');
+    await page.evaluate(()=>{chs('g1c7').done=true;__bs.S.lv=16;calc(C.seon);});await go('g1c8south',30,17,3000);await shot('m3-10-south-cold');
+    await done('g1c8',['start','cross','bran','ledger']);await go('g1c8hall',40,15,800,'__bs.S.g2.recall=1');await page.evaluate(()=>{__bs.S.g2.recall=1;});await sleep(300);await shot('m3-11-bran-recall');await page.evaluate(()=>{__bs.S.g2.recall=0;});
+    await page.evaluate(()=>{chs('g1c8').done=true;__bs.S.lv=18;});await done('g1c9',['start','last','funeral']);await go('g1c9lamp',28,15,1500,'chs("g1c9").flags.rit=1');await shot('m3-12-funeral-miru');
+    await page.evaluate(()=>{chs('g1c9').done=true;__bs.S.lv=20;calc(C.seon);});await done('g1c10',['start']);await go('g1c10gold',24,17,800);
+    await page.evaluate(()=>{const st=chs('g1c10');st.b.n1=1;st.flags.n1=1;g10Spawn(36);const m=mates.find(o=>o.id==='serafin');m.stage=2;m.x=43*16;m.hold={x:43*16+5};__bs.P.x=31*16;});await sleep(2500);await shot('m3-13-two-sided');
+    await page.evaluate(()=>{for(const e of enemies)e.gone=true;});await done('g1c10',['n1done','n2','n2done','kedal','cellar']);await go('g1c10cellar',28,15,1500,'const m=mates.find(o=>o.id==="serafin");if(m){m.stage=2;m.x=64*16;m.hold={x:64*16+5};}');
+    await sleep(2000);await shot('m3-14-B02');assert.ok(await page.evaluate(()=>enemies.some(e=>e.kind==='g_goldheart')),'B02 spawned');
+    await page.evaluate(()=>{for(const e of enemies)e.gone=true;const st=chs('g1c10');st.done=true;st.bossOn=null;__bs.S.lv=23;});await go('g2f_gold',40,22,2500,'for(const m of mates){m.stage=2;m.decayT=12;}');await shot('m3-15-G04');
+    await go('g1c11eira',22,15,1200);await shot('m3-16-eira-notebook');
+    await page.evaluate(()=>{chs('g1c11').done=true;__bs.S.lv=24;calc(C.seon);});await go('g1c12dock',40,17,1500);await sleep(9000);await shot('m3-17-launch-defense');
+    assert.equal(await page.evaluate(()=>mates.length),3,'three slots');
+    await done('g1c12',['defend','lusen','kanon']);await go('g1c12sea',40,15,1500);await shot('m3-18-void-edge');
+    await page.evaluate(()=>{chs('g1c12').done=true;});await go('g2f_dock',40,22,2500,'for(const m of mates){m.stage=2;m.decayT=12;}');await shot('m3-19-G05');
+    assert.deepEqual(errs,[]);console.log('PASS: part-1 ch6-12 maps, mate window tabs, POV bodies, two-sided goim, B02, launch defense, G03-G05, 0 page errors');
+  }finally{await browser.close();srv.kill();}})().catch(e=>{console.error(e);process.exit(1);});

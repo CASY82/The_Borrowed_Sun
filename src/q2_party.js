@@ -4,23 +4,25 @@
 const G2C={giveCost:0.20,giveMin:12,giveRange:260,giveGap:0.35,recvPct:0.30,recvCd:6,decay:12,hold:0.45,holdTick:0.5,holdCost:0.04,reviveT:2,
   huntR:480,nearR:160,huntDY:170,shareMax:2,retarget:0.4,teleFar:420,teleFarT:5,stuckT:3,fadeGive:15,fadeHold:4,fadeRegen:5,mateSpd:104};
 const STAGE_MULT=[1,1.25,1.5,1.8];
-/* 동료 정의 (프로토타입 2명). art = 그림 자리(테사는 M2 스프라이트 전까지 이나 그림을 빌림) */
+/* 동료 정의. art = 그림 자리(LOOK 도트 · q1_look) */
 const MATES={
-  miru:{name:'미루',role:'support',hp:100,atk:35,range:110,cd:0.95,art:'miru',col:'#ffcf8a',
+  miru:{name:'미루',role:'support',hp:100,atk:55,range:110,cd:0.95,art:'miru',col:'#ffcf8a',
     skill:{name:'회복 구슬',cd:8},say:{skill:'새벽.',call:'새벽!',low:'물약이 떨어졌어'}},
-  tesa:{name:'테사',role:'debuff',hp:90,atk:45,range:150,cd:0.8,art:'ina',col:'#9fd4ff',
+  tesa:{name:'테사',role:'debuff',hp:90,atk:65,range:150,cd:0.8,art:'tesa',col:'#9fd4ff',
     skill:{name:'이름 읽기',cd:10},say:{skill:'세 개 남았어.',call:'새벽, 일어나.',low:'물약이 떨어졌어'}}};
 let mates=[],G2_HIT=null,g2fx=[];
+/* 파티 받는 피해 배율 — 새벽 패시브(매듭 묶기)가 덮어쓴다 */
+function g2PartyDR(){return 1;}
 function g2On(){return !!(S&&S.g2&&S.g2.proto);}
 function mkMate(id){return {id,d:MATES[id],x:P.x,y:P.y,w:P.w,h:P.h,vx:0,vy:0,face:1,onGround:false,hp:-1,hpMax:1,stage:0,decayT:0,skillCd:2,atkCd:0.5,
   tgt:null,retT:0,down:false,inv:0,hold:null,farT:0,stuckT:0,bestD:1e9,dropT:0,jumpT:0,bub:null,bubT:0,revive:0,taunt:0,potCd:0,anim:0};}
-function mateCalc(m){m.hpMax=Math.round((70+S.lv*8)*m.d.hp/100);if(m.hp<0)m.hp=m.hpMax;m.hp=Math.min(m.hp,m.hpMax);}
+function mateCalc(m){m.hpMax=Math.round((80+S.lv*30)*m.d.hp/100*(m.hpMul||1));if(m.hp<0)m.hp=m.hpMax;m.hp=Math.min(m.hp,m.hpMax);}
 function partyMates(){return mates;}
 function selMate(){return mates[S.g2.sel]||null;}
 function mateSay(m,t,dur){m.bub=t;m.bubT=dur||1.8;}
 function g2Banner(t){S.g2.banner={t,life:1.4};}
-/* 피해 기준: 같은 레벨 1탄 캐릭터(새벽 몸 C.seon의 맨 공격) = 100 */
-function refDmg(){const st=C.seon.st;return (st.min+st.max)/2;}
+/* 피해 기준(8-2): 같은 레벨 1탄 캐릭터의 맨 공격 = 100 — 같은 레벨 일반 몹(K 1.0)을 다섯 대에 잡는 값. 새벽의 AP·장비와 묶지 않는다 */
+function refDmg(){const L=S.lv;return (40+3.4*L*L)/5+10;}
 function mateDmg(m,mult,e){let v=refDmg()*m.d.atk/100*STAGE_MULT[m.stage]*mult*rnd(0.9,1.1);if(e&&e.g2read>S.time)v*=1.3;if(S.g2.rallyT>0)v=0;return Math.max(1,Math.round(v));}
 function hitMobBy(e,dmg,src,kb){if(!e||e.gone||dmg<=0)return;e.hp-=dmg;e.flash=0.1;e.hpShow=4;e.g2dmg=e.g2dmg||{};e.g2dmg[src.id]=(e.g2dmg[src.id]||0)+dmg;
   dmgs.push({x:e.x+e.w/2,y:e.y-6,v:dmg,life:1,vy:-30,kind:'deal',stack:(e.dmgStack=(e.dmgStack||0)+1)});
@@ -38,8 +40,9 @@ function g2PickAggro(e){let best='dawn',bv=g2Threat(e,'dawn');for(const m of mat
   try{_um(e,dt);}finally{P.x=sx;P.y=sy;P.inv=si;P.dashT=sd;G2_HIT=null;}
   if(!e.gone&&overlap(P,e))hurtPlayer(e.d.atk,e.x+e.w/2);};}
 {const _hp=hurtPlayer;hurtPlayer=function(d,fx,un,ev){if(G2_HIT){hurtMate(G2_HIT,d,fx);return;}if(g2On()&&S.g2.fade>=100&&Math.random()<0.5)return;return _hp(d,fx,un,ev);};}
-function hurtMate(m,d,fx){if(m.down||m.inv>0)return;let dmg=Math.max(1,Math.round(d*rnd(0.9,1.1)));if(S.g2.rallyT>0)dmg=Math.max(1,Math.round(dmg*0.7));
-  m.hp-=dmg;m.inv=0.6;m.vx=(m.x+m.w/2<fx?-1:1)*120;m.vy=-150;m.onGround=false;S.g2.combatT=5;
+function hurtMate(m,d,fx){if(m.down||m.inv>0)return;let dmg=Math.max(1,Math.round(d*rnd(0.9,1.1)*g2PartyDR()));if(S.g2.rallyT>0)dmg=Math.max(1,Math.round(dmg*0.7));
+  if(m.shield&&m.shield.t>0&&m.shield.amt>0){const a=Math.min(m.shield.amt,dmg);m.shield.amt-=a;dmg-=a;floats.push({x:m.x+5,y:m.y-10,t:'막음 '+a,life:0.7,col:'#ffe7a8'});if(dmg<=0){m.inv=0.3;return;}}
+  m.hp-=dmg;m.inv=0.9;m.vx=(m.x+m.w/2<fx?-1:1)*120;m.vy=-150;m.onGround=false;S.g2.combatT=5;
   dmgs.push({x:m.x+m.w/2,y:m.y-4,v:dmg,life:1,vy:-30,kind:'hurt'});
   if(m.hp<=0){m.hp=0;m.down=true;m.stage=0;m.tgt=null;m.hold=null;m.revive=0;m.downT=0;burst(m.x+m.w/2,m.y+m.h/2,'#8a8f9a',18,60);g2Banner(m.d.name+' 꺼짐 · 앞에서 R 길게');}}
 /* 새벽이 때린 몹: 손짓 표시 + 새벽 피해 기록 (기본 공격 35%는 q3_dawn) */
@@ -55,7 +58,14 @@ function pickTarget(m){const R=g2Radius(),L=live().filter(e=>!e.g2noTarget&&Math
   const tiers=[e=>e.g2tgt==='dawn'&&(dawnLow||Math.abs(e.x-P.x)<140),e=>e.g2mark>S.time,m.d.role==='debuff'?e=>e.g2boss||e.elite:null,m.d.role==='support'?e=>Math.abs(e.x-P.x)<120:null,()=>true].filter(Boolean);
   for(const t of tiers){const c=L.filter(e=>t(e)&&okShare(e)).sort((a,b)=>dd(a)-dd(b));if(c.length)return c[0];}return L.sort((a,b)=>dd(a)-dd(b))[0];}
 /* ---------- 이동 ---------- */
-function mateMove(m,goalX,goalY,dt,spdMul){const dx=goalX-(m.x+m.w/2);const spd=G2C.mateSpd*(spdMul||1);
+function mateLadder(m,goalY){const fr=Math.floor((m.y+m.h-2)/TS),mc=Math.floor((m.x+m.w/2)/TS);let best=null,bd=1e9;
+  for(let dc=-14;dc<=14;dc++){const c=mc+dc,t=tileAt(c,fr),t2=tileAt(c,fr-2);if((t==='|'||t==='H')&&(t2==='|'||t2==='H')&&Math.abs(dc)<bd){bd=Math.abs(dc);best=c;}}return best;}
+function mateMove(m,goalX,goalY,dt,spdMul){
+  if(m.climb){m.vx=0;m.vy=0;m.onGround=false;const lx=m.climb.c*TS+8-m.w/2;m.x+=(lx-m.x)*Math.min(1,dt*12);m.y-=96*dt;m.anim+=dt;
+    const r=Math.floor((m.y+m.h-1)/TS),t=tileAt(m.climb.c,r);m.climb.t+=dt;
+    if(!(t==='|'||t==='H')||goalY!=null&&m.y+m.h<=goalY+2||m.climb.t>6){m.climb=null;m.vy=-180;m.jumpT=0.6;}return;}
+  if(goalY!=null&&m.onGround&&goalY<m.y+m.h-70&&m.inv<=0.3){const lc=mateLadder(m,goalY);if(lc!=null){const lx=lc*TS+8;if(Math.abs(lx-(m.x+m.w/2))<5){m.climb={c:lc,t:0};return;}goalX=lx;}}
+  const dx=goalX-(m.x+m.w/2);const spd=G2C.mateSpd*(spdMul||1);
   if(m.inv>0.3){/* 넉백 중 */}else if(Math.abs(dx)>6){m.vx=Math.sign(dx)*spd;m.face=Math.sign(dx);}else m.vx*=0.5;
   m.jumpT-=dt;m.dropT-=dt;
   if(m.onGround&&m.jumpT<=0){const up=goalY!=null&&goalY<m.y+m.h-34;const dn=goalY!=null&&goalY>m.y+m.h+30;
@@ -101,16 +111,21 @@ function updateMate(m,dt){m.inv=Math.max(0,m.inv-dt);m.bubT-=dt;m.skillCd-=dt;m.
   m.atkAnim=Math.max(0,(m.atkAnim||0)-dt);}
 function mateRise(m,pct){m.down=false;m.hp=Math.max(1,Math.round(m.hpMax*pct));m.revive=0;m.inv=1.2;m.stage=0;burst(m.x+m.w/2,m.y+m.h/2,'#fff2c8',22,90);mateSay(m,'…돌아왔어.');}
 /* ---------- 새벽의 지휘: 건넴(R) · 받기(D) · 고르기(Q, 3~5) · 명령(W F G T) ---------- */
-function g2GiveShort(){const m=selMate();if(!m)return;if(m.down){toast(m.d.name+'이(가) 꺼져 있다 · 앞에서 R 길게',2);return;}
-  if(S.g2.giveCd>0)return;if(S.g2.fade>=100){toast('엷어져서 건넬 수 없다',1.6);return;}
-  if(Math.abs(m.x-P.x)+Math.abs(m.y-P.y)*0.6>G2C.giveRange){toast(m.d.name+'이(가) 너무 멀다',1.4);return;}
-  if(m.stage>=3){toast(m.d.name+' 빛 3단 · 가득',1.2);return;}
-  const ch=C.seon,mx=Lmx(ch),cost=Math.max(G2C.giveMin,mx*G2C.giveCost);
+function g2GiveShort(o){o=o||{};const m=o.target||selMate();if(!m)return false;if(m.down){toast(m.d.name+'이(가) 꺼져 있다 · 앞에서 R 길게',2);return;}
+  if(S.g2.giveCd>0&&!o.free)return false;if(S.g2.fade>=100){toast('엷어져서 건넬 수 없다',1.6);return false;}
+  if(Math.abs(m.x-P.x)+Math.abs(m.y-P.y)*0.6>(o.range||G2C.giveRange)){if(!o.quiet)toast(m.d.name+'이(가) 너무 멀다',1.4);return false;}
+  if(m.stage>=3){if(!o.quiet)toast(m.d.name+' 빛 3단 · 가득',1.2);else m.decayT=G2C.decay;return false;}
+  const ch=C.seon,mx=Lmx(ch),cost=Math.max(G2C.giveMin,mx*G2C.giveCost)*(o.costMul!=null?o.costMul:1)*g2GiveCostMul();
+  if(cost<=0){}else
   if(ch.L>=mx*0.25&&ch.L>=cost)ch.L-=cost;else{S.g2.fade=Math.min(100,S.g2.fade+G2C.fadeGive);floats.push({x:P.x+5,y:P.y-14,t:'제 빛 · 엷음 +'+G2C.fadeGive,life:1,col:'#e8c070'});}
   m.stage++;m.decayT=G2C.decay;S.g2.giveCd=G2C.giveGap;S.g2.lastGive=S.time;S.g2.stats.gives++;
   g2fx.push({k:'beam',to:m,t:0.3,T:0.3});floats.push({x:m.x+5,y:m.y-20,t:'빛 '+m.stage+'단',life:1,col:'#ffe08a'});
-  if(S.g2.fade>=100)g2FadeIn();}
-function g2HoldTick(){const m=mates.find(o=>o.down&&Math.abs(o.x-P.x)<72&&Math.abs(o.y-P.y)<40);if(!m)return false;
+  if(S.g2.fade>=100)g2FadeIn();return true;}
+function g2GiveCostMul(){return 1;}
+/* R 길게: 꺼진 동료가 없으면 다른 대상(고임 막 · 갇힌 사람 …)에게 — q4가 G2_HOLD에 더한다 */
+const G2_HOLD=[];
+function g2HoldNear(){return G2_HOLD.some(h=>h.near());}
+function g2HoldTick(){const m=mates.find(o=>o.down&&Math.abs(o.x-P.x)<72&&Math.abs(o.y-P.y)<40);if(!m){for(const h of G2_HOLD)if(h.near()){h.tick();if(S.g2.fade>=100)g2FadeIn();return true;}return false;}
   const ch=C.seon,mx=Lmx(ch),c=mx*G2C.holdCost;if(ch.L>=c)ch.L-=c;else S.g2.fade=Math.min(100,S.g2.fade+G2C.fadeHold);
   m.revive+=G2C.holdTick;S.g2.lastGive=S.time;g2fx.push({k:'beam',to:m,t:0.3,T:0.3});
   if(m.revive>=G2C.reviveT){mateRise(m,0.4);floats.push({x:P.x+5,y:P.y-18,t:'"'+m.d.name+'."',life:1.4,col:'#fff2c8'});}

@@ -13,7 +13,7 @@ storage.set('borrowed-sun-geonnen-1_legacy',JSON.stringify({v:1,unlock:{at:'2026
 const sun1=JSON.stringify({map:'town',lv:40,clear:true,chs:{p3c12:{done:true}}});storage.set('borrowed-sun-maple-1',sun1);
 const run=load('geonnen/index.html');
 const tick=(sec,pre)=>run(`(()=>{for(let i=0;i<${Math.round(sec*60)};i++){${pre||''};step(1/60);for(const k in pressed)pressed[k]=false;if(S.state==='talk'){S.talk=null;S.state='play';}if(S.state==='dead')respawn();}})()`);
-run('newGame()');run("S.talk=null;S.state='play'");
+run('g2ProtoNew()');run("S.talk=null;S.state='play'");
 assert.equal(run('M.id'),'g2p_flat');assert.equal(run('mates.length'),2);assert.equal(run('C.seon.name'),'새벽');
 /* 새벽 HP 80% */
 assert.equal(run('C.seon.st.hpMax'),Math.round(78*0.8));
@@ -30,7 +30,7 @@ run('g2GiveShort()');assert.equal(run('mates[0].stage'),1,'give gap 0.35s');
 run('for(let i=0;i<3;i++){S.g2.giveCd=0;C.seon.L=Lmx(C.seon);g2GiveShort();}');assert.equal(run('mates[0].stage'),3);
 tick(12.2);assert.ok(run('mates[0].stage')<=2,'stage decays after 12s');
 /* 3) 광이 25% 아래면 제 빛(엷음 +15) */
-run('S.g2.giveCd=0;C.seon.L=1;mates[1].stage=0;S.g2.sel=1;S.g2.fade=0;g2GiveShort()');assert.equal(run('mates[1].stage'),1);assert.equal(run('S.g2.fade'),15);
+run('S.g2.giveCd=0;C.seon.L=1;mates[1].x=P.x;mates[1].y=P.y;if(mates[1].down)mateRise(mates[1],1);mates[1].stage=0;S.g2.sel=1;S.g2.fade=0;g2GiveShort()');assert.equal(run('mates[1].stage'),1);assert.equal(run('S.g2.fade'),15);
 /* 4) 받기: 매듭 하나 → 광 +30%, 재사용 6초 */
 run('S.g2.knots=2;S.g2.recvCd=0;C.seon.L=0;g2Receive()');assert.equal(run('S.g2.knots'),1);assert.equal(Math.round(run('C.seon.L')),Math.round(mx*0.3));
 run('g2Receive()');assert.equal(run('S.g2.knots'),1,'receive cooldown');
