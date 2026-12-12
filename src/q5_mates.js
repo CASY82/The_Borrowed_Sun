@@ -125,7 +125,6 @@ G2_KEYS.KeyH='g2Mates';g2BindKeys();(KEY_ACTIONS.find(g=>g[0]==='지휘 (건넨 
 /* 터치 버튼 · 바깥 버튼: 1탄 판에는 R(건네기 · 길게 일으키기)과 지휘 명령이 없다 — 2탄 줄을 하나 더 단다 */
 (function(){try{if(typeof document==='undefined'||!document.querySelector)return;const act=document.querySelector('#pad .act');if(!act||!act.appendChild||!document.createElement)return;
   for(const [k,n] of [['claim','받기'],['tag','고르기'],['repay','건네기']]){const b=act.querySelector('[data-k="'+k+'"]');if(b&&!b.querySelector('canvas'))b.textContent=n;}
-  if(act.style)act.style.gridTemplateRows='repeat(3,46px)';
   for(const [k,n] of [['repay','건네기'],['cmdOrder','지금 써'],['cmdFocus','집중'],['cmdRally','모여'],['cmdHold','대기'],['g2Mates','동료']]){if(act.querySelector('[data-k="'+k+'"]'))continue;
     const b=document.createElement('button');b.dataset.k=k;b.textContent=n;b.type='button';act.appendChild(b);
     b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(_){}b.classList.add('on');press(k);});
