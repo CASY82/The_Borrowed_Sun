@@ -14,7 +14,7 @@ function itemStatRanges(x){
 }
 function rint(a,b){a=Math.round(a);b=Math.round(b);return a+Math.floor(Math.random()*(b-a+1));}
 const RARITY=[['',0],['빛 머금은 ',1],['빛 서린 ',2]];
-function rollEquip(id,ctx){const it=ITEMS[id];if(!it||!it.stats)return id;const r={};
+function rollEquip(id,ctx){const it=ITEMS[id];if(it?.relic)return {id};if(!it||!it.stats)return id;const r={};
   for(const k in it.stats){const v=it.stats[k];if(k==='speed'||k==='awlv'||k==='sklv'||typeof v!=='number'||v===0){r[k]=v;continue;}const f=ROLL_LO+Math.random()*(ROLL_HI-ROLL_LO);r[k]=Math.abs(v)>=1?Math.max(1,Math.round(v*f)):Math.round(v*f*100)/100;}
   const pm=ctx===2?0.5:ctx===1?0.4:0.22,pr=ctx===2?0.25:ctx===1?0.12:0.05,x=Math.random();const q=x<pr?2:x<pr+pm?1:0;const o={id,r};
   if(q){const L=it.reqLv||1,pool=Object.keys(AFFIX).filter(k=>!(k in it.stats)||k==='hp'||k==='def');const ax={};for(let i=0;i<q&&pool.length;i++){const k=pool.splice(Math.floor(Math.random()*pool.length),1)[0];ax[k]=AFFIX[k](L);}o.ax=ax;o.q=q;}return o;}

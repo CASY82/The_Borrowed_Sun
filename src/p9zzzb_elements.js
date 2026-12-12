@@ -57,6 +57,7 @@ const Elements=(()=>{
  }
  function proc(e,ch,v){
   if(secondary||ch.d&&typeof G2_SUB!=='undefined'&&G2_SUB||v<=0||e.gone||e.state==='bound')return;
+  if(ch.st?.relics)OddRelics.trigger(ch,e);
   const o=option(ch.eq?.weapon||S.g2?.meq?.[ch.id]?.mw);
   if(!o?.weapon||Math.random()>=SkillElements.factors(ch).prob)return;
   const k=o.el,boss=isBoss(e),dir=e.x>=(ch.x??P.x)?1:-1;
@@ -83,7 +84,7 @@ const Elements=(()=>{
   const p=profile(e),boss=isBoss(e);
   const rate=k=>(k===p.weak?(boss?115:125):k===p.res?(boss?90:80):100)*(k==='shock'&&e.wetUntil>S.time?1.25:1);
   const f=SkillElements.factors(ch,el);el=f.el;
-  let flat=0,weaponEl=null;
+  let flat=0,weaponEl=null,reaction=false;
   let pct=rate(el),prime=keys.includes(el)?el:null;
   for(const o of equipped(ch))if(o.off){
    if(o.weapon){weaponEl=o.el;flat=f.flat*SkillElements.bonus(ch,el,o.el)*(o.min+Math.floor(Math.random()*(o.max-o.min+1)))*rate(o.el)/100;}
@@ -95,11 +96,11 @@ const Elements=(()=>{
    const last=e.elementMark;
    const pair=match(weaponEl)||(last&&last.until>=S.time&&match(last.el));
    if(pair){
-    pct+=pair[3]/(boss?2:1);e.reactAt=S.time+1.5;delete e.elementMark;
+    reaction=true;pct+=pair[3]/(boss?2:1);e.reactAt=S.time+1.5;delete e.elementMark;
     floats.push({x:e.x+e.w/2,y:e.y-24,t:pair[2],life:.85,col:'#ffe599'});
    }else e.elementMark={el:prime,until:S.time+3};
   }
-  return Math.max(1,Math.round((v*Math.min(165,pct)/100+flat)*(e.corrodedUntil>S.time?1.1:1)));
+  return Math.max(1,Math.round(OddRelics.adjust(ch,e,(v*Math.min(165,pct)/100+flat)*(e.corrodedUntil>S.time?1.1:1),false,prime,reaction)));
  }
  // 몬스터 갱신 중 발생하는 타격에만 공격자를 연결한다.
  let source=null;
@@ -110,7 +111,7 @@ const Elements=(()=>{
   }
   const old=source,x=e.x;source=e;try{updateMob(e,dt);if(e.rootUntil>S.time&&!e.gone){e.x=x;e.vx=0;}}finally{source=old;}}
  function projectile(p,dmg){const old=source;source=p.source;try{hurtPlayer(dmg,p.x);}finally{source=old;}}
- function incoming(ch,dmg){return source&&dmg>0?Math.max(1,Math.round(dmg*(1-resistance(ch,profile(source).el)/100))):dmg;}
+ function incoming(ch,dmg){return source&&dmg>0?Math.max(1,Math.round(OddRelics.adjust(ch,source,dmg*(1-resistance(ch,profile(source).el)/100),true))):dmg;}
  return {isSecondary:()=>secondary,profile,option,status,label,damage,proc,tick,projectile,incoming,resistance,pairs};
 })();
 

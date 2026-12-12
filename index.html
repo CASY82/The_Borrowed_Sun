@@ -638,7 +638,11 @@ function migrateStats(ch){if(ch.statVersion===2&&!('int' in ch.ap)&&!('luk' in c
   const old=ch.ap||{};ch.apFree=(ch.apFree||0)+(old.int||0)+(old.luk||0);
   ch.base={str:4,dex:4,light:0,health:0};ch.ap={str:old.str||0,dex:old.dex||0,light:old.light||0,health:old.health||0};ch.statVersion=2;ch.statRespec=1;return true;}
 function calc(ch){const st={str:innate(ch,'str'),dex:innate(ch,'dex'),light:innate(ch,'light'),health:innate(ch,'health'),atk:0,def:0,hp:0,speed:0};
-  for(const sl in ch.eq){const it=ITEMS[iid(ch.eq[sl])];if(!it||!it.stats||gearBlocked(ch,it))continue;const es=enStats(ch.eq[sl]);for(const k in es)st[k]=(st[k]||0)+es[k];}
+  for(const sl in ch.eq){const it=ITEMS[iid(ch.eq[sl])];if(!it||!it.stats||gearBlocked(ch,it))continue;if(it.relic){
+    (st.relics??=[]).push(it.relic);
+    for(const [k,v] of Object.entries(it.relic.mods))st[k]=(st[k]||0)+v;
+  }
+  const es=enStats(ch.eq[sl]);for(const k in es)st[k]=(st[k]||0)+es[k];}
   const seon=ch.id==='seon',R=id=>rank(ch,id);
   st.def+=R('salt')*2+(ch.buf&&ch.buf.guard?ch.buf.guard.def:0);
   st.hpMax=Math.round(((seon?78:100)+st.health*20+st.hp)*(1+(R('salt')*3+R('iron')*4+R('b3_nextyr'))/100));
@@ -6144,7 +6148,7 @@ function itemStatRanges(x){
 }
 function rint(a,b){a=Math.round(a);b=Math.round(b);return a+Math.floor(Math.random()*(b-a+1));}
 const RARITY=[['',0],['빛 머금은 ',1],['빛 서린 ',2]];
-function rollEquip(id,ctx){const it=ITEMS[id];if(!it||!it.stats)return id;const r={};
+function rollEquip(id,ctx){const it=ITEMS[id];if(it?.relic)return {id};if(!it||!it.stats)return id;const r={};
   for(const k in it.stats){const v=it.stats[k];if(k==='speed'||k==='awlv'||k==='sklv'||typeof v!=='number'||v===0){r[k]=v;continue;}const f=ROLL_LO+Math.random()*(ROLL_HI-ROLL_LO);r[k]=Math.abs(v)>=1?Math.max(1,Math.round(v*f)):Math.round(v*f*100)/100;}
   const pm=ctx===2?0.5:ctx===1?0.4:0.22,pr=ctx===2?0.25:ctx===1?0.12:0.05,x=Math.random();const q=x<pr?2:x<pr+pm?1:0;const o={id,r};
   if(q){const L=it.reqLv||1,pool=Object.keys(AFFIX).filter(k=>!(k in it.stats)||k==='hp'||k==='def');const ax={};for(let i=0;i<q&&pool.length;i++){const k=pool.splice(Math.floor(Math.random()*pool.length),1)[0];ax[k]=AFFIX[k](L);}o.ax=ax;o.q=q;}return o;}
@@ -6482,6 +6486,7 @@ function itemTip(id0,extra=[]){const it=ITEMS[iid(id0)],stats=[],requirements=[]
  const req=gearRequirements(it);requirements.push('필요 레벨 '+req.lv,'필요 힘 '+req.str+' · 민첩 '+req.dex,'기본 + 투자 스탯 기준 (장비 보너스 제외)');
  if(it.who!=='any')requirements.push(it.who==='seon'?'세온 전용':'브란 전용');const why=gearBlocked(A(),it);if(why)requirements.push('착용 불가 · '+why);
  }else{stats.push(it.desc||'별도 능력치 없음');requirements.push('착용 조건 없음');}
+ if(it.relic)extra=[it.relic.options,it.relic.trigger,...extra].filter(Boolean);
  const l=[enName(id0),...stats,...requirements,...(it.stats&&it.desc?[it.desc]:[]),...extra];
  l.itemCard={id:id0,name:enName(id0),stats,requirements,description:it.stats?it.desc:'',extra};return l;
 }
@@ -8822,7 +8827,7 @@ function bossDrop(e,k){if(!(k.field||k.region||k.chapter))return;const lv=e.d.lv
 /* ---------- 이름 · 테두리 ---------- */
 const _enName_my=enName;enName=function(x){const it=ITEMS[iid(x)];const n=_enName_my(x);return it&&it.mythic?'【신화】'+n:it&&it.questItem?'【전용】'+n:n;};
 const _drawIcon_my=drawIcon;drawIcon=function(id,x,y,sc){_drawIcon_my(id,x,y,sc);const it=ITEMS[iid(id)];if(!it)return;
-  const col=it.mythic?'#b04aff':it.legend?'#ff3a3a':it.questItem?'#3ad0b8':null;if(!col)return;const s=16*sc;
+  const col=it.relic?'#f6b746':it.mythic?'#b04aff':it.legend?'#ff3a3a':it.questItem?'#3ad0b8':null;if(!col)return;const s=16*sc;
   u.save();u.lineWidth=Math.max(2,sc);u.strokeStyle=col;u.shadowColor=col;u.shadowBlur=it.mythic?8:it.legend?5:0;u.strokeRect(x+1,y+1,s-2,s-2);u.restore();};
 const _updateTQ_qx=updateTQ;updateTQ=function(dt){_updateTQ_qx(dt);qxBackfill();};
 
@@ -11395,6 +11400,7 @@ const Elements=(()=>{
  }
  function proc(e,ch,v){
   if(secondary||ch.d&&typeof G2_SUB!=='undefined'&&G2_SUB||v<=0||e.gone||e.state==='bound')return;
+  if(ch.st?.relics)OddRelics.trigger(ch,e);
   const o=option(ch.eq?.weapon||S.g2?.meq?.[ch.id]?.mw);
   if(!o?.weapon||Math.random()>=SkillElements.factors(ch).prob)return;
   const k=o.el,boss=isBoss(e),dir=e.x>=(ch.x??P.x)?1:-1;
@@ -11421,7 +11427,7 @@ const Elements=(()=>{
   const p=profile(e),boss=isBoss(e);
   const rate=k=>(k===p.weak?(boss?115:125):k===p.res?(boss?90:80):100)*(k==='shock'&&e.wetUntil>S.time?1.25:1);
   const f=SkillElements.factors(ch,el);el=f.el;
-  let flat=0,weaponEl=null;
+  let flat=0,weaponEl=null,reaction=false;
   let pct=rate(el),prime=keys.includes(el)?el:null;
   for(const o of equipped(ch))if(o.off){
    if(o.weapon){weaponEl=o.el;flat=f.flat*SkillElements.bonus(ch,el,o.el)*(o.min+Math.floor(Math.random()*(o.max-o.min+1)))*rate(o.el)/100;}
@@ -11433,11 +11439,11 @@ const Elements=(()=>{
    const last=e.elementMark;
    const pair=match(weaponEl)||(last&&last.until>=S.time&&match(last.el));
    if(pair){
-    pct+=pair[3]/(boss?2:1);e.reactAt=S.time+1.5;delete e.elementMark;
+    reaction=true;pct+=pair[3]/(boss?2:1);e.reactAt=S.time+1.5;delete e.elementMark;
     floats.push({x:e.x+e.w/2,y:e.y-24,t:pair[2],life:.85,col:'#ffe599'});
    }else e.elementMark={el:prime,until:S.time+3};
   }
-  return Math.max(1,Math.round((v*Math.min(165,pct)/100+flat)*(e.corrodedUntil>S.time?1.1:1)));
+  return Math.max(1,Math.round(OddRelics.adjust(ch,e,(v*Math.min(165,pct)/100+flat)*(e.corrodedUntil>S.time?1.1:1),false,prime,reaction)));
  }
  // 몬스터 갱신 중 발생하는 타격에만 공격자를 연결한다.
  let source=null;
@@ -11448,7 +11454,7 @@ const Elements=(()=>{
   }
   const old=source,x=e.x;source=e;try{updateMob(e,dt);if(e.rootUntil>S.time&&!e.gone){e.x=x;e.vx=0;}}finally{source=old;}}
  function projectile(p,dmg){const old=source;source=p.source;try{hurtPlayer(dmg,p.x);}finally{source=old;}}
- function incoming(ch,dmg){return source&&dmg>0?Math.max(1,Math.round(dmg*(1-resistance(ch,profile(source).el)/100))):dmg;}
+ function incoming(ch,dmg){return source&&dmg>0?Math.max(1,Math.round(OddRelics.adjust(ch,source,dmg*(1-resistance(ch,profile(source).el)/100),true))):dmg;}
  return {isSecondary:()=>secondary,profile,option,status,label,damage,proc,tick,projectile,incoming,resistance,pairs};
 })();
 
@@ -11531,6 +11537,139 @@ const SkillElements=(()=>{
   return SkillElements.scope(SkillElements.spec(ch,s),()=>cast(slot));
  };
 }
+
+/* 항구의 별난 유물. 고정 옵션은 강화·무작위 접사 계산에서 분리한다. */
+const OddRelics=(()=>{
+ const labels={critx:'치명타',cdr:'재사용 감소',skdmg:'스킬 피해',dropP:'드롭률',coinP:'광닢',speed:'이동 속도',lightRegen:'광 회복/초'};
+ const rows=[
+ // 레벨, 이름, 원소, 고정 옵션, 고유 효과, 발동 조건, 피해 또는 감소율
+ [50,'고람의 냄비 뚜껑','bind',{critx:4,cdr:4,coinP:12},'덜컹! · 체력 절반 이하일 때 받는 피해 −12%', 'lowGuard',12],
+ [60,'할머니의 은골무','frost',{cdr:5,skdmg:5,lightRegen:.6},'한 땀 더 · 체력 80% 이상일 때 피해 +7%','healthy',7],
+ [70,'두 그릇째 국자','water',{speed:6,skdmg:7,lightRegen:.8},'넉넉한 한술 · 광 50% 이상일 때 피해 +10%','bright',10],
+ [80,'빈방 열쇠 꾸러미','wind',{coinP:20,dropP:10,speed:6},'몰래 들어가기 · 체력 90% 이상인 적에게 피해 +14%','open',14],
+ [90,'오늘의 생선구이','fire',{critx:6,skdmg:6,coinP:10},'바싹 익히기 · 화상 중인 적에게 피해 +16%','burn',16],
+ [100,'깨지지 않는 찻잔','water',{cdr:5,lightRegen:1,dropP:8},'식기 전에 · 광 30% 미만일 때 받는 피해 −10%','dimGuard',10],
+ [110,'란 포구의 뒤집힌 우산','shock',{speed:8,critx:5,cdr:5},'벼락받이 · 젖거나 감전된 적에게 피해 +16%','storm',16],
+ [120,'막차를 놓친 회중시계','sun',{cdr:7,critx:4,speed:4},'마지막 종 · 체력 25% 이하인 적에게 피해 +12%','finish',12],
+ [130,'반죽 평정자','bind',{skdmg:9,critx:5,dropP:6},'납작하게 · 속박 또는 빙결 중인 적에게 피해 +18%','held',18],
+ [140,'빈 바늘의 대어','water',{dropP:14,coinP:15,critx:4},'월척 · 정예 또는 보스에게 피해 +7%','elite',7],
+ [150,'반송 불가 도장','ink',{cdr:6,critx:6,lightRegen:.8},'반송 불가 · 표식 또는 부식 중인 적에게 피해 +15%','marked',15],
+ [160,'녹룡이 새겨진 패','wind',{critx:5,skdmg:6,speed:5},'용의 숨 · 소환수 공격 피해 +12%','summon',12],
+ [170,'거꾸로 보는 망원경','frost',{critx:8,skdmg:7,speed:5},'먼 수평선 · 가로 거리 120 이상에서 피해 +13%','far',13],
+ [180,'벌이 떠난 꿀단지','fire',{lightRegen:1.2,coinP:14,cdr:5},'끈끈한 약속 · 가로 거리 60 이내에서 받는 피해 −9%','nearGuard',9],
+ [190,'지워지는 깃펜','ink',{skdmg:10,cdr:6,dropP:8},'덧쓰기 · 원소 반응이 일어난 타격 피해 +17%','reaction',17],
+ [200,'나루지기의 매듭','bind',{speed:7,dropP:8,skdmg:6},'닻 내리기 · 가로 거리 60 이내에서 피해 +9%','close',9],
+ [215,'구김살 없는 다리미','fire',{skdmg:9,cdr:6,critx:5},'잔열 · 장판과 연타 피해 +11%','pulse',11],
+ [225,'세 번 흐른 모래시계','frost',{cdr:7,speed:6,lightRegen:1},'시간 유예 · 보스에게 받는 피해 −10%','bossGuard',10],
+ [240,'등의 홀 문고리','shock',{critx:7,skdmg:9,coinP:15},'문을 열어라 · 평타와 강타 피해 +14%','impact',14],
+ [250,'일식을 품은 흑진주','sun',{critx:6,skdmg:7,cdr:5},'금환식 · 적의 약점 원소로 공격 시 피해 +10%','weak',10]
+ ];
+ // 직격에만 발동. 무기를 바꿔도 캐릭터별 재사용 시간은 유지한다.
+ const triggers={
+  lowGuard:[12,'체력 절반 이하 명중 시 3초간 최대 HP 5% 보호막',(ch,e)=>{
+   if(ch.hp>ch.st.hpMax*.5||ch.buf.ward)return false;
+   ch.buf.ward={t:3,amt:Math.max(1,Math.round(ch.st.hpMax*.05))};return true;
+  }],
+  bright:[6,'명중 시 광 3 회복',ch=>{
+   if(ch.L>=Lmx(ch))return false;
+   ch.L=Math.min(Lmx(ch),ch.L+3);return true;
+  }],
+  storm:[7,'명중한 적을 2초간 젖게 함',(ch,e)=>{
+   if(e.hp<=0)return false;
+   e.wetUntil=Math.max(e.wetUntil||0,S.time+2);return true;
+  }],
+  marked:[9,'명중한 적을 2초간 부식시킴',(ch,e)=>{
+   if(e.hp<=0)return false;
+   e.corrodedUntil=Math.max(e.corrodedUntil||0,S.time+2);return true;
+  }],
+  impact:[6,'명중한 일반 적을 0.6초간 기절시킴',(ch,e)=>{
+   if(e.hp<=0||e.elite||boss(e))return false;
+   e.stun=Math.max(e.stun||0,.6);return true;
+  }]
+ };
+ const cooldowns=new WeakMap();
+ function trigger(ch,e){
+  const kind=ITEMS[iid(ch.eq?.weapon)]?.relic?.kind,t=triggers[kind];
+  if(!t||!ch.st?.relics?.some(r=>r.kind===kind))return;
+  const cd=cooldowns.get(ch)||{};
+  if(cd[kind]>S.time||!t[2](ch,e))return;
+  cd[kind]=S.time+t[0];cooldowns.set(ch,cd);
+ }
+ const ids=rows.map(([lv,name,element,mods,desc,kind,power],cell)=>{
+  const id='odd_'+lv,slot=cell%2?'ring':'weapon',ref=refGear(slot,lv);
+  const stats=slot==='weapon'?{atk:Math.round(ref.stats.atk*1.12)}:{hp:Math.round(ref.stats.hp*.9)};
+  const options=Object.entries(mods).map(([k,v])=>labels[k]+' +'+v+(k==='lightRegen'?'':'%')).join(' · ');
+  ITEMS[id]={name,type:'equip',slot,who:'any',icon:slot==='weapon'?'hook':'ring',exclusive:true,rare:true,reqLv:lv,
+   price:Math.max(1000,Math.round(ref.price*2)),stats,element,desc,relic:{cell,mods,kind,power,options,trigger:triggers[kind]&&triggers[kind][1]+' · '+triggers[kind][0]+'초마다'}};
+  return id;
+ });
+ const im=new Image(),cache=[];
+ const ready=new Promise(resolve=>{
+  im.onload=resolve;im.onerror=()=>{GameArt.errors.push('odd-relics.png');resolve();};
+  im.src='./assets/odd-relics.png';
+ });
+ GameArt.ready=Promise.all([GameArt.ready,ready]);
+ const oldIcon=icon;
+ icon=function(x){
+  const r=ITEMS[iid(x)]?.relic;if(!r||!im.naturalWidth)return oldIcon(x);
+  const i=r.cell;if(cache[i])return cache[i];
+  const c=mkC(96,96);c.getContext('2d').drawImage(im,i%5*96,Math.floor(i/5)*96,96,96,0,0,96,96);
+  return cache[i]=c;
+ };
+ const oldName=enName;
+ enName=x=>(ITEMS[iid(x)]?.relic?'【고유】':'')+oldName(x);
+ function boss(e){return !!(e.boss||e.fboss||e.rboss||e.gb||e.g2boss||e.d.midp||e.kind==='post_raid');}
+ function pool(lv){
+  // 2탄 마지막 사냥터부터 플레이어 레벨에 맞춰 상위 유물까지 개방.
+  const cap=S.g2?.proto&&lv>=185?Math.max(lv,S.lv):lv;
+  return ids.filter(id=>ITEMS[id].reqLv<=cap&&ITEMS[id].reqLv>=Math.min(lv,cap)-35);
+ }
+ function pick(e){
+  if(e.noReward||e.summon||e.d.noReward||!(e.d.xp>0)||!(e.d.lv>=50))return;
+  const chance=boss(e)?.06:e.elite?.015:.003;
+  if(Math.random()>=chance*Math.min(1.5,A().st.dropMul||1))return;
+  const eligible=pool(e.d.lv);return eligible[Math.floor(Math.random()*eligible.length)];
+ }
+ const oldLoot=dropLoot;
+ dropLoot=function(e){
+  oldLoot(e);const id=pick(e);if(!id)return;
+  drops.push({id,amt:1,x:e.x+e.w/2-4,y:e.y,vx:rnd(-40,40),vy:-180,life:60,t:0,onGround:false,w:10,h:10,pick:.4});
+ };
+ function adjust(ch,e,v,incoming,el,reaction){
+  const list=ch.st?.relics;if(!list?.length||v<=0)return v;
+  let total=0;
+  const dist=Math.abs(P.x+P.w/2-e.x-e.w/2),type=SkillElements.current()?.type||'basic';
+  for(const {kind,power} of list){
+   if(kind.endsWith('Guard')!==incoming)continue;
+   let on=false;
+   switch(kind){
+    case 'lowGuard':on=ch.hp<=ch.st.hpMax*.5;break;
+    case 'healthy':on=ch.hp>=ch.st.hpMax*.8;break;
+    case 'bright':on=ch.L>=ch.st.Lmax*.5;break;
+    case 'open':on=e.hp>=e.hpMax*.9;break;
+    case 'burn':on=e.burnT>0||!!e.weaponBurn;break;
+    case 'dimGuard':on=ch.L<ch.st.Lmax*.3;break;
+    case 'storm':on=e.wetUntil>S.time||e.shockT>0;break;
+    case 'finish':on=e.hp<=e.hpMax*.25;break;
+    case 'held':on=e.rootUntil>S.time||e.frozenT>S.time;break;
+    case 'elite':on=e.elite||boss(e);break;
+    case 'marked':on=e.branMarkUntil>S.time||e.markT>S.time||e.corrodedUntil>S.time;break;
+    case 'summon':on=type==='summon';break;
+    case 'far':on=dist>=120;break;
+    case 'nearGuard':on=dist<=60;break;
+    case 'reaction':on=reaction;break;
+    case 'close':on=dist<=60;break;
+    case 'pulse':on=type==='field'||type==='multi';break;
+    case 'bossGuard':on=boss(e);break;
+    case 'impact':on=type==='basic'||type==='heavy';break;
+    case 'weak':on=el===Elements.profile(e).weak;break;
+   }
+   if(on)total+=power;
+  }
+  return v*(1+(incoming?-Math.min(18,total):Math.min(22,total))/100);
+ }
+ return {ids,pool,pick,adjust,trigger};
+})();
 
 /* 사냥맵 맨 끝 필드 보스 체력 조정 (2026-12-11 사용자 요청: 「필드보스 잡기가 너무 힘듦 · 5분쯤」)
    사냥터 F10~F25 주인, 사냥 구역 hb60~hb240 셋째 맵 우두머리만 체력을 낮춘다. 일반 몹·정예·이야기 보스·던전·레이드는 그대로.
