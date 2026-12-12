@@ -777,13 +777,13 @@ function hurtPlayer(d,fx,unavoidable=false,evasionChecked=false){if(P.inv>0||P.d
 function roll(ch,mult){const st=ch.st;let v=rnd(st.min,st.max)*mult;const crit=Math.random()*100<st.crit;if(crit)v*=1.5;return {v:Math.max(1,Math.round(v)),crit};}
 function hitMob(e,mult,kb,tag){if(e.gone)return;const ch=A();
   if(e.state==='bound'){defeatEnemy(e);return;}
-  const r=roll(ch,mult*(P.tagBuff>0?1.2:1)*(ch.id==='bran'?(1+ch.D*rank(ch,'interest')*0.001)*(ch.buf.settle?1+ch.buf.settle.pct/100:1):1));if(tag!=='dot'&&tag!=='myth')r.v=Elements.damage(e,r.v,ch,tag);
+  const r=tag==='weaponProc'||tag==='weaponBurn'?{v:Math.max(1,Math.round(mult)),crit:false}:roll(ch,mult*(P.tagBuff>0?1.2:1)*(ch.id==='bran'?(1+ch.D*rank(ch,'interest')*0.001)*(ch.buf.settle?1+ch.buf.settle.pct/100:1):1));if(tag!=='dot'&&tag!=='myth')r.v=Elements.damage(e,r.v,ch,tag);
   e.hp-=r.v;e.flash=0.1;e.hpShow=4;S.hs=Math.max(S.hs,0.04);
   dmgs.push({x:e.x+e.w/2,y:e.y-6,v:r.v,crit:r.crit,life:1.1,vy:-34,kind:'deal',stack:(e.dmgStack=(e.dmgStack||0)+1)});
   if(e.d.pack)for(const o of enemies)if(o!==e&&!o.gone&&o.d.vk===e.d.vk&&Math.abs(o.x-e.x)<150)o.hpShow=Math.max(o.hpShow,3);
   if(!e.boss){e.stun=0.25;e.vx=kb;}else e.vx+=kb*0.05;
   burst(e.x+e.w/2,e.y+e.h/2,r.crit?'#ffd07a':'#e6f2ff',r.crit?10:6,90);
-  if(e.hp<=0)defeatEnemy(e);}
+  if(tag!=='dot'&&tag!=='myth')Elements.proc(e,ch,r.v);if(e.hp<=0)defeatEnemy(e);}
 // Keep the existing reward/quest/boss hook chain, always at the former full reward rate.
 function defeatEnemy(e){if(e.gone)return;e.hp=0;e.vx=0;e.state='dead';harvest(e,true);}
 function harvest(e,full){if(e.gone)return;e.gone=true;e.dis=0.6;const d=e.d;
@@ -6477,7 +6477,7 @@ function panel(x,y,w,h,title){rr(x+3,y+4,w,h,10,'rgba(0,0,0,0.35)');rr(x,y,w,h,1
 const ITEM_STAT_NAMES={atk:'공격력',def:'방어',hp:'최대 HP',str:'힘',dex:'민첩',light:'광',lightRegen:'광 회복/초',health:'체력',speed:'이동 속도',critx:'치명타',skdmg:'스킬 피해',awlv:'각성 스킬 레벨'};
 function itemTip(id0,extra=[]){const it=ITEMS[iid(id0)],stats=[],requirements=[],ranges=itemStatRanges(id0);
  if(it.stats){const es=enStats(id0);for(const k in es){const unit=k==='critx'||k==='skdmg'?'%':'',r=ranges[k];stats.push((ITEM_STAT_NAMES[k]||k)+' '+(es[k]>=0?'+':'')+es[k]+unit+(r?' ('+r.min+'~'+r.max+unit+')':''));}
- const elem=Elements.option(id0);if(elem)stats.push(elem.label);
+ const elem=Elements.option(id0);if(elem?.weapon)stats.splice(stats.findIndex(t=>t.startsWith('공격력 '))+1,0,elem.label,elem.effect);else if(elem)stats.push(elem.label);
  const req=gearRequirements(it);requirements.push('필요 레벨 '+req.lv,'필요 힘 '+req.str+' · 민첩 '+req.dex,'기본 + 투자 스탯 기준 (장비 보너스 제외)');
  if(it.who!=='any')requirements.push(it.who==='seon'?'세온 전용':'브란 전용');const why=gearBlocked(A(),it);if(why)requirements.push('착용 불가 · '+why);
  }else{stats.push(it.desc||'별도 능력치 없음');requirements.push('착용 조건 없음');}
@@ -8798,7 +8798,7 @@ const _hurtPlayer_my=hurtPlayer;hurtPlayer=function(dmg,x,un,inner){const ch=A()
   return _hurtPlayer_my(dmg,x,un,inner);};
 /* 때릴 때: 천 개의 고리 · 마지막 장부 */
 const _hitMob_my=hitMob;hitMob=function(e,m,kb,tag){const ch=A(),k=mythOf(ch);if(k==='ledger'&&ch.hp<ch.st.hpMax*0.5)m*=1.35;const r=_hitMob_my(e,m,kb,tag);
-  if(k==='thousand'&&tag!=='myth'&&tag!=='dot'&&S.time>MY.boltT&&Math.random()<0.15){MY.boltT=S.time+0.25;let cur=e;const seen=new Set([e]);
+  if(k==='thousand'&&tag!=='weaponBurn'&&tag!=='weaponProc'&&tag!=='myth'&&tag!=='dot'&&S.time>MY.boltT&&Math.random()<0.15){MY.boltT=S.time+0.25;let cur=e;const seen=new Set([e]);
     for(let i=0;i<4;i++){const nx=live().filter(o=>!seen.has(o)).map(o=>({o,d:Math.hypot(o.x-cur.x,o.y-cur.y)})).filter(o=>o.d<160).sort((a,b)=>a.d-b.d)[0];if(!nx)break;const t=nx.o;seen.add(t);cur=t;
       later(i*0.07,()=>{if(t.gone)return;vfx.push({k:'line',x:t.x+t.w/2,y:t.y+t.h/2,t:0.25,T:0.25});burst(t.x+t.w/2,t.y+t.h/2,'#f0e060',5,60);hitMob(t,1.8,0,'myth');t.shockT=2;});}}
   return r;};
@@ -10402,7 +10402,7 @@ function levelDodgeChance(enemyLevel,playerLevel){const gap=enemyLevel-playerLev
 }
 const _hitMob_levelDodge=hitMob;
 hitMob=function(e,mult,kb,tag){
- const chance=e&&!e.gone&&tag!=='dot'?levelDodgeChance(e.d?.lv||0,S.lv):0;
+ const chance=e&&!e.gone&&tag!=='weaponBurn'&&tag!=='dot'?levelDodgeChance(e.d?.lv||0,S.lv):0;
  if(chance&&Math.random()<chance){
   floats.push({x:e.x+e.w/2,y:e.y-9,t:'회피',life:.7,col:'#c7e7ff'});
   return;
@@ -11351,15 +11351,19 @@ const Elements=(()=>{
   }
   return mobs.get(d);
  }
+ const effects={fire:'화상',frost:'둔화 · 3중첩 빙결',shock:'연쇄 번개',water:'젖음 · 번개 피해 증가',wind:'관통 · 밀치기',sun:'주변 폭발',ink:'부식 · 피해 증가',bind:'속박'};
  function option(x){
   const id=iid(x),it=ITEMS[id];if(!it||!['equip','mgear'].includes(it.type))return null;
   if(!gear.has(id)){
-   const tier=it.mythic?3:it.legend?2:it.rare||/v[123]$/.test(id)?1:0;
+   const tier=it.mythic?3:it.legend?2:(it.type==='mgear'&&it.tier>=2)||it.rare||/v[123]$/.test(id)?1:0;
    const slot=it.slot||it.mslot,weapon=['weapon','mw'].includes(slot),ring=['ring','mk'].includes(slot);
-   const el=it.element||theme(it,id),pct=(weapon?[3,5,7,9]:[2,3,4,5])[tier],off=weapon||ring;
-   gear.set(id,{el,pct,off,weapon,label:name(el)+(off?' 추가 피해 +':' 저항 +')+pct+'%'});
+   const el=it.element||theme(it,id),pct=weapon?0:[2,3,4,5][tier],off=weapon||ring;
+   gear.set(id,{el,pct,off,weapon,tier,label:name(el)+(off?' 추가 피해 +':' 저항 +')+pct+'%'});
   }
-  return gear.get(id);
+  const o=gear.get(id);if(!o.weapon)return o;
+  const atk=it.type==='mgear'?refDmg()*it.stats.atk/100:enStats(x).atk;
+  const [min,max]=[[5,9],[9,15],[15,25],[20,30]][o.tier].map(n=>Math.max(1,Math.round((atk||0)*n/100)));
+  return {...o,min,max,label:name(o.el)+' 피해 +'+min+'~'+max,effect:'명중 시 20% · '+effects[o.el]};
  }
  function identity(ch){return ch.id==='seon'&&S.g2?.proto?'dawn':ch.id;}
  function equipped(ch){return Object.values(ch.eq||S.g2?.meq?.[ch.id]||{}).map(option).filter(Boolean);}
@@ -11370,13 +11374,49 @@ const Elements=(()=>{
  }
  function status(ch){return keys.map(k=>[name(k),resistance(ch,k)]).filter(a=>a[1]).map(([n,v])=>n+' '+v+'%');}
  function label(e){const p=profile(e);return ' · 약점 '+name(p.weak)+' / 내성 '+name(p.res);}
+ const isBoss=e=>e.boss||e.fboss||e.gb||e.g2boss||e.rboss||e.d.midp;
+ let secondary=false;
+ function extra(e,ch,v,burn=false){
+  if(e.gone||e.state==='bound'||e.hp<=0)return;
+  const {stun,vx}=e;
+  secondary=true;
+  try{
+   if(ch.d&&typeof hitMobBy==='function')hitMobBy(e,Math.max(1,Math.round(v)),ch,0);
+   else hitMob(e,v,0,burn?'weaponBurn':'weaponProc');
+  }finally{secondary=false;if(burn&&!e.gone){e.stun=stun;e.vx=vx;}}
+ }
+ function proc(e,ch,v){
+  if(secondary||v<=0||e.gone||e.state==='bound')return;
+  const o=option(ch.eq?.weapon||S.g2?.meq?.[ch.id]?.mw);
+  if(!o?.weapon||Math.random()>=.2)return;
+  const k=o.el,boss=isBoss(e),dir=e.x>=(ch.x??P.x)?1:-1;
+  if((boss&&['bind','frost'].includes(k))||(e.hp<=0&&!['shock','sun','wind'].includes(k)))return;
+  floats.push({x:e.x+e.w/2,y:e.y-38,t:effects[k].split(' · ')[0],life:.75,col:'#ffe599'});
+  if(k==='fire')e.weaponBurn={ch:ch.d?ch:null,v:v*.08,left:3,next:S.time+1};
+  if(k==='water')e.wetUntil=S.time+4;
+  if(k==='ink')e.corrodedUntil=S.time+3;
+  if(k==='bind')e.rootUntil=S.time+1.2;
+  if(k==='frost')applyEl(e,k,1);
+  if(k==='wind'&&!boss)e.vx=dir*125;
+  if(!['shock','sun','wind'].includes(k))return;
+  const dist=t=>Math.hypot(t.x-e.x,t.y-e.y);
+  const targets=live().filter(t=>t!==e&&!t.gone&&t.hp>0&&t.state!=='bound'&&dist(t)<(k==='sun'?85:140)&&
+   (k!=='wind'||((t.x-e.x)*dir>0&&Math.abs(t.y-e.y)<36))).sort((a,b)=>dist(a)-dist(b));
+  for(const t of targets.slice(0,k==='shock'?2:k==='wind'?1:4)){
+   if(k==='shock')vfxLine(e,t,EL.shock.rgb);
+   extra(t,ch,v*(k==='sun'?.25:.4)*(k==='shock'&&t.wetUntil>S.time?1.25:1));
+  }
+ }
  function damage(e,v,ch,el){
+  if(secondary)return v;
   if(v<=0||e.gone||e.state==='bound')return v;
-  const p=profile(e),boss=e.boss||e.fboss||e.gb||e.g2boss||e.rboss||e.d.midp;
-  const rate=k=>k===p.weak?(boss?115:125):k===p.res?(boss?90:80):100;
+  const p=profile(e),boss=isBoss(e);
+  const rate=k=>(k===p.weak?(boss?115:125):k===p.res?(boss?90:80):100)*(k==='shock'&&e.wetUntil>S.time?1.25:1);
+  let flat=0;
   let pct=rate(el),prime=keys.includes(el)?el:null;
   for(const o of equipped(ch))if(o.off){
-   pct+=o.pct*rate(o.el)/100;
+   if(o.weapon)flat=(o.min+Math.floor(Math.random()*(o.max-o.min+1)))*rate(o.el)/100;
+   else pct+=o.pct*rate(o.el)/100;
    if(!prime&&o.weapon)prime=o.el;
   }
   if(prime&&S.time>=(e.reactAt||0)){
@@ -11387,14 +11427,19 @@ const Elements=(()=>{
     floats.push({x:e.x+e.w/2,y:e.y-24,t:pair[2],life:.85,col:'#ffe599'});
    }else e.elementMark={el:prime,until:S.time+3};
   }
-  return Math.max(1,Math.round(v*Math.min(165,pct)/100));
+  return Math.max(1,Math.round((v*Math.min(165,pct)/100+flat)*(e.corrodedUntil>S.time?1.1:1)));
  }
  // 몬스터 갱신 중 발생하는 타격에만 공격자를 연결한다.
  let source=null;
- function tick(e,dt){const old=source;source=e;try{return updateMob(e,dt);}finally{source=old;}}
+ function tick(e,dt){const burn=e.weaponBurn;
+  if(burn&&S.time>=burn.next){
+   burn.next=S.time+1;if(!--burn.left)delete e.weaponBurn;
+   extra(e,burn.ch||A(),burn.v,true);if(e.gone)return;
+  }
+  const old=source,x=e.x;source=e;try{updateMob(e,dt);if(e.rootUntil>S.time&&!e.gone){e.x=x;e.vx=0;}}finally{source=old;}}
  function projectile(p,dmg){const old=source;source=p.source;try{hurtPlayer(dmg,p.x);}finally{source=old;}}
  function incoming(ch,dmg){return source&&dmg>0?Math.max(1,Math.round(dmg*(1-resistance(ch,profile(source).el)/100))):dmg;}
- return {profile,option,status,label,damage,tick,projectile,incoming,resistance,pairs};
+ return {profile,option,status,label,damage,proc,tick,projectile,incoming,resistance,pairs};
 })();
 
 /* 사냥맵 맨 끝 필드 보스 체력 조정 (2026-12-11 사용자 요청: 「필드보스 잡기가 너무 힘듦 · 5분쯤」)

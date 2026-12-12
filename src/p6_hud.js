@@ -89,7 +89,7 @@ function panel(x,y,w,h,title){rr(x+3,y+4,w,h,10,'rgba(0,0,0,0.35)');rr(x,y,w,h,1
 const ITEM_STAT_NAMES={atk:'공격력',def:'방어',hp:'최대 HP',str:'힘',dex:'민첩',light:'광',lightRegen:'광 회복/초',health:'체력',speed:'이동 속도',critx:'치명타',skdmg:'스킬 피해',awlv:'각성 스킬 레벨'};
 function itemTip(id0,extra=[]){const it=ITEMS[iid(id0)],stats=[],requirements=[],ranges=itemStatRanges(id0);
  if(it.stats){const es=enStats(id0);for(const k in es){const unit=k==='critx'||k==='skdmg'?'%':'',r=ranges[k];stats.push((ITEM_STAT_NAMES[k]||k)+' '+(es[k]>=0?'+':'')+es[k]+unit+(r?' ('+r.min+'~'+r.max+unit+')':''));}
- const elem=Elements.option(id0);if(elem)stats.push(elem.label);
+ const elem=Elements.option(id0);if(elem?.weapon)stats.splice(stats.findIndex(t=>t.startsWith('공격력 '))+1,0,elem.label,elem.effect);else if(elem)stats.push(elem.label);
  const req=gearRequirements(it);requirements.push('필요 레벨 '+req.lv,'필요 힘 '+req.str+' · 민첩 '+req.dex,'기본 + 투자 스탯 기준 (장비 보너스 제외)');
  if(it.who!=='any')requirements.push(it.who==='seon'?'세온 전용':'브란 전용');const why=gearBlocked(A(),it);if(why)requirements.push('착용 불가 · '+why);
  }else{stats.push(it.desc||'별도 능력치 없음');requirements.push('착용 조건 없음');}
