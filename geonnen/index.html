@@ -37,13 +37,12 @@ button.primary{background:var(--amber);color:var(--amber-fg);border-color:var(--
 .pad{display:none;justify-content:space-between;gap:12px;touch-action:none}
 .pad .grp{display:grid;gap:8px}
 .pad .dir{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,46px)}
-.pad .act{grid-template-columns:repeat(6,50px);grid-template-rows:repeat(2,46px)}
 .pad button{padding:0;font-size:13px;border-radius:10px;background:#18202f}
 .pad button.on{background:var(--amber);color:var(--amber-fg)}
 .pad .up{grid-column:2;grid-row:1}.pad .lf{grid-column:1;grid-row:2}.pad .dn{grid-column:2;grid-row:2}.pad .rt{grid-column:3;grid-row:2}
 @media (pointer:coarse){.pad{display:flex}}
 .pad.show{display:flex}
-@media (max-width:520px){.pad{gap:6px}.pad .dir{grid-template-columns:repeat(3,38px)}.pad .act{flex:1;min-width:0;grid-template-columns:repeat(6,minmax(0,1fr))}.pad button{font-size:11px}}
+@media (max-width:520px){.pad{gap:6px}.pad .dir{grid-template-columns:repeat(3,38px)}.pad button{font-size:11px}}
 .pad button img{display:block;width:70%;max-width:36px;margin:0 auto;image-rendering:pixelated;pointer-events:none}.pad button .k{display:block;font-size:9px;line-height:1.1;white-space:nowrap;overflow:hidden;opacity:.8;pointer-events:none}.pad button.cd img{opacity:.35}
 .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px 32px;margin-top:6px}
 .info section{min-width:0}
@@ -63,6 +62,37 @@ body{font-size:16px;background:radial-gradient(ellipse at 20% 0%,#172f36 0%,#080
 @media(max-width:800px){.wrap{padding:12px 8px}.bar{justify-content:flex-start}.stage{width:100%;height:auto;min-height:0;max-height:none}.bar button{font-size:12px;padding:6px 8px}h1 small{display:none}.top{gap:12px}.pad{overflow-x:auto}.guide{margin-top:4px}}
 .stage{width:min(100%,calc((100vh - 190px)*16/9));height:auto;max-height:none;min-height:0;aspect-ratio:16/9}@media(max-width:800px){.stage{width:100%}}
 .audio-settings{border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:var(--panel)}.audio-settings summary{cursor:pointer;color:var(--fg)}.audio-settings>div{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding-top:12px}.audio-settings label{display:flex;align-items:center;gap:8px}.audio-settings input{width:120px;accent-color:var(--amber)}
+/* 오른손 엄지 영역을 마지막 줄에 고정한다. 동료 명령은 위쪽 빈칸으로 흐른다. */
+.pad{--rows:2;align-items:end;gap:8px}
+.pad.party-pad{--rows:3}
+.pad .grp{gap:6px}
+.pad .act{flex:0 1 428px;min-width:0;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(var(--rows),46px)}
+.pad button{min-width:0;line-height:1.2;touch-action:none}
+.pad [data-k="dash"],.pad [data-k="jump"],.pad [data-k="attack"]{grid-row:-2;font-weight:800;font-size:15px;border-radius:14px}
+.pad [data-k="dash"]{grid-column:-5}
+.pad [data-k="jump"]{grid-column:-4}
+.pad [data-k="attack"]{grid-column:-3/-1}
+.pad [data-k="dash"]:not(.on){background:#14383e;border-color:#39878c;color:#adf4ef}
+.pad [data-k="jump"]:not(.on){background:#203758;border-color:#537fb2;color:#cee5ff}
+.pad [data-k="attack"]:not(.on){background:#693c1e;border-color:#e7a34a;color:#ffe1ac}
+@media(max-width:560px){
+ .pad{grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(calc(var(--rows) + 1),46px);gap:4px;align-items:stretch}
+ .pad.show{display:grid}
+ .pad .act{display:contents}
+ .pad .dir{grid-column:1/4;grid-row:-3/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .pad button{font-size:clamp(10px,2.95vw,13px)}
+ .pad .k{max-width:100%}
+}
+@media(pointer:coarse) and (max-width:560px){.pad{display:grid}}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:540px){
+ .wrap{gap:6px}
+ .stage{align-self:center;width:min(100%,calc((100dvh - 114px)*16/9))}
+ .stage:has(+ .party-pad){width:min(100%,calc((100dvh - 166px)*16/9))}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-width:560px) and (max-height:540px){
+ .stage{width:min(100%,calc((100dvh - 154px)*16/9))}
+ .stage:has(+ .party-pad){width:min(100%,calc((100dvh - 204px)*16/9))}
+}
 </style>
 </head>
 <body>
@@ -93,7 +123,7 @@ body{font-size:16px;background:radial-gradient(ellipse at 20% 0%,#172f36 0%,#080
     <canvas id="hud" width="960" height="540" aria-label="게임 HUD와 창. 클릭할 수 있음"></canvas>
   </div>
 
-  <div class="pad" id="pad" aria-label="터치 조작">
+  <div class="pad party-pad" id="pad" aria-label="터치 조작">
     <div class="grp dir">
       <button class="up" data-k="up">▲</button>
       <button class="lf" data-k="left">◀</button>
@@ -7501,7 +7531,6 @@ for(const b of document.querySelectorAll('#pad button')){const k=b.dataset.k;
 /* 터치 버튼에 「갚기」(R)가 없어 터치로는 브란의 빚을 줄일 길이 없었다 — 칸을 하나 더 붙인다 (길게 누르면 전부 갚기, p9zc) */
 (function(){const grp=document.querySelector('#pad .act');if(!grp||grp.querySelector('[data-k="repay"]'))return;
   const b=document.createElement('button');b.dataset.k='repay';b.textContent='갚기';const tag=grp.querySelector('[data-k="tag"]');grp.insertBefore(b,tag||null);
-  const st=document.createElement('style');st.textContent='.pad .act{grid-template-columns:repeat(7,50px)}@media (max-width:520px){.pad .act{grid-template-columns:repeat(7,minmax(0,1fr))}}';document.head.appendChild(st);
   b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('on');press('repay');});
   for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{b.classList.remove('on');release('repay');});})();
 
@@ -12513,7 +12542,6 @@ G2_KEYS.KeyH='g2Mates';g2BindKeys();(KEY_ACTIONS.find(g=>g[0]==='지휘 (건넨 
 /* 터치 버튼 · 바깥 버튼: 1탄 판에는 R(건네기 · 길게 일으키기)과 지휘 명령이 없다 — 2탄 줄을 하나 더 단다 */
 (function(){try{if(typeof document==='undefined'||!document.querySelector)return;const act=document.querySelector('#pad .act');if(!act||!act.appendChild||!document.createElement)return;
   for(const [k,n] of [['claim','받기'],['tag','고르기'],['repay','건네기']]){const b=act.querySelector('[data-k="'+k+'"]');if(b&&!b.querySelector('canvas'))b.textContent=n;}
-  if(act.style)act.style.gridTemplateRows='repeat(3,46px)';
   for(const [k,n] of [['repay','건네기'],['cmdOrder','지금 써'],['cmdFocus','집중'],['cmdRally','모여'],['cmdHold','대기'],['g2Mates','동료']]){if(act.querySelector('[data-k="'+k+'"]'))continue;
     const b=document.createElement('button');b.dataset.k=k;b.textContent=n;b.type='button';act.appendChild(b);
     b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(_){}b.classList.add('on');press(k);});
