@@ -7841,7 +7841,7 @@ const HuntBalance={
   },
   apply(){
     for(const [id,d] of Object.entries(MOBS)){
-      if(d.balanceV1||d.noReward||!(d.xp>0))continue;
+      if(d.dynamicStats||d.balanceV1||d.noReward||!(d.xp>0))continue;
       const type=this.bossKinds.has(id)||/boss/i.test(id)||d.charge?'boss':/_e$/.test(id)?'elite':'normal';
       const f=this.factors(d.lv||1,type);
       d.balanceV1={hp:d.hp,atk:d.atk,xp:d.xp,type};
