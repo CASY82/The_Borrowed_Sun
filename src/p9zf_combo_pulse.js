@@ -10,7 +10,7 @@ const _awCast_pulse=awCast;awCast=function(ch,s,d,l){if(d.f!=='pulse')return _aw
   const dur=PULSE_DUR(l),key='pulse_'+s.id,el=d.el||s.el,rgb=awRgb(el),col=EL[el].c[1],r=d.r||110;
   ch.buf[key]={t:dur};const n=Math.floor(dur/d.tick);
   const wave=()=>{if(!ch.buf[key]||A()!==ch)return;const c=pc(),m=skMult(ch,s,(d.m+d.ml*l)*0.25);vfx.push({k:'ring',col:rgb,r0:10,r1:r,t:0.35,T:0.35});burst(c.x,c.y,col,6,r*0.6);
-    for(const e of live())if(Math.hypot(e.x+e.w/2-c.x,e.y+e.h/2-c.y)<r){hitMob(e,m,0,'pulse');applyEl(e,el,m,{});}};
+    for(const e of live())if(Math.hypot(e.x+e.w/2-c.x,e.y+e.h/2-c.y)<r){const hp=e.hp;hitMob(e,m,0,el);if(e.hp<hp)applyEl(e,el,m,{});}};
   wave();for(let i=1;i<=n;i++)later(i*d.tick,wave);
   toast(s.name+' · '+dur.toFixed(1).replace('.0','')+'초',1.2);};
 /* 화면: 지속 중에는 캐릭터 발밑에 원소 고리가 남는다 */

@@ -208,7 +208,7 @@ function g2DmCast(ch,sid,l){const {n,k}=G2_DM[sid],L=mates.filter(m=>!m.down),G=
     if(k===5){G.dmRopeT=8+Math.floor(l/4);G.dmRopeA=(30+l)/100;L.forEach(up);g2Banner('건넴 줄 셋');}}
   if(n===3){if(k===0){for(const m of L){m.hp=Math.min(m.hpMax,m.hp+m.hpMax*(25+l)/100);up(m);}g2Banner('같이 건너자');}
     if(k===1){const s=skDef(ch,sid),dm=skMult(ch,s,600+l*34);for(const m of L){const X=m.x+m.w/2,Y=m.y+m.h/2;vfx.push({k:'ring',col:'255,210,120',r0:6,r1:70,t:0.45,T:0.45});burst(X,Y,'#ffcf6a',16,90);
-      for(const e of live())if(Math.hypot(e.x+e.w/2-X,e.y+e.h/2-Y)<70){hitMob(e,dm,0);applyEl(e,'sun',dm,{});}}}
+      for(const e of live())if(Math.hypot(e.x+e.w/2-X,e.y+e.h/2-Y)<70){const hp=e.hp;hitMob(e,dm,0,'sun');if(e.hp<hp)applyEl(e,'sun',dm,{});}}}
     if(k===3){G.dmStayT=6;G.dmStayP=(30+l)/100;g2Banner('남는 사람');}
     if(k===5){G.dmSpringT=10+Math.floor(l/4);G.dmSpringM=skMult(ch,skDef(ch,sid),1400+l*90);for(const m of L){m.stage=3;m.decayT=G2C.decay;}g2Banner('봄이 오면');S.flash=0.4;}}}
 {const _ae=awEffect;awEffect=function(ch,sid,l){if(!(g2On()&&ch===C.seon))return _ae(ch,sid,l);if(S.g2.pov&&S.g2.pov!=='dawn')return;
