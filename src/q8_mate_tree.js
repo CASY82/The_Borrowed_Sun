@@ -90,7 +90,7 @@ function g2TesaRead(m,t){const one=e=>{if(!e||e.gone)return;const had=e.mak>0;if
     if(had&&g2TV('tesa','lineGive',0)){const o=mates.filter(q=>q!==m&&!q.down&&q.stage<3).sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x))[0];if(o){o.stage++;o.decayT=G2C.decay;g2fx.push({k:'beam',to:o,t:0.4,T:0.4});floats.push({x:o.x+5,y:o.y-20,t:'이름 줄 · 빛 '+o.stage+'단',life:1,col:'#9fd4ff'});}}};
   one(t);if(g2TV('tesa','two',0)){const o=live().filter(e=>e!==t&&Math.abs(e.x-t.x)<180&&Math.abs(e.y-t.y)<100).sort((a,b)=>Math.abs(a.x-t.x)-Math.abs(b.x-t.x))[0];if(o)one(o);}}
 let G2_SUB=false;
-{const _hb=hitMobBy;hitMobBy=function(e,dmg,src,kb){_hb(e,dmg,src,kb);if(G2_SUB||!src||!src.id||!e)return;
+{const _hb=hitMobBy;hitMobBy=function(e,dmg,src,kb){_hb(e,dmg,src,kb);if(Elements.isSecondary()||G2_SUB||!src||!src.id||!e)return;
   if(src.id==='goram'&&g2TV('goram','stun',0)&&!e.gb&&!e.gone)e.stun=Math.max(e.stun||0,0.6);
   if(src.id==='ina'&&g2TV('ina','slow',0)&&!e.gb&&!e.gone){e.stun=Math.max(e.stun||0,0.3);e.vx*=0.4;}
   if(src.id==='ina'&&g2TV('ina','shadow',0)&&!e.gone){later(0.14,()=>{if(e.gone)return;G2_SUB=true;try{_hb(e,Math.max(1,Math.round(dmg*0.3)),src,0);}finally{G2_SUB=false;}g2fx.push({k:'shade',e,t:0.3,T:0.3});});}
@@ -191,4 +191,4 @@ Object.assign(NPCNAME,{noxlens:'녹스 서기 (렌즈 조각)',bran2:'브란',le
       g.strokeStyle='rgba(255,216,120,'+a+')';g.beginPath();g.arc(sx,sy-10,5+p*4,0,7);g.stroke();}}};}
 /* 물살 화살은 포물선 줄기로 */
 g2Volley=function(m,n,mult){const L=live().filter(e=>Math.abs(e.x-m.x)<m.d.range+60&&Math.abs(e.y-m.y)<120);if(!L.length)return false;
-  for(let i=0;i<n;i++){const e=L[i%L.length];later(0.1*i,()=>{if(!e.gone){g2fx.push({k:'arrow',x0:m.x+m.w/2,y0:m.y+8,e,t:0.32,T:0.32,arc:14+i*4});later(0.28,()=>{if(!e.gone)hitMobBy(e,mateDmg(m,mult,e),m,0);});}});}return true;};
+  for(let i=0;i<n;i++){const e=L[i%L.length];later(0.1*i,()=>{if(!e.gone){g2fx.push({k:'arrow',x0:m.x+m.w/2,y0:m.y+8,e,t:0.32,T:0.32,arc:14+i*4});later(0.28,()=>{if(!e.gone)SkillElements.scope({type:'multi'},()=>hitMobBy(e,mateDmg(m,mult,e),m,0));});}});}return true;};
