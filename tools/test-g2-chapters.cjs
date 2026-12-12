@@ -29,7 +29,7 @@ globalThis.__bt=0;globalThis.__bot=function(god){__bt+=1/60;if(god){C.seon.hp=C.
   if(gd&&gd.bub){P.x=gd.c*TS+8-P.w/2;P.y=(gd.r-1)*TS-P.h/2+4;P.vy=0;return;}
   if(gd&&gd.hold!=null){P.x=gd.c*TS+8-P.w/2;if(gd.r!=null){P.y=(gd.r+1)*TS-P.h;P.vy=0;}if(gd.hold){keys.repay=true;if(!__held4){__held4=1;pressed.repay=true;}}else __held4=0;return;}
   const B=enemies.find(e=>e.gb&&!e.gone);if(B&&Math.abs(B.x+B.w/2-P.x)<90){const L=B.x-200,R=B.x+200;P.x=L>3*TS?L:R;}
-  const dn=mates.find(m=>m.down&&(!B||Math.abs(B.x-m.x)>110));if(dn&&S.g2.fade<90){P.x=dn.x;P.y=dn.y;keys.repay=true;if(!__held3){__held3=1;pressed.repay=true;}return;}__held3=0;
+  const dn=mates.find(m=>m.down&&(!B||Math.abs(B.x-m.x)>110||mates.every(o=>o.down)));if(dn&&S.g2.fade<90){P.x=dn.x;P.y=dn.y;keys.repay=true;if(!__held3){__held3=1;pressed.repay=true;}return;}__held3=0;
   const t=typeof g5TrapNear==='function'&&g5Arena()?g5Traps().find(t=>t.known&&!t.freed):null;
   if(t){P.x=t.c*TS+8-P.w/2;keys.repay=true;if(__bt>0.5&&!__held){__held=1;pressed.repay=true;}return;}__held=0;
   const mk=typeof g2MakNear==='function'&&g2MakNear();if(mk&&!mates.some(m=>m.stage>0)&&C.seon.L>Lmx(C.seon)*0.3){keys.repay=true;if(!__held2){__held2=1;pressed.repay=true;}return;}__held2=0;

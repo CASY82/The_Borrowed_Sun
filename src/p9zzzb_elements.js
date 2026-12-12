@@ -22,7 +22,7 @@ const Elements=(()=>{
   return mobs.get(d);
  }
  const effects={fire:'화상',frost:'둔화 · 3중첩 빙결',shock:'연쇄 번개',water:'젖음 · 번개 피해 증가',wind:'관통 · 밀치기',sun:'주변 폭발',ink:'부식 · 피해 증가',bind:'속박'};
- function option(x){
+ function option(x,ch){
   const id=iid(x),it=ITEMS[id];if(!it||!['equip','mgear'].includes(it.type))return null;
   if(!gear.has(id)){
    const tier=it.mythic?3:it.legend?2:(it.type==='mgear'&&it.tier>=2)||it.rare||/v[123]$/.test(id)?1:0;
@@ -31,12 +31,15 @@ const Elements=(()=>{
    gear.set(id,{el,pct,off,weapon,tier,label:name(el)+(off?' 추가 피해 +':' 저항 +')+pct+'%'});
   }
   const o=gear.get(id);if(!o.weapon)return o;
-  const atk=it.type==='mgear'?refDmg()*it.stats.atk/100:enStats(x).atk;
-  const [min,max]=[[5,9],[9,15],[15,25],[20,30]][o.tier].map(n=>Math.max(1,Math.round((atk||0)*n/100)));
+  const group=it.tide&&TideSets.active(x,ch||A());
+  const stats=group?TideSets.effective(x,group):null;
+  const attackTier=it.tide?.crown&&group?.count===5?3:o.tier;
+  const atk=stats?stats.atk:it.type==='mgear'?refDmg()*it.stats.atk/100:enStats(x).atk;
+  const [min,max]=[[5,9],[9,15],[15,25],[20,30]][attackTier].map(n=>Math.max(1,Math.round((atk||0)*n/100)));
   return {...o,min,max,label:name(o.el)+' 피해 +'+min+'~'+max,effect:'평타 20% · 스킬별 상이 · '+effects[o.el]};
  }
  function identity(ch){return ch.id==='seon'&&S.g2?.proto?'dawn':ch.id;}
- function equipped(ch){return Object.values(ch.eq||S.g2?.meq?.[ch.id]||{}).map(option).filter(Boolean);}
+ function equipped(ch){return Object.values(ch.eq||S.g2?.meq?.[ch.id]||{}).map(x=>option(x,ch)).filter(Boolean);}
  function resistance(ch,k){
   let v=innate[identity(ch)]?.includes(k)?10:0;
   for(const o of equipped(ch))if(!o.off&&o.el===k)v+=o.pct;
