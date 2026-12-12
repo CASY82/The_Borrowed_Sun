@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const source=fs.readFileSync('src/p6_hud.js','utf8');
 const fn=source.slice(source.indexOf('function drawBossBar(){'),source.indexOf('\nfunction drawMinimap(){'));
-const shapes=[],context={S:{bossActive:true},enemies:[{boss:true,gone:false,d:{lv:250,name:'돌아오지 않는 세 세계의 마지막 장부를 지키는 자'},state:'idle',hp:200,hpMax:400}],rr:(...args)=>shapes.push(['panel',...args]),txt:(...args)=>shapes.push(['name',...args]),bar:(...args)=>shapes.push(['gauge',...args])};
+const shapes=[],context={Elements:{label:()=> ' · 약점 물 / 내성 화염'},S:{bossActive:true},enemies:[{boss:true,gone:false,d:{lv:250,name:'돌아오지 않는 세 세계의 마지막 장부를 지키는 자'},state:'idle',hp:200,hpMax:400}],rr:(...args)=>shapes.push(['panel',...args]),txt:(...args)=>shapes.push(['name',...args]),bar:(...args)=>shapes.push(['gauge',...args])};
 vm.createContext(context);vm.runInContext(fn+'\ndrawBossBar()',context);
 const panel=shapes.find(s=>s[0]==='panel'),name=shapes.find(s=>s[0]==='name'),gauge=shapes.find(s=>s[0]==='gauge');
 assert.equal(name[6],'center');assert.ok(name[3]+3<gauge[2],'name glyphs clear gauge');

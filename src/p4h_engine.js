@@ -81,8 +81,8 @@ function updateGBoss(e,dt){const dx=(P.x+P.w/2)-(e.x+e.w/2),D=e.d;e.cd-=dt;e.fla
     case 'charge':e.t-=dt;e.vx=e.face*(D.charge||260);if(e.hitWall||e.t<=0){e.state='dazed';e.t=0.9;e.vx=0;S.shake=4;}break;
     case 'dazed':e.t-=dt;e.vx=0;if(e.t<=0){e.state='walk';e.cd=1.2;}break;
     case 'teleS':e.t-=dt;e.vx=0;if(e.t<=0){e.state='slam';e.vy=-380;e.vx=clamp(dx*1.1,-200,200);e.air=true;}break;
-    case 'slam':if(e.onGround&&e.vy>=0&&e.air){e.air=false;e.state='walk';e.cd=1.5;S.shake=5;for(const d of [-1,1])waves.push({x:e.x+e.w/2-6+d*24,y:e.y+e.h-10,w:12,h:10,vx:d*160,life:2.2});}break;
-    case 'teleP':e.t-=dt;e.vx=0;if(e.t<=0){e.state='walk';e.cd=1.6;for(let i=-1;i<=1;i++)proj.push({x:e.x+e.w/2,y:e.y+8,vx:sign(dx)*190,vy:i*70-40,life:1.6,mult:0,hit:new Set(),pierce:1,hostile:true,dmg:D.atk*0.8});}break;
+    case 'slam':if(e.onGround&&e.vy>=0&&e.air){e.air=false;e.state='walk';e.cd=1.5;S.shake=5;for(const d of [-1,1])waves.push({source:e,x:e.x+e.w/2-6+d*24,y:e.y+e.h-10,w:12,h:10,vx:d*160,life:2.2});}break;
+    case 'teleP':e.t-=dt;e.vx=0;if(e.t<=0){e.state='walk';e.cd=1.6;for(let i=-1;i<=1;i++)proj.push({x:e.x+e.w/2,y:e.y+8,vx:sign(dx)*190,vy:i*70-40,life:1.6,mult:0,hit:new Set(),pierce:1,hostile:true,source:e,dmg:D.atk*0.8});}break;
     case 'summon':e.t-=dt;e.vx=0;if(e.t<=0){e.summoned=true;e.state='walk';e.cd=1.3;for(const off of [-90,90]){const a=mkMob(D.summon,Math.floor((e.x+off)/TS),Math.floor(e.y/TS),null);a.temp=true;a.hpShow=3;enemies.push(a);}toast(D.name+'이(가) 부하를 불렀다');}break;
     default:e.state='walk';}
   e.vy=Math.min(e.vy+1000*dt,520);moveX(e,e.vx*dt);moveY(e,e.vy*dt);if(overlap(P,e))hurtPlayer(e.state==='charge'?D.atk*1.3:D.atk,e.x+e.w/2);}
@@ -91,7 +91,7 @@ const _harvest1=harvest;harvest=function(e,full){if(e.gone)return;if(e.gb){const
     for(const o of enemies)if(o.temp&&!o.gone){o.gone=true;o.dis=0.5;}chs(ch.id).bossOn='after';setTimeout(()=>{const fin=()=>{const s2=chs(ch.id);s2.bossOn=null;s2.running=null;s2.b[b.id]=1;applyBeat(ch,b);save();};if(b.after)scene(b.after,fin);else fin();},500);return;}
   _harvest1(e,full);};
 /* 적 탄 (보스 투사체) */
-const _projHostile=()=>{for(const p of proj){if(!p.hostile)continue;if(overlap(P,{x:p.x-3,y:p.y-3,w:6,h:6})){hurtPlayer(p.dmg,p.x);p.life=0;}}};
+const _projHostile=()=>{for(const p of proj){if(!p.hostile)continue;if(overlap(P,{x:p.x-3,y:p.y-3,w:6,h:6})){Elements.projectile(p,p.dmg);p.life=0;}}};
 
 /* ---------- 매 프레임 ---------- */
 function engPre(dt){if(S.state!=='play')return false;const ch=chOf(M.id);if(!ch)return false;if(ch.prev&&!chDone(ch.prev))return false;const st=chs(ch.id);if(st.done||st.running||st.bossOn)return false;

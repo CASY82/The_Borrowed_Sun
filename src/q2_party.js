@@ -26,7 +26,7 @@ function refDmg(){const L=S.lv;return (40+3.4*L*L)/5+10;}
 /* 동료 기술 피해 비율 상향 (2026-12-11 사용자 요청) — 기본 공격(G2_MATE_BASIC)만 빼고 동료 고유 기술·트리 기술·새벽이 동료 힘을 빌리는 기술 모두 */
 const G2_MATE_SKUP=1.5;let G2_MATE_BASIC=false;
 function mateDmg(m,mult,e){let v=refDmg()*m.d.atk/100*STAGE_MULT[m.stage]*mult*rnd(0.9,1.1);if(!G2_MATE_BASIC)v*=G2_MATE_SKUP;if(e&&e.g2read>S.time)v*=1.3;if(S.g2.rallyT>0)v=0;return Math.max(1,Math.round(v));}
-function hitMobBy(e,dmg,src,kb){if(!e||e.gone||dmg<=0)return;e.hp-=dmg;e.flash=0.1;e.hpShow=4;e.g2dmg=e.g2dmg||{};e.g2dmg[src.id]=(e.g2dmg[src.id]||0)+dmg;
+function hitMobBy(e,dmg,src,kb){if(!e||e.gone||dmg<=0)return;dmg=Elements.damage(e,dmg,src);e.hp-=dmg;e.flash=0.1;e.hpShow=4;e.g2dmg=e.g2dmg||{};e.g2dmg[src.id]=(e.g2dmg[src.id]||0)+dmg;
   dmgs.push({x:e.x+e.w/2,y:e.y-6,v:dmg,life:1,vy:-30,kind:'deal',stack:(e.dmgStack=(e.dmgStack||0)+1)});
   if(!e.g2boss){e.stun=Math.max(e.stun||0,0.15);e.vx=kb||0;}burst(e.x+e.w/2,e.y+e.h/2,src.d?src.d.col:'#e6f2ff',5,70);
   if(e.hp<=0)defeatEnemy(e);}
@@ -44,7 +44,7 @@ function g2PickAggro(e){let best='dawn',bv=g2Threat(e,'dawn');for(const m of mat
 {const _hp=hurtPlayer;hurtPlayer=function(d,fx,un,ev){if(G2_HIT){hurtMate(G2_HIT,d,fx);return;}if(g2On()&&S.g2.fade>=100&&Math.random()<0.5)return;return _hp(d,fx,un,ev);};}
 function hurtMate(m,d,fx){if(m.down||m.inv>0)return;let dmg=Math.max(1,Math.round(d*rnd(0.9,1.1)*g2PartyDR()));if(S.g2.rallyT>0)dmg=Math.max(1,Math.round(dmg*0.7));
   if(m.shield&&m.shield.t>0&&m.shield.amt>0){const a=Math.min(m.shield.amt,dmg);m.shield.amt-=a;dmg-=a;floats.push({x:m.x+5,y:m.y-10,t:'막음 '+a,life:0.7,col:'#ffe7a8'});if(dmg<=0){m.inv=0.3;return;}}
-  m.hp-=dmg;m.inv=0.9;m.vx=(m.x+m.w/2<fx?-1:1)*120;m.vy=-150;m.onGround=false;S.g2.combatT=5;
+  dmg=Elements.incoming(m,dmg);m.hp-=dmg;m.inv=0.9;m.vx=(m.x+m.w/2<fx?-1:1)*120;m.vy=-150;m.onGround=false;S.g2.combatT=5;
   dmgs.push({x:m.x+m.w/2,y:m.y-4,v:dmg,life:1,vy:-30,kind:'hurt'});
   if(m.hp<=0){m.hp=0;m.down=true;m.stage=0;m.tgt=null;m.hold=null;m.revive=0;m.downT=0;burst(m.x+m.w/2,m.y+m.h/2,'#8a8f9a',18,60);g2Banner(m.d.name+' 꺼짐 · 앞에서 R 길게');}}
 /* 새벽이 때린 몹: 손짓 표시 + 새벽 피해 기록 (기본 공격 35%는 q3_dawn) */

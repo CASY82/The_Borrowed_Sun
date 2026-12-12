@@ -43,7 +43,7 @@ const _awEffect_sum=awEffect;awEffect=function(ch,sid,l){const d=SUMMON_SKILLS[s
  const root=ch.id[0]+'sum'+d.stage[2],companions=SUMMON.filter(c=>c.who===ch.id&&c.map===M.id),s=skDef(ch,sid);
  if(d.kind===0||d.kind===5){summonSpawn(ch,d,l,d.kind===5);return;}
  if(d.kind===1){for(const c of companions){const target=live().filter(e=>Math.hypot(e.x+e.w/2-c.x,e.y+e.h/2-c.y)<250).sort((a,b)=>Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y))[0];
-  if(target){hitMob(target,skMult(ch,s,300+l*22),0);if(ch.id==='bran')target.branMarkUntil=S.time+5;else applyEl(target,d.el,skMult(ch,s,180),{});
+  if(target){const hp=target.hp;hitMob(target,skMult(ch,s,300+l*22),0,d.el);if(target.hp>=hp)continue;if(ch.id==='bran')target.branMarkUntil=S.time+5;else applyEl(target,d.el,skMult(ch,s,180),{});
    c.x=target.x+target.w/2;c.y=target.y-14;burst(c.x,c.y,d.color,9,60);}}return;}
  if(d.kind===3){if(!companions.length)return;ch.buf.summonGuard={t:6,red:Math.min(15,3+l*0.6)};
   vfx.push({k:'ring',col:ch.id==='bran'?'190,210,255':'255,225,150',r0:8,r1:55,t:0.4,T:0.4});return;}
@@ -63,8 +63,8 @@ const _updateTQ_sum=updateTQ;updateTQ=function(dt){_updateTQ_sum(dt);if(S.state!
   if(!target||c.cd>0||c.who!==P.cur)continue;
   const root=c.who[0]+'sum'+c.stage[2],s=skDef(ch,root+(c.strong?'_ult':'_call'));
   const m=skMult(ch,s,c.base)*(1+(rank(ch,root+'_pair')*2+rank(ch,root+'_focus')*3)/100);
-  hitMob(target,m,0);if(c.who==='bran')target.branMarkUntil=S.time+4;else applyEl(target,c.el,m,{});
-  vfx.push({k:'line',x:target.x+target.w/2,y:target.y+target.h/2,t:0.18,T:0.18});c.cd=c.strong?0.7:1.1;
+  const hp=target.hp;hitMob(target,m,0,c.el);c.cd=c.strong?0.7:1.1;if(target.hp>=hp)continue;if(c.who==='bran')target.branMarkUntil=S.time+4;else applyEl(target,c.el,m,{});
+  vfx.push({k:'line',x:target.x+target.w/2,y:target.y+target.h/2,t:0.18,T:0.18});
  }
 };
 const _drawFollowers_sum=drawFollowers;drawFollowers=function(cam){_drawFollowers_sum(cam);if(!SUMMON_SHEET.loaded)return;

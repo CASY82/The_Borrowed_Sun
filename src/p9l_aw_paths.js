@@ -234,7 +234,7 @@ const _harvest_el=harvest;harvest=function(e,full){const was=e.gone;_harvest_el(
 const awRgb=el=>EL[el].rgb;
 function awCast(ch,s,d,l){const M2=b=>skMult(ch,s,b)*(ch.id==='bran'&&s.bk==='b2'&&s.tab==='aw2'&&rank(ch,'b2c_sig')?1+Math.floor((ch.D||0)/10)*(1+rank(ch,'b2c_sig')*0.1)/100:1);
   const m=M2(d.m+d.ml*l),f=P.face,c=pc(),el=d.el||s.el,o={stacks:d.stacks,mark:d.mark,stun:d.stun,freeze:d.freeze},rgb=awRgb(el),col=EL[el].c[1];
-  const hit=(e,mm,kb)=>{hitMob(e,mm,kb||0);if(d.pull&&!e.boss&&!e.fboss&&!e.gb)e.x+=(c.x+f*24-e.x)*0.6;applyEl(e,el,mm,o);};
+  const hit=(e,mm,kb)=>{const hp=e.hp;hitMob(e,mm,kb||0,el);if(e.hp>=hp)return;if(d.pull&&!e.boss&&!e.fboss&&!e.gb)e.x+=(c.x+f*24-e.x)*0.6;applyEl(e,el,mm,o);};
   switch(d.f){
     case 'proj':{const hb=front(d.len||200,d.h||18);vfx.push({k:'beam',x:hb.x,y:hb.y,w:hb.w,h:Math.min(hb.h,18),t:0.25,T:0.25});for(let i=0;i<6;i++)burst(hb.x+Math.random()*hb.w,hb.y+hb.h/2,col,2,50);
       for(const e of live())if(overlap(hb,e))hit(e,m,f*(d.kb||40));
@@ -259,7 +259,7 @@ function awCast(ch,s,d,l){const M2=b=>skMult(ch,s,b)*(ch.id==='bran'&&s.bk==='b2
       toast(s.name,1.2);break;}
   }
   /* 작은 해 */
-  if(s.tab==='aw3'&&s.bk==='b0'&&ch.id==='seon'&&rank(ch,'s3a_sig')&&Math.random()<(5+rank(ch,'s3a_sig')*0.5)/100){const t=nearest(1,240)[0];if(t){const x=t.x+t.w/2,y=t.y+t.h/2;later(0.2,()=>{vfx.push({k:'ring',col:EL.sun.rgb,r0:6,r1:70,t:0.35,T:0.35});for(const e of live())if(Math.hypot(e.x+e.w/2-x,e.y+e.h/2-y)<70){hitMob(e,skMult(ch,s,300),0);applyEl(e,'sun',skMult(ch,s,300),{});}});}}}
+  if(s.tab==='aw3'&&s.bk==='b0'&&ch.id==='seon'&&rank(ch,'s3a_sig')&&Math.random()<(5+rank(ch,'s3a_sig')*0.5)/100){const t=nearest(1,240)[0];if(t){const x=t.x+t.w/2,y=t.y+t.h/2;later(0.2,()=>{vfx.push({k:'ring',col:EL.sun.rgb,r0:6,r1:70,t:0.35,T:0.35});for(const e of live())if(Math.hypot(e.x+e.w/2-x,e.y+e.h/2-y)<70){const hp=e.hp;hitMob(e,skMult(ch,s,300),0,'sun');if(e.hp<hp)applyEl(e,'sun',skMult(ch,s,300),{});}});}}}
 /* 옛 효과 스킬에도 원소 상태를 입힌다 (맞은 적에게) */
 const _awEffect_p=awEffect;awEffect=function(ch,sid,l){const d=AWP[sid],s=skDef(ch,sid);if(d&&d.f&&!d.remap)return awCast(ch,s,d,l);
   if(d&&d.remap){return awCast(ch,s,d,l);}

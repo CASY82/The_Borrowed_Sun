@@ -159,7 +159,7 @@ function drawG2Mates(){const x=90,y=34,w=600,h=460,G=S.g2;panel(x,y,w,h,'동료 
     txt('장비는 건넴을 대신하지 않는다 — 빛 0단이면 기본 공격뿐.',x+128,y+h-16,10,'#8a7a60','center','500');
     /* 동료 가방 */const B=S.inv.mate||[];txt('동료 가방 '+B.length+'/48',x+256,y+90,12,'#3a2a10','left','800');G.mwPage=Math.min(G.mwPage||0,Math.max(0,Math.ceil(B.length/7)-1));
     B.slice(G.mwPage*7,G.mwPage*7+7).forEach((bid,j)=>{const it=ITEMS[bid],cy=y+100+j*46,why=g2mOk(id,bid);rr(x+256,cy,330,42,6,why?'#ece4d4':'#fffaf0','#c8b48a');u.globalAlpha=why?0.5:1;u.drawImage(icon(bid),x+262,cy+5,32,32);
-      txtFit(it.name,x+300,cy+17,180,12,'#3a2a10','800');txtFit(why||Object.entries(it.stats).map(([k,v])=>({atk:'공격',hp:'HP',def:'받는 피해 −',skcd:'재사용 −'}[k]||k)+(k==='def'||k==='skcd'?'':' +')+v+'%').join(' · '),x+300,cy+34,190,10,why?'#a85a3a':'#5a4a30','600');u.globalAlpha=1;
+      txtFit(Elements.option(bid).label+" · "+it.name,x+300,cy+17,180,12,'#3a2a10','800');txtFit(why||Object.entries(it.stats).map(([k,v])=>({atk:'공격',hp:'HP',def:'받는 피해 −',skcd:'재사용 −'}[k]||k)+(k==='def'||k==='skcd'?'':' +')+v+'%').join(' · '),x+300,cy+34,190,10,why?'#a85a3a':'#5a4a30','600');u.globalAlpha=1;
       btn(x+520,cy+9,58,24,'입히기',()=>g2mWear(id,bid),false,!!why||fight);});
     if(B.length>7){btn(x+256,y+h-40,40,22,'◀',()=>{G.mwPage=Math.max(0,G.mwPage-1);});btn(x+300,y+h-40,40,22,'▶',()=>{G.mwPage=G.mwPage+1;});}
     if(!B.length)txt('비어 있음 — 사냥터 고임에서 떨어지거나 상점에서 산다',x+420,y+130,11,'#8a7a60','center','600');}
