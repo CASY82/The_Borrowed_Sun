@@ -29,7 +29,7 @@ function mateDmg(m,mult,e){let v=refDmg()*m.d.atk/100*STAGE_MULT[m.stage]*mult*r
 function hitMobBy(e,dmg,src,kb){if(!e||e.gone||dmg<=0)return;dmg=Elements.damage(e,dmg,src);e.hp-=dmg;e.flash=0.1;e.hpShow=4;e.g2dmg=e.g2dmg||{};e.g2dmg[src.id]=(e.g2dmg[src.id]||0)+dmg;
   dmgs.push({x:e.x+e.w/2,y:e.y-6,v:dmg,life:1,vy:-30,kind:'deal',stack:(e.dmgStack=(e.dmgStack||0)+1)});
   if(!e.g2boss){e.stun=Math.max(e.stun||0,0.15);e.vx=kb||0;}burst(e.x+e.w/2,e.y+e.h/2,src.d?src.d.col:'#e6f2ff',5,70);
-  if(e.hp<=0)defeatEnemy(e);}
+  Elements.proc(e,src,dmg);if(e.hp<=0)defeatEnemy(e);}
 /* ---------- 몹 위협도 (7-4): 도발 > 최근 피해 > 거리, 새벽 ×0.5 ---------- */
 function g2Threat(e,who){const t=who==='dawn'?P:who;if(who!=='dawn'&&who.down)return -1;const dist=Math.hypot(t.x-e.x,t.y-e.y);if(dist>360)return 0;
   let v=((e.g2dmg&&e.g2dmg[who==='dawn'?'dawn':who.id])||0)*2+300/(dist+30);if(who!=='dawn'&&who.taunt>S.time)v+=1000;return who==='dawn'?v*0.35:v;}

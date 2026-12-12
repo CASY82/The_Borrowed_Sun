@@ -21,15 +21,19 @@ const Elements=(()=>{
   }
   return mobs.get(d);
  }
+ const effects={fire:'화상',frost:'둔화 · 3중첩 빙결',shock:'연쇄 번개',water:'젖음 · 번개 피해 증가',wind:'관통 · 밀치기',sun:'주변 폭발',ink:'부식 · 피해 증가',bind:'속박'};
  function option(x){
   const id=iid(x),it=ITEMS[id];if(!it||!['equip','mgear'].includes(it.type))return null;
   if(!gear.has(id)){
-   const tier=it.mythic?3:it.legend?2:it.rare||/v[123]$/.test(id)?1:0;
+   const tier=it.mythic?3:it.legend?2:(it.type==='mgear'&&it.tier>=2)||it.rare||/v[123]$/.test(id)?1:0;
    const slot=it.slot||it.mslot,weapon=['weapon','mw'].includes(slot),ring=['ring','mk'].includes(slot);
-   const el=it.element||theme(it,id),pct=(weapon?[3,5,7,9]:[2,3,4,5])[tier],off=weapon||ring;
-   gear.set(id,{el,pct,off,weapon,label:name(el)+(off?' 추가 피해 +':' 저항 +')+pct+'%'});
+   const el=it.element||theme(it,id),pct=weapon?0:[2,3,4,5][tier],off=weapon||ring;
+   gear.set(id,{el,pct,off,weapon,tier,label:name(el)+(off?' 추가 피해 +':' 저항 +')+pct+'%'});
   }
-  return gear.get(id);
+  const o=gear.get(id);if(!o.weapon)return o;
+  const atk=it.type==='mgear'?refDmg()*it.stats.atk/100:enStats(x).atk;
+  const [min,max]=[[5,9],[9,15],[15,25],[20,30]][o.tier].map(n=>Math.max(1,Math.round((atk||0)*n/100)));
+  return {...o,min,max,label:name(o.el)+' 피해 +'+min+'~'+max,effect:'명중 시 20% · '+effects[o.el]};
  }
  function identity(ch){return ch.id==='seon'&&S.g2?.proto?'dawn':ch.id;}
  function equipped(ch){return Object.values(ch.eq||S.g2?.meq?.[ch.id]||{}).map(option).filter(Boolean);}
@@ -40,13 +44,49 @@ const Elements=(()=>{
  }
  function status(ch){return keys.map(k=>[name(k),resistance(ch,k)]).filter(a=>a[1]).map(([n,v])=>n+' '+v+'%');}
  function label(e){const p=profile(e);return ' · 약점 '+name(p.weak)+' / 내성 '+name(p.res);}
+ const isBoss=e=>e.boss||e.fboss||e.gb||e.g2boss||e.rboss||e.d.midp;
+ let secondary=false;
+ function extra(e,ch,v,burn=false){
+  if(e.gone||e.state==='bound'||e.hp<=0)return;
+  const {stun,vx}=e;
+  secondary=true;
+  try{
+   if(ch.d&&typeof hitMobBy==='function')hitMobBy(e,Math.max(1,Math.round(v)),ch,0);
+   else hitMob(e,v,0,burn?'weaponBurn':'weaponProc');
+  }finally{secondary=false;if(burn&&!e.gone){e.stun=stun;e.vx=vx;}}
+ }
+ function proc(e,ch,v){
+  if(secondary||v<=0||e.gone||e.state==='bound')return;
+  const o=option(ch.eq?.weapon||S.g2?.meq?.[ch.id]?.mw);
+  if(!o?.weapon||Math.random()>=.2)return;
+  const k=o.el,boss=isBoss(e),dir=e.x>=(ch.x??P.x)?1:-1;
+  if((boss&&['bind','frost'].includes(k))||(e.hp<=0&&!['shock','sun','wind'].includes(k)))return;
+  floats.push({x:e.x+e.w/2,y:e.y-38,t:effects[k].split(' · ')[0],life:.75,col:'#ffe599'});
+  if(k==='fire')e.weaponBurn={ch:ch.d?ch:null,v:v*.08,left:3,next:S.time+1};
+  if(k==='water')e.wetUntil=S.time+4;
+  if(k==='ink')e.corrodedUntil=S.time+3;
+  if(k==='bind')e.rootUntil=S.time+1.2;
+  if(k==='frost')applyEl(e,k,1);
+  if(k==='wind'&&!boss)e.vx=dir*125;
+  if(!['shock','sun','wind'].includes(k))return;
+  const dist=t=>Math.hypot(t.x-e.x,t.y-e.y);
+  const targets=live().filter(t=>t!==e&&!t.gone&&t.hp>0&&t.state!=='bound'&&dist(t)<(k==='sun'?85:140)&&
+   (k!=='wind'||((t.x-e.x)*dir>0&&Math.abs(t.y-e.y)<36))).sort((a,b)=>dist(a)-dist(b));
+  for(const t of targets.slice(0,k==='shock'?2:k==='wind'?1:4)){
+   if(k==='shock')vfxLine(e,t,EL.shock.rgb);
+   extra(t,ch,v*(k==='sun'?.25:.4)*(k==='shock'&&t.wetUntil>S.time?1.25:1));
+  }
+ }
  function damage(e,v,ch,el){
+  if(secondary)return v;
   if(v<=0||e.gone||e.state==='bound')return v;
-  const p=profile(e),boss=e.boss||e.fboss||e.gb||e.g2boss||e.rboss||e.d.midp;
-  const rate=k=>k===p.weak?(boss?115:125):k===p.res?(boss?90:80):100;
+  const p=profile(e),boss=isBoss(e);
+  const rate=k=>(k===p.weak?(boss?115:125):k===p.res?(boss?90:80):100)*(k==='shock'&&e.wetUntil>S.time?1.25:1);
+  let flat=0;
   let pct=rate(el),prime=keys.includes(el)?el:null;
   for(const o of equipped(ch))if(o.off){
-   pct+=o.pct*rate(o.el)/100;
+   if(o.weapon)flat=(o.min+Math.floor(Math.random()*(o.max-o.min+1)))*rate(o.el)/100;
+   else pct+=o.pct*rate(o.el)/100;
    if(!prime&&o.weapon)prime=o.el;
   }
   if(prime&&S.time>=(e.reactAt||0)){
@@ -57,12 +97,17 @@ const Elements=(()=>{
     floats.push({x:e.x+e.w/2,y:e.y-24,t:pair[2],life:.85,col:'#ffe599'});
    }else e.elementMark={el:prime,until:S.time+3};
   }
-  return Math.max(1,Math.round(v*Math.min(165,pct)/100));
+  return Math.max(1,Math.round((v*Math.min(165,pct)/100+flat)*(e.corrodedUntil>S.time?1.1:1)));
  }
  // 몬스터 갱신 중 발생하는 타격에만 공격자를 연결한다.
  let source=null;
- function tick(e,dt){const old=source;source=e;try{return updateMob(e,dt);}finally{source=old;}}
+ function tick(e,dt){const burn=e.weaponBurn;
+  if(burn&&S.time>=burn.next){
+   burn.next=S.time+1;if(!--burn.left)delete e.weaponBurn;
+   extra(e,burn.ch||A(),burn.v,true);if(e.gone)return;
+  }
+  const old=source,x=e.x;source=e;try{updateMob(e,dt);if(e.rootUntil>S.time&&!e.gone){e.x=x;e.vx=0;}}finally{source=old;}}
  function projectile(p,dmg){const old=source;source=p.source;try{hurtPlayer(dmg,p.x);}finally{source=old;}}
  function incoming(ch,dmg){return source&&dmg>0?Math.max(1,Math.round(dmg*(1-resistance(ch,profile(source).el)/100))):dmg;}
- return {profile,option,status,label,damage,tick,projectile,incoming,resistance,pairs};
+ return {profile,option,status,label,damage,proc,tick,projectile,incoming,resistance,pairs};
 })();

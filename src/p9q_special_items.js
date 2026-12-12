@@ -72,7 +72,7 @@ const _hurtPlayer_my=hurtPlayer;hurtPlayer=function(dmg,x,un,inner){const ch=A()
   return _hurtPlayer_my(dmg,x,un,inner);};
 /* 때릴 때: 천 개의 고리 · 마지막 장부 */
 const _hitMob_my=hitMob;hitMob=function(e,m,kb,tag){const ch=A(),k=mythOf(ch);if(k==='ledger'&&ch.hp<ch.st.hpMax*0.5)m*=1.35;const r=_hitMob_my(e,m,kb,tag);
-  if(k==='thousand'&&tag!=='myth'&&tag!=='dot'&&S.time>MY.boltT&&Math.random()<0.15){MY.boltT=S.time+0.25;let cur=e;const seen=new Set([e]);
+  if(k==='thousand'&&tag!=='weaponBurn'&&tag!=='weaponProc'&&tag!=='myth'&&tag!=='dot'&&S.time>MY.boltT&&Math.random()<0.15){MY.boltT=S.time+0.25;let cur=e;const seen=new Set([e]);
     for(let i=0;i<4;i++){const nx=live().filter(o=>!seen.has(o)).map(o=>({o,d:Math.hypot(o.x-cur.x,o.y-cur.y)})).filter(o=>o.d<160).sort((a,b)=>a.d-b.d)[0];if(!nx)break;const t=nx.o;seen.add(t);cur=t;
       later(i*0.07,()=>{if(t.gone)return;vfx.push({k:'line',x:t.x+t.w/2,y:t.y+t.h/2,t:0.25,T:0.25});burst(t.x+t.w/2,t.y+t.h/2,'#f0e060',5,60);hitMob(t,1.8,0,'myth');t.shockT=2;});}}
   return r;};
