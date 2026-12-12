@@ -51,7 +51,7 @@ function hurtPlayer(d,fx,unavoidable=false,evasionChecked=false){if(P.inv>0||P.d
     if(S.tagUnlocked&&!o.down){P.cur=other();P.inv=1.4;toast(ch.name+'이 쓰러졌다 · '+o.name+'로 교대');}
     else{S.state='dead';S.deadT=2.2;}}}
 function roll(ch,mult){const st=ch.st;let v=rnd(st.min,st.max)*mult;const crit=Math.random()*100<st.crit;if(crit)v*=1.5;return {v:Math.max(1,Math.round(v)),crit};}
-function hitMob(e,mult,kb,tag){if(e.gone)return;const ch=A();
+function hitMob(e,mult,kb,tag){if(e.gone)return;const ch=SkillElements.current()?.owner||A();
   if(e.state==='bound'){defeatEnemy(e);return;}
   const r=tag==='weaponProc'||tag==='weaponBurn'?{v:Math.max(1,Math.round(mult)),crit:false}:roll(ch,mult*(P.tagBuff>0?1.2:1)*(ch.id==='bran'?(1+ch.D*rank(ch,'interest')*0.001)*(ch.buf.settle?1+ch.buf.settle.pct/100:1):1));if(tag!=='dot'&&tag!=='myth')r.v=Elements.damage(e,r.v,ch,tag);
   e.hp-=r.v;e.flash=0.1;e.hpShow=4;S.hs=Math.max(S.hs,0.04);

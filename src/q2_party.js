@@ -82,7 +82,7 @@ function mateSkill(m,forced){if(m.down||m.stage<2||m.skillCd>0)return false;cons
     for(const a of all){const amt=Math.round(a.mx*(a===low?0.28:0.1));if(a.who==='dawn'){C.seon.hp=Math.min(C.seon.st.hpMax,C.seon.hp+amt);g2fx.push({k:'orb',x0:m.x,y0:m.y,to:'dawn',t:0.5,T:0.5,col:d.col});}
       else{a.who.hp=Math.min(a.who.hpMax,a.who.hp+amt);g2fx.push({k:'orb',x0:m.x,y0:m.y,to:a.who,t:0.5,T:0.5,col:d.col});}}
   }else{const e=m.tgt&&!m.tgt.gone?m.tgt:null;if(!e)return false;if(!forced&&!(e.g2boss||e.elite||e.hp>=e.hpMax*0.5)&&m.decayT>2)return false;
-    e.g2read=S.time+6;for(let i=0;i<3;i++)later(0.12*i,()=>{if(!e.gone)hitMobBy(e,mateDmg(m,0.6,e),m,0);});g2fx.push({k:'read',e,t:1.2,T:1.2});}
+    e.g2read=S.time+6;for(let i=0;i<3;i++)later(0.12*i,()=>{if(!e.gone)SkillElements.scope({type:'multi'},()=>hitMobBy(e,mateDmg(m,0.6,e),m,0));});g2fx.push({k:'read',e,t:1.2,T:1.2});}
   m.stage--;m.decayT=G2C.decay;m.skillCd=d.skill.cd;mateSay(m,d.say.skill);S.g2.stats.skills++;return true;}
 /* ---------- 동료 한 명 갱신 ---------- */
 function updateMate(m,dt){m.inv=Math.max(0,m.inv-dt);m.bubT-=dt;m.skillCd-=dt;m.atkCd-=dt;m.potCd-=dt;m.anim+=dt;

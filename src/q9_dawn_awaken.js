@@ -234,7 +234,7 @@ function g2DmCast(ch,sid,l){const {n,k}=G2_DM[sid],L=mates.filter(m=>!m.down),G=
   if(G.dmLampT>0){G.dmLampT-=dt;for(const m of mates)if(!m.down){if(m.stage>0)m.decayT=G2C.decay;m.skillCd-=dt;}}
   if(G.dmRopeT>0){G.dmRopeT-=dt;for(const m of mates)if(!m.down){if(m.stage>0)m.decayT=G2C.decay;m.atkCd-=dt*(G.dmRopeA||0);}}
   if(G.dmStayT>0)G.dmStayT-=dt;
-  if(G.dmSpringT>0){G.dmSpringT-=dt;for(const m of mates)if(!m.down){m.stage=3;m.decayT=G2C.decay;}if(G.dmSpringT<=0){S.flash=0.4;S.shake=5;for(const e of screenAll())hitMob(e,G.dmSpringM||0,0);g2Banner('봄');}}};}
+  if(G.dmSpringT>0){G.dmSpringT-=dt;for(const m of mates)if(!m.down){m.stage=3;m.decayT=G2C.decay;}if(G.dmSpringT<=0){S.flash=0.4;S.shake=5;for(const e of screenAll())SkillElements.scope({type:'ult',aw:true,el:'sun'},()=>hitMob(e,G.dmSpringM||0,0));g2Banner('봄');}}};}
 {const _hb=hitMobBy;hitMobBy=function(e,dmg,src,kb){const was=e&&e.gone;_hb(e,dmg,src,kb);const l=g2On()?g2DmR(3,4):0;if(l&&!was&&e&&e.gone&&src&&src.id&&MATES[src.id]){const ch=C.seon;ch.L=Math.min(Lmx(ch),ch.L+1+Math.floor(l/10));}};}
 
 /* ---------- 각성 시험 (2탄) ---------- */

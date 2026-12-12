@@ -71,7 +71,7 @@ function g2MateShop(tier,who){const L=[];for(const k of ['orb','ledger','tidebow
 function g2SkSpend(m){m.stage--;m.decayT=G2C.decay;const f=m.d.guest?{}:g2mStats(m.id);m.skillCd=m.d.skill.cd*(1-(f.skcd||0)/100);mateSay(m,m.d.say.skill);S.g2.stats.skills++;}
 function g2Shield(pct,src){pct*=g2TV('miru','shield',1);for(const o of mates)if(!o.down){o.shield={amt:Math.round(o.hpMax*pct),t:6};g2fx.push({k:'orb',x0:src.x,y0:src.y,to:o,t:0.4,T:0.4,col:'#ffcf8a'});}S.g2.dshield={amt:Math.round(C.seon.st.hpMax*pct),t:6};g2fx.push({k:'cover',x:src.x+src.w/2,y:src.y+src.h,t:0.9,T:0.9});S.g2.warmT=S.time+6;}
 function g2Volley(m,n,mult){const L=live().filter(e=>Math.abs(e.x-m.x)<m.d.range+60&&Math.abs(e.y-m.y)<120);if(!L.length)return false;
-  for(let i=0;i<n;i++){const e=L[i%L.length];later(0.1*i,()=>{if(!e.gone){g2fx.push({k:'shot',x0:m.x+m.w/2,y0:m.y+8,e,t:0.18,T:0.18,col:m.d.col});hitMobBy(e,mateDmg(m,mult,e),m,0);}});}return true;}
+  for(let i=0;i<n;i++){const e=L[i%L.length];later(0.1*i,()=>{if(!e.gone){g2fx.push({k:'shot',x0:m.x+m.w/2,y0:m.y+8,e,t:0.18,T:0.18,col:m.d.col});SkillElements.scope({type:'multi'},()=>hitMobBy(e,mateDmg(m,mult,e),m,0));}});}return true;}
 function g2Taunt(m,sec){if(m.id==='goram')sec*=g2TV('goram','tauntT',1);const rad=m.id==='goram'?g2TV('goram','tauntR',260):260;m.taunt=S.time+sec;m.armorT=S.time+sec;m.tauntT0=S.time;m.tauntDur=sec;S.g2.warmT=Math.max(S.g2.warmT||0,S.time+sec);for(const e of live())if(Math.abs(e.x-m.x)<rad){e.g2rt=0;e.g2tgt=m;e.g2taunted=S.time+sec;}g2fx.push({k:'fire',m,t:0.8,T:0.8});
   burst(m.x+m.w/2,m.y+m.h/2,'#ffb070',24,110);}
 {const _ms=mateSkill;mateSkill=function(m,forced){const d=m.d;

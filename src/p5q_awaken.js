@@ -161,10 +161,10 @@ const _hurtPlayer_aw=hurtPlayer;hurtPlayer=function(dmg,x,unavoidable=false){if(
   if(P.cur==='seon'&&rank(C.bran,'b3_back')&&S.tagUnlocked&&!C.bran.down&&ch.hp-dmg<=0&&!(C.bran.backCD>S.time)){const l=rank(C.bran,'b3_back');C.bran.backCD=S.time+120-l*2;P.cur='bran';P.inv=Math.max(P.inv,0.5);toast('등을 지키는 자',1.6);dmg*=(60-l*1.5)/100;}
   return _hurtPlayer_aw(dmg,x,unavoidable,true);};
 const _updateBuffs_aw=updateBuffs;updateBuffs=function(ch,dt){_updateBuffs_aw(ch,dt);if(ch.buf.again){ch.L=Math.min(Lmx(ch),ch.L+6*dt);for(const k in ch.cd)ch.cd[k]=Math.max(0,ch.cd[k]-dt);}};
-const _startAttack_aw=startAttack;startAttack=function(step){_startAttack_aw(step);const ch=A();if(step===3&&ch.buf.watch){const s=skDef(ch,'s2_watch'),hb=front(200,16);vfx.push({k:'beam',x:hb.x,y:hb.y,w:200,h:16,t:0.3,T:0.3});hitBox(hb,skMult(ch,s,ch.buf.watch.p),P.face*60);}};
+const _startAttack_aw=startAttack;startAttack=function(step){_startAttack_aw(step);const ch=A();if(step===3&&ch.buf.watch){const s=skDef(ch,'s2_watch'),hb=front(200,16);vfx.push({k:'beam',x:hb.x,y:hb.y,w:200,h:16,t:0.3,T:0.3});SkillElements.scope(SkillElements.spec(ch,s),()=>hitBox(hb,skMult(ch,s,ch.buf.watch.p),P.face*60));}};
 /* 표식·딱지·연대보증 거둠 */
 const _harvest_aw2=harvest;harvest=function(e,full){const was=e.gone;_harvest_aw2(e,full);if(was)return;
-  if(e.writ>S.time)S.H=Math.min(60,S.H+5);if(e.tagBoom&&e.tagUp>S.time&&!e.boss){const x=e.x+e.w/2,y=e.y+e.h/2;for(const o of live())if(Math.hypot(o.x+o.w/2-x,o.y+o.h/2-y)<80)hitMob(o,e.tagBoom,0);burst(x,y,'#ffd890',20,100);}
+  if(e.writ>S.time)S.H=Math.min(60,S.H+5);if(e.tagBoom&&e.tagUp>S.time&&!e.boss){const x=e.x+e.w/2,y=e.y+e.h/2;for(const o of live())if(Math.hypot(o.x+o.w/2-x,o.y+o.h/2-y)<80)SkillElements.scope({type:'area',el:'ink',owner:C.bran},()=>hitMob(o,e.tagBoom,0));burst(x,y,'#ffd890',20,100);}
   if(!e.noReward&&rank(C.bran,'b1_seal')){const b=C.bran;b.hp=Math.min(b.st.hpMax,b.hp+b.st.hpMax*(1+rank(b,'b1_seal')*0.1)/100);}};
 /* 교대 직후 첫 스킬 강화 (손등의 빛), 교대해 들어오는 쪽 회복 (연대 장부) */
 let awLastCur=null;const _updateTQ_aw2=updateTQ;updateTQ=function(dt){_updateTQ_aw2(dt);if(awLastCur&&awLastCur!==P.cur){const ch=A();if(rank(C.seon,'s3_tag')){ch.tagFirst=S.time+3;ch.tagFirstP=20+rank(C.seon,'s3_tag')*2;if(P.cur==='bran')C.bran.L=Math.min(Lmx(C.bran),C.bran.L+rank(C.seon,'s3_tag'));}
