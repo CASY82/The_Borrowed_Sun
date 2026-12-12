@@ -638,11 +638,12 @@ function migrateStats(ch){if(ch.statVersion===2&&!('int' in ch.ap)&&!('luk' in c
   const old=ch.ap||{};ch.apFree=(ch.apFree||0)+(old.int||0)+(old.luk||0);
   ch.base={str:4,dex:4,light:0,health:0};ch.ap={str:old.str||0,dex:old.dex||0,light:old.light||0,health:old.health||0};ch.statVersion=2;ch.statRespec=1;return true;}
 function calc(ch){const st={str:innate(ch,'str'),dex:innate(ch,'dex'),light:innate(ch,'light'),health:innate(ch,'health'),atk:0,def:0,hp:0,speed:0};
+  const groups=Object.values(ch.eq).some(x=>ITEMS[iid(x)]?.tide)?TideSets.bonuses(ch,st):null;
   for(const sl in ch.eq){const it=ITEMS[iid(ch.eq[sl])];if(!it||!it.stats||gearBlocked(ch,it))continue;if(it.relic){
     (st.relics??=[]).push(it.relic);
     for(const [k,v] of Object.entries(it.relic.mods))st[k]=(st[k]||0)+v;
   }
-  const es=enStats(ch.eq[sl]);for(const k in es)st[k]=(st[k]||0)+es[k];}
+  const es=it.tide?TideSets.effective(ch.eq[sl],groups[it.tide.lv]):enStats(ch.eq[sl]);for(const k in es)st[k]=(st[k]||0)+es[k];}
   const seon=ch.id==='seon',R=id=>rank(ch,id);
   st.def+=R('salt')*2+(ch.buf&&ch.buf.guard?ch.buf.guard.def:0);
   st.hpMax=Math.round(((seon?78:100)+st.health*20+st.hp)*(1+(R('salt')*3+R('iron')*4+R('b3_nextyr'))/100));
@@ -6148,7 +6149,7 @@ function itemStatRanges(x){
 }
 function rint(a,b){a=Math.round(a);b=Math.round(b);return a+Math.floor(Math.random()*(b-a+1));}
 const RARITY=[['',0],['빛 머금은 ',1],['빛 서린 ',2]];
-function rollEquip(id,ctx){const it=ITEMS[id];if(it?.relic)return {id};if(!it||!it.stats)return id;const r={};
+function rollEquip(id,ctx){const it=ITEMS[id];if(it?.relic||it?.tide)return {id};if(!it||!it.stats)return id;const r={};
   for(const k in it.stats){const v=it.stats[k];if(k==='speed'||k==='awlv'||k==='sklv'||typeof v!=='number'||v===0){r[k]=v;continue;}const f=ROLL_LO+Math.random()*(ROLL_HI-ROLL_LO);r[k]=Math.abs(v)>=1?Math.max(1,Math.round(v*f)):Math.round(v*f*100)/100;}
   const pm=ctx===2?0.5:ctx===1?0.4:0.22,pr=ctx===2?0.25:ctx===1?0.12:0.05,x=Math.random();const q=x<pr?2:x<pr+pm?1:0;const o={id,r};
   if(q){const L=it.reqLv||1,pool=Object.keys(AFFIX).filter(k=>!(k in it.stats)||k==='hp'||k==='def');const ax={};for(let i=0;i<q&&pool.length;i++){const k=pool.splice(Math.floor(Math.random()*pool.length),1)[0];ax[k]=AFFIX[k](L);}o.ax=ax;o.q=q;}return o;}
@@ -6481,26 +6482,31 @@ function panel(x,y,w,h,title){rr(x+3,y+4,w,h,10,'rgba(0,0,0,0.35)');rr(x,y,w,h,1
   txt(title,x+12,y+20,14,'#ffffff','left','800');btn(x+w-32,y+3,28,26,'×',()=>{S.win=null;S.keyCap=null;});}
 const ITEM_STAT_NAMES={atk:'공격력',def:'방어',hp:'최대 HP',str:'힘',dex:'민첩',light:'광',lightRegen:'광 회복/초',health:'체력',speed:'이동 속도',critx:'치명타',skdmg:'스킬 피해',awlv:'각성 스킬 레벨'};
 function itemTip(id0,extra=[]){const it=ITEMS[iid(id0)],stats=[],requirements=[],ranges=itemStatRanges(id0);
- if(it.stats){const es=enStats(id0);for(const k in es){const unit=k==='critx'||k==='skdmg'?'%':'',r=ranges[k];stats.push((ITEM_STAT_NAMES[k]||k)+' '+(es[k]>=0?'+':'')+es[k]+unit+(r?' ('+r.min+'~'+r.max+unit+')':''));}
+ if(it.stats){const es=it.tide?TideSets.effective(id0,TideSets.active(id0,A())):enStats(id0);for(const k in es){const unit=k==='critx'||k==='skdmg'||(it.tide&&['amp','cdr','speed'].includes(k))?'%':'',r=ranges[k];stats.push((ITEM_STAT_NAMES[k]||k)+' '+(es[k]>=0?'+':'')+es[k]+unit+(r?' ('+r.min+'~'+r.max+unit+')':''));}
  const elem=Elements.option(id0);if(elem?.weapon)stats.splice(stats.findIndex(t=>t.startsWith('공격력 '))+1,0,elem.label,elem.effect,'스킬과 같은 원소 +15% · 상반 원소 조합 시 반응');else if(elem)stats.push(elem.label);
  const req=gearRequirements(it);requirements.push('필요 레벨 '+req.lv,'필요 힘 '+req.str+' · 민첩 '+req.dex,'기본 + 투자 스탯 기준 (장비 보너스 제외)');
  if(it.who!=='any')requirements.push(it.who==='seon'?'세온 전용':'브란 전용');const why=gearBlocked(A(),it);if(why)requirements.push('착용 불가 · '+why);
  }else{stats.push(it.desc||'별도 능력치 없음');requirements.push('착용 조건 없음');}
+ if(it.tide){
+  const compact=[];for(let i=0;i<stats.length;i+=2)compact.push(stats.slice(i,i+2).join(' · '));
+  stats.splice(0,stats.length,...compact);extra=[...TideSets.lines(it.tide,A()),...extra];
+ }
  if(it.relic)extra=[it.relic.options,it.relic.trigger,...extra].filter(Boolean);
  const l=[enName(id0),...stats,...requirements,...(it.stats&&it.desc?[it.desc]:[]),...extra];
  l.itemCard={id:id0,name:enName(id0),stats,requirements,description:it.stats?it.desc:'',extra};return l;
 }
 function drawItemTip(card,position){
  const w=340,inner=w-40,stats=card.stats.flatMap(t=>wrap(t,inner,12)),req=card.requirements.flatMap(t=>wrap(t,inner,11)),notes=[card.description,...card.extra].filter(Boolean).flatMap(t=>wrap(t,w-24,11));
- const sh=32+stats.length*19,rh=32+req.length*17,h=70+sh+10+rh+notes.length*16+40;
+ const step=ITEMS[iid(card.id)]?.tide?Math.min(18,Math.floor((UH-192-req.length*17-notes.length*16)/stats.length)):19;
+ const sh=32+stats.length*step,rh=32+req.length*17,h=70+sh+10+rh+notes.length*16+40;
  const x=position?position.x:clamp(mouse.x+14,4,UW-w-4),y=clamp(position?position.y:mouse.y+14,4,UH-h-4);
  rr(x,y,w,h,9,'rgba(16,20,36,0.98)','#e4ba67');
  txtFit(card.name,x+14,y+31,w-88,16,'#ffe09b','800');
  rr(x+w-62,y+10,48,48,6,'#2b344b','#b39864');drawIcon(card.id,x+w-54,y+18,2);
  let yy=y+66;
  const box=(title,lines,bh,color,size,step)=>{rr(x+10,yy,w-20,bh,6,'#242d41','#4d5b73');txt(title,x+20,yy+20,11,'#aebbd3','left','800');lines.forEach((t,i)=>txt(t,x+20,yy+40+i*step,size,color,'left','600'));yy+=bh+10;};
- box('능력치 · 괄호는 가변 범위',stats,sh,'#f4f7ff',12,19);box('필요 능력치',req,rh,'#f1d39a',11,17);
- notes.forEach(t=>{txt(t,x+12,yy+9,11,'#c0cadc');yy+=16;});
+ box('능력치 · 괄호는 가변 범위',stats,sh,'#f4f7ff',Math.min(12,step),step);box('필요 능력치',req,rh,'#f1d39a',11,17);
+ notes.forEach(t=>{txt(t,x+12,yy+9,11,t.startsWith('◆')?'#69f3b1':t.startsWith('◇')?'#9aabc4':'#c0cadc');yy+=16;});
  txtFit(card.name,x+14,y+h-13,w-28,11,'#e4ba67','700');
 }
 
@@ -8827,7 +8833,7 @@ function bossDrop(e,k){if(!(k.field||k.region||k.chapter))return;const lv=e.d.lv
 /* ---------- 이름 · 테두리 ---------- */
 const _enName_my=enName;enName=function(x){const it=ITEMS[iid(x)];const n=_enName_my(x);return it&&it.mythic?'【신화】'+n:it&&it.questItem?'【전용】'+n:n;};
 const _drawIcon_my=drawIcon;drawIcon=function(id,x,y,sc){_drawIcon_my(id,x,y,sc);const it=ITEMS[iid(id)];if(!it)return;
-  const col=it.relic?'#f6b746':it.mythic?'#b04aff':it.legend?'#ff3a3a':it.questItem?'#3ad0b8':null;if(!col)return;const s=16*sc;
+  const col=it.tide?'#58dfa3':it.relic?'#f6b746':it.mythic?'#b04aff':it.legend?'#ff3a3a':it.questItem?'#3ad0b8':null;if(!col)return;const s=16*sc;
   u.save();u.lineWidth=Math.max(2,sc);u.strokeStyle=col;u.shadowColor=col;u.shadowBlur=it.mythic?8:it.legend?5:0;u.strokeRect(x+1,y+1,s-2,s-2);u.restore();};
 const _updateTQ_qx=updateTQ;updateTQ=function(dt){_updateTQ_qx(dt);qxBackfill();};
 
@@ -9360,10 +9366,10 @@ const _icon_sc=icon;icon=function(id){const it=ITEMS[id];if(!it||it.icon!=='scro
 /* 주문서는 소비 탭에 둔다 */
 const scHave=id=>S.inv.use[id]||0,scUse=id=>{S.inv.use[id]-=1;if(S.inv.use[id]<=0)delete S.inv.use[id];};
 /* ---------- 장비에 붙는 기록 ---------- */
-const scMax=x=>{const it=ITEMS[iid(x)];return it&&it.mythic?30:it&&it.legend?20:10;};
+const scMax=x=>{const it=ITEMS[iid(x)];return it&&(it.mythic||it.tide?.crown)?30:it&&it.legend?20:10;};
 const scN=x=>x&&typeof x==='object'?x.scN||0:0,scOk=x=>x&&typeof x==='object'?x.scOk||0:0;
 const _enStats_sc=enStats;enStats=function(x){const o=_enStats_sc(x);if(!x||typeof x!=='object'||!x.sc)return o;const r=Object.assign({},o);for(const k in x.sc)r[k]=Math.round(((r[k]||0)+x.sc[k])*100)/100;return r;};
-const _enSet_sc=enSet;enSet=function(t,v){const old=enGet(t);if(old&&typeof old==='object'&&old.scN){v=typeof v==='string'?{id:v,en:0,fc:0}:v;v.sc=old.sc;v.scN=old.scN;v.scOk=old.scOk;}return _enSet_sc(t,v);};
+const _enSet_sc=enSet;enSet=function(t,v){const old=enGet(t);if(old&&typeof old==='object'&&old.scN){v=typeof v==='string'?{id:v,en:0,fc:0}:v;if(old.tideScroll)v.tideScroll=old.tideScroll;v.sc=old.sc;v.scN=old.scN;v.scOk=old.scOk;}return _enSet_sc(t,v);};
 const _enName_sc=enName;enName=function(x){const n=_enName_sc(x);return x&&typeof x==='object'&&x.scN?n+' ['+scOk(x)+'/'+scMax(x)+']':n;};
 const _itemTip_sc=itemTip;itemTip=function(id0,extra=[]){const l=_itemTip_sc(id0,extra);const it=ITEMS[iid(id0)];if(!it||it.type!=='equip')return l;
   const line='주문서 성공 '+scOk(id0)+' / '+scMax(id0)+' (남은 '+(scMax(id0)-scN(id0))+'번)';const i=1+((l.itemCard&&l.itemCard.stats.length)||0);l.splice(i,0,line);if(l.itemCard)l.itemCard.stats.push(line);return l;};
@@ -9372,7 +9378,11 @@ function scrollApply(t,sid){const x0=enGet(t),sc=ITEMS[sid]&&ITEMS[sid].scroll;i
   const max=scMax(x0);if(scN(x0)>=max){toast('더 바를 수 없다 ('+max+'번 모두 썼다)');return;}
   const it=ITEMS[iid(x0)],def=SC_STATS.find(s=>s[0]===sc.k),val=def[2](it.reqLv||1)[sc.vi];
   const x=typeof x0==='string'?{id:x0,en:0,fc:0}:Object.assign({},x0,{sc:Object.assign({},x0.sc||{})});scUse(sid);x.scN=(x.scN||0)+1;
-  if(Math.random()*100<sc.p){x.sc=x.sc||{};x.sc[sc.k]=Math.round(((x.sc[sc.k]||0)+val)*100)/100;x.scOk=(x.scOk||0)+1;burst(P.x+5,P.y+4,SC_COL[sc.p][1],24,100);toast('주문서 성공 · '+def[1]+' +'+val+(def[3]||'')+' ['+x.scOk+'/'+max+']',2.4);logMsg('주문서 성공 · '+it.name+' '+def[1]+' +'+val,'#a8e0ff');}
+  if(Math.random()*100<sc.p){x.sc=x.sc||{};x.sc[sc.k]=Math.round(((x.sc[sc.k]||0)+val)*100)/100;x.scOk=(x.scOk||0)+1;
+    if(it.tide&&!it.tide.crown){
+      const diff=def[2](ITEMS[it.tide.refID].reqLv)[sc.vi]-val;
+      if(diff)x.tideScroll={...x.tideScroll,[sc.k]:(x.tideScroll?.[sc.k]||0)+diff};
+    }burst(P.x+5,P.y+4,SC_COL[sc.p][1],24,100);toast('주문서 성공 · '+def[1]+' +'+val+(def[3]||'')+' ['+x.scOk+'/'+max+']',2.4);logMsg('주문서 성공 · '+it.name+' '+def[1]+' +'+val,'#a8e0ff');}
   else{toast('주문서가 타 버렸다 · 남은 '+(max-x.scN)+'번',2.4);}
   const old=enGet(t);if(old&&typeof old==='object'){if(old.r)x.r=old.r;if(old.ax){x.ax=old.ax;x.q=old.q;}}
   if(t.bag!=null)S.inv.equip[t.bag]=x;else{C[t.who].eq[t.slot]=x;calc(C[t.who]);}save();}
@@ -10286,7 +10296,7 @@ if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener(
    · 강화 한도: 일반은 레벨대로(+5/+10/+15), 전설 +20, 신화 +30
    · 주문서 한도: 일반 10장, 전설 20장, 신화 30장 (p9ze scMax) */
 /* 강화 한도 · +16~+30 확률 */
-{const _cap=enCap;enCap=function(x){const it=ITEMS[iid(x)]||{};return it.mythic?30:it.legend?20:_cap(x);};}
+{const _cap=enCap;enCap=function(x){const it=ITEMS[iid(x)]||{};return it.mythic||it.tide?.crown?30:it.legend?20:_cap(x);};}
 for(let n=15;n<30;n++){const s=Math.max(6,18-(n-15));EN_P[n]=[s,30,70-s];}
 
 const CLR_COL=['#f8e8ff','#b05ae8','#3a0a5a'];
@@ -11365,7 +11375,7 @@ const Elements=(()=>{
   return mobs.get(d);
  }
  const effects={fire:'화상',frost:'둔화 · 3중첩 빙결',shock:'연쇄 번개',water:'젖음 · 번개 피해 증가',wind:'관통 · 밀치기',sun:'주변 폭발',ink:'부식 · 피해 증가',bind:'속박'};
- function option(x){
+ function option(x,ch){
   const id=iid(x),it=ITEMS[id];if(!it||!['equip','mgear'].includes(it.type))return null;
   if(!gear.has(id)){
    const tier=it.mythic?3:it.legend?2:(it.type==='mgear'&&it.tier>=2)||it.rare||/v[123]$/.test(id)?1:0;
@@ -11374,12 +11384,15 @@ const Elements=(()=>{
    gear.set(id,{el,pct,off,weapon,tier,label:name(el)+(off?' 추가 피해 +':' 저항 +')+pct+'%'});
   }
   const o=gear.get(id);if(!o.weapon)return o;
-  const atk=it.type==='mgear'?refDmg()*it.stats.atk/100:enStats(x).atk;
-  const [min,max]=[[5,9],[9,15],[15,25],[20,30]][o.tier].map(n=>Math.max(1,Math.round((atk||0)*n/100)));
+  const group=it.tide&&TideSets.active(x,ch||A());
+  const stats=group?TideSets.effective(x,group):null;
+  const attackTier=it.tide?.crown&&group?.count===5?3:o.tier;
+  const atk=stats?stats.atk:it.type==='mgear'?refDmg()*it.stats.atk/100:enStats(x).atk;
+  const [min,max]=[[5,9],[9,15],[15,25],[20,30]][attackTier].map(n=>Math.max(1,Math.round((atk||0)*n/100)));
   return {...o,min,max,label:name(o.el)+' 피해 +'+min+'~'+max,effect:'평타 20% · 스킬별 상이 · '+effects[o.el]};
  }
  function identity(ch){return ch.id==='seon'&&S.g2?.proto?'dawn':ch.id;}
- function equipped(ch){return Object.values(ch.eq||S.g2?.meq?.[ch.id]||{}).map(option).filter(Boolean);}
+ function equipped(ch){return Object.values(ch.eq||S.g2?.meq?.[ch.id]||{}).map(x=>option(x,ch)).filter(Boolean);}
  function resistance(ch,k){
   let v=innate[identity(ch)]?.includes(k)?10:0;
   for(const o of equipped(ch))if(!o.off&&o.el===k)v+=o.pct;
@@ -11669,6 +11682,111 @@ const OddRelics=(()=>{
   return v*(1+(incoming?-Math.min(18,total):Math.min(22,total))/100);
  }
  return {ids,pool,pick,adjust,trigger};
+})();
+
+/* 같은 계열의 서로 다른 착용 부위만 계산한다. 저장값에 완성 보너스를 쓰지 않는다. */
+const TideSets=(()=>{
+ const slots=['weapon','hat','coat','boots','ring'];
+ const series=[
+  ['루센의 등대지기','water',{lightRegen:.5},{speed:4},{cdr:3}],
+  ['에이라의 서리','frost',{speed:4},{lightRegen:.7},{critx:4}],
+  ['매듭섬의 용광로','fire',{coinP:8},{critx:3},{skdmg:5}],
+  ['란의 바람길','wind',{speed:6},{cdr:4},{skdmg:6}],
+  ['검은 해의 왕관','sun',{critx:5},{amp:8},{sklv:1}]
+ ];
+ const labels={critx:'치명타',skdmg:'스킬 피해',speed:'이동 속도',cdr:'재사용 감소',lightRegen:'광 회복/초',coinP:'광닢',amp:'피해 증폭',sklv:'스킬 레벨'};
+ const ids=[];
+ for(const [i,[name,element,...steps]] of series.entries()){
+  const lv=(i+1)*50;
+  for(const [j,slot] of slots.entries()){
+   const id='tide_'+lv+'_'+slot,base=refGear(slot,lv),target=refGear(slot,Math.min(250,lv+50));
+   const crown=lv===250&&slot==='weapon';
+   const goal=crown?{...scaleStats(target.stats,1.6),amp:30,critx:13,sklv:5}:target.stats;
+   const refID=lv===250?id:[...LevelLoot.common].find(k=>ITEMS[k]===target);
+   const tide={lv,cell:i*5+j,name,steps,goal,refID,crown};
+   ITEMS[id]={type:'equip',who:'any',slot,reqLv:lv,element,tide,exclusive:true,icon:['hook','hat','coat','boots','ring'][j],
+    name:name+' '+['홀','투구','갑옷','장화','반지'][j],price:Math.round(base.price*1.4),stats:{...base.stats},desc:''};
+   ids.push(id);
+  }
+ }
+ function groups(ch){
+  const out={};
+  for(const slot of slots){
+   const x=ch.eq?.[slot],it=ITEMS[iid(x)];
+   if(!it?.tide||it.slot!==slot||gearBlocked(ch,it))continue;
+   const {lv,steps}=it.tide;
+   const group=out[lv]??={count:0,steps,progress:1};
+   group.count++;
+   group.progress=Math.min(group.progress,ien(x)/enCap(x),scN(x)/scMax(x));
+  }
+  return out;
+ }
+ function bonuses(ch,st){
+  const sets=groups(ch);
+  for(const g of Object.values(sets)){
+   for(let i=0;i<3&&i+2<=g.count;i++){
+    for(const [k,v] of Object.entries(g.steps[i]))st[k]=(st[k]||0)+v;
+   }
+  }
+  return sets;
+ }
+ function effective(x,g){
+  const raw=enStats(x),it=ITEMS[iid(x)],t=it?.tide;
+  if(!t||g?.count!==5)return raw;
+  const grade=t.crown?30:enCap(t.refID);
+  const en=Math.round(ien(x)*grade/enCap(x));
+  const projected=enStats({id:t.crown?iid(x):t.refID,r:t.goal,en,sc:x.sc});
+  // 250의 2~4세트에서 이미 받은 신화 기본 옵션은 한 번만 더한다.
+  if(t.crown){projected.amp-=8;projected.critx-=5;projected.sklv-=1;}
+  const weight=.35+.65*g.progress;
+  for(const k of new Set([...Object.keys(raw),...Object.keys(projected)])){
+   const v=raw[k]||0,goal=(projected[k]||0)+(x.tideScroll?.[k]||0);
+   raw[k]=Math.round((v+(goal-v)*weight)*100)/100;
+  }
+  return raw;
+ }
+ function active(x,ch){
+  const t=ITEMS[iid(x)]?.tide;
+  if(!t||!ch||ch.eq?.[ITEMS[iid(x)].slot]!==x)return null;
+  return groups(ch)[t.lv];
+ }
+ function lines(t,ch){
+  const g=groups(ch)[t.lv],count=g?.count||0;
+  const mark=n=>(count>=n?'◆ ':'◇ ')+n+'세트 ';
+  return ['착용 '+count+'/5 · 같은 세트 효과 누적',...t.steps.map((step,i)=>{
+   const [k,v]=Object.entries(step)[0];
+   return mark(i+2)+labels[k]+' +'+v+(['sklv','lightRegen'].includes(k)?'':'%');
+  }),mark(5)+(t.lv===250?'신화 무기':'Lv.'+(t.lv+50)+' 장비')+' 성장'+(count===5?' '+Math.round(35+65*g.progress)+'%':''),
+  '전 부위 강화·주문서 칸을 채우면 최대'];
+ }
+ function pick(e){
+  if(e.noReward||e.summon||e.d.noReward||!(e.d.xp>0)||!(e.d.lv>=50))return;
+  const boss=e.boss||e.gb||e.fboss||e.rboss||e.g2boss||e.d.midp||e.kind==='post_raid';
+  const rate=boss?.09:(e.elite||e.d.elite)?.025:.006;
+  if(Math.random()>=rate*Math.min(1.5,A().st.dropMul||1))return;
+  const band=lv=>Math.min(5,Math.floor(lv/50))-1;
+  const low=band(e.d.lv),high=e.d.lv>=(S.g2?.proto?185:230)?Math.max(low,band(S.lv)):low;
+  const index=low+Math.floor(Math.random()*(high-low+1));
+  return ids[5*index+Math.floor(Math.random()*5)];
+ }
+ const previous=dropLoot;
+ dropLoot=function(e){
+  previous(e);const id=pick(e);if(!id)return;
+  drops.push({id,amt:1,x:e.x+e.w/2-4,y:e.y,vx:rnd(-40,40),vy:-180,life:60,t:0,onGround:false,w:10,h:10,pick:.4});
+ };
+ const im=new Image(),cache=[],prevIcon=icon,prevName=enName;
+ GameArt.ready=Promise.all([GameArt.ready,new Promise(resolve=>{
+  im.onload=resolve;im.onerror=()=>{GameArt.errors.push('tide-sets.png');resolve();};
+  im.src='./assets/tide-sets.png';
+ })]);
+ icon=function(x){
+  const t=ITEMS[iid(x)]?.tide;if(!t||!im.naturalWidth)return prevIcon(x);
+  const i=t.cell;if(cache[i])return cache[i];
+  const c=mkC(96,96);c.getContext('2d').drawImage(im,i%5*96,Math.floor(i/5)*96,96,96,0,0,96,96);
+  return cache[i]=c;
+ };
+ enName=x=>(ITEMS[iid(x)]?.tide?'【세트】':'')+prevName(x);
+ return {ids,groups,bonuses,effective,active,lines,pick};
 })();
 
 /* 사냥맵 맨 끝 필드 보스 체력 조정 (2026-12-11 사용자 요청: 「필드보스 잡기가 너무 힘듦 · 5분쯤」)

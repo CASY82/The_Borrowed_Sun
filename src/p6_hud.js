@@ -88,26 +88,31 @@ function panel(x,y,w,h,title){rr(x+3,y+4,w,h,10,'rgba(0,0,0,0.35)');rr(x,y,w,h,1
   txt(title,x+12,y+20,14,'#ffffff','left','800');btn(x+w-32,y+3,28,26,'×',()=>{S.win=null;S.keyCap=null;});}
 const ITEM_STAT_NAMES={atk:'공격력',def:'방어',hp:'최대 HP',str:'힘',dex:'민첩',light:'광',lightRegen:'광 회복/초',health:'체력',speed:'이동 속도',critx:'치명타',skdmg:'스킬 피해',awlv:'각성 스킬 레벨'};
 function itemTip(id0,extra=[]){const it=ITEMS[iid(id0)],stats=[],requirements=[],ranges=itemStatRanges(id0);
- if(it.stats){const es=enStats(id0);for(const k in es){const unit=k==='critx'||k==='skdmg'?'%':'',r=ranges[k];stats.push((ITEM_STAT_NAMES[k]||k)+' '+(es[k]>=0?'+':'')+es[k]+unit+(r?' ('+r.min+'~'+r.max+unit+')':''));}
+ if(it.stats){const es=it.tide?TideSets.effective(id0,TideSets.active(id0,A())):enStats(id0);for(const k in es){const unit=k==='critx'||k==='skdmg'||(it.tide&&['amp','cdr','speed'].includes(k))?'%':'',r=ranges[k];stats.push((ITEM_STAT_NAMES[k]||k)+' '+(es[k]>=0?'+':'')+es[k]+unit+(r?' ('+r.min+'~'+r.max+unit+')':''));}
  const elem=Elements.option(id0);if(elem?.weapon)stats.splice(stats.findIndex(t=>t.startsWith('공격력 '))+1,0,elem.label,elem.effect,'스킬과 같은 원소 +15% · 상반 원소 조합 시 반응');else if(elem)stats.push(elem.label);
  const req=gearRequirements(it);requirements.push('필요 레벨 '+req.lv,'필요 힘 '+req.str+' · 민첩 '+req.dex,'기본 + 투자 스탯 기준 (장비 보너스 제외)');
  if(it.who!=='any')requirements.push(it.who==='seon'?'세온 전용':'브란 전용');const why=gearBlocked(A(),it);if(why)requirements.push('착용 불가 · '+why);
  }else{stats.push(it.desc||'별도 능력치 없음');requirements.push('착용 조건 없음');}
+ if(it.tide){
+  const compact=[];for(let i=0;i<stats.length;i+=2)compact.push(stats.slice(i,i+2).join(' · '));
+  stats.splice(0,stats.length,...compact);extra=[...TideSets.lines(it.tide,A()),...extra];
+ }
  if(it.relic)extra=[it.relic.options,it.relic.trigger,...extra].filter(Boolean);
  const l=[enName(id0),...stats,...requirements,...(it.stats&&it.desc?[it.desc]:[]),...extra];
  l.itemCard={id:id0,name:enName(id0),stats,requirements,description:it.stats?it.desc:'',extra};return l;
 }
 function drawItemTip(card,position){
  const w=340,inner=w-40,stats=card.stats.flatMap(t=>wrap(t,inner,12)),req=card.requirements.flatMap(t=>wrap(t,inner,11)),notes=[card.description,...card.extra].filter(Boolean).flatMap(t=>wrap(t,w-24,11));
- const sh=32+stats.length*19,rh=32+req.length*17,h=70+sh+10+rh+notes.length*16+40;
+ const step=ITEMS[iid(card.id)]?.tide?Math.min(18,Math.floor((UH-192-req.length*17-notes.length*16)/stats.length)):19;
+ const sh=32+stats.length*step,rh=32+req.length*17,h=70+sh+10+rh+notes.length*16+40;
  const x=position?position.x:clamp(mouse.x+14,4,UW-w-4),y=clamp(position?position.y:mouse.y+14,4,UH-h-4);
  rr(x,y,w,h,9,'rgba(16,20,36,0.98)','#e4ba67');
  txtFit(card.name,x+14,y+31,w-88,16,'#ffe09b','800');
  rr(x+w-62,y+10,48,48,6,'#2b344b','#b39864');drawIcon(card.id,x+w-54,y+18,2);
  let yy=y+66;
  const box=(title,lines,bh,color,size,step)=>{rr(x+10,yy,w-20,bh,6,'#242d41','#4d5b73');txt(title,x+20,yy+20,11,'#aebbd3','left','800');lines.forEach((t,i)=>txt(t,x+20,yy+40+i*step,size,color,'left','600'));yy+=bh+10;};
- box('능력치 · 괄호는 가변 범위',stats,sh,'#f4f7ff',12,19);box('필요 능력치',req,rh,'#f1d39a',11,17);
- notes.forEach(t=>{txt(t,x+12,yy+9,11,'#c0cadc');yy+=16;});
+ box('능력치 · 괄호는 가변 범위',stats,sh,'#f4f7ff',Math.min(12,step),step);box('필요 능력치',req,rh,'#f1d39a',11,17);
+ notes.forEach(t=>{txt(t,x+12,yy+9,11,t.startsWith('◆')?'#69f3b1':t.startsWith('◇')?'#9aabc4':'#c0cadc');yy+=16;});
  txtFit(card.name,x+14,y+h-13,w-28,11,'#e4ba67','700');
 }
 

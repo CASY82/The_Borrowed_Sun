@@ -95,6 +95,6 @@ function bossDrop(e,k){if(!(k.field||k.region||k.chapter))return;const lv=e.d.lv
 /* ---------- 이름 · 테두리 ---------- */
 const _enName_my=enName;enName=function(x){const it=ITEMS[iid(x)];const n=_enName_my(x);return it&&it.mythic?'【신화】'+n:it&&it.questItem?'【전용】'+n:n;};
 const _drawIcon_my=drawIcon;drawIcon=function(id,x,y,sc){_drawIcon_my(id,x,y,sc);const it=ITEMS[iid(id)];if(!it)return;
-  const col=it.relic?'#f6b746':it.mythic?'#b04aff':it.legend?'#ff3a3a':it.questItem?'#3ad0b8':null;if(!col)return;const s=16*sc;
+  const col=it.tide?'#58dfa3':it.relic?'#f6b746':it.mythic?'#b04aff':it.legend?'#ff3a3a':it.questItem?'#3ad0b8':null;if(!col)return;const s=16*sc;
   u.save();u.lineWidth=Math.max(2,sc);u.strokeStyle=col;u.shadowColor=col;u.shadowBlur=it.mythic?8:it.legend?5:0;u.strokeRect(x+1,y+1,s-2,s-2);u.restore();};
 const _updateTQ_qx=updateTQ;updateTQ=function(dt){_updateTQ_qx(dt);qxBackfill();};
