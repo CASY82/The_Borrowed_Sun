@@ -7889,7 +7889,7 @@ const HuntBalance={
   },
   apply(){
     for(const [id,d] of Object.entries(MOBS)){
-      if(d.balanceV1||d.noReward||!(d.xp>0))continue;
+      if(d.dynamicStats||d.balanceV1||d.noReward||!(d.xp>0))continue;
       const type=this.bossKinds.has(id)||/boss/i.test(id)||d.charge?'boss':/_e$/.test(id)?'elite':'normal';
       const f=this.factors(d.lv||1,type);
       d.balanceV1={hp:d.hp,atk:d.atk,xp:d.xp,type};
@@ -10539,9 +10539,16 @@ const _raidTalk=npcTalk;npcTalk=function(id){if(M.id!=='raid_cradle'||id!=='gora
     '해가 다시 도는데, 요람섬의 빈 자리 셋에 아직 옛 빛이 걸려 있다. 누군가 해를 훔친 게 아니다. 너무 오래 붙잡힌 매듭이다.',
     '돌기둥 셋의 빛을 건드린 뒤 홀로 들어가라. 붉게 표시된 바닥을 피하고, 매듭이 갈라지는 순간을 조심해.',
     '완료 '+R.clears+'회 · 이번 주 추가 보상 '+(weekly?'수령 완료':'받을 수 있음')+(R.best?' · 최단 '+R.best+'초':'')]);};
-defMob(RAID_ID,{name:'순환의 고임 · 열린 매듭',lv:100,hp:85000,atk:230,xp:18000,coin:[8000,12000],vk:'boss',s:2.6,bw:22,bh:15,spd:42,charge:260,drops:[]});
+defMob(RAID_ID,{dynamicStats:true,name:'순환의 고임 · 열린 매듭',lv:100,hp:85000,atk:230,xp:18000,coin:[8000,12000],vk:'boss',s:2.6,bw:22,bh:15,spd:42,charge:260,drops:[]});
+// Raid stats scale at spawn. Replace only the ordinary gear pool between levels.
+function raidGear(d){
+  d.drops=d.drops.filter(([id])=>!LevelLoot.common.has(id));
+  LevelLoot.apply(d);
+  for(const row of d.drops)if(LevelLoot.common.has(row[0])&&row[1]<1)row[1]*=.75;
+}
+raidGear(MOBS[RAID_ID]);
 function raidSpawn(){const d=MOBS[RAID_ID],lv=Math.min(250,Math.max(50,S.lv+5));d.lv=lv;d.hp=Math.round(28000+lv*380);d.atk=Math.round(80+lv*2.2);d.xp=Math.round(needXP(S.lv)*.35);
-  const e=mkMob(RAID_ID,37,20,null);e.boss=true;e.gb={raid:true,home:e.x,phase:0};e.face=-1;enemies.push(e);S.bossActive=true;
+  raidGear(d);const e=mkMob(RAID_ID,37,20,null);e.boss=true;e.gb={raid:true,home:e.x,phase:0};e.face=-1;enemies.push(e);S.bossActive=true;
   raidRun.boss=e;raidRun.pending=false;raidRun.clock=0;toast('순환의 매듭이 흔들린다 · 빛이 모이는 바닥을 피하세요',3);}
 const _raidHarvest=harvest;harvest=function(e,full){if(!e||e.gone||e.kind!==RAID_ID||!e.gb?.raid)return _raidHarvest(e,full);
   e.gb=null;e.boss=false;_raidHarvest(e,full);S.bossActive=false;raidRun.boss=null;raidRun.done=true;raidRun.warning=null;
