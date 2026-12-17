@@ -14,7 +14,7 @@ assert.equal(js1,cat(SUN1),'index.html script must equal SUN1 list');
 assert.ok(!/isSun2|q0_sun2_core|G2_LV_MAX/.test(js1),'1탄 산출물에 2탄 코드가 들어가면 안 된다');
 for(const f of SUN2_Q)assert.ok(!SUN1.includes(f));
 /* 1탄 전용 연결과 엔딩 후 레이드는 2탄 빌드에 넣지 않는다. */
-assert.deepEqual(SUN1_ONLY,['p9zv_sequel_link.js','p9zu_raid.js','p9zw_raid_bosses.js','p9zy2_quests_sun1.js']);
+assert.deepEqual(SUN1_ONLY,['p9zv_sequel_link.js','p9zu_raid.js','p9zw_raid_bosses.js','p9zy2_quests_sun1.js','p9zy4_quests_more_sun1.js']);
 /* 2탄 산출물 = 1탄 목록에서 1탄 전용을 걸러 낸 것 + q* (공용 상대 순서 같음), 자산 경로는 ../assets/ */
 const SUN2=SUN1.filter(f=>!SUN1_ONLY.includes(f)).concat(SUN2_Q);
 assert.equal(js2,cat(SUN2).split("'./assets/").join("'../assets/"),'geonnen script must equal SUN2 list with asset paths rewritten');
