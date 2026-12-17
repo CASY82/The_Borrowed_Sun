@@ -31,15 +31,19 @@ for(const ch of chl.slice(1)){const r=run(`(()=>{try{const ch='${ch}',log=[];__u
     const original=Math.random;
     try{
       Math.random=()=>0.001;
-      const spawn=M.spawns.find(s=>MOBS[s.mob]?.xp>0);
-      if(!spawn)throw Error('no spawn');
-      for(let i=0;i<Q.need.n&&!qReady(q);i++){
-        drops=[];const e=mkMob(spawn.mob,spawn.c,spawn.r,null);harvest(e,true);
-        for(const d of drops)if(d.id===Q.need.item)addItem(d.id,1);
-      }
-      if(!qReady(q))log.push('progress '+qProgress(q)+'/'+Q.need.n);
+      /* 단계마다 실제로 채운다: 모으기·처치(몹 거두기) · 사냥터 주인(나타난 주인을 거두기) · 돈 내기(광닢 들고 말 걸기) · 전하기·가져다주기(받는 사람에게 말 걸기) */
+      const go=m=>{S.g2.combatT=0;S.bossActive=false;S.win=null;S.state='play';if(M.id!==m)g2FieldGo(m);if(M.id!==m)log.push('go '+m);};
+      for(let g=0;g<6&&qActive(q)&&!qReady(q);g++){const n=qNeed(q);
+        if(n.type==='item'||n.type==='harvest'){go(Q.field);const spawn=M.spawns.find(s=>MOBS[s.mob]?.xp>0);if(!spawn)throw Error('no spawn');
+          for(let i=0;i<qNeedN(q)*3&&!qStepDone(q);i++){drops=[];const e=mkMob(spawn.mob,spawn.c,spawn.r,null);harvest(e,true);for(const d of drops)if(d.id===n.item)addItem(d.id,1);}__tick(40);}
+        else if(n.type==='boss'){go(n.map);const b=mkMob(G2_FBOSS[n.map][0],10,M.start.r,null);b.fboss=true;enemies.push(b);harvest(b,true);}
+        else if(n.type==='pay'){go(n.at||Q.field);S.coins=(S.coins||0)+n.coin;const c0=S.coins;const u=__useNpc(Q.npc,'광닢');if(u!=='ok'||S.coins!==c0-n.coin)log.push('pay '+u);}
+        else if(n.type==='talk'||n.type==='deliver'){go(n.at);if(n.type==='deliver'&&(S.inv.etc[n.item]||0)<qN(n))log.push('deliver items');const u=__useNpc(n.npc||n.to,'');if(u!=='ok')log.push(n.type+' '+u);}
+        else{log.push('type '+n.type);break;}}
+      if(qActive(q)&&!qReady(q))log.push('progress '+qProgress(q)+'/'+qNeedN(q)+' '+qNeed(q).type);
+      go(Q.field);
     }finally{Math.random=original;drops=[];}
-    if(__useNpc(Q.npc,Q.name)!=='ok'||S.quests[q].st!=='done')log.push('turn in');__tick(40);S.lv=g2GateLv(ch);S.win=null;g2GoChapter(ch);__adv();
+    if(S.quests[q].st!=='done'&&__useNpc(Q.npc,Q.name)!=='ok'||S.quests[q].st!=='done')log.push('turn in');__tick(40);S.lv=g2GateLv(ch);S.win=null;g2GoChapter(ch);__adv();
     if(!chs(ch).started&&chOf(M.id)?.id!==ch)log.push('start');return log.join(';');}catch(e){return 'EXC '+e.message;}})()`);if(r)bad.push(ch+': '+r);}
 assert.deepEqual(bad,[]);ok(true,'준비 퀘스트 '+(chl.length-1)+'개: 주는 사람이 바닥에 서 있고, 말을 걸면(장 대사·가게가 가로채지 않고) 받고·내고, 장이 시작된다');
 /* 2. 곁이야기 12 · 기록원 15 · 사냥터 주인 15 — 실제로 말 걸어 받기 */
