@@ -104,7 +104,7 @@ for(const tab of ['aw1','aw2','aw3'])AW_PATHS.seon[tab].forEach((b,pi)=>{
   for(const k in L){const o=Object.assign({el:b.el},L[k],{id:id(k)});if(k==='boost')o.ids=[id('core'),id('act')];g2AwAdd(tab,br,o,ext);if(!o.pk)AWP[o.id]=Object.assign(AWP[o.id],{bk:b.k,pi,slot:k==='core'||k==='act'||k==='ult'||k==='mas'||k==='sig'||k==='combo'?k:'act2'});}
   const P=(k,row,col,pre)=>place('seon',id(k),row,col,pre.map(id),Object.assign({branch:br},ext));
   P('core',0,1,[]);P('act',1,0,['core']);P('boost',1,2,['core']);P('act2',2,0,['act']);P('mas',2,1,['act','boost']);P('elp',2,2,['boost']);
-  P('sig',3,0,['act2']);P('combo',3,1,['act2','mas']);P('sig2',3,2,['elp']);P('ult',4,1,['mas']);
+  P('sig',3,0,['act2']);P('combo',3,1,['act2','mas']);P('sig2',3,2,['elp']);P('ult',4,1,['combo']);
   const S9=k=>SKD('seon',id(k));S9('core').syn=[[id('act2'),2],[id('mas'),1]];S9('act').syn=[[id('core'),3],[id('boost'),1]];S9('act2').syn=[[id('act'),3],[id('elp'),1]];
   S9('combo').syn=[[id('core'),2],[id('mas'),2]];S9('ult').syn=[[id('act2'),2],[id('combo'),2]];});
 

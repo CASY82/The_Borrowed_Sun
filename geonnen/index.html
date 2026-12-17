@@ -978,7 +978,7 @@ function loadData(){try{const s=localStorage.getItem(SAVE_KEY);return s?JSON.par
 function refreshLoad(){const b=document.getElementById('b-load');if(b)b.hidden=!loadData();}
 function continueGame(){const d=loadData();if(!d){newGame();return;}reset();
   Object.assign(S,{visitedVillages:d.visitedVillages||{town:true},bright:d.bright,brightT:d.bright,H:d.H,lv:d.lv,xp:d.xp,coins:d.coins,inv:d.inv,torches:d.torches,bossDone:d.boss,lampLit:d.lamp,c4:Object.assign(newC4(),d.c4||{},{carry:false,inShade:false}),c5:Object.assign(newC5(),d.c5||{}),c6:Object.assign(newC6(),d.c6||{},{serafin:false,branBridge:false}),c7:Object.assign(newC7(),d.c7||{}),c8:Object.assign(newC8(),d.c8||{},{sus:0}),ch:d.chs||recoverChs(d),gameClear:!!d.clear,tagUnlocked:d.tag,quests:d.quests,hints:d.hints||{}});
-  let statsMigrated=false;for(const id of ['seon','bran']){Object.assign(C[id],d.ch[id]);C[id].spVersion=d.ch[id].spVersion||1;migrateSkillPoints(C[id]);C[id].statVersion=d.ch[id].statVersion||1;statsMigrated=migrateStats(C[id])||statsMigrated;C[id].buf={};if(!C[id].keys)C[id].keys={A:id==='seon'?'lamp':'chain',S:null,X:null,C:null};}for(const id in C){const hp=C[id].hp;calc(C[id]);C[id].hp=Math.max(1,Math.min(hp,C[id].st.hpMax));}
+  let statsMigrated=false;for(const id of ['seon','bran']){Object.assign(C[id],d.ch[id]);C[id].spVersion=d.ch[id].spVersion||1;migrateSkillPoints(C[id]);repairSkillTree(C[id]);C[id].statVersion=d.ch[id].statVersion||1;statsMigrated=migrateStats(C[id])||statsMigrated;C[id].buf={};if(!C[id].keys)C[id].keys={A:id==='seon'?'lamp':'chain',S:null,X:null,C:null};}for(const id in C){const hp=C[id].hp;calc(C[id]);C[id].hp=Math.max(1,Math.min(hp,C[id].st.hpMax));}
   if(S.c5.started&&!S.c5.done){S.c5=newC5();d.map='hilltop';}if(S.c6.stage==='night'&&!S.c6.done)S.c6.sceneDone=false;P.cur=d.cur;loadMap(d.map==='shade'||d.map==='kingin'?'hilltop':d.map,null);if(S.c4.stage==='mia'&&d.map==='shade')P.x=12*TS;S.state='play';if(statsMigrated){toast('능력치 개편: INT·LUK AP 반환 · O에서 체력·광에 재투자하세요',6);S.statsMigrated=true;}else toast('이어서 합니다');}
 
 function hpPick(){const u=S.inv.use;return u.hp1?'hp1':u.hp2?'hp2':u.reedtea?'reedtea':'hp1';}
@@ -1071,8 +1071,28 @@ function tabBonus(ch,s){const R=id=>rank(ch,id);if(ch.id==='seon'){if(s.tab==='a
 /* 스킬 피해 비율 전체 상향 (2026-12-11 사용자 요청: 시너지를 다 줘도 스킬이 약하다) — 1탄 세온·브란, 2탄 새벽 스킬(각성 포함)이 모두 여기를 지난다 */
 const SKILL_DMG_UP=1.5;
 function skMult(ch,s,basePct){const sun=ch.id==='seon'?rank(ch,'sun')*4:0;const aw=ROWS[s.tab];return basePct/100*(1+(synBonus(ch,s)+sun+tabBonus(ch,s)+(ch.st.skdmg||0)+(ch.tagFirst&&ch.tagFirst>S.time?ch.tagFirstP:0))/100)*(aw?ch.st.aw:ch.st.magic)*SKILL_DMG_UP;}
-function canLearn(ch,s){const r=rank(ch,s.id);if(r>=s.max)return '최고 레벨';if(!awOpen(ch,s.tab))return '각성 시험 필요';if(S.lv<skReq(s))return 'Lv '+skReq(s)+' 필요';for(const p of s.xpre||[])if(!rank(ch,p))return '선행: '+skDef(ch,p).name;
-  for(const p of s.pre)if(!rank(ch,p))return '선행: '+skDef(ch,p).name;if(r>=S.lv-skReq(s)+1)return 'Lv '+(skReq(s)+r)+'에 다음 단계';if(ch.spFree<=0)return 'SP 없음';return null;}
+// 오래된 저장의 중간 단계가 비어 있어도 다른 상위 기술로 우회할 수 없다.
+function missingPrerequisite(ch,s){
+  for(const id of [...(s.xpre||[]),...s.pre]){
+    const parent=skDef(ch,id);
+    if(!parent||!(rank(ch,id)>0))return id;
+    const missing=missingPrerequisite(ch,parent);if(missing)return missing;
+  }
+  return null;
+}
+function repairSkillTree(ch){
+  let refund=0;
+  for(const skill of SKILLS[ch.id]){
+    const id=skill.id,points=rank(ch,id);
+    if(!(points>0)||!missingPrerequisite(ch,skill))continue;
+    refund+=points;delete ch.sk[id];
+    for(const slot of Object.keys(ch.keys||{}))if(ch.keys[slot]===id)ch.keys[slot]=null;
+  }
+  if(refund){ch.spFree+=refund;toast(ch.name+' · 선행 기술 미습득으로 '+refund+' SP 반환',6);}
+  return refund;
+}
+function canLearn(ch,s){const r=rank(ch,s.id);if(r>=s.max)return '최고 레벨';if(!awOpen(ch,s.tab))return '각성 시험 필요';if(S.lv<skReq(s))return 'Lv '+skReq(s)+' 필요';const missing=missingPrerequisite(ch,s);
+  if(missing)return '선행: '+(skDef(ch,missing)?.name||missing);if(r>=S.lv-skReq(s)+1)return 'Lv '+(skReq(s)+r)+'에 다음 단계';if(ch.spFree<=0)return 'SP 없음';return null;}
 function addSP(sid){const ch=A(),s=skDef(ch,sid);const why=canLearn(ch,s);if(why){toast(s.name+' · '+why);return;}
   const first=!rank(ch,sid);keepResourceRatio(ch,()=>{ch.sk[sid]=rank(ch,sid)+1;ch.spFree--;});
   if(first&&s.active&&!SLOT_KEYS.some(k=>ch.keys[k]===sid)){const k=SLOT_KEYS.find(k=>!ch.keys[k]);if(k){ch.keys[k]=sid;toast(s.name+' → '+slotKey(k)+' 키');}}
@@ -1206,11 +1226,11 @@ function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스�
   const gx=x+56,gy=y+82,cw=92,rh=70,list=SKILLS[ch.id].filter(s=>s.tab===S.skTab&&(S.skPage!=='aw'||s.branch===branch));rr(x+12,y+72,360,h-84,8,'#2a2420');
   (ROWS[S.skTab]||ROW_LV).forEach((lv,r)=>{txt('Lv'+lv,x+20,gy+r*rh+28,11,S.lv>=lv?'#ffd27a':'#7a6a58','left','800');});
   const pos=s=>({cx:gx+s.col*cw+50,cy:gy+s.row*rh+22});
-  for(const s of list)for(const p of s.pre.filter(id=>list.some(n=>n.id===id))){const a=pos(skDef(ch,p)),b=pos(s);const ok=rank(ch,p)>0;u.strokeStyle=ok?'#ffd27a':'#6a5a48';u.lineWidth=3;u.beginPath();u.moveTo(a.cx,a.cy+22);
+  for(const s of list)for(const p of s.pre.filter(id=>list.some(n=>n.id===id))){const a=pos(skDef(ch,p)),b=pos(s);const ok=rank(ch,p)>0&&!missingPrerequisite(ch,skDef(ch,p));u.strokeStyle=ok?'#ffd27a':'#6a5a48';u.lineWidth=3;u.beginPath();u.moveTo(a.cx,a.cy+22);
     if(a.cx===b.cx)u.lineTo(b.cx,b.cy-22);else{u.lineTo(a.cx,(a.cy+b.cy)/2);u.lineTo(b.cx,(a.cy+b.cy)/2);u.lineTo(b.cx,b.cy-22);}u.stroke();
     u.fillStyle=ok?'#ffd27a':'#6a5a48';u.beginPath();u.moveTo(b.cx-6,b.cy-28);u.lineTo(b.cx+6,b.cy-28);u.lineTo(b.cx,b.cy-21);u.fill();u.lineWidth=1;}
   for(const s of list){const {cx,cy}=pos(s),r=rank(ch,s.id),why=canLearn(ch,s),sel=S.skSel===s.id;const avail=!why;
-    const lockHard=!awOpen(ch,s.tab)||S.lv<skReq(s)||s.pre.some(p=>!rank(ch,p))||(s.xpre||[]).some(p=>!rank(ch,p));
+    const lockHard=!awOpen(ch,s.tab)||S.lv<skReq(s)||!!missingPrerequisite(ch,s);
     rr(cx-23,cy-23,46,46,7,sel?'#fff0b8':lockHard?'#3a342e':'#5a4c3c',sel?'#ffd23a':avail?'#ffd27a':'#8a7a62');
     u.globalAlpha=lockHard&&!r?0.35:1;u.imageSmoothingEnabled=false;u.drawImage(skIcon(s),cx-19,cy-19,38,38);u.globalAlpha=1;
     if(!s.active){rr(cx-23,cy-23,15,11,3,'rgba(20,30,10,0.85)');txt('P',cx-15.5,cy-14,9,'#c8f0a0','center','900');}
@@ -8590,6 +8610,7 @@ for(const who of ['seon','bran'])for(const tab of ['aw1','aw2','aw3'])AW_PATHS[w
     f:'nova',m:240+(+tab[2]-1)*180,ml:15+(+tab[2]-1)*9,r:105+(+tab[2]-1)*10,
     desc:l=>'주변 적에게 '+pc2(240+(+tab[2]-1)*180+l*(15+(+tab[2]-1)*9))+' 피해 · '+EL[b.el].n+' 효과'},
     {bk:b.k,path:b.n});place(who,id,3,1,[act2.id,mas.id],{bk:b.k,path:b.n});
+  ult.pre=[combo.id];
   AWP[id].slot='combo';AWP[id].bk=b.k;AWP[id].pi=pi;
   core.syn=[[act2.id,2],[mas.id,1]];
   const act=at(1,0);act.syn=[[core.id,3],[at(1,2).id,1]];
@@ -9188,6 +9209,7 @@ const BD=[
  {id:'bd_rope',name:'줄타기',ic:'loop',row:3,col:0,pre:['heavy'],max:10,desc:l=>'덧빛 구간(빚 60 이상)에서 피해 +'+(l*2)+'% · 치명타 +'+l+'%'},
  {id:'bd_brink',name:'소등 직전',ic:'bell',row:4,col:0,pre:['bd_rope'],max:10,desc:l=>'빚이 한도를 넘어도 한 번 버틴다: 소등 대신 빚이 70으로 줄어든다 · 재사용 '+(90-l*4)+'초'}];
 for(const o of BD)if(!SKILLS.bran.some(s=>s.id===o.id))SKILLS.bran.push(SK(Object.assign({tab:'pas',active:false,cost:0,cd:0,syn:[],xpre:[],drawn:1,el:'bind',col0:['#ffe8f4','#c86aa8','#4a1a3a']},o)));
+SKD('bran','heavy').pre=['bd_auto'];
 /* 자동 청구 */
 const _trySpend_bd=trySpend;trySpend=function(ch,cost){if(ch&&ch.id==='bran'&&rank(ch,'bd_auto')&&ch.L<cost&&!(ch.out>0)&&ch.D+CLAIM_DEBT<=ch.limit){
     const a=Math.min(20,Lmx(ch)-ch.L);if(a>0&&ch.L+a>=cost){ch.L+=a;ch.D+=CLAIM_DEBT;ch.claimCD=Math.max(ch.claimCD||0,1.5-rank(ch,'bd_auto')*0.1);floats.push({x:P.x+5,y:P.y-18,t:'자동 청구 · 빚 '+Math.round(ch.D),life:0.8,col:'#e0b0ff'});}}
@@ -12051,7 +12073,7 @@ function g2Serialize(){const c=C.seon;const roster={};for(const m of mates)G2_MS
     dawn:{spVersion:c.spVersion,statVersion:c.statVersion,ap:c.ap,apFree:c.apFree,spFree:c.spFree,sk:c.sk,keys:c.keys,eq:c.eq,hp:c.hp,L:c.L},
     party:{cap:Math.max(1,(S.g2.party||[]).length),slots:S.g2.party,sel:S.g2.sel,roster},proto:{stats:S.g2.stats}};}
 function g2Continue(o){reset();for(const k in G2_MSTORE)delete G2_MSTORE[k];mates=[];g2InitState(o);Object.assign(S,{lv:o.lv||1,xp:o.xp||0,coins:o.coins||0,inv:o.inv||S.inv});if(o.ch)S.ch=o.ch;
-  if(o.dawn)Object.assign(C.seon,o.dawn);C.seon.buf={};C.seon.name='새벽';for(const id in C)calc(C[id]);C.seon.hp=Math.max(1,Math.min(C.seon.hp||C.seon.st.hpMax,C.seon.st.hpMax));
+  if(o.dawn)Object.assign(C.seon,o.dawn);repairSkillTree(C.seon);C.seon.buf={};C.seon.name='새벽';for(const id in C)calc(C[id]);C.seon.hp=Math.max(1,Math.min(C.seon.hp||C.seon.st.hpMax,C.seon.st.hpMax));
   const P0=o.party||{};for(const id in P0.roster||{}){if(!MATES[id])continue;const m=mkMate(id);mateCalc(m);const r=P0.roster[id];m.hp=r&&r.hp>0?Math.min(r.hp,m.hpMax):m.hpMax;G2_MSTORE[id]=m;}
   S.g2.sel=P0.sel||0;if(o.proto&&o.proto.stats)Object.assign(S.g2.stats,o.proto.stats);S.state='play';
   for(const k in S.ch||{}){S.ch[k].running=null;S.ch[k].bossOn=null;}
@@ -13157,12 +13179,24 @@ const G2_TREE={
     [{n:'불 곁에서',d:'도발하는 동안 파티 HP 10% 천천히 회복',fx:{warm:1}},{n:'뼈배 장인',d:'최대 HP +20%',fx:{hp:1.2}}],
     [{n:'불을 다시 나누자',d:'재사용 −30%',fx:{cd:0.7}},{n:'앞에 선다',d:'새벽 HP 50% 아래면 새벽 앞으로 뛰어들어 4초 도발 (20초마다)',fx:{guard:1}}]]};
 function g2TreeOf(mid){S.g2.mtree=S.g2.mtree||{};return S.g2.mtree[mid]=S.g2.mtree[mid]||{};}
-function g2TV(mid,key,def){const T=G2_TREE[mid];if(!T||!S.g2)return def;const p=g2TreeOf(mid);let v=def;for(let i=0;i<T.length;i++){if(S.lv<G2MT_LV[i])break;const c=p[i];if(c==null)continue;const fx=T[i][c].fx;if(key in fx)v=fx[key];}return v;}
+function g2MissingTier(mid,tier){
+  const choices=g2TreeOf(mid);
+  for(let i=0;i<tier;i++)if(!G2_TREE[mid][i][choices[i]])return i+1;
+  return 0;
+}
+function g2TV(mid,key,def){const T=G2_TREE[mid];if(!T||!S.g2)return def;const p=g2TreeOf(mid);let v=def;for(let i=0;i<T.length;i++){if(S.lv<G2MT_LV[i])break;const c=p[i];if(!T[i][c])break;const fx=T[i][c].fx;if(key in fx)v=fx[key];}return v;}
 function g2TreePick(mid,tier,c){if(S.lv<G2MT_LV[tier]){toast('Lv '+G2MT_LV[tier]+'에 열린다',1.4);return;}if(S.g2.combatT>0){toast('싸움이 끝나면 바꿀 수 있다',1.4);return;}
+  const missing=g2MissingTier(mid,tier);
+  if(missing){toast(missing+'단 기술을 먼저 고르세요',1.4);return;}
   const p=g2TreeOf(mid);p[tier]=c;const m=G2_MSTORE[mid];if(m)mateCalc(m);toast(MATES[mid].name+' · '+G2_TREE[mid][tier][c].n,1.4);save();}
-function g2TreeOpen(mid){const T=G2_TREE[mid];if(!T)return 0;let n=0;for(let i=0;i<T.length;i++)if(S.lv>=G2MT_LV[i]&&g2TreeOf(mid)[i]==null)n++;return n;}
+function g2TreeOpen(mid){const T=G2_TREE[mid];if(!T)return 0;let n=0;for(let i=0;i<T.length;i++)if(S.lv>=G2MT_LV[i]&&!g2MissingTier(mid,i)&&g2TreeOf(mid)[i]==null)n++;return n;}
 /* 저장 */
-{const _in=g2InitState;g2InitState=function(o){_in(o);o=o||{};S.g2.mtree=o.mtree||{};S.g2.side=o.side||{};S.g2.dshield=null;S.g2.guardT=0;};}
+{const _in=g2InitState;g2InitState=function(o){_in(o);o=o||{};S.g2.mtree=o.mtree||{};
+ for(const mid of Object.keys(S.g2.mtree))if(G2_TREE[mid]){
+  const picks=S.g2.mtree[mid];
+  for(let i=0;i<G2_TREE[mid].length;i++)if(g2MissingTier(mid,i))delete picks[i];
+ }
+ S.g2.side=o.side||{};S.g2.dshield=null;S.g2.guardT=0;};}
 {const _sz=g2Serialize;g2Serialize=function(){const o=_sz();o.mtree=S.g2.mtree;o.side=S.g2.side;return o;};}
 /* 단계가 새로 열리면 알려 준다 */
 {const _gx=gainXP;gainXP=function(n){const lv=S.lv;_gx(n);if(g2On()&&S.lv>lv&&G2MT_LV.some(l=>lv<l&&S.lv>=l))hint('g2tree'+S.lv,'동료 기술 단계가 열렸다 — H 동료 관리 창 「기술」에서 둘 중 하나를 고른다');};}
@@ -13172,11 +13206,11 @@ function g2DrawTreeTab(x,y,w,h,R){const G=S.g2,ids=R.filter(id=>G2_TREE[id]);if(
   btn(x+14,y+72,28,24,'◀',()=>{G.mwSel=(Math.min(G.mwSel,ids.length-1)+ids.length-1)%ids.length;});btn(x+214,y+72,28,24,'▶',()=>{G.mwSel=(Math.min(G.mwSel,ids.length-1)+1)%ids.length;});
   txt(d.name+' · '+G2_ROLE[d.role],x+128,y+90,15,'#3a2a10','center','900');const op=g2TreeOpen(id);if(op)txt('고를 수 있는 단계 '+op,x+w-20,y+90,12,'#c8341a','right','800');
   rr(x+14,y+102,w-28,40,6,'#f2e2c0','#c8a060');g2NodeIcon(id,-1,x+22,y+106);txt('핵심 · '+d.skill.name,x+60,y+118,13,'#3a2a10','left','900');txtFit(G2_SKDESC[id]||'',x+60,y+135,w-90,11,'#5a4a30','600');
-  T.forEach((row,i)=>{const cy=y+150+i*66,open=S.lv>=G2MT_LV[i];u.strokeStyle='#c8a060';u.lineWidth=2;u.beginPath();u.moveTo(x+w/2,cy-8);u.lineTo(x+w/2,cy);u.stroke();
+  T.forEach((row,i)=>{const cy=y+150+i*66,missing=g2MissingTier(id,i),open=S.lv>=G2MT_LV[i]&&!missing;u.strokeStyle='#c8a060';u.lineWidth=2;u.beginPath();u.moveTo(x+w/2,cy-8);u.lineTo(x+w/2,cy);u.stroke();
     txt((i+1)+'단',x+30,cy+26,14,open?'#3a2a10':'#9a8a70','center','900');txt('Lv '+G2MT_LV[i],x+30,cy+44,10,open?'#7a6a50':'#a8987e','center','700');
-    row.forEach((nd,c)=>{const nx=x+58+c*266,on=p[i]===c,dis=!open||fight;rr(nx,cy,258,58,8,on?'#ffe2a6':open?'#fffaf0':'#e4dccc',on?'#d88a2a':'#c8b48a');
+    row.forEach((nd,c)=>{const nx=x+58+c*266,on=open&&p[i]===c,dis=!open||fight;rr(nx,cy,258,58,8,on?'#ffe2a6':open?'#fffaf0':'#e4dccc',on?'#d88a2a':'#c8b48a');
       u.globalAlpha=open?1:0.45;g2NodeIcon(id,i*2+c,nx+8,cy+12);txt(nd.n,nx+48,cy+22,13,'#3a2a10','left','900');txtFit(nd.d,nx+48,cy+42,200,11,'#5a4a30','600');u.globalAlpha=1;
-      if(on)txt('고름',nx+250,cy+20,10,'#c86a1a','right','900');hit(nx,cy,258,58,()=>{if(!dis)g2TreePick(id,i,c);else if(!open)toast('Lv '+G2MT_LV[i]+'에 열린다',1.2);else toast('싸움이 끝나면 바꿀 수 있다',1.2);},nd.n+' — '+nd.d);});});
+      if(on)txt('고름',nx+250,cy+20,10,'#c86a1a','right','900');hit(nx,cy,258,58,()=>{if(!dis)g2TreePick(id,i,c);else if(missing)toast(missing+'단 기술을 먼저 고르세요',1.4);else if(!open)toast('Lv '+G2MT_LV[i]+'에 열린다',1.2);else toast('싸움이 끝나면 바꿀 수 있다',1.2);},nd.n+' — '+nd.d);});});
   txt(fight?'싸움이 끝나면 바꿀 수 있다':'단계마다 하나 · 언제든 무료로 다시 고른다 · 편성에서 빠져도 그대로',x+w/2,y+h-14,11,fight?'#a8501a':'#7a6a50','center','600');}
 /* 노드 그림 (32×32 도트, 동료 색 + 기호) */
 const G2_NIC={};
@@ -13432,7 +13466,7 @@ for(const tab of ['aw1','aw2','aw3'])AW_PATHS.seon[tab].forEach((b,pi)=>{
   for(const k in L){const o=Object.assign({el:b.el},L[k],{id:id(k)});if(k==='boost')o.ids=[id('core'),id('act')];g2AwAdd(tab,br,o,ext);if(!o.pk)AWP[o.id]=Object.assign(AWP[o.id],{bk:b.k,pi,slot:k==='core'||k==='act'||k==='ult'||k==='mas'||k==='sig'||k==='combo'?k:'act2'});}
   const P=(k,row,col,pre)=>place('seon',id(k),row,col,pre.map(id),Object.assign({branch:br},ext));
   P('core',0,1,[]);P('act',1,0,['core']);P('boost',1,2,['core']);P('act2',2,0,['act']);P('mas',2,1,['act','boost']);P('elp',2,2,['boost']);
-  P('sig',3,0,['act2']);P('combo',3,1,['act2','mas']);P('sig2',3,2,['elp']);P('ult',4,1,['mas']);
+  P('sig',3,0,['act2']);P('combo',3,1,['act2','mas']);P('sig2',3,2,['elp']);P('ult',4,1,['combo']);
   const S9=k=>SKD('seon',id(k));S9('core').syn=[[id('act2'),2],[id('mas'),1]];S9('act').syn=[[id('core'),3],[id('boost'),1]];S9('act2').syn=[[id('act'),3],[id('elp'),1]];
   S9('combo').syn=[[id('core'),2],[id('mas'),2]];S9('ult').syn=[[id('act2'),2],[id('combo'),2]];});
 
