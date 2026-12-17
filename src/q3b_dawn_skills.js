@@ -81,7 +81,7 @@ function g2SkillCast(sid,ch,s,l){const m=selMate(),c=pc(),f=P.face;
   if(S.g2.pov&&S.g2.pov!=='dawn'){toast('지금은 새벽이 아니다',1.2);return;}
   const s=skDef(ch,sid),l=rank(ch,sid);if(!l)return;if((ch.cd[sid]||0)>0)return;if(S.g2.fade>=100){toast('엷어져서 쓸 수 없다',1.2);return;}
   const cost=skillCost(ch,s);if(cost>0&&ch.L<cost){toast('광이 모자라다',1.2);return;}
-  if(!g2SkillCast(sid,ch,s,l))return;if(cost>0)trySpend(ch,cost);ch.cd[sid]=skCdAt(ch,s);P.castT=0.24;S.g2.stats.skills++;};}
+  if(!SkillElements.scope(SkillElements.spec(ch,s),()=>g2SkillCast(sid,ch,s,l)))return;if(cost>0)trySpend(ch,cost);ch.cd[sid]=skCdAt(ch,s);P.castT=0.24;S.g2.stats.skills++;};}
 /* ---------- 패시브 ---------- */
 g2PartyDR=function(){return 1-(S.g2?S.g2.knots:0)*g2Rank('knot')*0.00075;};
 g2GiveCostMul=function(){return S.g2&&S.g2.againT>0?0:1;};

@@ -42,6 +42,7 @@ function tryEvade(ch,unavoidable){if(unavoidable||Math.random()*100>=ch.st.evasi
 function hurtPlayer(d,fx,unavoidable=false,evasionChecked=false){if(P.inv>0||P.dashT>0||S.state!=='play')return;const ch=A();
   if(!evasionChecked&&tryEvade(ch,unavoidable))return;
   let dmg=Math.max(1,Math.round(d*rnd(0.9,1.1)-ch.st.def*0.6));if(ch.id==='bran'&&ch.D<=20)dmg=Math.round(dmg*(1-0.02*rank(ch,'steady')));if(ch.buf.beacon)dmg=Math.max(1,Math.round(dmg*(1-ch.buf.beacon.red/100)));
+  if(!unavoidable)dmg=Elements.incoming(ch,dmg);
   if(ch.buf.ward){const ab=Math.min(ch.buf.ward.amt,dmg);ch.buf.ward.amt-=ab;dmg-=ab;if(ch.buf.ward.amt<=0)delete ch.buf.ward;if(ab)floats.push({x:P.x+5,y:P.y-14,t:'방패 -'+ab,life:0.7,col:'#ffe7a8'});if(dmg<=0){P.inv=0.6;return;}}
   if(ch.hp-dmg<=0&&rank(ch,'last')&&!(ch.buf.lastCD>0)){dmg=ch.hp-1;ch.buf.lastCD=90-rank(ch,'last')*5;toast('마지막 장부 · HP 1로 버텼다',2.4);S.flash=0.3;}
   ch.hp-=dmg;dmgs.push({x:P.x+P.w/2,y:P.y-4,v:dmg,life:1,vy:-30,kind:'hurt'});
@@ -50,14 +51,15 @@ function hurtPlayer(d,fx,unavoidable=false,evasionChecked=false){if(P.inv>0||P.d
     if(S.tagUnlocked&&!o.down){P.cur=other();P.inv=1.4;toast(ch.name+'이 쓰러졌다 · '+o.name+'로 교대');}
     else{S.state='dead';S.deadT=2.2;}}}
 function roll(ch,mult){const st=ch.st;let v=rnd(st.min,st.max)*mult;const crit=Math.random()*100<st.crit;if(crit)v*=1.5;return {v:Math.max(1,Math.round(v)),crit};}
-function hitMob(e,mult,kb,tag){if(e.gone)return;const ch=A();
+function hitMob(e,mult,kb,tag){if(e.gone)return;const ch=SkillElements.current()?.owner||A();
   if(e.state==='bound'){defeatEnemy(e);return;}
-  const r=roll(ch,mult*(P.tagBuff>0?1.2:1)*(ch.id==='bran'?(1+ch.D*rank(ch,'interest')*0.001)*(ch.buf.settle?1+ch.buf.settle.pct/100:1):1));e.hp-=r.v;e.flash=0.1;e.hpShow=4;S.hs=Math.max(S.hs,0.04);
+  const r=tag==='weaponProc'||tag==='weaponBurn'?{v:Math.max(1,Math.round(mult)),crit:false}:roll(ch,mult*(P.tagBuff>0?1.2:1)*(ch.id==='bran'?(1+ch.D*rank(ch,'interest')*0.001)*(ch.buf.settle?1+ch.buf.settle.pct/100:1):1));if(tag!=='dot'&&tag!=='myth')r.v=Elements.damage(e,r.v,ch,tag);
+  e.hp-=r.v;e.flash=0.1;e.hpShow=4;S.hs=Math.max(S.hs,0.04);
   dmgs.push({x:e.x+e.w/2,y:e.y-6,v:r.v,crit:r.crit,life:1.1,vy:-34,kind:'deal',stack:(e.dmgStack=(e.dmgStack||0)+1)});
   if(e.d.pack)for(const o of enemies)if(o!==e&&!o.gone&&o.d.vk===e.d.vk&&Math.abs(o.x-e.x)<150)o.hpShow=Math.max(o.hpShow,3);
   if(!e.boss){e.stun=0.25;e.vx=kb;}else e.vx+=kb*0.05;
   burst(e.x+e.w/2,e.y+e.h/2,r.crit?'#ffd07a':'#e6f2ff',r.crit?10:6,90);
-  if(e.hp<=0)defeatEnemy(e);}
+  if(tag!=='dot'&&tag!=='myth')Elements.proc(e,ch,r.v);if(e.hp<=0)defeatEnemy(e);}
 // Keep the existing reward/quest/boss hook chain, always at the former full reward rate.
 function defeatEnemy(e){if(e.gone)return;e.hp=0;e.vx=0;e.state='dead';harvest(e,true);}
 function harvest(e,full){if(e.gone)return;e.gone=true;e.dis=0.6;const d=e.d;
@@ -200,7 +202,7 @@ function updateBoss(e,dt,dx){
     case 'charge':e.vx=e.face*270;if(e.hitWall){e.state='dazed';e.t=1.0;e.vx=0;S.shake=5;}break;
     case 'dazed':e.t-=dt;e.vx=0;if(e.t<=0){e.state='walk';e.cd=1.3;}break;
     case 'teleS':e.t-=dt;e.vx=0;if(e.t<=0){e.state='slam';e.vy=-380;e.vx=clamp(dx*1.1,-200,200);e.air=true;}break;
-    case 'slam':if(e.onGround&&e.vy>=0&&e.air){e.air=false;e.state='walk';e.cd=1.7;S.shake=6;for(const d of [-1,1])waves.push({x:e.x+e.w/2-6+d*24,y:e.y+e.h-10,w:12,h:10,vx:d*150,life:2.2});}break;
+    case 'slam':if(e.onGround&&e.vy>=0&&e.air){e.air=false;e.state='walk';e.cd=1.7;S.shake=6;for(const d of [-1,1])waves.push({source:e,x:e.x+e.w/2-6+d*24,y:e.y+e.h-10,w:12,h:10,vx:d*150,life:2.2});}break;
     case 'summon':e.t-=dt;e.vx=0;if(e.t<=0){e.summoned=true;e.state='walk';e.cd=1.5;toast('큰 녹틸이 녹틸을 불러냈다');for(const c of [8,34]){const m=mkMob('noct',c,16,null);m.summon=true;m.temp=true;m.hpShow=3;enemies.push(m);}}break;
     default:e.state='walk';}
   if(e.stun>0)e.stun=0;e.vy=Math.min(e.vy+1000*dt,520);moveX(e,e.vx*dt);moveY(e,e.vy*dt);
@@ -265,7 +267,7 @@ function loadData(){try{const s=localStorage.getItem(SAVE_KEY);return s?JSON.par
 function refreshLoad(){const b=document.getElementById('b-load');if(b)b.hidden=!loadData();}
 function continueGame(){const d=loadData();if(!d){newGame();return;}reset();
   Object.assign(S,{visitedVillages:d.visitedVillages||{town:true},bright:d.bright,brightT:d.bright,H:d.H,lv:d.lv,xp:d.xp,coins:d.coins,inv:d.inv,torches:d.torches,bossDone:d.boss,lampLit:d.lamp,c4:Object.assign(newC4(),d.c4||{},{carry:false,inShade:false}),c5:Object.assign(newC5(),d.c5||{}),c6:Object.assign(newC6(),d.c6||{},{serafin:false,branBridge:false}),c7:Object.assign(newC7(),d.c7||{}),c8:Object.assign(newC8(),d.c8||{},{sus:0}),ch:d.chs||recoverChs(d),gameClear:!!d.clear,tagUnlocked:d.tag,quests:d.quests,hints:d.hints||{}});
-  let statsMigrated=false;for(const id of ['seon','bran']){Object.assign(C[id],d.ch[id]);C[id].spVersion=d.ch[id].spVersion||1;migrateSkillPoints(C[id]);C[id].statVersion=d.ch[id].statVersion||1;statsMigrated=migrateStats(C[id])||statsMigrated;C[id].buf={};if(!C[id].keys)C[id].keys={A:id==='seon'?'lamp':'chain',S:null,X:null,C:null};}for(const id in C){const hp=C[id].hp;calc(C[id]);C[id].hp=Math.max(1,Math.min(hp,C[id].st.hpMax));}
+  let statsMigrated=false;for(const id of ['seon','bran']){Object.assign(C[id],d.ch[id]);C[id].spVersion=d.ch[id].spVersion||1;migrateSkillPoints(C[id]);repairSkillTree(C[id]);C[id].statVersion=d.ch[id].statVersion||1;statsMigrated=migrateStats(C[id])||statsMigrated;C[id].buf={};if(!C[id].keys)C[id].keys={A:id==='seon'?'lamp':'chain',S:null,X:null,C:null};}for(const id in C){const hp=C[id].hp;calc(C[id]);C[id].hp=Math.max(1,Math.min(hp,C[id].st.hpMax));}
   if(S.c5.started&&!S.c5.done){S.c5=newC5();d.map='hilltop';}if(S.c6.stage==='night'&&!S.c6.done)S.c6.sceneDone=false;P.cur=d.cur;loadMap(d.map==='shade'||d.map==='kingin'?'hilltop':d.map,null);if(S.c4.stage==='mia'&&d.map==='shade')P.x=12*TS;S.state='play';if(statsMigrated){toast('능력치 개편: INT·LUK AP 반환 · O에서 체력·광에 재투자하세요',6);S.statsMigrated=true;}else toast('이어서 합니다');}
 
 function hpPick(){const u=S.inv.use;return u.hp1?'hp1':u.hp2?'hp2':u.reedtea?'reedtea':'hp1';}

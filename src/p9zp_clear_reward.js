@@ -4,7 +4,7 @@
    · 강화 한도: 일반은 레벨대로(+5/+10/+15), 전설 +20, 신화 +30
    · 주문서 한도: 일반 10장, 전설 20장, 신화 30장 (p9ze scMax) */
 /* 강화 한도 · +16~+30 확률 */
-{const _cap=enCap;enCap=function(x){const it=ITEMS[iid(x)]||{};return it.mythic?30:it.legend?20:_cap(x);};}
+{const _cap=enCap;enCap=function(x){const it=ITEMS[iid(x)]||{};return it.mythic||it.tide?.crown?30:it.legend?20:_cap(x);};}
 for(let n=15;n<30;n++){const s=Math.max(6,18-(n-15));EN_P[n]=[s,30,70-s];}
 
 const CLR_COL=['#f8e8ff','#b05ae8','#3a0a5a'];

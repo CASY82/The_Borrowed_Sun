@@ -12,6 +12,7 @@ const BD=[
  {id:'bd_rope',name:'줄타기',ic:'loop',row:3,col:0,pre:['heavy'],max:10,desc:l=>'덧빛 구간(빚 60 이상)에서 피해 +'+(l*2)+'% · 치명타 +'+l+'%'},
  {id:'bd_brink',name:'소등 직전',ic:'bell',row:4,col:0,pre:['bd_rope'],max:10,desc:l=>'빚이 한도를 넘어도 한 번 버틴다: 소등 대신 빚이 70으로 줄어든다 · 재사용 '+(90-l*4)+'초'}];
 for(const o of BD)if(!SKILLS.bran.some(s=>s.id===o.id))SKILLS.bran.push(SK(Object.assign({tab:'pas',active:false,cost:0,cd:0,syn:[],xpre:[],drawn:1,el:'bind',col0:['#ffe8f4','#c86aa8','#4a1a3a']},o)));
+SKD('bran','heavy').pre=['bd_auto'];
 /* 자동 청구 */
 const _trySpend_bd=trySpend;trySpend=function(ch,cost){if(ch&&ch.id==='bran'&&rank(ch,'bd_auto')&&ch.L<cost&&!(ch.out>0)&&ch.D+CLAIM_DEBT<=ch.limit){
     const a=Math.min(20,Lmx(ch)-ch.L);if(a>0&&ch.L+a>=cost){ch.L+=a;ch.D+=CLAIM_DEBT;ch.claimCD=Math.max(ch.claimCD||0,1.5-rank(ch,'bd_auto')*0.1);floats.push({x:P.x+5,y:P.y-18,t:'자동 청구 · 빚 '+Math.round(ch.D),life:0.8,col:'#e0b0ff'});}}

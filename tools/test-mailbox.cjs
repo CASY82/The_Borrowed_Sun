@@ -4,8 +4,10 @@ const {chromium}=require('playwright'),{spawn}=require('child_process'),assert=r
 const PORT=9300+Math.floor(Math.random()*400),ROOT=path.resolve(__dirname,'..'),OUT=process.argv[2]||null;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 if(OUT)fs.mkdirSync(OUT,{recursive:true});
 (async()=>{const srv=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.1'],{cwd:ROOT,stdio:'ignore'});await sleep(800);
-  const browser=await chromium.launch();
-  try{const page=await browser.newPage({viewport:{width:1280,height:760}});const errs=[];page.on('pageerror',e=>errs.push(e.message));page.on('console',m=>{if(m.type()==='error')errs.push(m.text());});
+  const browser=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}).catch(err=>{srv.kill();throw err;});
+  try{const page=await browser.newPage({viewport:{width:1280,height:760}});const errs=[];page.on('pageerror',e=>errs.push(e.message));page.on('console',m=>{if(m.type()==='error')errs.push([m.location().url,m.text()]);});
+    // Keep the mailbox test offline. Only the optional external font CSS is stubbed.
+    await page.route('https://fonts.googleapis.com/css2**',route=>route.fulfill({contentType:'text/css',body:''}));
     const shot=async n=>{if(OUT)await page.screenshot({path:path.join(OUT,n+'.png'),clip:{x:130,y:110,width:1020,height:590}});};
     /* 공통 검사 (게임 안에서) */
     const check=()=>page.evaluate(()=>{const S=__bs.S,out={};S.talk=null;S.state='play';S.win=null;S.inv.mail=[];

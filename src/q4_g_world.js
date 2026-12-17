@@ -42,7 +42,13 @@ let G2_ATK=null;
 {const _br=beatReady;beatReady=function(ch,b){if(ch&&ch.g2){const st=chs(ch.id);if(st.b[b.id])return false;if(b.free)return true;const prev=ch.beats[b.i-1];return !prev||!!st.b[prev.id];}return _br(ch,b);};}
 function g2NextCh(id){const i=G2_CH.indexOf(id);return i>=0&&i+1<G2_CH.length?G2_CH[i+1]:null;}
 function g2ChDef(id){return CHAPTERS.find(c=>c.id===id);}
-function g2GoChapter(id){const ch=g2ChDef(id);if(!ch)return;const md=ch.maps[0];S.g2.lastCh=id;loadMap(md.id,null);if(md.start){P.x=md.start.c*TS+3;P.y=(md.start.r+1)*TS-P.h;}save();}
+function g2ResumeMap(ch){
+  const st=chs(ch.id);
+  if(!st.started||st.done)return ch.maps[0];
+  const next=ch.beats.find(b=>!st.b[b.id]&&beatReady(ch,b));
+  return ch.maps.find(m=>m.id===next?.when?.map)||ch.maps[0];
+}
+function g2GoChapter(id){const ch=g2ChDef(id);if(!ch)return;const md=g2ResumeMap(ch);S.g2.lastCh=id;loadMap(md.id,null);if(md.start){P.x=md.start.c*TS+3;P.y=(md.start.r+1)*TS-P.h;}save();}
 {const _fc=finishChapter;finishChapter=function(ch){_fc(ch);if(!ch.g2||!S.chEnd)return;const nx=g2NextCh(ch.id);
   if(ch.g2after)try{ch.g2after();}catch(e){console.error(e);}
   if(nx){const n=g2ChDef(nx);S.chEnd.btn=n.num+' 「'+n.title+'」 (Enter)';S.chEnd.next=()=>g2GoChapter(nx);}
@@ -51,15 +57,22 @@ function g2GoChapter(id){const ch=g2ChDef(id);if(!ch)return;const md=ch.maps[0];
 function g2MainCh(){return G2_CH.find(c=>!chDone(c))||null;}
 {const _ms=mainStory;mainStory=function(){if(!g2On())return _ms();const id=g2MainCh();if(!id)return {t:'「건넨 해」 · 지금까지의 이야기 완결',lines:['열린 장을 모두 마쳤다. 다음 장은 다음 업데이트에서 이어진다.']};
   const ch=g2ChDef(id),st=chs(id);
-  if(!st.started){const L=['다음 장 · M 지도의 「지금 장으로」로 간다'];if(typeof g2GateOk==='function'&&!g2GateOk(id)){const q=g2GateQ(id);L.push('준비: Lv '+g2GateLv(id)+(q&&QUESTS[q]?' · 「'+QUESTS[q].name+'」':''));}return {t:ch.num+' · '+ch.title,lines:L};}
+  if(!st.started){const info=g2PrepInfo(id);
+    if(info)return {t:ch.num+' · '+ch.title,lines:['현재 목표: '+info.action,'「'+info.q.name+'」 · '+info.field.name,
+      (info.active&&!info.report?'완료 후 의뢰인에게 보고':info.task)+' · 필요 Lv '+g2GateLv(id),'지도 → 다음 장 준비']};
+    const lines=g2GateOk(id)?['지도 → 지금 장으로']:['현재 목표: Lv '+g2GateLv(id)+' 달성 (현재 '+S.lv+')','지도 → 다음 장 준비 → 추천 사냥터로'];
+    return {t:ch.num+' · '+ch.title,lines};}
   const b=ch.beats.find(b=>!st.b[b.id]&&beatReady(ch,b))||ch.beats.find(b=>!st.b[b.id]);
-  return {t:ch.num+' · '+ch.title,lines:['현재 목표: '+((b&&b.hint)||'대화를 이어 가자'),b&&b.when&&b.when.map&&MAPS[b.when.map]?'장소: '+MAPS[b.when.map].name:'']};};}
+  return {t:ch.num+' · '+ch.title,lines:['현재 목표: '+(b?.when?.talk?(NPCNAME[b.when.talk]||b.when.talk)+' 대화':b?.hint||b?.when?.at?.label||'대화를 이어 가자'),b&&b.when&&b.when.map&&MAPS[b.when.map]?'장소: '+MAPS[b.when.map].name:'']};};}
 {const _mt=mainTarget;mainTarget=function(){if(!g2On())return _mt();const id=g2MainCh();if(!id)return null;const ch=g2ChDef(id),st=chs(id);
-  if(!st.started){const md=ch.maps[0];return {maps:[md.id],label:ch.short+' 「'+ch.title+'」',pt:()=>md.start?tileP(md.start.c,md.start.r):null};}
+  if(!st.started){const info=g2PrepInfo(id);
+    if(info){const n=info.active&&!info.report?info.field.spawns.find(s=>MOBS[s.mob]?.xp>0):info.npc;
+      return {maps:[info.field.id],label:info.action,pt:()=>n?tileP(n.c,n.r):null};}
+    const md=ch.maps[0];return {maps:[md.id],label:ch.short+' 「'+ch.title+'」',pt:()=>md.start?tileP(md.start.c,md.start.r):null};}
   const b=ch.beats.find(b=>!st.b[b.id]&&beatReady(ch,b))||ch.beats.find(b=>!st.b[b.id]),w=b&&b.when;
   if(!w||!w.map||!MAPS[w.map])return {maps:[S.map],label:(b&&b.hint)||'이야기를 이어 가자',pt:()=>null};
   const lab=(w.at&&w.at.label)||MAPS[w.map].name;
-  if(w.talk){const n=(MAPS[w.map].npcs||[]).find(n=>n.id===w.talk);if(n)return {maps:[w.map],label:lab,pt:()=>tileP(n.c,n.r)};}
+  if(w.talk){const n=(MAPS[w.map].npcs||[]).find(n=>n.id===w.talk);if(n)return {maps:[w.map],label:(NPCNAME[w.talk]||w.talk)+' 대화',pt:()=>tileP(n.c,n.r)};}
   return {maps:[w.map],label:lab,pt:()=>w.at?tileP(w.at.c,w.at.r):w.x?{x:(w.x[0]+Math.min(w.x[1],MAPS[w.map].cols-3))/2*TS,y:P.y}:null};};}
 /* ---------- 편성 · 시점 ---------- */
 const G2_MSTORE={};
@@ -95,7 +108,7 @@ function g2Serialize(){const c=C.seon;const roster={};for(const m of mates)G2_MS
     dawn:{spVersion:c.spVersion,statVersion:c.statVersion,ap:c.ap,apFree:c.apFree,spFree:c.spFree,sk:c.sk,keys:c.keys,eq:c.eq,hp:c.hp,L:c.L},
     party:{cap:Math.max(1,(S.g2.party||[]).length),slots:S.g2.party,sel:S.g2.sel,roster},proto:{stats:S.g2.stats}};}
 function g2Continue(o){reset();for(const k in G2_MSTORE)delete G2_MSTORE[k];mates=[];g2InitState(o);Object.assign(S,{lv:o.lv||1,xp:o.xp||0,coins:o.coins||0,inv:o.inv||S.inv});if(o.ch)S.ch=o.ch;
-  if(o.dawn)Object.assign(C.seon,o.dawn);C.seon.buf={};C.seon.name='새벽';for(const id in C)calc(C[id]);C.seon.hp=Math.max(1,Math.min(C.seon.hp||C.seon.st.hpMax,C.seon.st.hpMax));
+  if(o.dawn)Object.assign(C.seon,o.dawn);repairSkillTree(C.seon);C.seon.buf={};C.seon.name='새벽';for(const id in C)calc(C[id]);C.seon.hp=Math.max(1,Math.min(C.seon.hp||C.seon.st.hpMax,C.seon.st.hpMax));
   const P0=o.party||{};for(const id in P0.roster||{}){if(!MATES[id])continue;const m=mkMate(id);mateCalc(m);const r=P0.roster[id];m.hp=r&&r.hp>0?Math.min(r.hp,m.hpMax):m.hpMax;G2_MSTORE[id]=m;}
   S.g2.sel=P0.sel||0;if(o.proto&&o.proto.stats)Object.assign(S.g2.stats,o.proto.stats);S.state='play';
   for(const k in S.ch||{}){S.ch[k].running=null;S.ch[k].bossOn=null;}

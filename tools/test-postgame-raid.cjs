@@ -12,6 +12,8 @@ assert.equal(run("MAPS.raid_cradle.portals.some(p=>p.to==='raid_circuit'&&!p.hid
 run("loadMap('raid_circuit','raid_cradle');S.fade=0;S.fadeTo=null;updateTQ(1/60)");
 assert.equal(run("enemies.filter(e=>e.kind==='post_raid'&&!e.gone).length"),1);
 assert.equal(run('S.bossActive'),true);
+assert.ok(run('raidRun.boss.d.dynamicStats && raidRun.boss.d.drops.length>0'));
+assert.ok(run("(()=>{const d={...MOBS[RAID_ID],drops:[['raid_ring',.08]]};for(const lv of [50,100,250,50]){d.lv=lv;raidGear(d);const pool=LevelLoot.pool(lv),rows=d.drops.filter(([id])=>LevelLoot.common.has(id));if(rows.length!==pool.length||!pool.every(id=>rows.some(([k])=>k===id))||d.drops[0][1]!==.08)return false;const p=1-rows.reduce((v,[,r])=>v*(1-r),1);if(p<.09||p>.12)return false;}return true})()"));
 run("raidRun.boss.hp=raidRun.boss.hpMax*.25;updateTQ(1/60)");assert.equal(run('raidRun.phase'),3);
 run('raidRun.clock=32;harvest(raidRun.boss,true)');assert.equal(run('raidState().clears'),1);assert.equal(run('raidState().best'),32);
 assert.equal(run("S.inv.etc.raid_thread"),5);assert.equal(run('S.bossActive'),false);

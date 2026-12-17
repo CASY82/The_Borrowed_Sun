@@ -19,6 +19,23 @@ buildMap({id:'g2p_vert',name:'시험 사냥터 3 · 세로',cols:44,rows:40,them
 buildMap({id:'g2p_arena',name:'시험 심장 방',cols:60,rows:20,theme:G2_TH,bright:0.45,ground:17,plats:[[8,18,13],[42,52,13]],
   portals:[{c:2,r:16,to:'g2p_flat',label:'평지로 (처음)'}],start:{c:5,r:16}});
 const G2_MAPS=['g2p_flat','g2p_tiers','g2p_vert','g2p_arena'];
+// 시험 구역에서는 전투 중에도 포기하고 이야기로 나갈 수 있다.
+function trialStoryChapter(){
+  const last=S.g2.lastCh;
+  if(G2_CH.includes(last)&&(chDone(last)||chs(last).started))return last;
+  const next=g2MainCh();
+  if(next&&g2GateOk(next))return next;
+  return G2_CH.slice().reverse().find(id=>chDone(id))||G2_CH[0];
+}
+for(const id of G2_MAPS){
+  const map=MAPS[id];
+  map.portals.push({c:8,r:map.start.r,to:'g1c1tower',label:'스토리 복귀',trialExit:true});
+}
+{const previous=useThing;useThing=function(it){
+  if(!g2On()||!G2_MAPS.includes(M.id)||!it?.p?.trialExit)return previous(it);
+  S.g2.combatT=0;S.win=null;
+  g2GoChapter(trialStoryChapter());
+};}
 /* 보스: 6초마다 내려찍기(예고 0.8초, 반경 80px), HP 60% · 30%에 방울 둘 */
 function g2HeartTick(e,dt){if(e.kind!=='g2_heart'||e.gone)return;e.g2boss=true;e.hpShow=4;e.slamCd=(e.slamCd==null?4:e.slamCd)-dt;
   if(e.slamT>0){e.slamT-=dt;e.vx=0;if(e.slamT<=0){const cx=e.x+e.w/2,cy=e.y+e.h;S.shake=5;burst(cx,cy-4,'#ffb04a',30,140);
@@ -27,12 +44,16 @@ function g2HeartTick(e,dt){if(e.kind!=='g2_heart'||e.gone)return;e.g2boss=true;e
   for(const [k,p] of [['s60',0.6],['s30',0.3]])if(!e[k]&&e.hp<e.hpMax*p){e[k]=1;for(const dc of [-6,6]){const c=Math.max(2,Math.min(M.cols-3,Math.round((e.x+e.w/2)/TS)+dc));const o=mkMob('g2_drop',c,16,null);o.temp=true;o.hpShow=3;enemies.push(o);}g2Banner('방울이 흘러나온다');}}
 {const _um=updateMob;updateMob=function(e,dt){if(g2On()&&e.kind==='g2_heart'){g2HeartTick(e,dt);if(e.slamT>0){e.vy=Math.min(e.vy+1000*dt,440);moveY(e,e.vy*dt);return;}}return _um(e,dt);};}
 {const _lm=loadMap;loadMap=function(id,from){_lm(id,from);if(!g2On())return;
+  if(G2_MAPS.includes(id)){
+    M.portals.find(p=>p.trialExit).to=g2ChDef(trialStoryChapter()).maps[0].id;
+    toast('입구 오른쪽 ↑ 스토리 복귀',3);
+  }
   for(const m of mates){m.tgt=null;m.hold=null;m.revive=0;if(m.down)mateRise(m,0.3);m.x=P.x-14*(mates.indexOf(m)+1)*P.face;m.y=P.y;m.vx=m.vy=0;m.farT=m.stuckT=0;}
   S.g2.focus=null;S.g2.called=0;
-  if(id==='g2p_arena'&&!enemies.some(e=>e.kind==='g2_heart'&&!e.gone)){later(1.2,()=>{if(M.id!=='g2p_arena')return;const b=mkMob('g2_heart',40,16,null);b.g2boss=true;b.face=-1;enemies.push(b);S.g2.bossT0=S.time;g2Banner('시험 · 창고 심장');});}};}
+  if(id==='g2p_arena'&&!enemies.some(e=>e.kind==='g2_heart'&&!e.gone)){later(1.2,()=>{if(M.id!=='g2p_arena'||enemies.some(e=>e.kind==='g2_heart'&&!e.gone))return;const b=mkMob('g2_heart',40,16,null);b.g2boss=true;b.face=-1;enemies.push(b);S.g2.bossT0=S.time;g2Banner('시험 · 창고 심장');});}};}
 {const _hv=harvest;harvest=function(e,full){const was=e.gone;_hv(e,full);if(!g2On()||was)return;
   if(e.kind==='g2_heart'){const t=Math.round(S.time-(S.g2.bossT0||S.time));S.g2.stats.bossTimes.push(t);for(const o of enemies)if(o.temp&&!o.gone){o.gone=true;o.dis=0.5;}
-    later(0.8,()=>talk('','',['창고 심장이 가라앉았다. ('+Math.floor(t/60)+'분 '+(t%60)+'초)','건넴 '+S.g2.stats.gives+'번 · 고유 기술 '+S.g2.stats.skills+'번 · 명령 '+S.g2.stats.cmds+'번.','왼쪽 문으로 처음 평지로 돌아가 다시 해 볼 수 있다.']));saveG2();}};}
+    later(0.8,()=>M.id==='g2p_arena'&&talk('','',['창고 심장이 가라앉았다. ('+Math.floor(t/60)+'분 '+(t%60)+'초)','건넴 '+S.g2.stats.gives+'번 · 고유 기술 '+S.g2.stats.skills+'번 · 명령 '+S.g2.stats.cmds+'번.','입구 오른쪽 문은 스토리 복귀, 왼쪽 문은 시험 평지로 이어진다.']));saveG2();}};}
 /* 시험 사냥터 시작(테스트·개발용). 실제 새로 시작 · 이어하기 · 저장은 q4_g_world */
 function g2InitState(o){o=o||{};S.g2={proto:1,sel:0,giveCd:0,recvCd:0,rallyT:0,combatT:0,fade:0,fadeOn:false,knots:o.knots!=null?o.knots:3,knotMax:3,knotT:0,nearMode:false,focus:null,banner:null,
   potWindow:0,stats:{t:0,gives:0,skills:0,cmds:0,bossTimes:[]},called:0};C.seon.name='새벽';P.cur='seon';S.tagUnlocked=false;}

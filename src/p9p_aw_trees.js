@@ -147,6 +147,7 @@ for(const who of ['seon','bran'])for(const tab of ['aw1','aw2','aw3'])AW_PATHS[w
     f:'nova',m:240+(+tab[2]-1)*180,ml:15+(+tab[2]-1)*9,r:105+(+tab[2]-1)*10,
     desc:l=>'주변 적에게 '+pc2(240+(+tab[2]-1)*180+l*(15+(+tab[2]-1)*9))+' 피해 · '+EL[b.el].n+' 효과'},
     {bk:b.k,path:b.n});place(who,id,3,1,[act2.id,mas.id],{bk:b.k,path:b.n});
+  ult.pre=[combo.id];
   AWP[id].slot='combo';AWP[id].bk=b.k;AWP[id].pi=pi;
   core.syn=[[act2.id,2],[mas.id,1]];
   const act=at(1,0);act.syn=[[core.id,3],[at(1,2).id,1]];
