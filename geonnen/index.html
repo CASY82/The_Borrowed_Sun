@@ -12020,7 +12020,13 @@ let G2_ATK=null;
 {const _br=beatReady;beatReady=function(ch,b){if(ch&&ch.g2){const st=chs(ch.id);if(st.b[b.id])return false;if(b.free)return true;const prev=ch.beats[b.i-1];return !prev||!!st.b[prev.id];}return _br(ch,b);};}
 function g2NextCh(id){const i=G2_CH.indexOf(id);return i>=0&&i+1<G2_CH.length?G2_CH[i+1]:null;}
 function g2ChDef(id){return CHAPTERS.find(c=>c.id===id);}
-function g2GoChapter(id){const ch=g2ChDef(id);if(!ch)return;const md=ch.maps[0];S.g2.lastCh=id;loadMap(md.id,null);if(md.start){P.x=md.start.c*TS+3;P.y=(md.start.r+1)*TS-P.h;}save();}
+function g2ResumeMap(ch){
+  const st=chs(ch.id);
+  if(!st.started||st.done)return ch.maps[0];
+  const next=ch.beats.find(b=>!st.b[b.id]&&beatReady(ch,b));
+  return ch.maps.find(m=>m.id===next?.when?.map)||ch.maps[0];
+}
+function g2GoChapter(id){const ch=g2ChDef(id);if(!ch)return;const md=g2ResumeMap(ch);S.g2.lastCh=id;loadMap(md.id,null);if(md.start){P.x=md.start.c*TS+3;P.y=(md.start.r+1)*TS-P.h;}save();}
 {const _fc=finishChapter;finishChapter=function(ch){_fc(ch);if(!ch.g2||!S.chEnd)return;const nx=g2NextCh(ch.id);
   if(ch.g2after)try{ch.g2after();}catch(e){console.error(e);}
   if(nx){const n=g2ChDef(nx);S.chEnd.btn=n.num+' 「'+n.title+'」 (Enter)';S.chEnd.next=()=>g2GoChapter(nx);}
@@ -12029,15 +12035,22 @@ function g2GoChapter(id){const ch=g2ChDef(id);if(!ch)return;const md=ch.maps[0];
 function g2MainCh(){return G2_CH.find(c=>!chDone(c))||null;}
 {const _ms=mainStory;mainStory=function(){if(!g2On())return _ms();const id=g2MainCh();if(!id)return {t:'「건넨 해」 · 지금까지의 이야기 완결',lines:['열린 장을 모두 마쳤다. 다음 장은 다음 업데이트에서 이어진다.']};
   const ch=g2ChDef(id),st=chs(id);
-  if(!st.started){const L=['다음 장 · M 지도의 「지금 장으로」로 간다'];if(typeof g2GateOk==='function'&&!g2GateOk(id)){const q=g2GateQ(id);L.push('준비: Lv '+g2GateLv(id)+(q&&QUESTS[q]?' · 「'+QUESTS[q].name+'」':''));}return {t:ch.num+' · '+ch.title,lines:L};}
+  if(!st.started){const info=g2PrepInfo(id);
+    if(info)return {t:ch.num+' · '+ch.title,lines:['현재 목표: '+info.action,'「'+info.q.name+'」 · '+info.field.name,
+      (info.active&&!info.report?'완료 후 의뢰인에게 보고':info.task)+' · 필요 Lv '+g2GateLv(id),'지도 → 다음 장 준비']};
+    const lines=g2GateOk(id)?['지도 → 지금 장으로']:['현재 목표: Lv '+g2GateLv(id)+' 달성 (현재 '+S.lv+')','지도 → 다음 장 준비 → 추천 사냥터로'];
+    return {t:ch.num+' · '+ch.title,lines};}
   const b=ch.beats.find(b=>!st.b[b.id]&&beatReady(ch,b))||ch.beats.find(b=>!st.b[b.id]);
-  return {t:ch.num+' · '+ch.title,lines:['현재 목표: '+((b&&b.hint)||'대화를 이어 가자'),b&&b.when&&b.when.map&&MAPS[b.when.map]?'장소: '+MAPS[b.when.map].name:'']};};}
+  return {t:ch.num+' · '+ch.title,lines:['현재 목표: '+(b?.when?.talk?(NPCNAME[b.when.talk]||b.when.talk)+' 대화':b?.hint||b?.when?.at?.label||'대화를 이어 가자'),b&&b.when&&b.when.map&&MAPS[b.when.map]?'장소: '+MAPS[b.when.map].name:'']};};}
 {const _mt=mainTarget;mainTarget=function(){if(!g2On())return _mt();const id=g2MainCh();if(!id)return null;const ch=g2ChDef(id),st=chs(id);
-  if(!st.started){const md=ch.maps[0];return {maps:[md.id],label:ch.short+' 「'+ch.title+'」',pt:()=>md.start?tileP(md.start.c,md.start.r):null};}
+  if(!st.started){const info=g2PrepInfo(id);
+    if(info){const n=info.active&&!info.report?info.field.spawns.find(s=>MOBS[s.mob]?.xp>0):info.npc;
+      return {maps:[info.field.id],label:info.action,pt:()=>n?tileP(n.c,n.r):null};}
+    const md=ch.maps[0];return {maps:[md.id],label:ch.short+' 「'+ch.title+'」',pt:()=>md.start?tileP(md.start.c,md.start.r):null};}
   const b=ch.beats.find(b=>!st.b[b.id]&&beatReady(ch,b))||ch.beats.find(b=>!st.b[b.id]),w=b&&b.when;
   if(!w||!w.map||!MAPS[w.map])return {maps:[S.map],label:(b&&b.hint)||'이야기를 이어 가자',pt:()=>null};
   const lab=(w.at&&w.at.label)||MAPS[w.map].name;
-  if(w.talk){const n=(MAPS[w.map].npcs||[]).find(n=>n.id===w.talk);if(n)return {maps:[w.map],label:lab,pt:()=>tileP(n.c,n.r)};}
+  if(w.talk){const n=(MAPS[w.map].npcs||[]).find(n=>n.id===w.talk);if(n)return {maps:[w.map],label:(NPCNAME[w.talk]||w.talk)+' 대화',pt:()=>tileP(n.c,n.r)};}
   return {maps:[w.map],label:lab,pt:()=>w.at?tileP(w.at.c,w.at.r):w.x?{x:(w.x[0]+Math.min(w.x[1],MAPS[w.map].cols-3))/2*TS,y:P.y}:null};};}
 /* ---------- 편성 · 시점 ---------- */
 const G2_MSTORE={};
@@ -14275,7 +14288,7 @@ g2Chapter({id:'g2c10',num:'2부 「바깥」 · 10장',title:'묵은해',short:'
   maps:[
     {id:'g2c10harbor',name:'란 · 항구 바닥',cols:104,rows:24,theme:'g_harbor',bright:0.32,ground:20,
       plats:[[20,32,17],[70,82,17]],props:[[4,'ship'],[14,'lamp'],[46,'pillar'],[58,'pillar'],[90,'lamp'],[100,'ship']],start:{c:10,r:19},
-      npcs:G210_NAMES.map(([n,c],i)=>({id:i%2?'ranp':'ranchild',c,r:19,showIf:()=>!chDone('g2c10')}))}],
+      npcs:[{id:'miru',c:12,r:19,after:'start',before:'knot'},...G210_NAMES.map(([n,c],i)=>({id:i%2?'ranp':'ranchild',c,r:19,showIf:()=>!chDone('g2c10')}))]}],
   beats:[
     {id:'start',when:{map:'g2c10harbor'},card:true,scene:[
       ['dawn','새벽','(솟은 고임이 탑 사이 하늘에서 둥글게 뭉쳐 돈다. 빛이 안으로만 감긴다. 탁하고 무겁다. 오래 둔 등잔 기름 같다.)'],
@@ -14622,7 +14635,7 @@ g2Chapter({id:'g3c3',num:'3부 「메아리」 · 3장',title:'줄어드는 바�
     {id:'g3c3gordin',name:'고르딘 · 지하 2km (열석 등)',cols:104,rows:24,theme:'underfire',bright:0.34,ground:20,
       plats:[[16,28,17],[40,52,17],[64,76,17],[84,96,17],[24,34,13],[54,64,13],[76,86,13]],climbs:[[20,17,19],[44,17,19],[68,17,19],[88,17,19],[28,13,16],[58,13,16],[80,13,16]],
       props:[[6,'fire'],[14,'house'],[36,'fire'],[50,'rock'],[72,'fire'],[96,'rock']],start:{c:5,r:19},
-      npcs:[{id:'dura',c:10,r:19},{id:'hern',c:100,r:19,after:'heat'}],
+      npcs:[{id:'dura',c:10,r:19},{id:'hern',c:100,r:19,after:'heat'},{id:'tesa',c:96,r:19,after:'council',before:'count'}],
       spawns:[[24,19,'g_saltfire'],[38,19,'g_saltbat'],[54,19,'g_saltfire'],[70,19,'g_saltbat'],[48,16,'g_saltfire'],[70,16,'g_saltbat'],[60,12,'g_saltfire']]},
     {id:'g3c3stairs',name:'노역자의 계단 (삼천 단)',cols:40,rows:76,theme:'g_saltplain',bright:0.36,ground:73,
       plats:G23_FL.map(([a,b,r])=>[a,b,r]),climbs:G23_CLB,props:[[6,'pillar'],[34,'pillar']],start:{c:5,r:72},
@@ -14655,7 +14668,7 @@ g2Chapter({id:'g3c3',num:'3부 「메아리」 · 3장',title:'줄어드는 바�
   finish:{coin:15600,items:[['hp4',10],['mp4',10]],sub:'"식은 게 아니다. 건넸다."',info:'고람 시점 · 섬들이 닿는 날 — 111'},
   spots(st){if(M.id!=='g3c3gordin'||st.b.heat)return [];return G33_HEAT.map(([n,c],i)=>({id:'h'+i,c,sec:1.5,cost:0.3,label:n,col:'#ffb070',say:'(바위 박자를 돌 홈에 센다)'}));},
   post(dt){if(M.id!=='g3c3gordin'||S.state!=='play')return;const f=chs('g3c3').flags;f.qT=(f.qT||0)+dt;if(f.qT>9){f.qT=0;S.shake=7;g2Banner('땅이 흔들린다');if(P.onGround&&Math.floor((P.y+P.h)/TS)<20){P.vy=-180;}}},
-  guide(st){if(M.id==='g3c3gordin'){if(!st.b.heat)return g2SpotGuide(st);if(st.b.readok&&!st.b.council)return {c:100,label:'헤른'};}if(M.id==='g3c3stairs'&&!st.b.top)return {c:10,r:9,label:'삼천 단 위'};return null;}});
+  guide(st){if(M.id==='g3c3gordin'){if(!st.b.heat)return g2SpotGuide(st);if(st.b.readok&&!st.b.council)return {c:100,label:'헤른'};if(st.b.council&&!st.b.count)return {c:96,r:19,label:'테사'};}if(M.id==='g3c3stairs'&&!st.b.top)return {c:10,r:9,label:'삼천 단 위'};return null;}});
 
 /* ---------- 4장 · 두 하늘 ---------- */
 function g34Signal(){const f=chs('g3c4').flags,n=f.sg||0;const Q=['켜','꺼','켜','길게 꺼'];if(n>=Q.length){f.signal=1;return;}
@@ -15110,7 +15123,10 @@ function g2AtStory(){const id=S.g2.lastCh&&!chDone(S.g2.lastCh)?S.g2.lastCh:G2_C
   if(S.atlasTab!=='g2hunt')S.atlasTab='g2story';
   [['g2story','이야기 세계'],['g2hunt','사냥터']].forEach(([k,n],i)=>btn(x+14+i*110,y+38,104,26,n,()=>{S.atlasTab=k;},S.atlasTab===k));
   const st=g2AtStage(),rv=g2AtRev();txt((st?['','공허가 좁아졌다 (2부 끝)','공허가 더 좁아졌다 (소리배)','공허가 사라졌다 · 바다가 이어졌다'][st]:['아르타','공허 항로가 열렸다','바깥 — 란과 녹스','원 전체 — 처음까지'][rv])+' · 노란 고리 = 지금 이야기',x+250,y+56,11,'#6a5a40','left','700');
-  const cur=g2AtStory();if(cur&&chOf(M.id)?.id!==cur){const n=g2ChDef(cur);btn(x+w-190,y+38,176,26,'지금 장으로 · '+(n?n.short:''),()=>{if(S.bossActive||S.g2.combatT>0){toast('싸움이 끝난 뒤에',1.4);return;}S.win=null;g2GoChapter(cur);},false);}
+  const cur=g2AtStory();if(cur&&g2ChDef(cur)&&(g2ResumeMap(g2ChDef(cur)).id!==M.id||!g2GateOk(cur))){
+    const n=g2ChDef(cur);btn(x+w-190,y+38,176,26,(g2GateOk(cur)?'지금 장으로 · ':'다음 장 준비 · ')+n.short,()=>{if(S.bossActive||S.g2.combatT>0){toast('싸움이 끝난 뒤에',1.4);return;}const active=chOf(M.id);
+    if(active?.g2&&(chs(active.id).running||chs(active.id).bossOn)){toast('장면이 끝난 뒤에 이동하세요',1.4);return;}
+    S.win=null;g2GoChapter(cur);},false);}
   /* 보는 범위: 새로 넓어졌으면 예전 범위에서 천천히 펼친다 */
   const T=G2AT_VIEW[rv];if(S.g2.atSeen==null)S.g2.atSeen=rv;
   if(!g2AtBase.v||S.g2.atSeen<rv){g2AtBase.v=G2AT_VIEW[Math.min(S.g2.atSeen,rv)].slice();if(S.g2.atSeen<rv){S.g2.atSeen=rv;toast('지도가 넓어졌다',1.8);}}
@@ -15163,11 +15179,11 @@ function g2GateLv(id){const p=g2PrevCh(id);return p?(G2_TGT[p]||1):1;}
 function g2GateQ(id){const q='g2p_'+id;return QUESTS[q]?q:null;}
 function g2QDone(q){return !!(S.quests[q]&&(S.quests[q].st==='done'||S.quests[q].cnt));}
 function g2GateOk(id){if(!g2Pace())return true;const p=g2PrevCh(id);if(!p||chs(id).started||chDone(id))return true;
-  const q=g2GateQ(id);return S.lv>=g2GateLv(id)&&(!q||g2QDone(q));}
-{const _go=g2GoChapter;g2GoChapter=function(id){if(!g2GateOk(id)){S.g2.readyFor=id;S.win='g2ready';if(S.state==='chend')S.state='play';return;}S.g2.readyFor=null;return _go(id);};}
+  const q=g2GateQ(id);return chDone(p)&&S.lv>=g2GateLv(id)&&(!q||g2QDone(q));}
+{const _go=g2GoChapter;g2GoChapter=function(id){if(!g2GateOk(id)){const prev=g2PrevCh(id);if(prev&&!chDone(prev)){toast('앞 장을 먼저 완료하세요',2);return;}S.g2.readyFor=id;S.win='g2ready';if(S.state==='chend')S.state='play';return;}S.g2.readyFor=null;return _go(id);};}
 /* 문(포털)으로 다음 장 첫 맵에 걸어 들어가면 장이 저절로 시작돼 문턱을 건너뛰었다(1부 4·5장, 2부 3장, 3부 1장 — G09 입구 문이 3부 1장 첫 맵) → 문 앞에서 준비 창 */
 {const _gm=goMap;goMap=function(id){if(g2Pace()){const ch=chOf(id),b0=ch&&ch.g2&&ch.beats[0];
-    if(b0&&b0.when&&b0.when.map===id&&!chs(ch.id).started&&!chDone(ch.id)&&!g2GateOk(ch.id)){S.g2.readyFor=ch.id;S.win='g2ready';return;}}
+    if(b0&&b0.when&&b0.when.map===id&&!chs(ch.id).started&&!chDone(ch.id)&&!g2GateOk(ch.id)){if(!chDone(g2PrevCh(ch.id))){toast('앞 장을 먼저 완료하세요',2);return;}S.g2.readyFor=ch.id;S.win='g2ready';return;}}
   return _gm.apply(this,arguments);};}
 {const _fc=finishChapter;finishChapter=function(ch){_fc(ch);if(!ch||!ch.g2||!S.chEnd||!g2Pace())return;const nx=g2NextCh(ch.id);if(nx&&!g2GateOk(nx)){const n=g2ChDef(nx),q=g2GateQ(nx);
     S.chEnd.btn='다음 장 준비 (Enter)';S.chEnd.info+=' · 다음 장 「'+n.title+'」: Lv '+g2GateLv(nx)+(q?' + 「'+QUESTS[q].name+'」':'');}};}
@@ -15175,17 +15191,28 @@ function g2GateOk(id){if(!g2Pace())return true;const p=g2PrevCh(id);if(!p||chs(i
 function g2FieldGo(id){if(!MAPS[id])return;S.g2.fvis=S.g2.fvis||{};S.g2.fvis[id]=1;if(typeof g2AtGo==='function')g2AtGo(id);}
 function g2BestField(){const list=(typeof G2AT_F!=='undefined'?G2AT_F:[]).map(a=>a[0]).filter(id=>MAPS[id]&&g2FieldLv(id));let best=null,bd=1e9;
   for(const id of list){const [a,b]=g2FieldLv(id),d=S.lv<a?(a-S.lv)*2:S.lv>b+2?S.lv-b:0;if(d<bd||(d===bd&&best&&g2FieldLv(best)[0]<a)){bd=d;best=id;}}return best;}
+function g2PrepInfo(id){
+  const key=g2GateQ(id),q=QUESTS[key];
+  if(!q||!g2Pace()||chs(id).started||chDone(id)||g2QDone(key))return null;
+  const active=qActive(key),report=active&&qReady(key),field=MAPS[q.field];
+  const npc=field.npcs.find(n=>n.id===q.npc&&(!n.show||n.show()));
+  const count=active?qProgress(key):q.need.type==='item'?Math.min(q.need.n,S.inv.etc[q.need.item]||0):0,goal=q.need.type==='item'?ITEMS[q.need.item].name+' 수집':'몬스터 처치';
+  const task=goal+' '+count+'/'+q.need.n;
+  const who=NPCNAME[q.npc]||q.npc;
+  return {q,key,field,npc,task,report,active,action:report?who+'에게 완료 보고':active?task:who+'에게 의뢰 받기'};
+}
 function drawG2Ready(){const id=S.g2.readyFor||g2AtStory();const n=g2ChDef(id);if(!n){S.win=null;return;}const x=230,y=90,w=500,h=330;panel(x,y,w,h,'다음 장 준비');
   txt(n.num+' 「'+n.title+'」',x+20,y+58,16,'#3a2a10','left','900');
-  txt('이야기만 밀면 금방 끝난다. 사냥하고, 부탁을 들어주고, 그다음에 간다.',x+20,y+82,12,'#7a6a50','left','700');
+  const info=g2PrepInfo(id);
+  txtFit(info?info.field.name+' · '+info.action:'준비 조건을 채우면 다음 장을 시작할 수 있습니다.',x+20,y+82,w-40,12,'#7a6a50','700');
   const lv=g2GateLv(id),okL=S.lv>=lv,q=g2GateQ(id),Q=q&&QUESTS[q],okQ=!q||g2QDone(q);let yy=y+118;
-  const row=(ok,t1,t2)=>{rr(x+18,yy-18,w-36,46,6,ok?'#eef6dc':'#fff4e0',ok?'#8ab060':'#d8a860');txt(ok?'✓':'○',x+34,yy+4,18,ok?'#4a8a2a':'#b07a20','center','900');txt(t1,x+52,yy,13,'#3a2a10','left','800');txt(t2,x+52,yy+18,11,'#7a6040','left','600');yy+=56;};
+  const row=(ok,t1,t2)=>{rr(x+18,yy-18,w-36,46,6,ok?'#eef6dc':'#fff4e0',ok?'#8ab060':'#d8a860');txt(ok?'✓':'○',x+34,yy+4,18,ok?'#4a8a2a':'#b07a20','center','900');txt(t1,x+52,yy,13,'#3a2a10','left','800');txtFit(t2,x+52,yy+18,w-80,11,'#7a6040','600');yy+=56;};
   const bf=g2BestField(),bl=bf&&g2FieldLv(bf);
   row(okL,'레벨 '+lv+' 이상 (지금 Lv '+S.lv+')',okL?'됐다':'추천 사냥터 '+(bf?MAPS[bf].name+' (몹 Lv'+bl[0]+'~'+bl[1]+')':'—'));
   if(Q){const st=S.quests[q],on=st&&st.st==='on',where=Q.field&&MAPS[Q.field]?MAPS[Q.field].name:'',giver=NPCNAME[Q.npc]||'';
     row(okQ,'준비 퀘스트 「'+Q.name+'」',okQ?'끝냈다':on?(qStep(q).prog||Q.prog)+' · '+qProgress(q)+'/'+qNeedN(q):where+'의 '+giver+'에게서 받는다');}
-  const ok=okL&&okQ;let bx=x+20;const by=y+h-52;
-  if(!ok&&Q&&!okQ&&Q.field){btn(bx,by,150,32,(S.quests[q]?'퀘스트 사냥터로':'퀘스트 받으러'),()=>{S.win=null;g2FieldGo(Q.field);},false);bx+=160;}
+  const ok=g2GateOk(id);let bx=x+20;const by=y+h-52;
+  if(!ok&&Q&&!okQ&&Q.field){btn(bx,by,150,32,(info?.report?'완료 보고하러':S.quests[q]?'퀘스트 사냥터로':'퀘스트 받으러'),()=>{S.win=null;g2FieldGo(Q.field);},false);bx+=160;}
   if(!okL&&bf){btn(bx,by,150,32,'추천 사냥터로',()=>{S.win=null;g2FieldGo(bf);},false);bx+=160;}
   btn(x+w-170,by,150,32,ok?'장 시작 (Enter)':'아직',()=>{if(!ok)return;S.win=null;g2GoChapter(id);},ok,!ok);
   if(ok&&pressed.ok){S.win=null;g2GoChapter(id);}}
@@ -15349,6 +15376,9 @@ function g2QNpcShow(npc,field){for(const q in QUESTS){const Q=QUESTS[q];if(Q.npc
    → 그 퀘스트의 사냥터에서는 준비·곁이야기 대화를 먼저 처리한다 */
 function g2FieldQTalk(id){const ch=chOf(M.id);if(ch&&ch.g2&&chs(ch.id).started&&!chDone(ch.id))return false;/* G01 갯바위처럼 장 맵이기도 한 곳: 장 진행 중엔 장 대사가 먼저 */
   const L=Object.keys(QUESTS).filter(q=>/^g2[ps]_/.test(q)&&QUESTS[q].npc===id&&QUESTS[q].field===M.id);if(!L.length)return false;
+  const required=L.find(k=>QUESTS[k].forCh===g2MainCh()&&(qAvail(k)||qActive(k)));
+  if(required){if(qReady(required)){talk(id,NPCNAME[id],[].concat(QUESTS[required].done),[{label:'보상 받기',fn:()=>completeQuest(required)}]);return true;}
+    if(qAvail(required)){offerQuest(id,required);return true;}}
   const rdy=L.find(q=>qReady(q));if(rdy){talk(id,NPCNAME[id],[].concat(QUESTS[rdy].done),[{label:'보상 받기',fn:()=>completeQuest(rdy)}]);return true;}
   const av=L.filter(q=>qAvail(q));
   if(av.length>1){talk(id,NPCNAME[id],['무슨 일로 왔어?'],av.slice(0,4).map(k=>({label:'「'+QUESTS[k].name+'」',fn:()=>later(0.05,()=>offerQuest(id,k))})).concat([{label:'그만두기',fn:()=>{}}]));return true;}

@@ -28,7 +28,17 @@ const chl=JSON.parse(run('JSON.stringify(G2_CH)')),bad=[];
 for(const ch of chl.slice(1)){const r=run(`(()=>{try{const ch='${ch}',log=[];__upTo(ch);S.lv=Math.max(1,g2GateLv(ch)-1);S.state='play';S.win=null;S.g2.combatT=0;S.bossActive=false;
     g2GoChapter(ch);if(S.win!=='g2ready')log.push('no ready');drawG2Ready();const q=g2GateQ(ch),Q=QUESTS[q];S.win=null;g2FieldGo(Q.field);if(M.id!==Q.field)log.push('fieldGo');
     const u=__useNpc(Q.npc,Q.name);if(u!=='ok'||!qActive(q))log.push('accept '+u);
-    if(Q.need.type==='item')S.inv.etc[Q.need.item]=Q.need.n;else S.quests[q].n=Q.need.n;
+    const original=Math.random;
+    try{
+      Math.random=()=>0.001;
+      const spawn=M.spawns.find(s=>MOBS[s.mob]?.xp>0);
+      if(!spawn)throw Error('no spawn');
+      for(let i=0;i<Q.need.n&&!qReady(q);i++){
+        drops=[];const e=mkMob(spawn.mob,spawn.c,spawn.r,null);harvest(e,true);
+        for(const d of drops)if(d.id===Q.need.item)addItem(d.id,1);
+      }
+      if(!qReady(q))log.push('progress '+qProgress(q)+'/'+Q.need.n);
+    }finally{Math.random=original;drops=[];}
     if(__useNpc(Q.npc,Q.name)!=='ok'||S.quests[q].st!=='done')log.push('turn in');__tick(40);S.lv=g2GateLv(ch);S.win=null;g2GoChapter(ch);__adv();
     if(!chs(ch).started&&chOf(M.id)?.id!==ch)log.push('start');return log.join(';');}catch(e){return 'EXC '+e.message;}})()`);if(r)bad.push(ch+': '+r);}
 assert.deepEqual(bad,[]);ok(true,'준비 퀘스트 '+(chl.length-1)+'개: 주는 사람이 바닥에 서 있고, 말을 걸면(장 대사·가게가 가로채지 않고) 받고·내고, 장이 시작된다');
