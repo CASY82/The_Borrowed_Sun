@@ -96,7 +96,7 @@ g2Chapter({id:'g3c3',num:'3부 「메아리」 · 3장',title:'줄어드는 바�
     {id:'g3c3gordin',name:'고르딘 · 지하 2km (열석 등)',cols:104,rows:24,theme:'underfire',bright:0.34,ground:20,
       plats:[[16,28,17],[40,52,17],[64,76,17],[84,96,17],[24,34,13],[54,64,13],[76,86,13]],climbs:[[20,17,19],[44,17,19],[68,17,19],[88,17,19],[28,13,16],[58,13,16],[80,13,16]],
       props:[[6,'fire'],[14,'house'],[36,'fire'],[50,'rock'],[72,'fire'],[96,'rock']],start:{c:5,r:19},
-      npcs:[{id:'dura',c:10,r:19},{id:'hern',c:100,r:19,after:'heat'}],
+      npcs:[{id:'dura',c:10,r:19},{id:'hern',c:100,r:19,after:'heat'},{id:'tesa',c:96,r:19,after:'council',before:'count'}],
       spawns:[[24,19,'g_saltfire'],[38,19,'g_saltbat'],[54,19,'g_saltfire'],[70,19,'g_saltbat'],[48,16,'g_saltfire'],[70,16,'g_saltbat'],[60,12,'g_saltfire']]},
     {id:'g3c3stairs',name:'노역자의 계단 (삼천 단)',cols:40,rows:76,theme:'g_saltplain',bright:0.36,ground:73,
       plats:G23_FL.map(([a,b,r])=>[a,b,r]),climbs:G23_CLB,props:[[6,'pillar'],[34,'pillar']],start:{c:5,r:72},
@@ -129,7 +129,7 @@ g2Chapter({id:'g3c3',num:'3부 「메아리」 · 3장',title:'줄어드는 바�
   finish:{coin:15600,items:[['hp4',10],['mp4',10]],sub:'"식은 게 아니다. 건넸다."',info:'고람 시점 · 섬들이 닿는 날 — 111'},
   spots(st){if(M.id!=='g3c3gordin'||st.b.heat)return [];return G33_HEAT.map(([n,c],i)=>({id:'h'+i,c,sec:1.5,cost:0.3,label:n,col:'#ffb070',say:'(바위 박자를 돌 홈에 센다)'}));},
   post(dt){if(M.id!=='g3c3gordin'||S.state!=='play')return;const f=chs('g3c3').flags;f.qT=(f.qT||0)+dt;if(f.qT>9){f.qT=0;S.shake=7;g2Banner('땅이 흔들린다');if(P.onGround&&Math.floor((P.y+P.h)/TS)<20){P.vy=-180;}}},
-  guide(st){if(M.id==='g3c3gordin'){if(!st.b.heat)return g2SpotGuide(st);if(st.b.readok&&!st.b.council)return {c:100,label:'헤른'};}if(M.id==='g3c3stairs'&&!st.b.top)return {c:10,r:9,label:'삼천 단 위'};return null;}});
+  guide(st){if(M.id==='g3c3gordin'){if(!st.b.heat)return g2SpotGuide(st);if(st.b.readok&&!st.b.council)return {c:100,label:'헤른'};if(st.b.council&&!st.b.count)return {c:96,r:19,label:'테사'};}if(M.id==='g3c3stairs'&&!st.b.top)return {c:10,r:9,label:'삼천 단 위'};return null;}});
 
 /* ---------- 4장 · 두 하늘 ---------- */
 function g34Signal(){const f=chs('g3c4').flags,n=f.sg||0;const Q=['켜','꺼','켜','길게 꺼'];if(n>=Q.length){f.signal=1;return;}

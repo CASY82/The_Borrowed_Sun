@@ -68,7 +68,10 @@ function g2AtStory(){const id=S.g2.lastCh&&!chDone(S.g2.lastCh)?S.g2.lastCh:G2_C
   if(S.atlasTab!=='g2hunt')S.atlasTab='g2story';
   [['g2story','이야기 세계'],['g2hunt','사냥터']].forEach(([k,n],i)=>btn(x+14+i*110,y+38,104,26,n,()=>{S.atlasTab=k;},S.atlasTab===k));
   const st=g2AtStage(),rv=g2AtRev();txt((st?['','공허가 좁아졌다 (2부 끝)','공허가 더 좁아졌다 (소리배)','공허가 사라졌다 · 바다가 이어졌다'][st]:['아르타','공허 항로가 열렸다','바깥 — 란과 녹스','원 전체 — 처음까지'][rv])+' · 노란 고리 = 지금 이야기',x+250,y+56,11,'#6a5a40','left','700');
-  const cur=g2AtStory();if(cur&&chOf(M.id)?.id!==cur){const n=g2ChDef(cur);btn(x+w-190,y+38,176,26,'지금 장으로 · '+(n?n.short:''),()=>{if(S.bossActive||S.g2.combatT>0){toast('싸움이 끝난 뒤에',1.4);return;}S.win=null;g2GoChapter(cur);},false);}
+  const cur=g2AtStory();if(cur&&g2ChDef(cur)&&(g2ResumeMap(g2ChDef(cur)).id!==M.id||!g2GateOk(cur))){
+    const n=g2ChDef(cur);btn(x+w-190,y+38,176,26,(g2GateOk(cur)?'지금 장으로 · ':'다음 장 준비 · ')+n.short,()=>{if(S.bossActive||S.g2.combatT>0){toast('싸움이 끝난 뒤에',1.4);return;}const active=chOf(M.id);
+    if(active?.g2&&(chs(active.id).running||chs(active.id).bossOn)){toast('장면이 끝난 뒤에 이동하세요',1.4);return;}
+    S.win=null;g2GoChapter(cur);},false);}
   /* 보는 범위: 새로 넓어졌으면 예전 범위에서 천천히 펼친다 */
   const T=G2AT_VIEW[rv];if(S.g2.atSeen==null)S.g2.atSeen=rv;
   if(!g2AtBase.v||S.g2.atSeen<rv){g2AtBase.v=G2AT_VIEW[Math.min(S.g2.atSeen,rv)].slice();if(S.g2.atSeen<rv){S.g2.atSeen=rv;toast('지도가 넓어졌다',1.8);}}
