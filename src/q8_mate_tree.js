@@ -24,12 +24,24 @@ const G2_TREE={
     [{n:'불 곁에서',d:'도발하는 동안 파티 HP 10% 천천히 회복',fx:{warm:1}},{n:'뼈배 장인',d:'최대 HP +20%',fx:{hp:1.2}}],
     [{n:'불을 다시 나누자',d:'재사용 −30%',fx:{cd:0.7}},{n:'앞에 선다',d:'새벽 HP 50% 아래면 새벽 앞으로 뛰어들어 4초 도발 (20초마다)',fx:{guard:1}}]]};
 function g2TreeOf(mid){S.g2.mtree=S.g2.mtree||{};return S.g2.mtree[mid]=S.g2.mtree[mid]||{};}
-function g2TV(mid,key,def){const T=G2_TREE[mid];if(!T||!S.g2)return def;const p=g2TreeOf(mid);let v=def;for(let i=0;i<T.length;i++){if(S.lv<G2MT_LV[i])break;const c=p[i];if(c==null)continue;const fx=T[i][c].fx;if(key in fx)v=fx[key];}return v;}
+function g2MissingTier(mid,tier){
+  const choices=g2TreeOf(mid);
+  for(let i=0;i<tier;i++)if(!G2_TREE[mid][i][choices[i]])return i+1;
+  return 0;
+}
+function g2TV(mid,key,def){const T=G2_TREE[mid];if(!T||!S.g2)return def;const p=g2TreeOf(mid);let v=def;for(let i=0;i<T.length;i++){if(S.lv<G2MT_LV[i])break;const c=p[i];if(!T[i][c])break;const fx=T[i][c].fx;if(key in fx)v=fx[key];}return v;}
 function g2TreePick(mid,tier,c){if(S.lv<G2MT_LV[tier]){toast('Lv '+G2MT_LV[tier]+'에 열린다',1.4);return;}if(S.g2.combatT>0){toast('싸움이 끝나면 바꿀 수 있다',1.4);return;}
+  const missing=g2MissingTier(mid,tier);
+  if(missing){toast(missing+'단 기술을 먼저 고르세요',1.4);return;}
   const p=g2TreeOf(mid);p[tier]=c;const m=G2_MSTORE[mid];if(m)mateCalc(m);toast(MATES[mid].name+' · '+G2_TREE[mid][tier][c].n,1.4);save();}
-function g2TreeOpen(mid){const T=G2_TREE[mid];if(!T)return 0;let n=0;for(let i=0;i<T.length;i++)if(S.lv>=G2MT_LV[i]&&g2TreeOf(mid)[i]==null)n++;return n;}
+function g2TreeOpen(mid){const T=G2_TREE[mid];if(!T)return 0;let n=0;for(let i=0;i<T.length;i++)if(S.lv>=G2MT_LV[i]&&!g2MissingTier(mid,i)&&g2TreeOf(mid)[i]==null)n++;return n;}
 /* 저장 */
-{const _in=g2InitState;g2InitState=function(o){_in(o);o=o||{};S.g2.mtree=o.mtree||{};S.g2.side=o.side||{};S.g2.dshield=null;S.g2.guardT=0;};}
+{const _in=g2InitState;g2InitState=function(o){_in(o);o=o||{};S.g2.mtree=o.mtree||{};
+ for(const mid of Object.keys(S.g2.mtree))if(G2_TREE[mid]){
+  const picks=S.g2.mtree[mid];
+  for(let i=0;i<G2_TREE[mid].length;i++)if(g2MissingTier(mid,i))delete picks[i];
+ }
+ S.g2.side=o.side||{};S.g2.dshield=null;S.g2.guardT=0;};}
 {const _sz=g2Serialize;g2Serialize=function(){const o=_sz();o.mtree=S.g2.mtree;o.side=S.g2.side;return o;};}
 /* 단계가 새로 열리면 알려 준다 */
 {const _gx=gainXP;gainXP=function(n){const lv=S.lv;_gx(n);if(g2On()&&S.lv>lv&&G2MT_LV.some(l=>lv<l&&S.lv>=l))hint('g2tree'+S.lv,'동료 기술 단계가 열렸다 — H 동료 관리 창 「기술」에서 둘 중 하나를 고른다');};}
@@ -39,11 +51,11 @@ function g2DrawTreeTab(x,y,w,h,R){const G=S.g2,ids=R.filter(id=>G2_TREE[id]);if(
   btn(x+14,y+72,28,24,'◀',()=>{G.mwSel=(Math.min(G.mwSel,ids.length-1)+ids.length-1)%ids.length;});btn(x+214,y+72,28,24,'▶',()=>{G.mwSel=(Math.min(G.mwSel,ids.length-1)+1)%ids.length;});
   txt(d.name+' · '+G2_ROLE[d.role],x+128,y+90,15,'#3a2a10','center','900');const op=g2TreeOpen(id);if(op)txt('고를 수 있는 단계 '+op,x+w-20,y+90,12,'#c8341a','right','800');
   rr(x+14,y+102,w-28,40,6,'#f2e2c0','#c8a060');g2NodeIcon(id,-1,x+22,y+106);txt('핵심 · '+d.skill.name,x+60,y+118,13,'#3a2a10','left','900');txtFit(G2_SKDESC[id]||'',x+60,y+135,w-90,11,'#5a4a30','600');
-  T.forEach((row,i)=>{const cy=y+150+i*66,open=S.lv>=G2MT_LV[i];u.strokeStyle='#c8a060';u.lineWidth=2;u.beginPath();u.moveTo(x+w/2,cy-8);u.lineTo(x+w/2,cy);u.stroke();
+  T.forEach((row,i)=>{const cy=y+150+i*66,missing=g2MissingTier(id,i),open=S.lv>=G2MT_LV[i]&&!missing;u.strokeStyle='#c8a060';u.lineWidth=2;u.beginPath();u.moveTo(x+w/2,cy-8);u.lineTo(x+w/2,cy);u.stroke();
     txt((i+1)+'단',x+30,cy+26,14,open?'#3a2a10':'#9a8a70','center','900');txt('Lv '+G2MT_LV[i],x+30,cy+44,10,open?'#7a6a50':'#a8987e','center','700');
-    row.forEach((nd,c)=>{const nx=x+58+c*266,on=p[i]===c,dis=!open||fight;rr(nx,cy,258,58,8,on?'#ffe2a6':open?'#fffaf0':'#e4dccc',on?'#d88a2a':'#c8b48a');
+    row.forEach((nd,c)=>{const nx=x+58+c*266,on=open&&p[i]===c,dis=!open||fight;rr(nx,cy,258,58,8,on?'#ffe2a6':open?'#fffaf0':'#e4dccc',on?'#d88a2a':'#c8b48a');
       u.globalAlpha=open?1:0.45;g2NodeIcon(id,i*2+c,nx+8,cy+12);txt(nd.n,nx+48,cy+22,13,'#3a2a10','left','900');txtFit(nd.d,nx+48,cy+42,200,11,'#5a4a30','600');u.globalAlpha=1;
-      if(on)txt('고름',nx+250,cy+20,10,'#c86a1a','right','900');hit(nx,cy,258,58,()=>{if(!dis)g2TreePick(id,i,c);else if(!open)toast('Lv '+G2MT_LV[i]+'에 열린다',1.2);else toast('싸움이 끝나면 바꿀 수 있다',1.2);},nd.n+' — '+nd.d);});});
+      if(on)txt('고름',nx+250,cy+20,10,'#c86a1a','right','900');hit(nx,cy,258,58,()=>{if(!dis)g2TreePick(id,i,c);else if(missing)toast(missing+'단 기술을 먼저 고르세요',1.4);else if(!open)toast('Lv '+G2MT_LV[i]+'에 열린다',1.2);else toast('싸움이 끝나면 바꿀 수 있다',1.2);},nd.n+' — '+nd.d);});});
   txt(fight?'싸움이 끝나면 바꿀 수 있다':'단계마다 하나 · 언제든 무료로 다시 고른다 · 편성에서 빠져도 그대로',x+w/2,y+h-14,11,fight?'#a8501a':'#7a6a50','center','600');}
 /* 노드 그림 (32×32 도트, 동료 색 + 기호) */
 const G2_NIC={};

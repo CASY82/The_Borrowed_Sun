@@ -73,10 +73,10 @@ const bt=T("(()=>{const m=mates.find(m=>m.id==='miru'),e=live()[0];S.time=Math.c
 ok('박자에 맞은 동료 공격 2배',bt>1.6,bt.toFixed(2)+'배');
 T("(()=>{const m=mates.find(m=>m.id==='serafin');m.tgt=live()[0];})()");T("mateSkill(mates.find(m=>m.id==='serafin'),true)");ok('세라핀 흘림꾼 명단 · 최대 3에 표식',T("live().filter(e=>e.g2mark2>S.time).length")===3);
 /* 스킬 트리 */
-T("S.g2.combatT=0;g2TreePick('miru',0,0);g2TreePick('goram',2,1);g2TreePick('tesa',0,1);g2TreePick('ina',0,0);g2TreePick('goram',0,1)");
+T("S.g2.combatT=0;g2TreePick('miru',0,0);g2TreePick('goram',0,1);g2TreePick('goram',1,1);g2TreePick('goram',2,1);g2TreePick('tesa',0,1);g2TreePick('ina',0,0)");
 ok('트리 · 미루 넓은 덮개 → 28%',Math.abs(T("g2TV('miru','shield',1)")-1.4)<1e-9);ok('트리 · 고람 뼈배 장인 HP +20%',T("(()=>{const m=G2_MSTORE.goram;mateCalc(m);return m.hpMul;})()")>1.19);
 ok('트리 · 테사 깊이 읽기 −45%',T("g2TV('tesa','cut',0.3)")===0.45);ok('트리 · 이나 물살 일곱',T("g2TV('ina','volley',5)")===7);ok('트리 · 고람 단단한 뼈',T("g2TV('goram','armor',0.6)")===0.45);
-T("S.lv=12;");ok('트리 · 단계 잠김 (Lv16 미만이면 2단 효과 없음)',T("g2TreePick('goram',1,0),g2TreeOf('goram')[1]")===undefined);T('S.lv=30');
+T("S.lv=12;");ok('트리 · 단계 잠김 (Lv16 미만이면 2단 효과 없음)',T("g2TreePick('miru',1,0),g2TreeOf('miru')[1]")===undefined);T('S.lv=30');
 T("S.g2.combatT=3;g2TreePick('miru',0,1)");ok('트리 · 싸움 중엔 못 바꿈',T("g2TreeOf('miru')[0]")===0);T('S.g2.combatT=0');
 /* 사이드 기술 */
 ok('렌즈 한 줌 · 사이드 전엔 잠김',/렌즈지기의 손/.test(T("canLearn(C.seon,skDef(C.seon,'lens'))")));

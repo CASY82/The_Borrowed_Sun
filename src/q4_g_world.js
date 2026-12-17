@@ -95,7 +95,7 @@ function g2Serialize(){const c=C.seon;const roster={};for(const m of mates)G2_MS
     dawn:{spVersion:c.spVersion,statVersion:c.statVersion,ap:c.ap,apFree:c.apFree,spFree:c.spFree,sk:c.sk,keys:c.keys,eq:c.eq,hp:c.hp,L:c.L},
     party:{cap:Math.max(1,(S.g2.party||[]).length),slots:S.g2.party,sel:S.g2.sel,roster},proto:{stats:S.g2.stats}};}
 function g2Continue(o){reset();for(const k in G2_MSTORE)delete G2_MSTORE[k];mates=[];g2InitState(o);Object.assign(S,{lv:o.lv||1,xp:o.xp||0,coins:o.coins||0,inv:o.inv||S.inv});if(o.ch)S.ch=o.ch;
-  if(o.dawn)Object.assign(C.seon,o.dawn);C.seon.buf={};C.seon.name='새벽';for(const id in C)calc(C[id]);C.seon.hp=Math.max(1,Math.min(C.seon.hp||C.seon.st.hpMax,C.seon.st.hpMax));
+  if(o.dawn)Object.assign(C.seon,o.dawn);repairSkillTree(C.seon);C.seon.buf={};C.seon.name='새벽';for(const id in C)calc(C[id]);C.seon.hp=Math.max(1,Math.min(C.seon.hp||C.seon.st.hpMax,C.seon.st.hpMax));
   const P0=o.party||{};for(const id in P0.roster||{}){if(!MATES[id])continue;const m=mkMate(id);mateCalc(m);const r=P0.roster[id];m.hp=r&&r.hp>0?Math.min(r.hp,m.hpMax):m.hpMax;G2_MSTORE[id]=m;}
   S.g2.sel=P0.sel||0;if(o.proto&&o.proto.stats)Object.assign(S.g2.stats,o.proto.stats);S.state='play';
   for(const k in S.ch||{}){S.ch[k].running=null;S.ch[k].bossOn=null;}
