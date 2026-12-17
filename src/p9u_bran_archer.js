@@ -1,5 +1,5 @@
 /* Bran: a light-arrow archer with a short-range bow strike, while keeping chain weapon IDs/save slots. */
-function branArrow(mult,spread=0,pierce=1,mark=false){const f=P.face,c=pc();const p={kind:'lightArrow',x:c.x+f*10,y:c.y+spread,vx:f*390,vy:spread*0.5,life:0.86,mult,hit:new Set(),pierce};
+function branArrow(mult,spread=0,pierce=1,mark=false){const f=P.face,c=pc();const p={skill:SkillElements.current(),kind:'lightArrow',x:c.x+f*10,y:c.y+spread,vx:f*390,vy:spread*0.5,life:0.86,mult,hit:new Set(),pierce};
  proj.push(p);vfx.push({k:'line',x:c.x+f*22,y:c.y+spread,t:0.12,T:0.12});return p;}
 function branBowSkill(sid,ch,s,l,M2,f,c){
  const target=(range=250)=>live().filter(e=>{const dx=(e.x+e.w/2-c.x)*f;return dx>=-4&&dx<range&&Math.abs(e.y+e.h/2-c.y)<65;}).sort((a,b)=>Math.abs(a.x-c.x)-Math.abs(b.x-c.x));

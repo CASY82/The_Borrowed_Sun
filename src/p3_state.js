@@ -51,7 +51,12 @@ function migrateStats(ch){if(ch.statVersion===2&&!('int' in ch.ap)&&!('luk' in c
   const old=ch.ap||{};ch.apFree=(ch.apFree||0)+(old.int||0)+(old.luk||0);
   ch.base={str:4,dex:4,light:0,health:0};ch.ap={str:old.str||0,dex:old.dex||0,light:old.light||0,health:old.health||0};ch.statVersion=2;ch.statRespec=1;return true;}
 function calc(ch){const st={str:innate(ch,'str'),dex:innate(ch,'dex'),light:innate(ch,'light'),health:innate(ch,'health'),atk:0,def:0,hp:0,speed:0};
-  for(const sl in ch.eq){const it=ITEMS[iid(ch.eq[sl])];if(!it||!it.stats||gearBlocked(ch,it))continue;const es=enStats(ch.eq[sl]);for(const k in es)st[k]=(st[k]||0)+es[k];}
+  const groups=Object.values(ch.eq).some(x=>ITEMS[iid(x)]?.tide)?TideSets.bonuses(ch,st):null;
+  for(const sl in ch.eq){const it=ITEMS[iid(ch.eq[sl])];if(!it||!it.stats||gearBlocked(ch,it))continue;if(it.relic){
+    (st.relics??=[]).push(it.relic);
+    for(const [k,v] of Object.entries(it.relic.mods))st[k]=(st[k]||0)+v;
+  }
+  const es=it.tide?TideSets.effective(ch.eq[sl],groups[it.tide.lv]):enStats(ch.eq[sl]);for(const k in es)st[k]=(st[k]||0)+es[k];}
   const seon=ch.id==='seon',R=id=>rank(ch,id);
   st.def+=R('salt')*2+(ch.buf&&ch.buf.guard?ch.buf.guard.def:0);
   st.hpMax=Math.round(((seon?78:100)+st.health*20+st.hp)*(1+(R('salt')*3+R('iron')*4+R('b3_nextyr'))/100));

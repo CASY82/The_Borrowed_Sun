@@ -81,7 +81,7 @@ g2Chapter({id:'g2c10',num:'2부 「바깥」 · 10장',title:'묵은해',short:'
   maps:[
     {id:'g2c10harbor',name:'란 · 항구 바닥',cols:104,rows:24,theme:'g_harbor',bright:0.32,ground:20,
       plats:[[20,32,17],[70,82,17]],props:[[4,'ship'],[14,'lamp'],[46,'pillar'],[58,'pillar'],[90,'lamp'],[100,'ship']],start:{c:10,r:19},
-      npcs:G210_NAMES.map(([n,c],i)=>({id:i%2?'ranp':'ranchild',c,r:19,showIf:()=>!chDone('g2c10')}))}],
+      npcs:[{id:'miru',c:12,r:19,after:'start',before:'knot'},...G210_NAMES.map(([n,c],i)=>({id:i%2?'ranp':'ranchild',c,r:19,showIf:()=>!chDone('g2c10')}))]}],
   beats:[
     {id:'start',when:{map:'g2c10harbor'},card:true,scene:[
       ['dawn','새벽','(솟은 고임이 탑 사이 하늘에서 둥글게 뭉쳐 돈다. 빛이 안으로만 감긴다. 탁하고 무겁다. 오래 둔 등잔 기름 같다.)'],

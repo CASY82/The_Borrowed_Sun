@@ -104,7 +104,7 @@ for(const tab of ['aw1','aw2','aw3'])AW_PATHS.seon[tab].forEach((b,pi)=>{
   for(const k in L){const o=Object.assign({el:b.el},L[k],{id:id(k)});if(k==='boost')o.ids=[id('core'),id('act')];g2AwAdd(tab,br,o,ext);if(!o.pk)AWP[o.id]=Object.assign(AWP[o.id],{bk:b.k,pi,slot:k==='core'||k==='act'||k==='ult'||k==='mas'||k==='sig'||k==='combo'?k:'act2'});}
   const P=(k,row,col,pre)=>place('seon',id(k),row,col,pre.map(id),Object.assign({branch:br},ext));
   P('core',0,1,[]);P('act',1,0,['core']);P('boost',1,2,['core']);P('act2',2,0,['act']);P('mas',2,1,['act','boost']);P('elp',2,2,['boost']);
-  P('sig',3,0,['act2']);P('combo',3,1,['act2','mas']);P('sig2',3,2,['elp']);P('ult',4,1,['mas']);
+  P('sig',3,0,['act2']);P('combo',3,1,['act2','mas']);P('sig2',3,2,['elp']);P('ult',4,1,['combo']);
   const S9=k=>SKD('seon',id(k));S9('core').syn=[[id('act2'),2],[id('mas'),1]];S9('act').syn=[[id('core'),3],[id('boost'),1]];S9('act2').syn=[[id('act'),3],[id('elp'),1]];
   S9('combo').syn=[[id('core'),2],[id('mas'),2]];S9('ult').syn=[[id('act2'),2],[id('combo'),2]];});
 
@@ -208,7 +208,7 @@ function g2DmCast(ch,sid,l){const {n,k}=G2_DM[sid],L=mates.filter(m=>!m.down),G=
     if(k===5){G.dmRopeT=8+Math.floor(l/4);G.dmRopeA=(30+l)/100;L.forEach(up);g2Banner('건넴 줄 셋');}}
   if(n===3){if(k===0){for(const m of L){m.hp=Math.min(m.hpMax,m.hp+m.hpMax*(25+l)/100);up(m);}g2Banner('같이 건너자');}
     if(k===1){const s=skDef(ch,sid),dm=skMult(ch,s,600+l*34);for(const m of L){const X=m.x+m.w/2,Y=m.y+m.h/2;vfx.push({k:'ring',col:'255,210,120',r0:6,r1:70,t:0.45,T:0.45});burst(X,Y,'#ffcf6a',16,90);
-      for(const e of live())if(Math.hypot(e.x+e.w/2-X,e.y+e.h/2-Y)<70){hitMob(e,dm,0);applyEl(e,'sun',dm,{});}}}
+      for(const e of live())if(Math.hypot(e.x+e.w/2-X,e.y+e.h/2-Y)<70){const hp=e.hp;hitMob(e,dm,0,'sun');if(e.hp<hp)applyEl(e,'sun',dm,{});}}}
     if(k===3){G.dmStayT=6;G.dmStayP=(30+l)/100;g2Banner('남는 사람');}
     if(k===5){G.dmSpringT=10+Math.floor(l/4);G.dmSpringM=skMult(ch,skDef(ch,sid),1400+l*90);for(const m of L){m.stage=3;m.decayT=G2C.decay;}g2Banner('봄이 오면');S.flash=0.4;}}}
 {const _ae=awEffect;awEffect=function(ch,sid,l){if(!(g2On()&&ch===C.seon))return _ae(ch,sid,l);if(S.g2.pov&&S.g2.pov!=='dawn')return;
@@ -234,7 +234,7 @@ function g2DmCast(ch,sid,l){const {n,k}=G2_DM[sid],L=mates.filter(m=>!m.down),G=
   if(G.dmLampT>0){G.dmLampT-=dt;for(const m of mates)if(!m.down){if(m.stage>0)m.decayT=G2C.decay;m.skillCd-=dt;}}
   if(G.dmRopeT>0){G.dmRopeT-=dt;for(const m of mates)if(!m.down){if(m.stage>0)m.decayT=G2C.decay;m.atkCd-=dt*(G.dmRopeA||0);}}
   if(G.dmStayT>0)G.dmStayT-=dt;
-  if(G.dmSpringT>0){G.dmSpringT-=dt;for(const m of mates)if(!m.down){m.stage=3;m.decayT=G2C.decay;}if(G.dmSpringT<=0){S.flash=0.4;S.shake=5;for(const e of screenAll())hitMob(e,G.dmSpringM||0,0);g2Banner('봄');}}};}
+  if(G.dmSpringT>0){G.dmSpringT-=dt;for(const m of mates)if(!m.down){m.stage=3;m.decayT=G2C.decay;}if(G.dmSpringT<=0){S.flash=0.4;S.shake=5;for(const e of screenAll())SkillElements.scope({type:'ult',aw:true,el:'sun'},()=>hitMob(e,G.dmSpringM||0,0));g2Banner('봄');}}};}
 {const _hb=hitMobBy;hitMobBy=function(e,dmg,src,kb){const was=e&&e.gone;_hb(e,dmg,src,kb);const l=g2On()?g2DmR(3,4):0;if(l&&!was&&e&&e.gone&&src&&src.id&&MATES[src.id]){const ch=C.seon;ch.L=Math.min(Lmx(ch),ch.L+1+Math.floor(l/10));}};}
 
 /* ---------- 각성 시험 (2탄) ---------- */

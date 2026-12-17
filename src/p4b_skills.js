@@ -86,8 +86,28 @@ function tabBonus(ch,s){const R=id=>rank(ch,id);if(ch.id==='seon'){if(s.tab==='a
 /* 스킬 피해 비율 전체 상향 (2026-12-11 사용자 요청: 시너지를 다 줘도 스킬이 약하다) — 1탄 세온·브란, 2탄 새벽 스킬(각성 포함)이 모두 여기를 지난다 */
 const SKILL_DMG_UP=1.5;
 function skMult(ch,s,basePct){const sun=ch.id==='seon'?rank(ch,'sun')*4:0;const aw=ROWS[s.tab];return basePct/100*(1+(synBonus(ch,s)+sun+tabBonus(ch,s)+(ch.st.skdmg||0)+(ch.tagFirst&&ch.tagFirst>S.time?ch.tagFirstP:0))/100)*(aw?ch.st.aw:ch.st.magic)*SKILL_DMG_UP;}
-function canLearn(ch,s){const r=rank(ch,s.id);if(r>=s.max)return '최고 레벨';if(!awOpen(ch,s.tab))return '각성 시험 필요';if(S.lv<skReq(s))return 'Lv '+skReq(s)+' 필요';for(const p of s.xpre||[])if(!rank(ch,p))return '선행: '+skDef(ch,p).name;
-  for(const p of s.pre)if(!rank(ch,p))return '선행: '+skDef(ch,p).name;if(r>=S.lv-skReq(s)+1)return 'Lv '+(skReq(s)+r)+'에 다음 단계';if(ch.spFree<=0)return 'SP 없음';return null;}
+// 오래된 저장의 중간 단계가 비어 있어도 다른 상위 기술로 우회할 수 없다.
+function missingPrerequisite(ch,s){
+  for(const id of [...(s.xpre||[]),...s.pre]){
+    const parent=skDef(ch,id);
+    if(!parent||!(rank(ch,id)>0))return id;
+    const missing=missingPrerequisite(ch,parent);if(missing)return missing;
+  }
+  return null;
+}
+function repairSkillTree(ch){
+  let refund=0;
+  for(const skill of SKILLS[ch.id]){
+    const id=skill.id,points=rank(ch,id);
+    if(!(points>0)||!missingPrerequisite(ch,skill))continue;
+    refund+=points;delete ch.sk[id];
+    for(const slot of Object.keys(ch.keys||{}))if(ch.keys[slot]===id)ch.keys[slot]=null;
+  }
+  if(refund){ch.spFree+=refund;toast(ch.name+' · 선행 기술 미습득으로 '+refund+' SP 반환',6);}
+  return refund;
+}
+function canLearn(ch,s){const r=rank(ch,s.id);if(r>=s.max)return '최고 레벨';if(!awOpen(ch,s.tab))return '각성 시험 필요';if(S.lv<skReq(s))return 'Lv '+skReq(s)+' 필요';const missing=missingPrerequisite(ch,s);
+  if(missing)return '선행: '+(skDef(ch,missing)?.name||missing);if(r>=S.lv-skReq(s)+1)return 'Lv '+(skReq(s)+r)+'에 다음 단계';if(ch.spFree<=0)return 'SP 없음';return null;}
 function addSP(sid){const ch=A(),s=skDef(ch,sid);const why=canLearn(ch,s);if(why){toast(s.name+' · '+why);return;}
   const first=!rank(ch,sid);keepResourceRatio(ch,()=>{ch.sk[sid]=rank(ch,sid)+1;ch.spFree--;});
   if(first&&s.active&&!SLOT_KEYS.some(k=>ch.keys[k]===sid)){const k=SLOT_KEYS.find(k=>!ch.keys[k]);if(k){ch.keys[k]=sid;toast(s.name+' → '+slotKey(k)+' 키');}}
@@ -102,7 +122,7 @@ function resetSkills(){const ch=A();keepResourceRatio(ch,()=>{
 
 /* ====================== 시간차 동작·효과 ====================== */
 let tq=[],vfx=[];
-function later(t,fn){tq.push({t,fn});}
+function later(t,fn){tq.push({t,fn:SkillElements.capture(fn)});}
 function updateTQ(dt){for(const q of tq){q.t-=dt;if(q.t<=0){q.done=true;try{q.fn();}catch(e){console.error(e);}}}tq=tq.filter(q=>!q.done);
   for(const v of vfx)v.t-=dt;vfx=vfx.filter(v=>v.t>0);}
 const pc=()=>({x:P.x+P.w/2,y:P.y+P.h/2});
@@ -121,11 +141,11 @@ function useSkill(slot){const ch=A();const sid=ch.keys[slot];if(!sid){toast(slot
   switch(sid){
     case 'chain':case 'strike':case 'bind':case 'whirl':case 'collect':case 'fore':
       if(ch.id==='bran'){branBowSkill(sid,ch,s,l,M2,f,c);break;}
-    case 'lamp':proj.push({x:c.x+f*8,y:P.y+8,vx:f*250,vy:-20,life:0.9,mult:M2(160+l*14),hit:new Set(),pierce:1+Math.floor(l/5)});break;
+    case 'lamp':proj.push({skill:SkillElements.current(),x:c.x+f*8,y:P.y+8,vx:f*250,vy:-20,life:0.9,mult:M2(160+l*14),hit:new Set(),pierce:1+Math.floor(l/5)});break;
     case 'slash':P.slashT=0.3;for(const k of [0,0.13])later(k,()=>{const hb={x:f>0?P.x+P.w-4:P.x-38,y:P.y-4,w:42,h:28};vfx.push({k:'slash',x:hb.x,y:hb.y,w:42,f,t:0.16,k2:k});
       for(const e of live())if(overlap(hb,e))hitMob(e,M2(110+l*10),f*70);});break;
     case 'arc':P.arcT=0.35;{let n=0;for(const e of live()){if(n>=6)break;if(inRange(e,70)){hitMob(e,M2(120+l*12),sign(e.x-P.x)*120);n++;}}}S.shake=2;break;
-    case 'pull':proj.push({kind:'hook',x:c.x+f*8,y:P.y+8,vx:f*380,vy:0,life:(120+l*6)/380,mult:M2(150+l*15),hit:new Set(),pierce:1,ox:c.x,oy:P.y+8});break;
+    case 'pull':proj.push({skill:SkillElements.current(),kind:'hook',x:c.x+f*8,y:P.y+8,vx:f*380,vy:0,life:(120+l*6)/380,mult:M2(150+l*15),hit:new Set(),pierce:1,ox:c.x,oy:P.y+8});break;
     case 'beam':{const len=200,hb={x:f>0?c.x:c.x-len,y:P.y+2,w:len,h:16};vfx.push({k:'beam',x:hb.x,y:hb.y,w:len,h:16,t:0.35,T:0.35});
       for(const e of live())if(overlap(hb,e))hitMob(e,M2(180+l*18),f*90);S.shake=3;break;}
     case 'dawn':{const n=8+Math.floor(l/2),origin={x:c.x,y:c.y},map=M.id;let previous=null;
@@ -221,11 +241,11 @@ function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스�
   const gx=x+56,gy=y+82,cw=92,rh=70,list=SKILLS[ch.id].filter(s=>s.tab===S.skTab&&(S.skPage!=='aw'||s.branch===branch));rr(x+12,y+72,360,h-84,8,'#2a2420');
   (ROWS[S.skTab]||ROW_LV).forEach((lv,r)=>{txt('Lv'+lv,x+20,gy+r*rh+28,11,S.lv>=lv?'#ffd27a':'#7a6a58','left','800');});
   const pos=s=>({cx:gx+s.col*cw+50,cy:gy+s.row*rh+22});
-  for(const s of list)for(const p of s.pre.filter(id=>list.some(n=>n.id===id))){const a=pos(skDef(ch,p)),b=pos(s);const ok=rank(ch,p)>0;u.strokeStyle=ok?'#ffd27a':'#6a5a48';u.lineWidth=3;u.beginPath();u.moveTo(a.cx,a.cy+22);
+  for(const s of list)for(const p of s.pre.filter(id=>list.some(n=>n.id===id))){const a=pos(skDef(ch,p)),b=pos(s);const ok=rank(ch,p)>0&&!missingPrerequisite(ch,skDef(ch,p));u.strokeStyle=ok?'#ffd27a':'#6a5a48';u.lineWidth=3;u.beginPath();u.moveTo(a.cx,a.cy+22);
     if(a.cx===b.cx)u.lineTo(b.cx,b.cy-22);else{u.lineTo(a.cx,(a.cy+b.cy)/2);u.lineTo(b.cx,(a.cy+b.cy)/2);u.lineTo(b.cx,b.cy-22);}u.stroke();
     u.fillStyle=ok?'#ffd27a':'#6a5a48';u.beginPath();u.moveTo(b.cx-6,b.cy-28);u.lineTo(b.cx+6,b.cy-28);u.lineTo(b.cx,b.cy-21);u.fill();u.lineWidth=1;}
   for(const s of list){const {cx,cy}=pos(s),r=rank(ch,s.id),why=canLearn(ch,s),sel=S.skSel===s.id;const avail=!why;
-    const lockHard=!awOpen(ch,s.tab)||S.lv<skReq(s)||s.pre.some(p=>!rank(ch,p))||(s.xpre||[]).some(p=>!rank(ch,p));
+    const lockHard=!awOpen(ch,s.tab)||S.lv<skReq(s)||!!missingPrerequisite(ch,s);
     rr(cx-23,cy-23,46,46,7,sel?'#fff0b8':lockHard?'#3a342e':'#5a4c3c',sel?'#ffd23a':avail?'#ffd27a':'#8a7a62');
     u.globalAlpha=lockHard&&!r?0.35:1;u.imageSmoothingEnabled=false;u.drawImage(skIcon(s),cx-19,cy-19,38,38);u.globalAlpha=1;
     if(!s.active){rr(cx-23,cy-23,15,11,3,'rgba(20,30,10,0.85)');txt('P',cx-15.5,cy-14,9,'#c8f0a0','center','900');}
@@ -239,6 +259,7 @@ function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스�
   txtFit(s.name,dx+74,y+104,dw-86,16,'#3a2a10','900');
   txtFit((s.active?'액티브':'패시브')+' · '+TABS.concat(AW_TABS).find(t=>t[0]===s.tab)[1]+(s.path?' · 「'+s.path+'」 줄기':s.branch?' · '+TABS.find(t=>t[0]===s.branch)[1]:'')+' · 레벨 '+r+' / '+s.max,dx+14,y+151,dw-28,12,'#7a6a50','700');
   const detail=[];const line=(t,col,b)=>{for(const l of wrap(t,dw-28,12))detail.push([l,col||'#3a2a10',b||'600']);};
+  const elementInfo=SkillElements.text(ch,s);if(elementInfo)line(elementInfo,'#275c91','800');
   line('필요 레벨 '+skReq(s)+(s.pre.concat(s.xpre||[]).length?' · 선행: '+s.pre.concat(s.xpre||[]).map(p=>skDef(ch,p).name+(rank(ch,p)?' ✓':'')).join(', '):''),S.lv>=skReq(s)?'#5a7a3a':'#a8432a','700');
   if(s.active&&s.cost&&rank(ch,s.id)<s.max)line('다음 단계 광 '+skillCost(ch,s,rank(ch,s.id)+1),'#7a5a2a');
   if(s.active){const r=Math.min(40,(ch.st&&ch.st.cdr)||0),cdT=r?+(skCdAt(ch,s)*(1-r/100)).toFixed(2)+'초 (재사용 감소 '+(+r.toFixed(1))+'%)':skCdAt(ch,s)+'초';line(s.cost?('광 '+skillCost(ch,s)+' · 재사용 '+cdT):('재사용 '+cdT),'#7a5a2a','700');}

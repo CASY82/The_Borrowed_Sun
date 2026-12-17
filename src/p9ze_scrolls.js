@@ -30,10 +30,10 @@ const _icon_sc=icon;icon=function(id){const it=ITEMS[id];if(!it||it.icon!=='scro
 /* 주문서는 소비 탭에 둔다 */
 const scHave=id=>S.inv.use[id]||0,scUse=id=>{S.inv.use[id]-=1;if(S.inv.use[id]<=0)delete S.inv.use[id];};
 /* ---------- 장비에 붙는 기록 ---------- */
-const scMax=x=>{const it=ITEMS[iid(x)];return it&&it.mythic?30:it&&it.legend?20:10;};
+const scMax=x=>{const it=ITEMS[iid(x)];return it&&(it.mythic||it.tide?.crown)?30:it&&it.legend?20:10;};
 const scN=x=>x&&typeof x==='object'?x.scN||0:0,scOk=x=>x&&typeof x==='object'?x.scOk||0:0;
 const _enStats_sc=enStats;enStats=function(x){const o=_enStats_sc(x);if(!x||typeof x!=='object'||!x.sc)return o;const r=Object.assign({},o);for(const k in x.sc)r[k]=Math.round(((r[k]||0)+x.sc[k])*100)/100;return r;};
-const _enSet_sc=enSet;enSet=function(t,v){const old=enGet(t);if(old&&typeof old==='object'&&old.scN){v=typeof v==='string'?{id:v,en:0,fc:0}:v;v.sc=old.sc;v.scN=old.scN;v.scOk=old.scOk;}return _enSet_sc(t,v);};
+const _enSet_sc=enSet;enSet=function(t,v){const old=enGet(t);if(old&&typeof old==='object'&&old.scN){v=typeof v==='string'?{id:v,en:0,fc:0}:v;if(old.tideScroll)v.tideScroll=old.tideScroll;v.sc=old.sc;v.scN=old.scN;v.scOk=old.scOk;}return _enSet_sc(t,v);};
 const _enName_sc=enName;enName=function(x){const n=_enName_sc(x);return x&&typeof x==='object'&&x.scN?n+' ['+scOk(x)+'/'+scMax(x)+']':n;};
 const _itemTip_sc=itemTip;itemTip=function(id0,extra=[]){const l=_itemTip_sc(id0,extra);const it=ITEMS[iid(id0)];if(!it||it.type!=='equip')return l;
   const line='주문서 성공 '+scOk(id0)+' / '+scMax(id0)+' (남은 '+(scMax(id0)-scN(id0))+'번)';const i=1+((l.itemCard&&l.itemCard.stats.length)||0);l.splice(i,0,line);if(l.itemCard)l.itemCard.stats.push(line);return l;};
@@ -42,7 +42,11 @@ function scrollApply(t,sid){const x0=enGet(t),sc=ITEMS[sid]&&ITEMS[sid].scroll;i
   const max=scMax(x0);if(scN(x0)>=max){toast('더 바를 수 없다 ('+max+'번 모두 썼다)');return;}
   const it=ITEMS[iid(x0)],def=SC_STATS.find(s=>s[0]===sc.k),val=def[2](it.reqLv||1)[sc.vi];
   const x=typeof x0==='string'?{id:x0,en:0,fc:0}:Object.assign({},x0,{sc:Object.assign({},x0.sc||{})});scUse(sid);x.scN=(x.scN||0)+1;
-  if(Math.random()*100<sc.p){x.sc=x.sc||{};x.sc[sc.k]=Math.round(((x.sc[sc.k]||0)+val)*100)/100;x.scOk=(x.scOk||0)+1;burst(P.x+5,P.y+4,SC_COL[sc.p][1],24,100);toast('주문서 성공 · '+def[1]+' +'+val+(def[3]||'')+' ['+x.scOk+'/'+max+']',2.4);logMsg('주문서 성공 · '+it.name+' '+def[1]+' +'+val,'#a8e0ff');}
+  if(Math.random()*100<sc.p){x.sc=x.sc||{};x.sc[sc.k]=Math.round(((x.sc[sc.k]||0)+val)*100)/100;x.scOk=(x.scOk||0)+1;
+    if(it.tide&&!it.tide.crown){
+      const diff=def[2](ITEMS[it.tide.refID].reqLv)[sc.vi]-val;
+      if(diff)x.tideScroll={...x.tideScroll,[sc.k]:(x.tideScroll?.[sc.k]||0)+diff};
+    }burst(P.x+5,P.y+4,SC_COL[sc.p][1],24,100);toast('주문서 성공 · '+def[1]+' +'+val+(def[3]||'')+' ['+x.scOk+'/'+max+']',2.4);logMsg('주문서 성공 · '+it.name+' '+def[1]+' +'+val,'#a8e0ff');}
   else{toast('주문서가 타 버렸다 · 남은 '+(max-x.scN)+'번',2.4);}
   const old=enGet(t);if(old&&typeof old==='object'){if(old.r)x.r=old.r;if(old.ax){x.ax=old.ax;x.q=old.q;}}
   if(t.bag!=null)S.inv.equip[t.bag]=x;else{C[t.who].eq[t.slot]=x;calc(C[t.who]);}save();}

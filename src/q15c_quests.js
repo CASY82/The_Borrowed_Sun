@@ -70,6 +70,9 @@ function g2QNpcShow(npc,field){for(const q in QUESTS){const Q=QUESTS[q];if(Q.npc
    → 그 퀘스트의 사냥터에서는 준비·곁이야기 대화를 먼저 처리한다 */
 function g2FieldQTalk(id){const ch=chOf(M.id);if(ch&&ch.g2&&chs(ch.id).started&&!chDone(ch.id))return false;/* G01 갯바위처럼 장 맵이기도 한 곳: 장 진행 중엔 장 대사가 먼저 */
   const L=Object.keys(QUESTS).filter(q=>/^g2[ps]_/.test(q)&&QUESTS[q].npc===id&&QUESTS[q].field===M.id);if(!L.length)return false;
+  const required=L.find(k=>QUESTS[k].forCh===g2MainCh()&&(qAvail(k)||qActive(k)));
+  if(required){if(qReady(required)){talk(id,NPCNAME[id],[].concat(QUESTS[required].done),[{label:'보상 받기',fn:()=>completeQuest(required)}]);return true;}
+    if(qAvail(required)){offerQuest(id,required);return true;}}
   const rdy=L.find(q=>qReady(q));if(rdy){talk(id,NPCNAME[id],[].concat(QUESTS[rdy].done),[{label:'보상 받기',fn:()=>completeQuest(rdy)}]);return true;}
   const av=L.filter(q=>qAvail(q));
   if(av.length>1){talk(id,NPCNAME[id],['무슨 일로 왔어?'],av.slice(0,4).map(k=>({label:'「'+QUESTS[k].name+'」',fn:()=>later(0.05,()=>offerQuest(id,k))})).concat([{label:'그만두기',fn:()=>{}}]));return true;}

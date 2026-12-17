@@ -21,11 +21,11 @@ function g2GateLv(id){const p=g2PrevCh(id);return p?(G2_TGT[p]||1):1;}
 function g2GateQ(id){const q='g2p_'+id;return QUESTS[q]?q:null;}
 function g2QDone(q){return !!(S.quests[q]&&(S.quests[q].st==='done'||S.quests[q].cnt));}
 function g2GateOk(id){if(!g2Pace())return true;const p=g2PrevCh(id);if(!p||chs(id).started||chDone(id))return true;
-  const q=g2GateQ(id);return S.lv>=g2GateLv(id)&&(!q||g2QDone(q));}
-{const _go=g2GoChapter;g2GoChapter=function(id){if(!g2GateOk(id)){S.g2.readyFor=id;S.win='g2ready';if(S.state==='chend')S.state='play';return;}S.g2.readyFor=null;return _go(id);};}
+  const q=g2GateQ(id);return chDone(p)&&S.lv>=g2GateLv(id)&&(!q||g2QDone(q));}
+{const _go=g2GoChapter;g2GoChapter=function(id){if(!g2GateOk(id)){const prev=g2PrevCh(id);if(prev&&!chDone(prev)){toast('앞 장을 먼저 완료하세요',2);return;}S.g2.readyFor=id;S.win='g2ready';if(S.state==='chend')S.state='play';return;}S.g2.readyFor=null;return _go(id);};}
 /* 문(포털)으로 다음 장 첫 맵에 걸어 들어가면 장이 저절로 시작돼 문턱을 건너뛰었다(1부 4·5장, 2부 3장, 3부 1장 — G09 입구 문이 3부 1장 첫 맵) → 문 앞에서 준비 창 */
 {const _gm=goMap;goMap=function(id){if(g2Pace()){const ch=chOf(id),b0=ch&&ch.g2&&ch.beats[0];
-    if(b0&&b0.when&&b0.when.map===id&&!chs(ch.id).started&&!chDone(ch.id)&&!g2GateOk(ch.id)){S.g2.readyFor=ch.id;S.win='g2ready';return;}}
+    if(b0&&b0.when&&b0.when.map===id&&!chs(ch.id).started&&!chDone(ch.id)&&!g2GateOk(ch.id)){if(!chDone(g2PrevCh(ch.id))){toast('앞 장을 먼저 완료하세요',2);return;}S.g2.readyFor=ch.id;S.win='g2ready';return;}}
   return _gm.apply(this,arguments);};}
 {const _fc=finishChapter;finishChapter=function(ch){_fc(ch);if(!ch||!ch.g2||!S.chEnd||!g2Pace())return;const nx=g2NextCh(ch.id);if(nx&&!g2GateOk(nx)){const n=g2ChDef(nx),q=g2GateQ(nx);
     S.chEnd.btn='다음 장 준비 (Enter)';S.chEnd.info+=' · 다음 장 「'+n.title+'」: Lv '+g2GateLv(nx)+(q?' + 「'+QUESTS[q].name+'」':'');}};}
@@ -33,17 +33,28 @@ function g2GateOk(id){if(!g2Pace())return true;const p=g2PrevCh(id);if(!p||chs(i
 function g2FieldGo(id){if(!MAPS[id])return;S.g2.fvis=S.g2.fvis||{};S.g2.fvis[id]=1;if(typeof g2AtGo==='function')g2AtGo(id);}
 function g2BestField(){const list=(typeof G2AT_F!=='undefined'?G2AT_F:[]).map(a=>a[0]).filter(id=>MAPS[id]&&g2FieldLv(id));let best=null,bd=1e9;
   for(const id of list){const [a,b]=g2FieldLv(id),d=S.lv<a?(a-S.lv)*2:S.lv>b+2?S.lv-b:0;if(d<bd||(d===bd&&best&&g2FieldLv(best)[0]<a)){bd=d;best=id;}}return best;}
+function g2PrepInfo(id){
+  const key=g2GateQ(id),q=QUESTS[key];
+  if(!q||!g2Pace()||chs(id).started||chDone(id)||g2QDone(key))return null;
+  const active=qActive(key),report=active&&qReady(key),field=MAPS[q.field];
+  const npc=field.npcs.find(n=>n.id===q.npc&&(!n.show||n.show()));
+  const count=active?qProgress(key):q.need.type==='item'?Math.min(q.need.n,S.inv.etc[q.need.item]||0):0,goal=q.need.type==='item'?ITEMS[q.need.item].name+' 수집':'몬스터 처치';
+  const task=goal+' '+count+'/'+q.need.n;
+  const who=NPCNAME[q.npc]||q.npc;
+  return {q,key,field,npc,task,report,active,action:report?who+'에게 완료 보고':active?task:who+'에게 의뢰 받기'};
+}
 function drawG2Ready(){const id=S.g2.readyFor||g2AtStory();const n=g2ChDef(id);if(!n){S.win=null;return;}const x=230,y=90,w=500,h=330;panel(x,y,w,h,'다음 장 준비');
   txt(n.num+' 「'+n.title+'」',x+20,y+58,16,'#3a2a10','left','900');
-  txt('이야기만 밀면 금방 끝난다. 사냥하고, 부탁을 들어주고, 그다음에 간다.',x+20,y+82,12,'#7a6a50','left','700');
+  const info=g2PrepInfo(id);
+  txtFit(info?info.field.name+' · '+info.action:'준비 조건을 채우면 다음 장을 시작할 수 있습니다.',x+20,y+82,w-40,12,'#7a6a50','700');
   const lv=g2GateLv(id),okL=S.lv>=lv,q=g2GateQ(id),Q=q&&QUESTS[q],okQ=!q||g2QDone(q);let yy=y+118;
-  const row=(ok,t1,t2)=>{rr(x+18,yy-18,w-36,46,6,ok?'#eef6dc':'#fff4e0',ok?'#8ab060':'#d8a860');txt(ok?'✓':'○',x+34,yy+4,18,ok?'#4a8a2a':'#b07a20','center','900');txt(t1,x+52,yy,13,'#3a2a10','left','800');txt(t2,x+52,yy+18,11,'#7a6040','left','600');yy+=56;};
+  const row=(ok,t1,t2)=>{rr(x+18,yy-18,w-36,46,6,ok?'#eef6dc':'#fff4e0',ok?'#8ab060':'#d8a860');txt(ok?'✓':'○',x+34,yy+4,18,ok?'#4a8a2a':'#b07a20','center','900');txt(t1,x+52,yy,13,'#3a2a10','left','800');txtFit(t2,x+52,yy+18,w-80,11,'#7a6040','600');yy+=56;};
   const bf=g2BestField(),bl=bf&&g2FieldLv(bf);
   row(okL,'레벨 '+lv+' 이상 (지금 Lv '+S.lv+')',okL?'됐다':'추천 사냥터 '+(bf?MAPS[bf].name+' (몹 Lv'+bl[0]+'~'+bl[1]+')':'—'));
   if(Q){const st=S.quests[q],on=st&&st.st==='on',where=Q.field&&MAPS[Q.field]?MAPS[Q.field].name:'',giver=NPCNAME[Q.npc]||'';
     row(okQ,'준비 퀘스트 「'+Q.name+'」',okQ?'끝냈다':on?(qStep(q).prog||Q.prog)+' · '+qProgress(q)+'/'+qNeedN(q):where+'의 '+giver+'에게서 받는다');}
-  const ok=okL&&okQ;let bx=x+20;const by=y+h-52;
-  if(!ok&&Q&&!okQ&&Q.field){btn(bx,by,150,32,(S.quests[q]?'퀘스트 사냥터로':'퀘스트 받으러'),()=>{S.win=null;g2FieldGo(Q.field);},false);bx+=160;}
+  const ok=g2GateOk(id);let bx=x+20;const by=y+h-52;
+  if(!ok&&Q&&!okQ&&Q.field){btn(bx,by,150,32,(info?.report?'완료 보고하러':S.quests[q]?'퀘스트 사냥터로':'퀘스트 받으러'),()=>{S.win=null;g2FieldGo(Q.field);},false);bx+=160;}
   if(!okL&&bf){btn(bx,by,150,32,'추천 사냥터로',()=>{S.win=null;g2FieldGo(bf);},false);bx+=160;}
   btn(x+w-170,by,150,32,ok?'장 시작 (Enter)':'아직',()=>{if(!ok)return;S.win=null;g2GoChapter(id);},ok,!ok);
   if(ok&&pressed.ok){S.win=null;g2GoChapter(id);}}
