@@ -15474,7 +15474,7 @@ function drawG2Ready(){const id=S.g2.readyFor||g2AtStory();const n=g2ChDef(id);i
   if(Q){const st=S.quests[q],on=st&&st.st==='on',where=Q.field&&MAPS[Q.field]?MAPS[Q.field].name:'',giver=NPCNAME[Q.npc]||'';
     row(okQ,'준비 퀘스트 「'+Q.name+'」',okQ?'끝냈다':on?(qStep(q).prog||Q.prog)+' · '+qProgress(q)+'/'+qNeedN(q):where+'의 '+giver+'에게서 받는다');}
   const ok=g2GateOk(id);let bx=x+20;const by=y+h-52;
-  if(!ok&&Q&&!okQ&&Q.field){btn(bx,by,150,32,(info?.report?'완료 보고하러':S.quests[q]?'퀘스트 사냥터로':'퀘스트 받으러'),()=>{S.win=null;g2FieldGo(Q.field);},false);bx+=160;}
+  if(!ok&&Q&&!okQ&&Q.field){btn(bx,by,150,32,(info?.report?'완료 보고하러':S.quests[q]?'퀘스트 사냥터로':'퀘스트 받으러'),()=>{S.win=null;g2FieldGo((info&&info.field.id)||Q.field);},false);bx+=160;}
   if(!okL&&bf){btn(bx,by,150,32,'추천 사냥터로',()=>{S.win=null;g2FieldGo(bf);},false);bx+=160;}
   btn(x+w-170,by,150,32,ok?'장 시작 (Enter)':'아직',()=>{if(!ok)return;S.win=null;g2GoChapter(id);},ok,!ok);
   if(ok&&pressed.ok){S.win=null;g2GoChapter(id);}}
@@ -15571,40 +15571,40 @@ const G2_FB_KILLS=60,G2_FB_CD=300;
    곁이야기 g2s_*: 원고 인물들의 작은 부탁. 안 해도 이야기는 간다. 동료(미루·테사·이나·고람·꽃담)는 맵 NPC로 세우지 않는다. */
 const G2_PREP=[/* [장, 주는 사람, 사냥터, 이름, 필요('i:재료:수' 또는 'k:수'), 시작 대사, 끝 대사] */
  ['g1c2','nel','g1c2rocks','이름 거는 날 준비','i:g2m_salt:8',['이름 거는 날엔 돌을 소금꽃으로 닦아. 첫 이름이 미끄러지지 말라고.','갯바위에 붙은 소금꽃 여덟 개만. 나방이 많으니 조심하고.'],['됐다. 돌이 하얘졌어. …네 손바닥도 한번 닦아 봐. 걸 데는 없어도.']],
- ['g1c3','nelkid','g1c2rocks','등대 창의 나방','k:25',['나방이 등대 창을 다 가려. 아빠가 카논 가기 전에 치우래.','스물다섯 마리! 셋이서 세고 있을게.'],['창이 다시 밝아졌어. 카논 가면 꼭대기가 밤에도 밝대. 진짜야?']],
+ ['g1c3','nelkid','g1c2rocks','등대 창의 나방','k:25',['나방이 등대 창을 다 가려. 미루 언니가 카논 가기 전에 치우래. 엄마가 그랬어.','스물다섯 마리! 셋이서 세고 있을게.'],['창이 다시 밝아졌어. 카논 가면 꼭대기가 밤에도 밝대. 진짜야?']],
  ['g1c4','tesa','g2f_canal','되셈회 장부 잉크','i:g2m_ink:10',['장부 잉크가 떨어졌어요. 뒷수로 찌꺼기를 걸러 쓰면 돼요. 숫자 대신 이름을 쓸 거라서, 많이 들어요.','찌꺼기 열 개요.'],['고마워요. 이걸로 이름을 적을게요. 숫자가 아니라.']],
  ['g1c5','serafin','g2f_stack','대서고 아래 장부','i:g2m_page:12',['대서고 아래에 장부원 시절 장부가 젖어 있어. 바랜 조각이라도 건져 와.','열두 장. 이름이 남아 있는 것만.'],['…이름이 아직 읽혀. 세지 말고 읽을게.']],
- ['g1c6','gelda','g2f_stack','잉크골 문간 정리','k:35',['포리가 문간에서 놀아. 대서고 아래 것들이 올라오기 전에 좀 쫓아 줘.','서른다섯이면 이 늙은이 마음이 놓이겠어.'],['고맙구먼. 포리한테 네 얘기를 해 줬어. 빛으로 된 아이라고.']],
+ ['g1c6','gelda','g2f_stack','잉크골 문간 정리','b',['포리가 문간에서 놀아. 대서고 아래 것들이 올라오기 전에 좀 쫓아 줘.','아래 것들한테 우두머리가 있어. 먹물 그늘이라고들 하지. 그놈이 가라앉아야 이 늙은이 마음이 놓이겠어.'],['고맙구먼. 포리한테 네 얘기를 해 줬어. 빛으로 된 아이라고.']],
  ['g1c7','noxlens','g2f_irene','씨앗 들판의 빛 깊이','i:g2m_coral:12',['녹스 서기 열둘이 해를 잽니다. 씨앗 들판 빛 깊이로요. 재는 막대에 산호 가루를 바릅니다.','열두 줌이면 한 철 잽니다.'],['녹스 도착 아흔한 푼. 해의 길이가 란 근처에서 휩니다. …이건 장부에 없던 일입니다.']],
- ['g1c8','noxf','g2f_irene','에이라로 가는 뱃길','k:40',['에이라로 가는 뱃길에 물안개 나방이 꼬여요. 레나 씨 편지를 받았다면서요.','마흔 마리쯤 걷어 주면 배가 뜰 거예요.'],['뱃길이 열렸어요. 에이라는 추워요. 마지막 등이 있는 데예요.']],
+ ['g1c8','yor','g1c2rocks','에이라 배 뱃삯','p:2400',['(손가락이 셋뿐인 손으로 밧줄을 감는다.) 에이라 배요. 편지를 싣고 왔다가 돌아가는 길이오.','에이라까지는 스물사흘. 얼음 바다라 배를 덥힐 기름이 드오. 뱃삯은 광닢 이천사백.'],['(광닢을 세지 않고 주머니에 넣는다.) 레나 씨가 기다리오. 마지막 등 앞에서.']],
  ['g1c9','lena','g2f_coffin','빈 관 덮개','i:g2m_coffice:12',['꽃담이 나간 관이 비어 있어. 덮개가 녹아서… 얼음 조각으로 다시 덮어 두고 싶어.','돌아오면 누울 데가 있어야지. 열두 조각.'],['됐어. 빈 관이지만 닫지는 않았어. 돌아올 거니까.']],
- ['g1c10','lena2','g2f_coffin','얼음 밑 이름','k:45',['브란 씨가 건넨 사람들 이름을 얼음 밑에 적고 있어. 고임이 그 위에 자꾸 앉아.','마흔다섯. 이름 위에 앉은 것들만.'],['다 건네고 가셨어. …이제 우리가 남는 사람이야.']],
- ['g1c11','kedal','g2f_gold','창고 등잔 천삼백오십아홉','i:g2m_goldchip:14',['우리 집 아래 창고에 등잔이 천삼백오십아홉 개 있소. 금테가 붙어 떨어지지 않아.','금테 조각 열넷이면 문을 열 수 있소. 내놓을 거요. 다.'],['케달이 테사에게 건넨다. …딸에게 이 말을 처음 해 보는군.']],
- ['g1c12','oberlin','g2f_gold','금테 나방 쫓기','k:45',['주인어른이 등잔을 내놓으신 뒤로 금테 나방이 골목을 맴돕니다. 미아랑 바름이 무서워해요.','마흔다섯 마리만.'],['골목이 조용해졌습니다. 아가씨는 배를 탄다지요. …잘 다녀오시라고 전해 주십시오.']],
- ['g2c1','g2vend3','g2f_dock','뼈배 이음새','i:g2m_icescale:14',['고람 영감 배가 혼자 간다지만, 이음새는 얼음 비늘로 메워야 공허 물을 안 먹소.','열넷.'],['됐소. 원 밖으로 나가도 뼈가 기억할 거요. 돌아오는 길을.']],
+ ['g1c10','lena2','g2f_coffin','얼음 밑 이름','b',['브란 씨가 건넨 사람들 이름을 얼음 밑에 적고 있어. 고임이 그 위에 자꾸 앉아.','빈 관 자리를 채운 큰 얼음 고임이 있어. 그게 이름들 위에 앉아 있어. 걷어 줘.'],['다 건네고 가셨어. …이제 우리가 남는 사람이야.']],
+ ['g1c11','kedal','g2f_gold','빈 창고의 금테','i:g2m_goldchip:14',['창고 등잔 천삼백오십아홉 개는 다 내놓았소. 빈 창고 벽에 금테 조각만 남았는데, 그게 자꾸 고임을 불러.','금테 조각 열넷만 떼어 와 주시오. 세지 말고. …세는 버릇은 아직 못 버렸지만.'],['(조각을 받아 든다. 손끝이 아직 호박빛이다.) 딸에게 처음 건넨 날부터 이 색이 안 빠지는군.']],
+ ['g1c12','oberlin','g2f_gold','골목 등잔 기름값','p:3600',['주인어른이 등잔을 다 내놓으신 뒤로 금테 골목이 어둡습니다. 미아랑 바름이 밤마다 무서워해요.','골목 등잔에 넣을 기름을 사려는데, 저희 품삯으로는 모자랍니다. 광닢 삼천육백이면 겨울 내내 켭니다.'],['(기름 단지를 들어 보인다.) 골목이 밝아졌습니다. 아가씨는 배를 탄다지요. …잘 다녀오시라고 전해 주십시오.']],
+ ['g2c1','g2vend3','g2f_dock','진수대 품삯','p:3900',['고람 영감 배를 띄울 때 진수대 얼음을 깨고 뼈를 댄 품삯이 아직이오. 영감은 "새벽이 갚을 거다" 하고 떠났소.','광닢 삼천구백. …갚으라는 게 아니오. 영감 말버릇이 그래서 그렇지.'],['(광닢을 받아 들고 한참 본다.) 갚은 걸로 치지 않겠소. 건넨 걸로 받지. 원 밖에서 돌아오는 길을 뼈가 기억할 거요.']],
  ['g2c2','ranp','g2f_port','홈통 아래 웅덩이','i:g2m_amber:14',['(입을 둥글게 모았다 편다.) 홈통 아래가 넘쳐요. 그릇으로 퍼서 바다에 부으면… 더 커져요.','둑 껍질 열넷을 걷어 와요. 붓지 말고, 걷어서.'],['(빈 손바닥을 해 쪽으로 든다. 란의 인사.)']],
- ['g2c3','lenskeeper','g2f_port','항구 고임 정리','k:50',['렌즈가 넘쳐서 항구가 호박빛이에요. 렌즈지기는 렌즈를 떠날 수 없어요.','쉰. 작은 쪽까지 다 받아 줘요.'],['항구 바닥이 보여요. 오늘 밤엔 탑 한 층이 더 깰 거예요.']],
+ ['g2c3','lenskeeper','g2f_port','항구 고임 정리','b',['렌즈가 넘쳐서 항구가 호박빛이에요. 렌즈지기는 렌즈를 떠날 수 없어요.','둑을 넘친 큰 호박 고임이 있어요. 작은 쪽을 받아 주다 보면 그게 올라와요. 그걸 가라앉혀 줘요.'],['항구 바닥이 보여요. 오늘 밤엔 탑 한 층이 더 깰 거예요.']],
  ['g2c4','ranchild','g2f_tower','무너진 탑의 씨앗','i:g2m_brick:15',['동쪽 탑이 무너졌어. 씨앗이 차가워. 벽돌 가루로 덮어 주면 덜 추울까.','열다섯 줌.'],['덮었어. …이름을 몰라서 부를 수가 없어. 그래도 덮었어.']],
- ['g2c5','kkotmom','g2f_tower','서른한 층까지','k:50',['(아직 탑 속에서 접혀 있는 이들 대신, 깬 이웃이 말한다.) 꽃담네 탑은 부두에서 일곱째예요. 서른한 층까지 깨려면 아래층 벌레부터.','쉰 마리.'],['아래층이 조용해요. 서른한 층까지 열하루.']],
+ ['g2c5','ranchild','g2f_tower','서른한 층까지','k:50',['꽃담 언니네 탑은 부두에서 일곱째야. 언니 엄마가 서른한 층에 접혀 있대. 거기까지 깨려면 아래층 벌레부터 치워야 해.','쉰 마리.'],['아래층이 조용해. 서른한 층까지 열하루래.']],
  ['g2c6','g2vend4','g2f_seal','도장 흙','i:g2m_sealclay:15',['기록관 벽에 도장을 새로 찍으려면 흙이 있어야 하오. 동그라미 하나, 줄 하나.','열다섯 덩이.'],['찍었소. 끝이 벌어진 동그라미. …처음 받은 자의 도장이오.']],
- ['g2c7','lenskeeper','g2f_seal','기록관 맨 아래 벽','k:55',['테사 씨가 맨 아래 벽을 옮겨 적는대요. 구덩이에 고인 것부터 치워야 해요.','쉰다섯.'],['벽이 다 보여요. 벌어진 원 위에 누가 줄을 그었어요. 무서워서.']],
- ['g2c8','ranp','g2f_seal','셈방 등불','i:g2m_sealclay:18',['하제가 판을 긁는 셈방이 어두워요. 흙 등잔을 빚을래요.','열여덟 덩이.'],['불이 켜졌어요. 하제는 셈만 해요. 이름은 안 불러요.']],
+ ['g2c7','lenskeeper','g2f_seal','기록관 맨 아래 벽','b',['테사 씨가 맨 아래 벽을 옮겨 적는대요. 구덩이에 고인 것부터 치워야 해요.','도장을 먹는 큰 고임이 구덩이 바닥에 있어요. 그게 벽 글자를 지워요.'],['벽이 다 보여요. 벌어진 원 위에 누가 줄을 그었어요. 무서워서.']],
+ ['g2c8','ranp','g2f_seal','셈방 등불','g:g2m_sealclay:18:g2vend4',['하제가 판을 긁는 셈방이 어두워요. 흙 등잔을 빚을래요.','흙 열여덟 덩이를 모아서 기록관 앞 뼈 장인에게 가져가 줘요. 등잔 모양은 그 사람이 알아요.'],['불이 켜졌어요. 하제는 셈만 해요. 이름은 안 불러요.'],['(흙을 받아 손바닥으로 굴린다.) 동그라미도 줄도 안 새기고 빚겠소. 등잔은 그냥 등잔이어야지.','다 빚었소. 부탁한 이에게 가서 말하시오.']],
  ['g2c9','ranchild','g2f_dead','고람 아저씨의 끈','i:g2m_cord:16',['고람 아저씨 손등이 회색이야. 매듭을 너무 많이 지었대. 끈이라도 갖다 줄래.','죽은 섬 잿빛 끈 열여섯.'],['(끈을 받아 든다.) 이건 묶는 게 아니래. 놓아두는 거래.']],
  ['g2c10','kkotmom','g2f_oil','묵은 기름 걷기','i:g2m_oldoil:16',['렌즈 탑 홈통에 기름 같은 게 엉겨요. 오래 둔 등잔 기름처럼 탁해요.','열여섯 통.'],['꽃담이 렌즈에 올라갔어요. 올라가는 노래를 불렀대요.']],
- ['g2c11','lenskeeper','g2f_oil','닫는 노래 전에','k:60',['닫는 노래를 부르기 전에 홈통을 비워야 해요. 안 그러면 노래가 그쪽으로 새요.','예순.'],['…묵은해가 하제를 안고 내려앉았어요. 렌즈가 멈췄어요. 천 년 만에.']],
- ['g2c12','ranp','g2f_oil','돌아가는 배의 기름','i:g2m_oldoil:18',['해가 녹스 쪽으로 갔어요. 돌아가는 배에 기름을 넣어 줄게요. 묵은 건 걸러서.','열여덟 통.'],['봄은 매해 와요. 이제는. (빈 손바닥을 해 쪽으로.)']],
- ['g3c1','nel','g2f_sky','열석 나눔','k:55',['삼 년이야. 봄에 해를 먹은 열석을 나누는 일, 이젠 네 몫이기도 해. 요람 밑에 고인 것부터 치워 줘.','쉰다섯.'],['등대가 요르크에게 건넨다… 장부가 아래로 길어져. 좋은 쪽으로.']],
+ ['g2c11','lenskeeper','g2f_oil','묵은해 아래 홈통','k:60',['…묵은해가 하제를 안고 항구 바닥에 내려앉았어요. 렌즈가 천 년 만에 멈췄어요.','새벽 씨가 그 안으로 들어가기 전에 홈통에 엉긴 것부터 걷어요. 예순.'],['홈통이 비었어요. 미루 씨는 계속 부르고 있어요. 같은 박자로.']],
+ ['g2c12','ranp','g2f_oil','돌아가는 배의 기름','i:g2m_oldoil:18',['해가 녹스 쪽으로 갔어요. 돌아가는 배에 기름을 넣어 줄게요. 묵은 건 걸러서.','열여덟 통.'],['(빈 손바닥을 해 쪽으로 든다. 란의 인사.) 돌아가는 길이 따뜻하길.']],
+ ['g3c1','nel','g2f_sky','꽃담의 쪽지 두 장','t:lena:g2f_coffin',['돌아왔구나. …꽃담 쪽지 두 장, 아직 네가 갖고 있지? 레나한테 가야 할 거잖아.','에이라 가는 배는 봄에나 있어. 네가 다녀와. 요람 밑 것들은 그동안 내가 볼게.'],['레나가 뭐래? …그래. 붙여 둔대. 마지막 등 옆에.'],['(쪽지 두 장을 받아 든다. 하나는 뼈 조각이다.) "봄은 매해 와요. 이제는." …꽃담 글씨네.','마지막 등 옆에 붙여 둘게. 둘 다. 돌려받을 것도 아닌데, 오래 볼 거야.']],
  ['g3c2','nelkid','g2f_sky','아기해 재','i:g2m_ash:16',['요람에서 떨어진 아기해는 미지근해. 재를 모아서 원 안에 줄 세워 둘래.','열여섯 줌. 기다리게.'],['줄 세웠어. 벌어진 틈 쪽으로. …나 다음 달에 네 손바닥에 이름 걸 거야.']],
- ['g3c3','yor','g2f_sky','요람 끈 나방','k:60',['요람 끈을 갉는 나방이 그물에 걸려. 꿈에선 녹스 씨앗 들판을 혼자 걸었는데 말이야.','예순 마리.'],['그물이 가벼워. …꿈이 남의 것 같아. 누구 건지 모르겠어.']],
+ ['g3c3','serafin','g2f_stack','레나에게 갈 편지','t:lena:g2f_coffin',['(잉크가 덜 마른 편지를 접는다.) 레나에게. 길지 않아. 한 줄이야.','에이라까지 가 줄 수 있겠니. 장부청 배는 긴 밤엔 안 떠.'],['…전했구나. 고마워.'],['(편지를 펼친다. 한 줄뿐이다.) "세지 말고 불러." …언니 글씨야.','알았다고 전해 줘. 나도 얼음 밑 이름들, 그렇게 할게.']],
  ['g3c4','dura','g2f_steps','돌빵 굽는 소금','i:g2m_saltx:16',['고람 할아버지 돌빵을 구워야 해요. 노역자의 계단 소금이 제일 좋아요.','열여섯 덩이. …미지근해요, 오늘도.'],['고마워요. 할아버지 손끝 색을 뭐라고 하는지 아직 몰라요.']],
- ['g3c5','hern','g2f_steps','아래불 식히기','k:60',['(손바닥을 맞댄다. 돌말.) 아래의 불이 돌아눕는다. 계단까지 올라온 불을 눌러라.','예순.'],['(돌말이 묵직하다.) 땅이 위를 본다.']],
+ ['g3c5','hern','g2f_steps','아래불 식히기','b',['(손바닥을 맞댄다. 돌말.) 아래의 불이 돌아눕는다. 계단까지 올라온 불이 소금을 녹여 한 덩이가 됐다.','그 덩이를 눌러라. 삼천 단이 무너지기 전에.'],['(돌말이 묵직하다.) 땅이 위를 본다.']],
  ['g3c6','dura','g2f_steps','색 낱말 셋','i:g2m_saltx:18',['뜨거움, 미지근함, 차가움. 우리 말엔 색 낱말이 셋뿐이에요. 넷째를 찾으면 소금판에 새길래요.','열여덟 덩이.'],['새길 자리는 비워 뒀어요. 돌아오면 이름 붙여 주세요.']],
- ['g3c7','nel','g2f_sky','회색 재기','i:g2m_ash:18',['매일 썰물 때 회색을 손가락으로 재. 장부 맨 뒷장 「오는 것」 칸에 적어. 재 묻은 손가락이 잘 보여.','열여덟 줌.'],['손가락 여섯. …일곱. 「자리 비움. 돌아올 것.」 그렇게 적어 둘게.']],
- ['g3c8','yor','g2f_sky','소리배 밧줄','k:65',['이렌 종을 매달 밧줄이 필요해. 요람 밑이 시끄러우면 꼬지를 못 해.','예순다섯.'],['스물두 번 감았어. 놓지 않는다는 뜻이라며.']],
- ['g3c9','dura','g2f_echo','돌아올 색','i:g2m_graymem:18',['회색 거품 막은 보면 잊는대요. 그래도 만지면 차가운 건 기억나요.','열여덟 장. …돌아오면 그 색 이름 붙여 줘요.'],['네 손이 기억해요. 차가웠던 거.']],
+ ['g3c7','nel','g2f_sky','회색 재기','i:g2m_ash:18',['매일 썰물 때 회색을 손가락으로 재. 장부 맨 뒷장 「오는 것」 칸에 적어. 재 묻은 손가락이 잘 보여.','열여덟 줌.'],['손가락 여섯. …일곱. 「자리 비움」 옆에 「돌아옴」도 적어 뒀어. 지우는 줄은 안 그었어.']],
+ ['g3c8','nel','g2f_sky','전령 배 삯','p:8400',['고르딘에서 고람 할아버지가 온대. 헤른 장로가 보낸 돌판을 들고. 카논 전령 배를 타고.','긴 밤엔 전령 배 삯이 비싸. 등대 몫으로는 모자라. 광닢 팔천사백, 보태 줄래?'],['(광닢을 받아 나눔 장부에 적는다.) "새벽이 전령 배에게 건넨다." …이것도 건넴이야.']],
+ ['g3c9','nel','g2f_sky','테사가 맡긴 편지','t:serafin:g2f_stack',['테사가 맡기고 갔어. 세라핀 감독관님께, 그리고 레나한테. 레나 몫은 에이라 배 편에 보냈어.','감독관님 것은 네가 카논에 들러 줘.'],['감독관님이 뭐라셔? …부른대. 밤마다.'],['(편지를 펼친다.) "세지 마시고 불러 주세요. 저희도." …다섯 이름이구나. 네 이름도 있네.','밤마다 부를게. 세지 않고.']],
  ['g3c10','nelkid','g2f_echo','숯 원 지키기','k:65',['네 손바닥 숯 원에 내 이름 걸었잖아. 끝 안 닫히게 지켜 줘. 회색 쪽 것들이 자꾸 와.','예순다섯.'],['원 끝이 벌어져 있어. 손가락 한 마디. 그대로야.']],
  ['g3c11','nel','g2f_echo','자리 비움, 돌아올 것','i:g2m_graymem:20',['다섯 이름 옆에 「자리 비움. 돌아올 것.」 적어 뒀어. 지우는 줄은 안 그을 거야.','스무 장 가져와. 장부를 덮어 둘게. 젖지 않게.'],['다녀와. 등은 내가 지킬게.']],
- ['g3c12','nelkid','g2f_echo','첫 등대로','k:70',['돌아오는 길을 치워 둘래. 첫 등대까지.','일흔. 그다음엔 부르면 돼.'],['다 왔어. 이제 불러.']]];
+ ['g3c12','nelkid','g2f_echo','첫 등대로','b',['돌아오는 길을 치워 둘래. 첫 등대까지.','먹힌 소리의 손이 길을 막고 있대. 그것만 걷히면 돼. 그다음엔 부르면 돼.'],['다 왔어. 이제 불러.']]];
 const G2_SIDE=[/* [id, 주는 사람, 사냥터, 이름, 필요, 열리는 장, 시작, 끝] */
  ['s01','pori','g2f_canal','포리의 등잔','i:g2m_ink:6','g1c5',['내 등잔엔 고임이 앉았었어. 이제 안 앉아. 그래도 심지가 까매.','잉크 찌꺼기로 닦으면 된대.'],['반짝반짝. 미루 누나 발목엔 아직 멍이 있어?']],
  ['s02','gelda','g2f_stack','겔다의 실','k:30','g1c5',['테사 아가씨가 이 늙은이한테 건넸지. 받은 건 갚는 게 아니라더군. 그럼 나도 누구한테 건네야지.','대서고 아래 것들 서른만 쫓아 줘. 포리 갈 길이야.'],['됐어. 이게 내 건넴이야. 네 손을 빌렸지만.']],
@@ -15621,9 +15621,23 @@ const G2_SIDE=[/* [id, 주는 사람, 사냥터, 이름, 필요, 열리는 장, 
 function g2QNeed(s,field){const p=s.split(':');return p[0]==='i'?{type:'item',item:p[1],n:+p[2]}:{type:'harvest',map:field,n:+p[1]};}
 function g2QBlurb(need){return need.type==='item'?ITEMS[need.item].name+' '+need.n+'개':MAPS[need.map].name.split(' · ')[1]+'에서 '+need.n+'마리';}
 function g2QProg(need){return need.type==='item'?ITEMS[need.item].name+' '+need.n+'개를 모으자 ('+MAPS[Object.keys(G2_FMAT).find(k=>G2_FMAT[k][0]===need.item)].name+')':MAPS[need.map].name+'에서 '+need.n+'마리를 쓰러뜨리자';}
-for(const [ch,npc,field,name,need,start,done] of G2_PREP){const N=g2QNeed(need,field),prev=g2PrevCh(ch),pot=(G2_FIELDS15.find(f=>f[0]===field)||[])[6]||'hp2';
-  QUESTS['g2p_'+ch]={kind:'main',name,npc,field,preCh:prev,open:()=>!chs(ch).started,need:N,blurb:g2QBlurb(N),start,prog:g2QProg(N),done,forCh:ch,
-    reward:{xp:{k:0.3},coin:()=>S.lv*50,items:[[pot,3]]},onDone:()=>{if(g2GateOk(ch))later(0.4,()=>{S.g2.readyFor=ch;S.win='g2ready';});else toast('준비 퀘스트 끝 · 레벨 '+g2GateLv(ch)+'이 되면 다음 장',3);}};}
+/* 메인(준비) 퀘스트 유형 — 사용자 요청 2026-12-17 "보스·잡템 모으기·물건 전달·돈 내기 등 다양한 퀘스트로":
+   'i:재료:수' 모아 오기 · 'k:수' 처치 · 'b' 사냥터 주인(그 사냥터 몹 60마리 뒤 나온다) · 'p:광닢' 주는 사람에게 돈 내기
+   · 't:받는 사람:그 사냥터' 맡은 것을 전하고 돌아오기 · 'g:재료:수:받는 사람' 모아서 같은 사냥터의 다른 사람에게 가져다주기 */
+const G2_PREP_KIND={i:'모으기',k:'처치',b:'보스',p:'돈 내기',t:'전달',g:'전달'};
+function g2FbName(field){const f=G2_FBOSS[field];return f?f[2]:'사냥터 주인';}
+function g2PrepDef(ch,npc,field,need,say){const p=need.split(':'),fn=MAPS[field].name,who=x=>NPCNAME[x]||x;
+  if(p[0]==='b'){const N={type:'boss',map:field,n:1};return {need:N,blurb:g2FbName(field)+' 처치',prog:fn+'에서 사냥터 주인 「'+g2FbName(field)+'」을 쓰러뜨리자 (그 사냥터 몹 '+G2_FB_KILLS+'마리마다 나온다)'};}
+  if(p[0]==='p'){const coin=+p[1],N={type:'pay',npc,coin,at:field,n:1};return {need:N,blurb:'광닢 '+coin,prog:who(npc)+'에게 광닢 '+coin+'을 내자 ('+fn+')'};}
+  if(p[0]==='t'){const to=p[1],at=p[2],N={type:'talk',npc:to,at,n:1};const steps=[{need:N,prog:MAPS[at].name+'의 '+who(to)+'에게 전하자',say}];return {need:N,steps,blurb:who(to)+'에게 전하기',prog:steps[0].prog,qx:true};}
+  if(p[0]==='g'){const item=p[1],n=+p[2],to=p[3],I={type:'item',item,n,keep:true},D={type:'deliver',item,n,to,at:field};
+    const steps=[{need:I,prog:ITEMS[item].name+' '+n+'개를 모으자 ('+fn+')'},{need:D,prog:who(to)+'에게 '+ITEMS[item].name+' '+n+'개를 가져다주자 ('+fn+')',say}];
+    return {need:I,steps,blurb:ITEMS[item].name+' '+n+'개 → '+who(to),prog:steps[0].prog};}
+  const N=g2QNeed(need,field);return {need:N,blurb:g2QBlurb(N),prog:g2QProg(N)};}
+for(const [ch,npc,field,name,need,start,done,say] of G2_PREP){const D=g2PrepDef(ch,npc,field,need,say),prev=g2PrevCh(ch),pot=(G2_FIELDS15.find(f=>f[0]===field)||[])[6]||'hp2';
+  QUESTS['g2p_'+ch]=Object.assign({kind:'main',name,npc,field,preCh:prev,open:()=>!chs(ch).started,start,done,forCh:ch,prepKind:G2_PREP_KIND[need[0]],
+    reward:{xp:{k:need[0]==='p'?0.45:0.3},coin:need[0]==='p'?0:()=>S.lv*50,items:[[pot,need[0]==='p'?5:3]]},onDone:()=>{if(g2GateOk(ch))later(0.4,()=>{S.g2.readyFor=ch;S.win='g2ready';});else toast('준비 퀘스트 끝 · 레벨 '+g2GateLv(ch)+'이 되면 다음 장',3);}},D);
+  if(!D.steps)delete QUESTS['g2p_'+ch].steps;}
 for(const [id,npc,field,name,need,pre,start,done] of G2_SIDE){const N=g2QNeed(need,field),pot=(G2_FIELDS15.find(f=>f[0]===field)||[])[6]||'hp2';
   QUESTS['g2s_'+id]={kind:'side',name,npc,field,preCh:pre,need:N,blurb:g2QBlurb(N),start,prog:g2QProg(N),done,reward:{xp:{k:0.4},coin:()=>S.lv*60,items:[[pot,4]]}};}
 /* 맨 아래 바닥 줄: 맵 정의의 ground 는 q10 이전 맵(G01 루센 갯바위 등)엔 옮겨지지 않아서, 예전 기본값 22 로는 넬·넬네 아이가 바닥(25) 위 허공에 떠 말을 걸 수 없었다 */
@@ -16294,6 +16308,92 @@ BUFF_BAR_EXTRA.push(()=>{if(!g2On())return [];const o=[],ch=C.seon;
   return o;});
 /* 2탄은 새벽 HP를 뒤에서 다시 정하므로(80% 등) 생명 물약을 한 번 더 얹는다 */
 {const _calc=calc;calc=function(ch){const st=_calc.apply(this,arguments);const h=pbufOn('hp');if(st&&h&&st.hpMax!==st._pbHp){st.hpMax=Math.round(st.hpMax*(1+h.pct/100));st._pbHp=st.hpMax;}return st;};}
+
+/* ===== 2탄 이야기 맵 · 사냥터의 「다음 목적지」 문 (사용자 지적 2026-12-17: "퀘스트 진행 후에 길이 없는 경우가 2탄에도") =====
+   2탄 이야기 맵 대부분은 장 안에서 박자(b.go)로만 옮겨 다니게 만들어져 보이는 문이 하나도 없었다(2부 1장 갑판 · 3부 6장 탑 등 60곳).
+   장 끝 화면이나 「다음 장 준비」 창을 닫으면 지도 버튼 말고는 나갈 길이 안 보였다.
+   → 맵마다 들머리 곁에 문 하나를 두고, 그 문이 지금 가야 할 곳(진행 중인 장 · 다음 장 준비 사냥터 · 쉬던 곳)으로 이어지게 한다.
+   지금 있는 맵이 목적지이거나, 장면·보스 싸움 중이거나, 같은 곳으로 가는 문이 이미 있으면 숨긴다. */
+const G2X_CACHE={};
+function g2ExitDest(mid){
+  if(typeof g2On!=='function'||!g2On()||!S.g2)return null;
+  const k=mid+'|'+Math.floor(S.time*2);if(G2X_CACHE.k===k)return G2X_CACHE.v;
+  const v=g2ExitDest0(mid);G2X_CACHE.k=k;G2X_CACHE.v=v;return v;}
+function g2ExitDest0(mid){
+  const here=chOf(mid);if(here&&here.g2&&!chDone(here.id)){const st=chs(here.id);if(st.running||st.bossOn)return null;}
+  if(S.bossActive)return null;
+  const cur=g2MainCh();let to=null,label='',go=null;
+  if(!cur){const h=S.g2.home&&MAPS[S.g2.home]&&S.g2.home!==mid?S.g2.home:'g1c2rocks';to=h;label='쉬던 곳으로 · '+MAPS[h].name;go=()=>g2AtGo(h);}
+  else if(g2GateOk(cur)){const n=g2ChDef(cur);to=g2ResumeMap(n).id;label='다음 목적지 · '+n.short+' 「'+n.title+'」';go=()=>{S.win=null;g2GoChapter(cur);};}
+  else{const info=g2PrepInfo(cur),n=g2ChDef(cur);
+    if(info){to=info.field.id;label='다음 장 준비 · '+info.field.name;}
+    else{const bf=g2BestField();if(!bf)return null;to=bf;label='레벨 올리기 · '+MAPS[bf].name+' (다음 장 Lv '+g2GateLv(cur)+')';}
+    go=()=>{S.win=null;g2FieldGo(to);};}
+  if(!to||!MAPS[to]||to===mid)return null;
+  const m=MAPS[mid];for(const p of m.portals||[])if(!p.g2exit&&p.to===to&&!(p.hidden&&p.hidden()))return null;
+  return {to,label,go};}
+/* 들머리 곁에 바닥이 있고 다른 문 · 사람 · 장 박자 자리와 겹치지 않는 칸 */
+function g2ExitSpot(m){const G=m.grid,st=m.start||(m.portals[0]&&{c:m.portals[0].c,r:m.portals[0].r});if(!G||!st)return null;
+  const busy=[];for(const p of m.portals)busy.push([p.c,p.r]);for(const n of m.npcs||[])busy.push([n.c,n.r]);
+  for(const ch of CHAPTERS)for(const b of ch.beats||[]){const w=b.when||{};if(w.map===m.id&&w.at&&w.at.c!=null)busy.push([w.at.c,w.at.r]);}
+  if(m.waypoint)busy.push([m.waypoint.c,m.waypoint.r]);if(m.mailbox)busy.push([m.mailbox.c,m.mailbox.r]);
+  const ok=(c,r)=>c>1&&c<m.cols-2&&G[r]&&G[r][c]!=='#'&&G[r-1]&&G[r-1][c]!=='#'&&'#=H|'.includes(G[r+1][c])&&!busy.some(([bc,br])=>Math.abs(bc-c)<3&&Math.abs(br-r)<3);
+  for(const d of [2,3,-2,-3,4,-4,5,-5,6,-6,7,-7,8,-8,1,-1,0])if(ok(st.c+d,st.r))return {c:st.c+d,r:st.r};
+  for(let d=9;d<40;d++)for(const s of [1,-1])if(ok(st.c+s*d,st.r))return {c:st.c+s*d,r:st.r};return null;}
+function g2ExitMaps(){const L=new Set();for(const id of G2_CH){const ch=g2ChDef(id);for(const md of ch.maps||[])L.add(md.id);}
+  if(typeof G2AT_F!=='undefined')for(const a of G2AT_F)L.add(a[0]);return [...L].filter(id=>MAPS[id]);}
+for(const id of g2ExitMaps()){const m=MAPS[id];if(m.portals.some(p=>p.g2exit))continue;const sp=g2ExitSpot(m);if(!sp)continue;
+  const door={c:sp.c,r:sp.r,to:id,label:'다음 목적지',g2exit:true};
+  door.hidden=()=>{const d=g2ExitDest(id);if(!d)return true;door.to=d.to;door.label=d.label;return false;};
+  m.portals.push(door);}
+{const _ut=useThing;useThing=function(it){if(it&&it.k==='portal'&&it.p&&it.p.g2exit&&g2On()){const d=g2ExitDest0(M.id);if(!d)return;
+    if(S.bossActive){toast('싸움이 끝난 뒤에 이동할 수 있다',1.6);return;}S.g2.combatT=0;d.go();return;}
+  return _ut(it);};}
+
+/* ===== 2탄 메인(다음 장 준비) 퀘스트 — 보스 · 돈 내기 · 전달 처리 (q15c G2_PREP 'b' · 'p' · 't' · 'g') =====
+   장 대사 · 가게 래퍼가 말을 먼저 가로채지 않게 맨 바깥(npcTalk)에서 돈 내기와 물건 가져다주기를 받는다. 말 전하기('talk')는 q18b qxTalk가 받는다. */
+function g2PrepActive(){const out=[];for(const q in QUESTS){if(!/^g2p_/.test(q)||!qActive(q))continue;let n;try{n=qNeed(q);}catch(_){continue;}if(n&&!qStepDone(q))out.push([q,n]);}return out;}
+{const _nt=npcTalk;npcTalk=function(id){if(g2On()&&M){for(const [q,n] of g2PrepActive()){const Q=QUESTS[q];
+      if(n.type==='pay'&&n.npc===id&&(!n.at||n.at===M.id)){const have=S.coins||0;
+        if(have<n.coin){talk(id,NPCNAME[id],[].concat(Q.start).slice(-1).concat(['(광닢이 모자라다 · 지금 '+have+' / '+n.coin+')']));return;}
+        talk(id,NPCNAME[id],[(qStep(q).prog||Q.prog)+' · 지금 광닢 '+have],[{label:'광닢 '+n.coin+' 내기',fn:()=>{if((S.coins||0)<n.coin)return;S.coins-=n.coin;qSt(q).n=1;logMsg('광닢 '+n.coin+'을 냈다','#ffe08a');save();later(0.05,()=>npcTalk(id));}},{label:'나중에',fn:()=>{}}]);return;}
+      if(n.type==='deliver'&&n.to===id&&(!n.at||n.at===M.id)){const st=qStep(q);
+        if((S.inv.etc[n.item]||0)<qN(n)){talk(id,NPCNAME[id],[st.prog+' (지금 '+(S.inv.etc[n.item]||0)+' / '+qN(n)+')']);return;}
+        etcTake(n.item,qN(n));qSt(q).n=qN(n);if(!qAdvance(q)&&qLast(q))toast('퀘스트 「'+Q.name+'」 전달 완료 · '+(NPCNAME[Q.npc]||Q.npc)+'에게 돌아가자',3);save();
+        talk(id,NPCNAME[id],st.say||['고맙소.']);return;}}}
+  return _nt(id);};}
+/* 받는 사람도 그 사냥터에 보이게 (주는 사람만 보이던 q15c g2QNpcShow) */
+{const _sh=g2QNpcShow;g2QNpcShow=function(npc,field){if(_sh(npc,field))return true;for(const [q,n] of g2PrepActive())if(n.at===field&&(n.npc===npc||n.to===npc))return true;return false;};}
+/* 준비 창 · 메인 이야기 줄 · 안내 화살 · 「다음 목적지」 문이 함께 쓰는 정보 — 지금 단계에 맞는 사냥터와 사람 */
+function g2PrepInfo(id){
+  const key=g2GateQ(id),q=QUESTS[key];
+  if(!q||!g2Pace()||chs(id).started||chDone(id)||g2QDone(key))return null;
+  const active=qActive(key),report=active&&qReady(key),need=active?qNeed(key):q.need,who=x=>NPCNAME[x]||x;
+  const go=active&&!report&&need.at&&MAPS[need.at]?need.at:q.field,field=MAPS[go];
+  const npcId=report?q.npc:active?(need.type==='talk'?need.npc:need.type==='deliver'?need.to:need.type==='pay'?q.npc:null):q.npc;
+  const npc=npcId?field.npcs.find(n=>n.id===npcId):null;
+  let task;
+  if(!active)task='「'+(q.prepKind||'준비')+'」 '+q.blurb;
+  else if(need.type==='item'||need.type==='harvest')task=(need.type==='item'?ITEMS[need.item].name+' 수집':'몬스터 처치')+' '+qProgress(key)+'/'+qNeedN(key);
+  else if(need.type==='boss')task='사냥터 주인 「'+g2FbName(q.field)+'」 처치 · 몹 '+Math.min(G2_FB_KILLS,(S.g2.fk||{})[q.field]||0)+'/'+G2_FB_KILLS;
+  else task=qStep(key).prog||q.prog;
+  return {q,key,field,npc,task,report,active,action:report?who(q.npc)+'에게 완료 보고':active?task:who(q.npc)+'에게 의뢰 받기'};
+}
+{const _mt=mainTarget;mainTarget=function(){const t=_mt();if(!g2On())return t;const id=g2MainCh();if(!id||chs(id).started)return t;const info=g2PrepInfo(id);
+  if(info&&info.npc&&(!info.active||info.report||['talk','deliver','pay'].includes(qNeed(info.key).type))){const n=info.npc;return {maps:[info.field.id],label:info.action,pt:()=>tileP(n.c,n.r)};}
+  return t;};}
+/* 안내 화살: 사냥터 주인 퀘스트(몹 이름 없이 맵만) · 사냥터에 선 받는 사람 */
+{const _qt=qTarget;qTarget=function(id){const q=QUESTS[id],s=q&&qSt(id);if(g2On()&&q&&s&&s.st==='on'&&!qReady(id)){let n;try{n=qNeed(id);}catch(_){n=null;}
+    if(n&&n.type==='boss'&&n.map&&!n.mob&&MAPS[n.map])return {maps:[n.map],label:MAPS[n.map].name+' · 사냥터 주인',pt:spawnPt(null)};
+    if(n&&n.at&&MAPS[n.at]){const who=n.type==='pay'?q.npc:n.npc||n.to;if(who)return {maps:[n.at],label:(NPCNAME[who]||who)+(n.type==='pay'?' · 광닢 내기':' · 전하기'),pt:npcPt(who)};}}
+  return _qt(id);};}
+{const _qg=questGuidance;questGuidance=function(id){const L=_qg(id),q=QUESTS[id],s=q&&qSt(id);if(!g2On()||!q||!s||s.st!=='on'||qReady(id))return L;let n;try{n=qNeed(id);}catch(_){return L;}
+  if(n&&n.at&&MAPS[n.at])return L.filter(x=>!/^장소: /.test(x)).concat(['장소: '+MAPS[n.at].name]);
+  if(n&&n.type==='pay')return L.concat(['광닢 '+n.coin+' (지금 '+(S.coins||0)+')']);return L;};}
+/* 요르(1부 9장 · 에이라 어부, 손가락 셋)와 요르크(3부 · 루센 어부)는 다른 사람 — 같은 그림을 쓰지만 이름은 이야기 때에 맞춘다 */
+Object.defineProperty(NPCNAME,'yor',{configurable:true,enumerable:true,get(){return typeof chDone==='function'&&S&&S.ch&&chDone('g2c12')?'요르크':'요르';},set(v){}});
+/* g2scribe는 2장 카논 장부청 서기·6장 녹스 서기로 나온다 — 원고에 '되셈회 서기'는 없다 */
+NPCNAME.g2scribe='서기';
 
 </script>
 </body>

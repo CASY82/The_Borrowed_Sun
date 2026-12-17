@@ -54,7 +54,7 @@ function drawG2Ready(){const id=S.g2.readyFor||g2AtStory();const n=g2ChDef(id);i
   if(Q){const st=S.quests[q],on=st&&st.st==='on',where=Q.field&&MAPS[Q.field]?MAPS[Q.field].name:'',giver=NPCNAME[Q.npc]||'';
     row(okQ,'준비 퀘스트 「'+Q.name+'」',okQ?'끝냈다':on?(qStep(q).prog||Q.prog)+' · '+qProgress(q)+'/'+qNeedN(q):where+'의 '+giver+'에게서 받는다');}
   const ok=g2GateOk(id);let bx=x+20;const by=y+h-52;
-  if(!ok&&Q&&!okQ&&Q.field){btn(bx,by,150,32,(info?.report?'완료 보고하러':S.quests[q]?'퀘스트 사냥터로':'퀘스트 받으러'),()=>{S.win=null;g2FieldGo(Q.field);},false);bx+=160;}
+  if(!ok&&Q&&!okQ&&Q.field){btn(bx,by,150,32,(info?.report?'완료 보고하러':S.quests[q]?'퀘스트 사냥터로':'퀘스트 받으러'),()=>{S.win=null;g2FieldGo((info&&info.field.id)||Q.field);},false);bx+=160;}
   if(!okL&&bf){btn(bx,by,150,32,'추천 사냥터로',()=>{S.win=null;g2FieldGo(bf);},false);bx+=160;}
   btn(x+w-170,by,150,32,ok?'장 시작 (Enter)':'아직',()=>{if(!ok)return;S.win=null;g2GoChapter(id);},ok,!ok);
   if(ok&&pressed.ok){S.win=null;g2GoChapter(id);}}
