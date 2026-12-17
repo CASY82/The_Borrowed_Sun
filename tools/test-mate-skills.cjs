@@ -98,7 +98,7 @@ ok('선행 없이 못 배움',/선행/.test(T("canLearn(C.seon,skDef(C.seon,'cha
 T("addSP('give1')");ok('선행 배우면 열림',T("canLearn(C.seon,skDef(C.seon,'chaing'))")===null);
 ok('줄 레벨 잠김(Lv10에 맨 아래 Lv12)',/Lv 12/.test(T("S.lv=10;C.seon.sk.lend=1;C.seon.sk.twolamp=1;const r=canLearn(C.seon,skDef(C.seon,'again'));S.lv=30;r")));
 T("loadMap('g2f_dock',null);S.g2.party=['miru','tesa'];g2SyncParty(['miru','tesa']);"+prep+"S.g2.sel=1;C.seon.L=Lmx(C.seon);C.seon.cd.lend=0;C.seon.keys.A='lend';C.seon.sk.lend=10");
-T("useSkill('A')");ok('손등 맞대기 · 고른 동료 6초 강화',T('mates[1].lendT')===6&&Math.abs(T('mates[1].lendP')-0.35)<0.02);
+T("useSkill('A')");ok('손등 맞대기 · 고른 동료 강화 (2026-12-11부터 20+레벨×5초)',T('mates[1].lendT')===T("G2_BUFF_DUR.lend(rank(C.seon,'lend'))")&&Math.abs(T('mates[1].lendP')-0.35)<0.02);
 ok('손등 맞대기 · 피해 증가',T(`(()=>{const m=mates[1],e=__E[0]||live()[0];const R0=Math.random;Math.random=()=>0.5;const a=mateDmg(m,1,e);m.lendT=0;const b=mateDmg(m,1,e);m.lendT=6;Math.random=R0;return a/b;})()`)>1.3);
 T("C.seon.sk.carry=10;C.seon.sk.warmhand=10;C.seon.sk.remain=10;g2PartyTick(0.01)");
 ok('멀리 닿는 빛 · 건넴 사거리 +80',T('G2C.giveRange')===260+80);ok('따뜻한 손 · 받기 재사용 −15%',Math.abs(T('G2C.recvCd')-6*0.85)<1e-9);
