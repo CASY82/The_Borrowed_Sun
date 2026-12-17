@@ -30,7 +30,7 @@ const DAWN_SKILLS=[
     desc:l=>'꺼진 동료를 R로 일으키는 시간 −'+(l*3)+'% · 일으키면 HP +'+(l*1.5).toFixed(1)+'% 더, 빛 1단으로 돌아온다'}),
   /* 손바닥 — 1탄 패시브 줄과 같은 모양 */
   SK({id:'noon',tab:'pas',row:0,col:0,ic:'feather',name:'손바닥의 정오',max:20,
-    desc:l=>'장부문 없는 손바닥. 엷음이 줄어드는 속도 +'+(l*1.5).toFixed(1)+'% · 받기 광 +'+l+'%'}),
+    desc:l=>'계약 각인 없는 손바닥. 엷음이 줄어드는 속도 +'+(l*1.5).toFixed(1)+'% · 받기 광 +'+l+'%'}),
   SK({id:'knot',tab:'pas',row:0,col:2,ic:'bell',name:'매듭 묶기',max:20,
     desc:l=>'남은 매듭 하나당 파티 받는 피해 −'+(l*0.075).toFixed(2)+'% · 받기 광 +'+(l*0.5).toFixed(1)+'%'}),
   SK({id:'warmhand',tab:'pas',row:1,col:1,ic:'heart',name:'따뜻한 손',max:20,pre:['knot'],
