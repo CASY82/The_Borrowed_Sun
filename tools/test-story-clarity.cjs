@@ -4,10 +4,9 @@ const sandbox={require,console};vm.createContext(sandbox);vm.runInContext(harnes
 const game=vm.runInContext('c',sandbox),run=s=>vm.runInContext(s,game);
 assert.deepEqual(Array.from(run('CTX_MISS')),[],'story additions must find their chapter and line');
 const line=(chapter,beat,part,needle)=>run(`rewLines(CHAPTERS.find(c=>c.id==='${chapter}').byId['${beat}'].${part}.find(e=>String(e[2]).includes(${JSON.stringify(needle)}))[2] instanceof Array ? CHAPTERS.find(c=>c.id==='${chapter}').byId['${beat}'].${part}.find(e=>String(e[2]).includes(${JSON.stringify(needle)}))[2] : [CHAPTERS.find(c=>c.id==='${chapter}').byId['${beat}'].${part}.find(e=>String(e[2]).includes(${JSON.stringify(needle)}))[2]]).join(' ')`);
-assert.match(line('c9','page','scene','담보물 제1호'),/뼈배에서 저를 찾았을 때 제 이름도 적혀/);
-assert.match(line('p3c3','voice','scene','우리가 지어 준 이름'),/우리가 지어 준 이름/);
-assert.match(line('p3c11','voice','scene','건넴이 빚이 되었다'),/건네준 게 빚이 되어 버렸어/);
-assert.match(line('p3c11','voice','scene','처음의 약속에는 만기가 없었다'),/녹스와 아르타에도 빚이 이어졌다/);
-assert.match(line('p3c11','name','scene','일곱 등지기는 세온을'),/해의 조각/);
-assert.match(line('p3c12','top','scene','꼭대기 방의 등'),/그 빛을 이름으로 불렀어/);
-console.log('PASS: story anchors, name origin, contract causes and finale dialogue');
+assert.equal(run('REW.length'),0,'old prefix rewrites must not override the modern script');
+assert.match(line('c9','page','scene','담보물 제1호'),/담보물 제1호/);
+assert.match(line('p3c11','voice','scene','건네는 일이 빚으로'),/한쪽으로만 갔어요/);
+assert.match(line('p3c11','name','scene','아저씨 이름을 적으면'),/돌아가는 해의 이름/);
+assert.match(line('p3c12','top','scene','처음 이곳에 왔던 겨울밤'),/해를 돌려보낼 줄 몰랐어/);
+console.log('PASS: modern script lines are shown as written (no stale rewrites or context inserts)');
