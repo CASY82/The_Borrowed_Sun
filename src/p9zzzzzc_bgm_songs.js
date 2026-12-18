@@ -1,0 +1,156 @@
+/* ===== 맵별 배경음 — 1탄 「빌린 태양」 지역 곡 · 보스곡 · 타이틀 (2탄에서 다시 가는 곳도 이 곡을 쓴다) =====
+   표기: key=으뜸음 MIDI(60=가운데 도) · mode(maj 장조 · min 단조 · dor 도리아 · mix 믹솔리디아 · lyd 리디아 · phr 프리지아 · hm 화성단음계 · phd 프리지아 도미넌트 · loc 로크리아)
+   A·B… = 8마디 화음(선법 안의 음도 1~7, '+' 7화음, 's' 서스, '4.5' 한 마디에 두 화음)
+   melA… = 손으로 쓴 선율(음도·' 한 옥타브 위·, 아래·:길이 16분음표, 기본 :2, '-' 쉼표, '|' 마디). 없으면 곡 이름을 씨앗으로 화음에 맞춰 짓는다(gen: calm·lively·march·sparse·boss).
+   주제 동기 「빌린 해」 = 5 1' 7 5 (타이틀 첫 마디). 루센·마지막 해·새벽·처음·최종 보스에서 다시 나온다. */
+const BGM_MOTIF={
+ titleA:"5:4 1':4 7:4 5:4 | 6:6 5:2 3:8 | 4:4 6:4 1':4 6:4 | 5:12 -:4 | 5:4 1':4 2':4 3':4 | 2':6 1':2 6:8 | 4:4 6:4 5:4 4:4 | 7,:4 2:4 5:8",
+ titleB:"3':8 2':4 1':4 | 7:8 5:4 3:4 | 4:4 6:4 1':4 2':4 | 3':6 2':2 1':8 | 6:4 1':4 4':6 3':2 | 2':8 7:4 5:4 | 1':4 5:4 3:4 5:4 | 1':12 -:4"};
+BGM.def({
+ /* ---------- 타이틀 · 엔딩 · 장 카드 ---------- */
+ title:{n:'타이틀 · 빌린 태양',key:62,bpm:72,mode:'maj',A:'1 3 4 1 6 4 2 5',B:'6 3 4 1 4 5 1 1',melA:BGM_MOTIF.titleA,melB:BGM_MOTIF.titleB,form:'AB',lead:'flute',lead2:'strings',ctrAlt:1,ctrI:'celesta',ctrO:1,acc:'harp',ap:'arp8',accO:0,pad:'pstr',bass:'bround',bp:'half',room:2.6,wet:.35,fx:['waves']},
+ credits:{n:'엔딩 · 돌아가는 장부',key:62,bpm:64,mode:'maj',A:'1 3 4 1 6 4 2 5',B:'6 3 4 1 4 5 1 1',melA:BGM_MOTIF.titleA,melB:BGM_MOTIF.titleB,form:'ABAB',lead:'strings',lead2:'voice',ctrAlt:1,ctrI:'flute',ctrO:1,acc:'harp',ap:'arp8',accO:0,pad:'pchoir',bass:'bround',bp:'half',room:3.2,wet:.45,fx:['waves']},
+ interlude:{n:'장 카드',key:62,bpm:60,A:'1 3 4 1 6 4 2 5',melA:"5:4 1':4 7:4 5:4 | 6:6 5:2 3:8 | 4:4 6:4 1':4 6:4 | 5:16 | - :16 | -:16 | -:16 | -:16".replace('- :16','-:16'),form:'A',lead:'celesta',pad:'pglass',bass:null,room:3,wet:.45},
+
+ /* ---------- 1부 「만기」 ---------- */
+ town:{n:'루센 마을 — 등대 아래 바닷가 마을. 주제 동기를 오카리나로, 기타 뜯기와 파도',key:62,bpm:88,A:'1 4 1 5 1 4 5 1',B:'6 3 4 1 6 2 5 5',
+  melA:"5 1' 7 5 3:4 5:4 | 6:4 4 6 1':8 | 5 1' 7 5 3 2 1:4 | 2:4 5,:4 7,:4 2:4 | 3 5 1':4 7 6 5:4 | 6 1' 4':4 3' 2' 1':4 | 2':4 7:4 5:4 7 2' | 1':8 -:8",
+  melB:"3':4 1':4 6:8 | 7:4 5:4 3:8 | 4 6 1':4 6 4 6:4 | 5:12 -:4 | 6 1' 3':4 2' 1' 6:4 | 4:4 6:4 2':8 | 7:4 2':4 7:4 5:4 | 5:4 7:4 2':8",
+  form:'AABA',lead:'ocarina',lead2:'whistle',acc:'pluck',ap:'strum',pad:'pwarm',bass:'bupright',bp:'half',drT:'soft',dr:'folk',fx:['waves','gulls'],room:1.6},
+ tower:{n:'등대 — 오래된 렌즈와 나선 계단. 오르골 아르페지오',key:57,bpm:70,mode:'min',A:'1 6 3 7 1 6 4 5',B:'4 5 1 6 4 5 7 7',gen:'calm',lead:'celesta',lead2:'glass',acc:'musicbox',ap:'arp8',accO:1,pad:'pglass',bass:'bround',bp:'whole',dr:'eerie',room:2.8,wet:.4,fx:['wind']},
+ arena:{n:'등대 아래 — 첫 싸움터',key:62,bpm:128,mode:'min',A:'1 7 6 7 1 7 6 5',B:'4 5 1 1 4 5 7 7',gen:'boss',lead:'brass',lead2:'reed',acc:'pluck',ap:'ost',pad:'pstr',bass:'bsaw',bp:'pulse',dr:'drive',dr3:'battle'},
+ hill:{n:'루센 언덕길 — 바다가 내려다보이는 들길. 휘파람과 셰이커',key:62,bpm:100,A:'1 5 4 1 6 4 5 5',B:'4 1 4 5 6 3 4 5',gen:'lively',lead:'whistle',lead2:'flute',acc:'pluck',ap:'alberti',pad:'pwarm',bass:'bpluck',bp:'half',dr:'folk',fx:['birds','wind']},
+ burnt:{n:'그을린 비탈 — 탄 풀밭과 불씨. 단조 리드와 북',key:64,bpm:104,mode:'min',A:'1 1 6 7 1 1 4 5',B:'6 7 1 1 6 7 5 5',gen:'march',lead:'reed',lead2:'horn',acc:'pluck',ap:'stab',pad:'pdark',bass:'bsaw',bp:'half',dr:'tribal',dr3:'drive',fx:['fire','embers']},
+ orma:{n:'오르마 들판 · 긁힌 손의 언덕 — 넓은 들. 호른과 바람',key:57,bpm:96,mode:'mix',A:'1 7 4 1 1 7 4 5',B:'4 4 1 1 7 7 5 5',gen:'march',lead:'horn',lead2:'flute',acc:'harp',ap:'up4',pad:'pstr',bass:'bround',bp:'half',dr:'march',fx:['wind','birds']},
+ burrow:{n:'굴마을 — 땅굴 사람들의 마을. 통통 튀는 마림바',key:62,bpm:100,A:'1 4 1 5 6 4 5 1',B:'4 5 3 6 4 5 1 1',
+  melA:"1 2 3 5 6:4 5:4 | 6 5 6 1' 6:4 4:4 | 5 3 2 1 2:4 3:4 | 2 1 6, 1 2:8 | 3 5 6 1' 6:4 5:4 | 4 6 5 4 3:4 1:4 | 2 3 5 3 2:4 7,:4 | 1:8 -:4 5,:4",
+  gen:'lively',form:'AABA',lead:'marimba',lead2:'kalimba',acc:'kalimba',ap:'stab',accO:0,pad:null,bass:'bpluck',bp:'oct',drT:'folk',dr:'drive',fx:['birds']},
+ shade:{n:'그늘계 · 들개왕의 몸 안 — 빛 없는 쪽 세계. 유리 바탕과 물방울',key:59,bpm:60,mode:'phr',A:'1 2 1 7 1 2 6 7',B:'4 2 1 1 6 2 1 1',gen:'sparse',lead:'glass',lead2:'voice',acc:null,pad:'pdark',bass:'bdrone',bp:'drone',drT:'eerie',dr:'heart',room:3.5,wet:.5,echo:.3,fx:['drip','hum']},
+ salgu:{n:'살구등 — 살구빛 등불 마을. 느린 세 박자, 하프와 플루트',key:65,bpm:84,m:3,A:'1 6 4 5 1 6 2 5',B:'4 5 3 6 2 5 1 1',
+  melA:"3:4 5:4 1':4 | 6:8 5:4 | 4:4 6:4 1':4 | 7:8 5:4 | 3:4 5:4 1':4 | 3':8 1':4 | 2':4 1':4 6:4 | 5:12",
+  melB:"6:4 1':4 4':4 | 2':8 7:4 | 3':4 2':4 7:4 | 1':8 6:4 | 4:4 6:4 2':4 | 2':4 7:4 5:4 | 1':8 5:4 | 1':12",
+  lead:'flute',lead2:'celesta',oct2:1,acc:'harp',ap:'waltz',pad:'pwarm',bass:'bupright',bp:'waltz',dr:'w_soft',fx:['embers'],room:2},
+ rail:{n:'열석길 — 달궈진 돌길. 프리지아 도미넌트 리드와 셰이커',key:62,bpm:112,mode:'phd',A:'1 2 1 7 1 2 6 1',B:'4 4 1 1 6 7 2 1',gen:'lively',lead:'reed',lead2:'pluck',acc:'pluck',ap:'arp8',pad:null,bass:'bpluck',bp:'sync',drT:'tribal',dr:'tribal',dr3:'drive',fx:['fire','wind']},
+ haran:{n:'하란 소금밭 — 끝없는 흰 소금. 리디아 유리 종소리',key:62,bpm:88,mode:'lyd',A:'1 2 1 2 5 2 1 1',B:'6 5 2 1 6 5 2 5',gen:'calm',lead:'glass',lead2:'bell',acc:'celesta',ap:'up4',accO:0,pad:'pglass',bass:'bround',bp:'whole',dr:'soft',fx:['wind','ice'],room:3,wet:.4},
+ gordin:{n:'고르딘 — 대장간 마을. 모루 소리와 호른',key:55,bpm:84,mode:'min',A:'1 7 6 5 1 4 5 1',B:'4 4 1 1 6 7 5 5',
+  melA:"5:4 4 3 2:4 1:4 | 7,:4 2:4 4:8 | 3:4 1:4 6,:4 1:4 | 2:12 -:4 | 5:4 6 5 4:4 3:4 | 4:4 6:4 1':8 | 7:4 5:4 2:4 4:4 | 1:12 -:4",
+  gen:'march',lead:'horn',lead2:'brass',acc:'pluck',ap:'stab',pad:'pdark',bass:'bsaw',bp:'half',drT:'forge',dr:'forge',dr3:'march',fx:['fire']},
+ inkgol:{n:'잉크골 — 먹물 흐르는 골짜기 마을. 성긴 하프와 물방울',key:57,bpm:66,mode:'min',A:'1 6 4 5 1 6 2 5',B:'4 1 4 5 6 3 4 5',
+  melA:"5:8 3:4 1:4 | 3:6 2:2 1:8 | 6,:8 1:4 3:4 | 2:12 -:4 | 5:8 6:4 5:4 | 3:6 1:2 6,:8 | 2:4 4:4 3:4 2:4 | 1:12 -:4",
+  gen:'sparse',lead:'harp',lead2:'glass',acc:null,pad:'pglass',bass:'bupright',bp:'whole',dr:'eerie',fx:['drip','paper'],room:2.4,wet:.35},
+ canal:{n:'잉크 수로 — 지하 먹물 물길. 16분 하프와 물소리',key:57,bpm:96,mode:'min',A:'1 7 6 7 1 7 6 5',B:'4 5 6 6 4 5 7 7',gen:'lively',lead:'pluck',lead2:'reed',acc:'harp',ap:'arp16',accO:0,pad:'pdark',bass:'bpluck',bp:'half',dr:'soft',dr3:'drive',fx:['drip','bubbles'],room:2.2},
+ archive:{n:'대서고 — 끝없는 서가. 오르간과 합창',key:62,bpm:60,mode:'min',A:'1 4 7 3 6 2 5 5',B:'6 7 1 1 4 5 1 1',gen:'calm',lead:'organ',lead2:'voice',pad:'pchoir',bass:'bround',bp:'whole',acc:null,room:3.6,wet:.45,fx:['paper']},
+ council:{n:'대서기 회의실 — 숨 막히는 회의. 째깍이는 시계와 피치카토',key:60,bpm:76,mode:'min',A:'1 1 4 4 6 6 5 5',B:'4 5 1 6 4 5 5 5',gen:'march',lead:'strings',lead2:'reed',acc:'pizz',ap:'stab',pad:'pdark',bass:'bupright',bp:'half',drT:'clock',dr:'clock',fx:['paper']},
+ bela:{n:'벨라 숲 · 저광목 숲 — 빛을 덜 받은 나무들. 플루트와 칼림바',key:64,bpm:92,mode:'dor',A:'1 4 1 4 7 4 1 1',B:'3 4 7 1 3 4 5 5',gen:'calm',lead:'flute',lead2:'kalimba',acc:'kalimba',ap:'broken',accO:0,pad:'pwarm',bass:'bround',bp:'half',dr:'soft',fx:['birds','wind']},
+ oldtree:{n:'천년목 — 오래된 성스러운 나무. 리디아 합창과 종',key:63,bpm:60,mode:'lyd',A:'1 1 2 2 5 5 6 1',B:'6 5 1 2 6 5 2 1',
+  melA:"1:8 2:8 | 3:12 5:4 | 4:8 3:8 | 2:16 | 5:8 6:8 | 7:12 2':4 | 6:8 5:4 3:4 | 1:16",gen:'sparse',lead:'voice',lead2:'bell',acc:'bell',ap:'bell',accO:0,pad:'pchoir',bass:'bdrone',bp:'drone',room:4,wet:.5,fx:['birds','wind']},
+ mirur:{n:'미루의 집 — 작은 집의 오르골 왈츠',key:67,bpm:90,m:3,A:'1 1 4 1 6 3 5 1',B:'4 5 3 6 2 5 1 1',
+  melA:"1':4 7:4 6:4 | 5:8 3:4 | 4:4 5:4 6:4 | 5:12 | 1':4 7:4 6:4 | 5:8 3':4 | 2':4 1':4 7:4 | 1':12",gen:'calm',lead:'musicbox',lead2:'celesta',acc:'harp',ap:'waltz',pad:'pwarm',bass:'bround',bp:'waltz',room:1.4},
+ burnarch:{n:'불타는 서고 — 서고가 탄다. 급한 현악 반복과 불꽃',key:62,bpm:138,mode:'hm',A:'1 1 6 5 1 1 4 5',B:'6 4 5 1 6 4 5 5',gen:'boss',lead:'strings',lead2:'brass',acc:'pizz',ap:'ost',pad:'pdark',bass:'bsaw',bp:'pulse',dr:'drive',dr3:'battle',fx:['fire','paper']},
+ canalfire:{n:'잉크 수로(불길) · 잉크 습지 — 물 위의 불. 단조 질주',key:60,bpm:126,mode:'min',A:'1 7 6 5 1 7 6 7',B:'4 5 1 1 4 5 5 5',gen:'boss',lead:'reed',lead2:'strings',acc:'harp',ap:'arp16',accO:0,pad:'pdark',bass:'bsaw',bp:'gallop',dr:'drive',fx:['fire','drip']},
+ origin:{n:'원장실 · 첫 빛의 폐허 — 장부의 주인 방. 오르간과 첼레스타',key:58,bpm:64,mode:'min',A:'1 6 4 5 1 6 7 1',B:'4 4 1 1 6 7 5 5',gen:'calm',lead:'celesta',lead2:'organ',acc:'organ',ap:'bell',pad:'pchoir',bass:'bdrone',bp:'drone',dr:'toll',room:3.6,wet:.45,fx:['paper']},
+
+ /* ---------- 1부 9장~ 바다 · 북쪽 ---------- */
+ irene:{n:'이렌 — 물에 잠긴 돔 도시. 리디아 유리 선율과 거품',key:64,bpm:80,mode:'lyd',A:'1 2 1 2 6 5 2 1',B:'4 3 2 1 4 3 2 5',
+  melA:"5:4 4:2 3:2 2:8 | 6:4 4:4 2:8 | 5:4 7:4 1':8 | 6:12 -:4 | 3':4 2':4 1':4 7:4 | 5:6 4:2 2:8 | 6:4 4:4 3:4 2:4 | 1:12 -:4",
+  gen:'calm',lead:'glass',lead2:'celesta',acc:'harp',ap:'arp8',accO:0,pad:'pglass',bass:'bround',bp:'drone',dr:'soft',fx:['bubbles'],room:3,wet:.4,echo:.25},
+ deepsea:{n:'속바다 밑바닥 · 산호 해구 — 깊은 물. 낮은 울림과 고래 같은 소리',key:61,bpm:58,mode:'min',A:'1 1 6 6 4 4 5 5',B:'6 7 1 1 6 7 5 5',gen:'sparse',lead:'voice',lead2:'glass',acc:null,pad:'pdark',bass:'bdrone',bp:'drone',dr:'heart',room:4,wet:.55,echo:.35,fx:['bubbles','deep']},
+ kron_old:{n:'크론족의 옛길 · 안개 협곡 — 옛 사람들이 판 굴길. 큰북과 도리아 리드',key:62,bpm:100,mode:'dor',A:'1 7 1 4 1 7 4 1',B:'3 4 5 4 3 4 7 7',gen:'march',lead:'reed',lead2:'horn',acc:'marimba',ap:'broken',pad:'pdark',bass:'bpluck',bp:'sync',drT:'tribal',dr:'tribal',dr3:'drive',fx:['wind','drip']},
+ ern:{n:'에른곶 — 소금 바람 부는 곶. 아코디언 뱃노래(세 박자 지그)',key:62,bpm:108,m:3,mode:'mix',A:'1 7 1 5 1 7 4 1',B:'4 4 1 1 7 7 5 5',
+  melA:"5 5 5 3 5:4 | 4:4 2:4 7,:4 | 5 5 5 1' 7:4 | 5:8 -:4 | 1':4 7 5 3:4 | 4:4 6:4 4:4 | 6 5 4 3 2:4 | 1:8 -:4",
+  gen:'lively',lead:'accordion',lead2:'whistle',oct2:1,acc:'pluck',ap:'waltz',pad:null,bass:'bupright',bp:'waltz',drT:'jig',dr:'jig',fx:['waves','gulls','wind']},
+ skychain:{n:'일식궁의 사슬 · 구름 다리 — 하늘에 걸린 사슬. 금관과 쇠사슬',key:66,bpm:112,mode:'min',A:'1 6 7 1 4 6 5 5',B:'6 7 1 1 6 7 5 5',gen:'march',lead:'brass',lead2:'strings',acc:'strings',ap:'ost',pad:'pstr',bass:'bsaw',bp:'oct',dr:'march',dr3:'battle',fx:['wind','chains']},
+ eclyard:{n:'일식궁 · 검은 돌 마당 — 해를 가린 궁. 프리지아 합창',key:61,bpm:80,mode:'phr',A:'1 2 1 7 6 7 1 1',B:'4 3 2 1 4 3 2 2',gen:'calm',lead:'voice',lead2:'brass',acc:'harp',ap:'up4',pad:'pchoir',bass:'bdrone',bp:'drone',dr:'toll',dr3:'boss',room:3.4,wet:.45,fx:['wind']},
+ eclhall:{n:'일식궁 · 장부의 방 · 끝없는 서고 — 마지막 장부. 오르간과 시계',key:58,bpm:70,mode:'hm',A:'1 4 5 1 6 4 5 5',B:'6 6 4 4 2 2 5 5',gen:'calm',lead:'organ',lead2:'strings',acc:'celesta',ap:'arp8',pad:'pchoir',bass:'bround',bp:'whole',drT:'w_clock',dr:'clock',room:3.5,wet:.45,fx:['paper']},
+
+ /* ---------- 2부 「긴 밤」 ---------- */
+ lusen_dusk:{n:'루센 방파제 · 마지막 해 — 해가 지는 날. 주제 동기의 단조판',key:57,bpm:66,mode:'min',A:'1 6 3 7 4 1 2 5',B:'6 7 1 1 6 7 5 5',
+  melA:"5:4 1':4 7:4 5:4 | 6:6 5:2 3:8 | 5:4 3:4 2:4 1:4 | 7,:12 -:4 | 4:4 6:4 1':4 6:4 | 5:6 3:2 1:8 | 2:4 3:4 4:4 2:4 | 5:12 -:4",
+  gen:'calm',lead:'reed',lead2:'strings',acc:'harp',ap:'arp8',accO:0,pad:'pstr',bass:'bround',bp:'half',dr:'soft',fx:['waves','gulls'],room:2.4,wet:.35},
+ lusen_tower:{n:'등대 등실과 부엌 — 남은 사람들의 따뜻한 방. 오르골과 패드',key:65,bpm:72,m:3,A:'1 3 4 1 6 4 5 1',B:'4 5 6 6 4 5 1 1',gen:'calm',lead:'musicbox',lead2:'flute',acc:'harp',ap:'w_arp',pad:'pwarm',bass:'bround',bp:'waltz',room:1.6,fx:['wind']},
+ lusen_night:{n:'얼어붙는 갈대밭 — 밤이 길어진 루센. 서리와 바람, 플루트',key:62,bpm:80,mode:'min',A:'1 7 6 7 1 7 6 5',B:'4 4 1 1 6 6 5 5',gen:'calm',lead:'flute',lead2:'glass',acc:'celesta',ap:'up4',pad:'pglass',bass:'bround',bp:'whole',dr:'soft',fx:['wind','ice','reeds'],room:2.6,wet:.4},
+ innersea:{n:'살구꽃 배 · 속바다 항로 · 얼음 거울 호수 — 뱃길. 세 박자 하프와 리드',key:57,bpm:90,m:3,mode:'maj',A:'1 4 1 5 6 4 5 1',B:'4 5 3 6 2 5 1 5',gen:'calm',lead:'reed',lead2:'flute',acc:'harp',ap:'w_arp',accO:0,pad:'pwarm',bass:'bround',bp:'waltz',dr:'w_soft',fx:['waves','gulls'],room:2.2},
+ soltar:{n:'솔타르 — 계단의 도시. 금관과 기타, 장 보는 사람들',key:62,bpm:104,A:'1 5 6 4 1 5 4 5',B:'4 5 3 6 2 5 1 5',
+  melA:"1 3 5 1' 7:4 5:4 | 2' 7 5 2 5:8 | 3 1 6, 3 4:4 6:4 | 5:4 4 3 4:8 | 1 3 5 1' 2':4 1':4 | 7 5 2 5 7:8 | 6 4 1' 6 4:4 2:4 | 7,:4 2:4 5:8",
+  gen:'march',form:'AABA',lead:'brass',lead2:'flute',oct2:1,acc:'pluck',ap:'strum',pad:'pwarm',bass:'bpluck',bp:'walk',drT:'folk',dr:'march',fx:['crowd']},
+ salgu_house:{n:'살구등 가문의 집 — 오래된 가문의 방. 하프시코드 왈츠',key:63,bpm:92,m:3,A:'1 4 5 1 6 2 5 1',B:'6 3 4 1 2 5 1 1',gen:'calm',lead:'strings',lead2:'flute',acc:'harpsi',ap:'waltz',pad:null,bass:'bupright',bp:'waltz',room:2.2},
+ deadmoss:{n:'서부 이끼 농원 · 갈대 늪 — 빛 농원과 늪. 단조 리드와 개구리 같은 톡톡',key:64,bpm:88,mode:'min',A:'1 4 1 4 6 7 1 1',B:'4 5 6 6 4 5 7 7',gen:'calm',lead:'reed',lead2:'marimba',acc:'marimba',ap:'stab',pad:'pwarm',bass:'bround',bp:'half',dr:'soft',dr3:'folk',fx:['drip','reeds']},
+ branch:{n:'상회 지점 · 허랑의 방 — 장사꾼의 방. 걷는 베이스와 스윙',key:65,bpm:96,mode:'dor',A:'1 4 1 4 2 5 1 1',B:'4 4 1 1 2 5 1 5',gen:'lively',swing:.33,lead:'reed',lead2:'pluck',acc:'pluck',ap:'strum',pad:null,bass:'bupright',bp:'walk',drT:'swing',dr:'swing',room:1.4},
+ cellstair:{n:'서른다섯 칸 · 감옥 마지막 방 — 갇힌 계단. 심장 소리와 쇠사슬',key:60,bpm:58,mode:'min',A:'1 1 2 2 6 6 5 5',B:'4 4 1 1 6 7 5 5',gen:'sparse',lead:'strings',lead2:'glass',acc:null,pad:'pdark',bass:'bdrone',bp:'drone',drT:'heart',dr:'heart',room:2.8,wet:.4,fx:['chains','drip']},
+ kanon_quiet:{n:'카논 대서고(새 장부) — 다시 쓰는 장부. 장엄한 오르간',key:65,bpm:62,A:'1 5 6 3 4 1 4 5',B:'6 4 1 5 6 4 5 1',
+  melA:"1':8 7:4 1':4 | 2':8 5:8 | 3':8 2':4 1':4 | 7:12 -:4 | 6:8 1':4 6:4 | 5:8 3:8 | 4:4 5:4 6:4 7:4 | 5:12 -:4",
+  gen:'calm',lead:'organ',lead2:'voice',acc:null,pad:'pchoir',bass:'bround',bp:'whole',room:3.5,wet:.45,fx:['paper']},
+ tiel:{n:'티엘 갈대밭(기억) · 시간 정원 — 꿈같은 기억. 첼레스타와 긴 울림',key:61,bpm:70,mode:'lyd',A:'1 2 1 2 6 5 2 1',B:'3 2 1 1 6 5 2 5',gen:'calm',lead:'celesta',lead2:'glass',acc:'harp',ap:'arp8',accO:0,pad:'pglass',bass:'bround',bp:'drone',room:4,wet:.55,echo:.3,fx:['reeds','wind']},
+ shadeworld:{n:'그늘계 동쪽 길 · 검은 해안 무너진 도시 — 무너진 바깥. 낮은 현과 바람',key:57,bpm:76,mode:'phr',A:'1 2 1 2 6 7 1 1',B:'4 3 2 2 6 7 1 1',gen:'calm',lead:'strings',lead2:'voice',acc:'pluck',ap:'up4',pad:'pdark',bass:'bdrone',bp:'drone',dr:'eerie',dr3:'tribal',fx:['wind'],room:3,wet:.45},
+ underside:{n:'장부의 뒷면 — 뒤집힌 세계. 로크리아, 거꾸로 부푸는 소리',key:66,bpm:68,mode:'loc',A:'1 2 1 7 1 2 6 7',B:'4 3 2 1 4 3 6 7',gen:'sparse',lead:'glass',lead2:'voice',acc:'celesta',ap:'bell',pad:'pdark',bass:'bdrone',bp:'drone',dr:'eerie',dr3:'heart',room:3.6,wet:.5,echo:.4,fx:['drip','hum','paper']},
+ soltar_dark:{n:'솔타르 가장 높은 지붕 · 장례 · 지하 저수조 — 슬픔. 종과 합창',key:62,bpm:60,mode:'min',A:'1 6 4 5 1 6 4 1',B:'6 7 1 1 4 5 1 1',gen:'calm',lead:'voice',lead2:'strings',acc:null,pad:'pchoir',bass:'bround',bp:'whole',drT:'toll',dr:'toll',dr3:'tribal',room:3.2,wet:.45,fx:['drip']},
+ nox:{n:'녹스 · 씨앗의 들판 · 그림자 시장 — 씨앗이 웅성거리는 들. 목관과 가벼운 북',key:67,bpm:84,A:'1 5 6 4 1 5 4 1',B:'4 1 5 6 4 1 5 5',gen:'calm',lead:'flute',lead2:'reed',acc:'harp',ap:'alberti',pad:'pwarm',bass:'bround',bp:'half',drT:'soft',dr:'folk',fx:['birds','wind']},
+
+ /* ---------- 3부 「공허」 ---------- */
+ lusen_dawn:{n:'루센 등대 렌즈 방 · 첫 등대 — 새벽. 주제를 현과 합창으로',key:60,bpm:70,A:'1 3 4 1 6 4 2 5',B:'6 3 4 1 4 5 1 1',melA:BGM_MOTIF.titleA,melB:BGM_MOTIF.titleB,form:'BA',lead:'strings',lead2:'flute',oct2:1,ctrAlt:1,ctrI:'celesta',ctrO:1,acc:'harp',ap:'arp8',accO:0,pad:'pchoir',bass:'bround',bp:'half',room:3,wet:.4,fx:['waves']},
+ kanon_open:{n:'카논 지붕 없는 대장부실 · 해가 멈춘 사막 — 하늘이 열린 장부실. 리디아 금관',key:58,bpm:76,mode:'lyd',A:'1 2 1 2 5 6 2 1',B:'6 5 1 1 6 5 2 5',gen:'calm',lead:'horn',lead2:'voice',acc:'harp',ap:'up4',pad:'pchoir',bass:'bround',bp:'half',dr:'soft',dr3:'march',room:3,wet:.4,fx:['wind']},
+ northsea:{n:'북쪽 항로 · 고래뼈 해안 · 부서진 등대 해안 — 북쪽 바다. 세 박자 현과 리드',key:64,bpm:96,m:3,mode:'min',A:'1 6 7 1 4 6 5 5',B:'6 7 1 1 6 4 5 5',gen:'calm',lead:'reed',lead2:'strings',acc:'harp',ap:'w_arp',accO:0,pad:'pstr',bass:'bround',bp:'waltz',dr:'w_soft',dr3:'waltzf',fx:['waves','gulls','wind']},
+ eira_ice:{n:'에이라 빙원 · 뼈배 만 — 얼음 벌판. 유리 종과 서리',key:66,bpm:76,mode:'min',A:'1 6 3 7 1 6 4 5',B:'4 5 6 6 4 5 7 7',gen:'calm',lead:'bell',lead2:'flute',acc:'celesta',ap:'arp8',accO:0,pad:'pglass',bass:'bround',bp:'whole',dr:'soft',dr3:'march',fx:['wind','ice'],room:3,wet:.45},
+ eira_hall:{n:'에이라 · 침묵의 관 — 소리를 삼키는 홀. 아주 성긴 첼레스타',key:61,bpm:54,mode:'min',A:'1 6 1 6 4 4 5 5',B:'6 6 1 1 4 4 5 5',gen:'sparse',lead:'celesta',lead2:'voice',acc:null,pad:'pchoir',padN:2,bass:'bdrone',bp:'drone',room:5,wet:.6,fx:['ice']},
+ underfire:{n:'아래불 · 따뜻한 계단 · 잿불 채석장 — 땅속 화덕. 칼림바와 장작 소리',key:57,bpm:82,A:'1 4 1 5 6 4 1 5',B:'4 5 6 6 4 5 1 1',gen:'calm',lead:'kalimba',lead2:'flute',acc:'pluck',ap:'alberti',pad:'pwarm',bass:'bround',bp:'half',drT:'soft',dr:'tribal',fx:['fire'],room:2},
+ semtl:{n:'셈틀 · 쇠의 땅 · 톱니 공장 — 기계 장부. 칩 아르페지오와 톱니',key:64,bpm:116,mode:'min',A:'1 1 6 6 4 4 5 5',B:'1 7 6 7 1 7 5 5',gen:'lively',lead:'chip',lead2:'brass',acc:'chip',ap:'arp16',accO:0,pad:'pdark',bass:'bsaw',bp:'pulse',drT:'clock',dr:'clockfast',dr3:'drive',fx:['gears','chains']},
+ void:{n:'공허 · 뼈배 위 · 공허 산호초 — 이름을 먹는 바다. 낮은 울림, 유리, 메아리',key:63,bpm:62,mode:'min',A:'1 1 6 6 1 1 7 7',B:'4 4 6 6 4 4 5 5',gen:'sparse',lead:'glass',lead2:'voice',acc:null,pad:'pdark',bass:'bdrone',bp:'drone',dr:'heart',room:4.5,wet:.55,echo:.45,fx:['hum','deep']},
+ ashisle:{n:'매듭섬 잿빛 해안 · 재의 들판 — 재가 날리는 섬. 단조 리드와 바람',key:59,bpm:72,mode:'min',A:'1 6 7 1 1 6 4 5',B:'6 7 1 1 6 7 5 5',gen:'calm',lead:'reed',lead2:'strings',acc:'pluck',ap:'up4',pad:'pdark',bass:'bround',bp:'whole',dr:'soft',dr3:'tribal',fx:['wind','embers']},
+ cradle:{n:'요람섬 · 빈 둥지 · 돌아오는 장부 — 이상한 자장가. 어긋난 오르골',key:62,bpm:66,m:3,A:'1 6 4 5 1 6 2 5',B:'4 5 3 6 4 5 1 1',gen:'calm',lead:'musicbox',lead2:'glass',acc:'celesta',ap:'w_arp',accO:0,pad:'pglass',bass:'bround',bp:'waltz',dr:'w_eerie',dr3:'waltzb',room:3.2,wet:.45,echo:.3},
+ firstisle:{n:'처음 · 해가 멈춘 섬 · 빛의 기둥 — 멈춘 해. 종과 합창, 넓은 울림',key:64,bpm:58,A:'1 3 4 1 4 6 2 5',B:'6 4 1 5 6 4 5 1',
+  melA:"5:8 1':8 | 7:16 | 5:8 6:8 | 3:16 | 4:8 6:8 | 1':8 7:8 | 6:8 5:8 | 5:16",gen:'sparse',lead:'bell',lead2:'voice',acc:'celesta',ap:'up4',accO:0,pad:'pchoir',bass:'bdrone',bp:'drone',dr:'soft',dr3:'march',room:4.5,wet:.55,fx:['wind']},
+ raid_shore:{n:'요람섬 · 돌아온 해의 나루 — 돌아온 해. 밝은 금관',key:59,bpm:80,A:'1 4 6 5 1 4 5 1',B:'4 5 3 6 4 5 1 1',gen:'calm',lead:'horn',lead2:'flute',acc:'harp',ap:'arp8',accO:0,pad:'pstr',bass:'bround',bp:'half',drT:'soft',fx:['waves']},
+ raid_ring:{n:'요람섬 · 순환의 홀 — 도는 장부. 원을 그리는 반복',key:55,bpm:120,mode:'min',A:'1 7 6 5 1 7 6 5',B:'4 5 1 1 4 5 5 5',gen:'boss',lead:'brass',lead2:'voice',acc:'strings',ap:'ost',pad:'pchoir',bass:'bsaw',bp:'pulse',dr:'boss'},
+ stair:{n:'노역자의 계단 — 끝없는 계단. 무거운 걸음 북',key:57,bpm:84,mode:'min',A:'1 1 7 7 6 6 5 5',B:'4 4 1 1 6 7 5 5',gen:'march',lead:'horn',lead2:'strings',acc:'pluck',ap:'up4',pad:'pdark',bass:'bsaw',bp:'half',drT:'tribal',dr:'tribal',fx:['wind']},
+
+ /* ---------- 테마 지역: 카르덴 (종이·장부의 도시) ---------- */
+ kd_town:{n:'카르덴 · 쪽수 광장 — 종이 도시의 시끌벅적한 광장. 아코디언 스윙',key:59,bpm:112,mode:'dor',A:'1 7 3 5 1 4 7 1',B:'4 4 1 1 6 7 1 1',swing:.25,
+  melA:"1 2 3 5 4 3 2:4 | 1 7, 6, 7, 1:8 | 3 4 5 7 6 5 4:4 | 3:4 2:4 5,:8 | 1 2 3 5 4 3 2 3 | 4 5 6 5 4:8 | 3 2 1 7, 6,:4 7,:4 | 1:8 -:8",
+  gen:'lively',lead:'accordion',lead2:'pizz',acc:'pizz',ap:'stab',pad:null,bass:'bpluck',bp:'walk',drT:'swing',dr:'drive',fx:['paper','crowd']},
+ kd_alley:{n:'괘선 골목 · 폐기 장부 매립지 — 종이 골목. 피치카토와 스윙',key:57,bpm:100,mode:'dor',A:'1 4 1 4 7 4 1 1',B:'3 4 5 5 3 4 7 7',gen:'lively',swing:.3,lead:'pizz',lead2:'reed',acc:'pluck',ap:'stab',pad:null,bass:'bupright',bp:'walk',dr:'swing',dr3:'drive',fx:['paper']},
+ kd_canal:{n:'잉크 운하 갑문 — 갑문의 쇠바퀴. 기계 반복',key:55,bpm:108,mode:'min',A:'1 1 6 7 1 1 4 5',B:'6 7 1 1 6 7 5 5',gen:'march',lead:'reed',lead2:'chip',acc:'marimba',ap:'ost',pad:'pdark',bass:'bsaw',bp:'pulse',dr:'clockfast',fx:['gears','drip']},
+ kd_roof:{n:'접힌 지붕들 — 종이 지붕 위 바람. 휘파람과 셰이커',key:64,bpm:104,mode:'mix',A:'1 7 4 1 1 7 4 5',B:'4 4 1 1 7 7 5 5',gen:'lively',lead:'whistle',lead2:'flute',acc:'pluck',ap:'arp8',pad:'pwarm',bass:'bpluck',bp:'half',dr:'folk',fx:['wind','paper']},
+ kd_tower:{n:'서가탑 1~12층 — 책탑을 오른다. 층이 오를수록 북이 세진다',key:59,bpm:120,mode:'dor',A:'1 7 1 4 1 7 4 5',B:'3 4 5 5 6 7 1 1',gen:'lively',lead:'brass',lead2:'accordion',acc:'pizz',ap:'arp8',pad:'pstr',bass:'bpluck',bp:'walk',bp3:'pulse',dr:'drive',dr3:'battle',fx:['paper']},
+ /* ---------- 홍로섬 (등불 축제의 섬) ---------- */
+ hr_town:{n:'홍로섬 · 연등 나루 — 등불 축제. 5음계 플루트와 방울',key:64,bpm:120,A:'1 5 6 3 4 1 5 1',B:'4 5 6 6 4 5 1 1',
+  melA:"5 6 1' 6 5:4 3:4 | 2 3 5 3 2:8 | 1 2 3 5 6 5 3 2 | 3:12 -:4 | 6 1' 2' 1' 6:4 5:4 | 3 5 6 5 3:8 | 2 3 2 1 6,:4 2:4 | 1:8 -:8",
+  gen:'lively',lead:'flute',lead2:'whistle',acc:'kalimba',ap:'arp8',accO:0,pad:'pwarm',bass:'bpluck',bp:'oct',drT:'fest',dr:'fest',dr3:'drive',fx:['crowd','embers']},
+ hr_lane:{n:'연등 골목 — 등 사이 좁은 길. 칼림바 5음계',key:62,bpm:108,A:'1 6 4 5 1 6 4 1',B:'4 5 6 6 4 5 1 1',gen:'lively',lead:'kalimba',lead2:'flute',acc:'pluck',ap:'stab',pad:null,bass:'bpluck',bp:'oct',dr:'fest',fx:['embers','crowd']},
+ hr_port:{n:'물등 포구 — 물에 띄운 등. 하프와 물소리',key:60,bpm:92,m:3,A:'1 4 1 5 6 4 5 1',B:'4 5 3 6 2 5 1 1',gen:'calm',lead:'flute',lead2:'harp',acc:'harp',ap:'w_arp',accO:0,pad:'pwarm',bass:'bround',bp:'waltz',dr:'w_soft',fx:['waves','embers']},
+ hr_reed:{n:'갈대불 둑 — 갈대에 붙은 불. 빠른 5음계와 큰북',key:62,bpm:124,mode:'min',A:'1 7 6 7 1 7 4 5',B:'4 5 1 1 6 7 5 5',gen:'lively',lead:'whistle',lead2:'reed',acc:'kalimba',ap:'arp16',accO:0,pad:null,bass:'bpluck',bp:'gallop',dr:'tribal',dr3:'drive',fx:['fire','reeds']},
+ hr_hill:{n:'불꽃놀이 언덕 — 밤하늘 불꽃. 금관 팡파르',key:65,bpm:116,A:'1 4 5 1 6 4 5 1',B:'4 5 3 6 4 5 1 5',gen:'march',lead:'brass',lead2:'flute',acc:'pluck',ap:'strum',pad:'pstr',bass:'bpluck',bp:'oct',dr:'fest',fx:['embers','crowd']},
+ hr_kiln:{n:'등잔 가마 1~10층 — 뜨거운 가마탑. 층마다 세지는 북',key:57,bpm:126,mode:'phd',A:'1 2 1 7 1 2 6 1',B:'4 4 1 1 6 7 2 1',gen:'boss',lead:'reed',lead2:'brass',acc:'kalimba',ap:'arp16',accO:0,pad:'pdark',bass:'bsaw',bp:'pulse',dr:'tribal',dr3:'battle',fx:['fire']},
+ /* ---------- 아스텔 (시계 바늘 아래) ---------- */
+ as_town:{n:'아스텔 · 바늘 아래 마을 — 시계 마을. 오르골과 째깍',key:69,bpm:96,A:'1 1 4 5 1 1 5 1',B:'6 6 4 4 2 2 5 5',
+  melA:"1 5 1' 5 2 5 2' 5 | 3 5 3' 5 1':8 | 4 1' 6 4 3 1' 5 3 | 2:4 5,:4 7,:4 2:4 | 1 5 1' 5 2 5 2' 5 | 3 5 3' 5 4':8 | 3':4 2':4 1':4 7:4 | 1':12 -:4",
+  gen:'calm',lead:'musicbox',lead2:'celesta',acc:'harpsi',ap:'alberti',pad:'pwarm',bass:'bround',bp:'half',drT:'clock',dr:'clockfast',fx:['gears']},
+ as_garden:{n:'톱니 정원 — 톱니로 된 꽃밭. 마림바와 째깍',key:65,bpm:104,A:'1 4 1 5 6 4 5 1',B:'4 4 1 1 2 2 5 5',gen:'lively',lead:'marimba',lead2:'musicbox',acc:'harpsi',ap:'alberti',pad:null,bass:'bpluck',bp:'half',dr:'clockfast',fx:['gears','birds']},
+ as_bridge:{n:'바늘 다리 — 시계 바늘 위를 걷는다. 바람과 첼레스타',key:62,bpm:100,mode:'lyd',A:'1 2 1 2 5 2 1 1',B:'6 5 2 1 6 5 2 5',gen:'lively',lead:'celesta',lead2:'flute',acc:'pizz',ap:'arp8',pad:'pglass',bass:'bround',bp:'half',dr:'clock',dr3:'clockfast',fx:['wind','gears']},
+ as_pend:{n:'추의 방 — 흔들리는 큰 추. 세 박자 무거운 흔들림',key:57,bpm:72,m:3,mode:'min',A:'1 6 4 5 1 6 4 5',B:'6 7 1 1 6 7 5 5',gen:'calm',lead:'organ',lead2:'bell',acc:'harpsi',ap:'w_arp',pad:'pdark',bass:'bround',bp:'waltz',dr:'w_clock',fx:['gears'],room:3},
+ as_tower:{n:'역탑 100층→1층 — 거꾸로 내려가는 시계탑. 내려갈수록 빨라지는 톱니',key:64,bpm:122,mode:'min',A:'1 7 6 5 1 7 6 7',B:'4 5 1 1 4 5 5 5',gen:'lively',lead:'chip',lead2:'strings',acc:'harpsi',ap:'arp16',pad:'pstr',bass:'bsaw',bp:'pulse',dr:'clockfast',dr3:'battle',fx:['gears']},
+ /* ---------- 밤시장 · 무대 아래 ---------- */
+ nx_town:{n:'밤시장 어귀 — 수상한 밤시장. 화성단음계 탱고',key:57,bpm:100,mode:'hm',A:'1 1 4 1 6 4 5 1',B:'4 4 1 1 6 6 5 5',
+  melA:"5:6 6:2 5:4 4:4 | 3:6 2:2 1:8 | #4:2 5:2 6:4 5:4 4:4 | 3:12 -:4 | 1':6 7:2 6:4 5:4 | 4:6 3:2 2:8 | 7,:4 1:4 2:4 3:4 | 1:12 -:4",
+  gen:'calm',lead:'reed',lead2:'accordion',acc:'pizz',ap:'stab',pad:null,bass:'bupright',bp:'tango',drT:'tango',dr:'tango',fx:['crowd']},
+ nx_lane:{n:'밤시장 골목 — 불빛 꺼진 골목. 피치카토 살금살금',key:55,bpm:96,mode:'hm',A:'1 4 1 5 1 4 6 5',B:'6 4 1 5 6 4 5 5',gen:'lively',lead:'pizz',lead2:'reed',acc:'pluck',ap:'stab',pad:'pdark',bass:'bupright',bp:'tango',dr:'tango',fx:['crowd']},
+ nx_seat:{n:'객석 아래 — 무대 밑 어둠. 낮은 현과 째깍',key:53,bpm:84,mode:'hm',A:'1 1 6 5 1 1 4 5',B:'6 6 4 4 2 2 5 5',gen:'sparse',lead:'strings',lead2:'celesta',acc:'pizz',ap:'bell',pad:'pdark',bass:'bdrone',bp:'drone',dr:'eerie',dr3:'heart',fx:['drip']},
+ nx_back:{n:'분장실 복도 — 거울과 분장. 어긋난 왈츠',key:58,bpm:96,m:3,mode:'hm',A:'1 4 5 1 6 4 5 1',B:'4 4 1 1 6 6 5 5',gen:'calm',lead:'musicbox',lead2:'reed',acc:'harpsi',ap:'waltz',pad:null,bass:'bupright',bp:'waltz',dr:'w_eerie',dr3:'waltzf',echo:.25},
+ nx_stage:{n:'무대 아래 1~12막 — 막이 오를수록 극적으로. 현과 탱고',key:57,bpm:118,mode:'hm',A:'1 1 4 5 1 1 6 5',B:'4 4 1 1 6 6 5 5',gen:'boss',lead:'strings',lead2:'accordion',acc:'pizz',ap:'ost',pad:'pstr',bass:'bupright',bp:'tango',bp3:'pulse',dr:'tango',dr3:'battle',fx:['crowd']},
+
+ /* ---------- 보스곡 ---------- */
+ boss_p1:{n:'보스 · 1부 — 현악 반복과 금관',key:62,bpm:140,mode:'hm',A:'1 1 6 5 1 1 4 5',B:'6 7 1 1 4 5 5 5',gen:'boss',lead:'brass',lead2:'strings',acc:'strings',ap:'ost',pad:'pstr',bass:'bsaw',bp:'pulse',dr:'boss',drT:'boss'},
+ boss_p2:{n:'보스 · 2부 — 프리지아 합창과 말발굽 베이스',key:61,bpm:132,mode:'phr',A:'1 2 1 7 1 2 6 7',B:'4 3 2 1 6 7 2 1',gen:'boss',lead:'voice',lead2:'brass',acc:'pizz',ap:'ost',pad:'pchoir',bass:'bsaw',bp:'gallop',dr:'battle',drT:'battle'},
+ boss_p3:{n:'보스 · 3부 — 오르간과 무거운 북',key:64,bpm:148,mode:'min',A:'1 6 3 7 1 6 4 5',B:'4 5 6 7 4 5 7 7',gen:'boss',lead:'organ',lead2:'brass',acc:'pluck',ap:'arp16',pad:'pchoir',bass:'bsaw',bp:'oct',dr:'bosshv',drT:'bosshv'},
+ boss_final:{n:'최종 보스 — 주제 동기를 화성단음계로. 오르간·합창·큰북',key:58,bpm:120,mode:'hm',A:'1 6 5 1 6 4 4 5',B:'6 7 1 5 6 7 5 5',
+  melA:"5:4 1':4 7:4 5:4 | 6:4 5:4 3:8 | 5:4 1':4 7:4 2':4 | 1':12 -:4 | 3':4 2' 1' 7:4 6:4 | 5:4 6:4 7:8 | 1':4 7 6 5:4 4:4 | 5:16",
+  gen:'boss',lead:'organ',lead2:'voice',ctrI:'brass',acc:'strings',ap:'ost',pad:'pchoir',bass:'bsaw',bp:'pulse',dr:'bosshv',drT:'bosshv',room:3},
+ boss_field:{n:'사냥터 주인 — 거친 말발굽 리듬',key:55,bpm:136,mode:'min',A:'1 7 6 7 1 7 6 5',B:'4 5 1 1 4 5 7 7',gen:'boss',lead:'horn',lead2:'reed',acc:'pluck',ap:'stab',pad:'pdark',bass:'bsaw',bp:'gallop',dr:'drive',drT:'drive'},
+ boss_region:{n:'테마 지역 탑 보스 — 빠른 도리아',key:57,bpm:144,mode:'dor',A:'1 7 1 4 1 7 4 5',B:'3 4 5 5 6 7 1 1',gen:'boss',lead:'reed',lead2:'brass',acc:'kalimba',ap:'arp16',pad:'pstr',bass:'bsaw',bp:'pulse',dr:'battle',drT:'battle'},
+ boss_raid:{n:'레이드 — 큰북과 합창의 서사',key:53,bpm:124,mode:'hm',A:'1 1 6 5 1 1 4 5',B:'6 7 1 1 6 4 5 5',gen:'boss',lead:'brass',lead2:'voice',ctrI:'voice',acc:'strings',ap:'ost',pad:'pchoir',bass:'bsaw',bp:'pulse',dr:'bosshv',drT:'bosshv',room:3},
+
+ /* ---------- 테마가 없는 맵용 ---------- */
+ fallback_town:{n:'(이름 없는 쉼터)',key:62,bpm:80,A:'1 4 1 5 6 4 5 1',B:'4 5 3 6 4 5 1 1',gen:'calm',lead:'flute',acc:'harp',ap:'arp8',pad:'pwarm',bass:'bround',bp:'half'},
+ fallback_field:{n:'(이름 없는 사냥터)',key:60,bpm:100,mode:'dor',A:'1 7 1 4 1 7 4 5',B:'3 4 5 5 3 4 7 7',gen:'lively',lead:'reed',acc:'pluck',ap:'arp8',pad:'pwarm',bass:'bpluck',bp:'half',dr:'folk'}
+});
+/* 이야기 장면 전용 맵: 같은 테마라도 장면에 맞는 곡으로 */
+Object.assign(BGM.MAPSONG,{p3c12lusen:'lusen_dawn',egg_desk:'interlude',p2c1port:'lusen_dusk',kingin:'shade'});
