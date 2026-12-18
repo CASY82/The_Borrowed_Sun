@@ -7,7 +7,7 @@ chapter({id:'p2c7',num:'2부 「긴 밤」 · 7장',title:'아무도 빌리지 �
     {id:'p2c7gate',name:'솔타르 성문 · 돌아온 날',cols:110,rows:22,theme:'soltar',bright:0.85,safe:true,ground:18,props:[[6,'ship'],[20,'lamp'],[28,'lamp'],[36,'lamp'],[44,'lamp'],[58,'stall'],[70,'lamp'],[84,'banner'],[100,'banner']],start:{c:6,r:17},
       npcs:[{id:'porter',c:16,r:17},{id:'osa',c:90,r:17},{id:'tclerk',c:94,r:17}],portals:[{c:106,r:17,to:'p2c7city',label:'성문 안으로',need:'osa'}]},
     {id:'p2c7city',name:'솔타르 · 계단의 도시 (세는 길)',cols:120,rows:40,theme:'soltar',bright:0.9,safe:true,ground:37,solids:[[40,30,119,36],[70,22,119,29],[96,14,119,21]],climbs:[[38,29,36,'H'],[68,21,29,'H'],[94,13,21,'H']],
-      props:[[8,'house'],[20,'house'],[30,'lamp'],[48,'stall',29],[58,'stall',29],[64,'lamp',29],[76,'lamp',21],[84,'house',21],[100,'pillar',13],[108,'pillar',13]],start:{c:4,r:36},
+      props:[[8,'house'],[20,'house'],[30,'lamp'],[48,'stall',29],[53,'stall',29],[64,'lamp',29],[76,'lamp',21],[84,'house',21],[100,'pillar',13],[108,'pillar',13]],start:{c:4,r:36},
       npcs:[{id:'porter',c:14,r:36},{id:'porter',c:50,r:29},{id:'porter',c:80,r:21}],portals:[{c:2,r:36,to:'p2c7gate',label:'부두로'},{c:116,r:13,to:'p2c7house',label:'살구등 가문의 집'}]},
     {id:'p2c7house',name:'살구등 가문의 가장 높은 방',cols:50,rows:20,theme:'salgu_house',bright:0.8,safe:true,ceil:2,ground:17,props:[[8,'shelf'],[20,'pillar'],[34,'pillar']],start:{c:4,r:16},
       npcs:[{id:'ira',c:40,r:16,glow:'255,200,120',before:'burn'},{id:'ira',c:40,r:16,after:'burn'}],portals:[{c:2,r:16,to:'p2c7city',label:'계단의 도시로'}]}],
@@ -58,7 +58,7 @@ chapter({id:'p2c7',num:'2부 「긴 밤」 · 7장',title:'아무도 빌리지 �
       ['miru','미루','(성벽 너머 어둠 속에서 더 검은 것이 움직인다. 멈춰 있던 그늘이다. 할머니가 장부에 적어 주는 동안에는 얌전히 기다렸다. 적어 줄 사람이 없어지자, 이제 직접 거두러 온다. 손등마다 살구꽃이 찍힌 십만 명의 도시로.)']],finish:true}],
   finish:{xp:34000,coin:11000,items:[['hp3',5],['inkvial',8]],sub:'솔타르가 꺼졌다. 그리고 그늘이 스스로 거두러 오고 있었다.',info:'다음: 한 사람의 빚'},
   post(dt){const st=chs('p2c7');if(!st.done&&st.b.start&&['p2c7gate','p2c7city','p2c7house'].includes(M.id)&&P.cur!=='bran')P.cur='bran';},
-  things(cam){if(M.id==='p2c7gate'){for(let i=0;i<60;i++){const x=(30+i*0.95)*TS-cam.x+h2(i,5)*6,y=18*TS-cam.y,h=14+h2(i,6)*6;if(x<-10||x>W+10)continue;g.fillStyle=['#5a4038','#4a3a30','#3e3430'][i%3];g.fillRect(Math.round(x),Math.round(y-h),8,h);g.fillStyle='#9a9690';g.fillRect(Math.round(x+1),Math.round(y-h-5),6,5);}}
+  things(cam){if(M.id==='p2c7gate')VillageDetails.queue(cam);
     if(M.id==='p2c7house'){const X=30*TS-cam.x,Y=17*TS-cam.y;g.fillStyle='#3a2a1a';g.fillRect(Math.round(X-10),Math.round(Y-14),36,3);g.fillRect(Math.round(X-8),Math.round(Y-11),3,11);g.fillRect(Math.round(X+20),Math.round(Y-11),3,11);
       if(!chs('p2c7').flags.dark&&!chs('p2c7').done){g.fillStyle='#f0e8d0';g.fillRect(Math.round(X-4),Math.round(Y-17),10,3);g.fillRect(Math.round(X+8),Math.round(Y-17),10,3);g.fillStyle='#000';g.fillRect(Math.round(X+14),Math.round(Y-17),3,3);}
       else{g.fillStyle='#000';g.fillRect(Math.round(X+6),Math.round(Y-1),3,1);}

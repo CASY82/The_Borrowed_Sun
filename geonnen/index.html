@@ -3266,7 +3266,7 @@ chapter({id:'p2c3',num:'2부 「긴 밤」 · 3장',title:'빛의 시세',short:
     {id:'p2c3gate',name:'솔타르 부두 · 성문',cols:110,rows:22,theme:'soltar',bright:0.85,safe:true,ground:18,props:[[6,'ship'],[20,'lamp'],[28,'lamp'],[36,'lamp'],[44,'lamp'],[58,'stall'],[70,'lamp'],[84,'banner'],[100,'banner']],start:{c:6,r:17},
       npcs:[{id:'porter',c:16,r:17},{id:'porter',c:24,r:17},{id:'tclerk',c:92,r:17},{id:'sguard',c:96,r:17}],portals:[{c:106,r:17,to:'p2c3city',label:'성문 안으로',need:'gate'}]},
     {id:'p2c3city',name:'솔타르 · 계단의 도시',cols:120,rows:40,theme:'soltar',bright:0.9,safe:true,ground:37,solids:[[40,30,119,36],[70,22,119,29],[96,14,119,21]],climbs:[[38,29,36,'H'],[68,21,29,'H'],[94,13,21,'H']],
-      props:[[8,'house'],[20,'house'],[30,'lamp'],[48,'stall',29],[58,'stall',29],[64,'lamp',29],[76,'lamp',21],[84,'house',21],[100,'pillar',13],[108,'pillar',13]],start:{c:4,r:36},
+      props:[[8,'house'],[20,'house'],[30,'lamp'],[48,'stall',29],[53,'stall',29],[64,'lamp',29],[76,'lamp',21],[84,'house',21],[100,'pillar',13],[108,'pillar',13]],start:{c:4,r:36},
       npcs:[{id:'svend',c:52,r:29},{id:'porter',c:14,r:36},{id:'sguard',c:110,r:13}],portals:[{c:2,r:36,to:'p2c3gate',label:'부두로'},{c:116,r:13,to:'p2c3house',label:'살구등 가문의 집'}]},
     {id:'p2c3house',name:'살구등 가문의 집',cols:60,rows:20,theme:'salgu_house',bright:0.8,safe:true,ceil:2,ground:17,props:[[8,'shelf'],[22,'pillar'],[38,'pillar'],[50,'lamp']],start:{c:4,r:16},
       npcs:[{id:'ira',c:46,r:16,glow:'255,200,120'},{id:'sguard',c:40,r:16,after:'bell'}],portals:[{c:2,r:16,to:'p2c3city',label:'계단의 도시로'}]}],
@@ -3324,10 +3324,7 @@ chapter({id:'p2c3',num:'2부 「긴 밤」 · 3장',title:'빛의 시세',short:
       ['miru','미루','(할머니는 창가에서 동쪽을 본다. 얼굴은 변하지 않는다. 그러나 손등에서, 목에서, 얼굴에서 빛나던 살구빛이 아주 잠깐, 등잔불처럼 흔들린다. 그리고 다시 가만히 빛난다.)']],finish:true}],
   finish:{xp:26000,coin:9000,items:[['hp3',5],['inkvial',6]],sub:'동쪽 성벽의 경종이 울렸다. 검은 해안의 그늘이 성벽 아래까지 왔다.',info:'솔타르 시장 상인에게서 물건을 살 수 있다'},
   things(cam){
-    if(M.id==='p2c3gate'){for(let i=0;i<60;i++){const x=(30+i*0.95)*TS-cam.x+h2(i,5)*6,y=18*TS-cam.y,h=14+h2(i,6)*6;if(x<-10||x>W+10)continue;g.fillStyle=['#5a4038','#4a3a30','#3e3430'][i%3];g.fillRect(Math.round(x),Math.round(y-h),8,h);g.fillStyle=i%4?'#c8a890':'#9a9690';g.fillRect(Math.round(x+1),Math.round(y-h-5),6,5);}
-      const X=88*TS-cam.x,Y=18*TS-cam.y;g.fillStyle='#4a2a1a';for(let i=0;i<3;i++)g.fillRect(Math.round(X+i*20-10),Math.round(Y-10),16,3);}
-    if(M.id==='p2c3city'){const X=60*TS-cam.x,Y=30*TS-cam.y;g.fillStyle='#16100c';g.fillRect(Math.round(X-16),Math.round(Y-56),32,56);g.fillStyle='#f0e8d8';
-      for(let i=0;i<6;i++)g.fillRect(Math.round(X-12),Math.round(Y-50+i*8),i===2?24:14+((i*7)%10),2);g.fillStyle='#6a4a30';g.fillRect(Math.round(X+18),Math.round(Y-48),2,48);for(let i=0;i<6;i++)g.fillRect(Math.round(X+16),Math.round(Y-44+i*8),6,1);}
+    if(M.id==='p2c3gate')VillageDetails.queue(cam);
     if(M.id==='p2c3house'){const X=46*TS-cam.x,Y=17*TS-cam.y;g.fillStyle='#3a2a1a';g.fillRect(Math.round(X+14),Math.round(Y-14),18,3);g.fillStyle='rgba(255,255,255,0.85)';g.fillRect(Math.round(X+20),Math.round(Y-20),5,6);
       g.fillStyle='#4a3020';g.fillRect(Math.round(10*TS-cam.x-10),Math.round(Y-8),26,8);g.fillStyle='#5a3a24';g.fillRect(Math.round(10*TS-cam.x+22),Math.round(Y-14),8,14);g.fillStyle='#3a2a1a';g.fillRect(Math.round(10*TS-cam.x+24),Math.round(Y-22),1,8);g.fillRect(Math.round(10*TS-cam.x+22),Math.round(Y-20),5,1);}},
   lights(cam){if(M.id==='p2c3gate'||M.id==='p2c3city'){for(let i=0;i<14;i++){const c=6+i*(M.cols/14);light(c*TS-cam.x,(M.id==='p2c3city'?(c>96?12:c>70?20:c>40?28:34):15)*TS-cam.y,50,'rgba(255,110,60,A)');}}
@@ -3404,7 +3401,7 @@ chapter({id:'p2c4',num:'2부 「긴 밤」 · 4장',title:'빛 농원',short:'2�
   finish:{xp:28000,coin:9500,items:[['hp3',4],['inkvial',6]],sub:'오른쪽 인장은 검은 원이었다. 아직 젖어 있었다. 만기 없음.',info:'미루의 손끝에 검은 자국'},
   things(cam){if(M.id!=='p2c4farm')return;const on=chs('p2c4').flags.glow||chs('p2c4').done;if(on){for(let i=0;i<140;i++){const c=2+h2(i,7)*100,X=c*TS-cam.x;if(X<-4||X>W+4)continue;let r=21;for(let rr=1;rr<24;rr++)if(M.grid[rr][Math.floor(c)]!=='.'){r=rr;break;}
       const a=0.4+0.4*Math.sin(S.time*2+i);g.fillStyle=`rgba(170,255,120,${a})`;g.fillRect(Math.round(X),Math.round(r*TS-2-h2(i,3)*6-cam.y),1,1);}}
-    const X=150*TS+8-cam.x,Y=21*TS-cam.y;g.fillStyle='#22201c';g.fillRect(Math.round(X-20),Math.round(Y-56),40,56);g.fillStyle='#0a0a0c';g.fillRect(Math.round(X-12),Math.round(Y-44),24,44);g.fillStyle='#c8a050';g.fillRect(Math.round(X-3),Math.round(Y-52),6,5);},
+  },
   lights(cam){if(M.id==='p2c4farm'&&(chs('p2c4').flags.glow||chs('p2c4').done))light(14*TS-cam.x,19*TS-cam.y,90,'rgba(170,255,130,A)');}
 });
 
@@ -3588,7 +3585,7 @@ chapter({id:'p2c7',num:'2부 「긴 밤」 · 7장',title:'아무도 빌리지 �
     {id:'p2c7gate',name:'솔타르 성문 · 돌아온 날',cols:110,rows:22,theme:'soltar',bright:0.85,safe:true,ground:18,props:[[6,'ship'],[20,'lamp'],[28,'lamp'],[36,'lamp'],[44,'lamp'],[58,'stall'],[70,'lamp'],[84,'banner'],[100,'banner']],start:{c:6,r:17},
       npcs:[{id:'porter',c:16,r:17},{id:'osa',c:90,r:17},{id:'tclerk',c:94,r:17}],portals:[{c:106,r:17,to:'p2c7city',label:'성문 안으로',need:'osa'}]},
     {id:'p2c7city',name:'솔타르 · 계단의 도시 (세는 길)',cols:120,rows:40,theme:'soltar',bright:0.9,safe:true,ground:37,solids:[[40,30,119,36],[70,22,119,29],[96,14,119,21]],climbs:[[38,29,36,'H'],[68,21,29,'H'],[94,13,21,'H']],
-      props:[[8,'house'],[20,'house'],[30,'lamp'],[48,'stall',29],[58,'stall',29],[64,'lamp',29],[76,'lamp',21],[84,'house',21],[100,'pillar',13],[108,'pillar',13]],start:{c:4,r:36},
+      props:[[8,'house'],[20,'house'],[30,'lamp'],[48,'stall',29],[53,'stall',29],[64,'lamp',29],[76,'lamp',21],[84,'house',21],[100,'pillar',13],[108,'pillar',13]],start:{c:4,r:36},
       npcs:[{id:'porter',c:14,r:36},{id:'porter',c:50,r:29},{id:'porter',c:80,r:21}],portals:[{c:2,r:36,to:'p2c7gate',label:'부두로'},{c:116,r:13,to:'p2c7house',label:'살구등 가문의 집'}]},
     {id:'p2c7house',name:'살구등 가문의 가장 높은 방',cols:50,rows:20,theme:'salgu_house',bright:0.8,safe:true,ceil:2,ground:17,props:[[8,'shelf'],[20,'pillar'],[34,'pillar']],start:{c:4,r:16},
       npcs:[{id:'ira',c:40,r:16,glow:'255,200,120',before:'burn'},{id:'ira',c:40,r:16,after:'burn'}],portals:[{c:2,r:16,to:'p2c7city',label:'계단의 도시로'}]}],
@@ -3639,7 +3636,7 @@ chapter({id:'p2c7',num:'2부 「긴 밤」 · 7장',title:'아무도 빌리지 �
       ['miru','미루','(성벽 너머 어둠 속에서 더 검은 것이 움직인다. 멈춰 있던 그늘이다. 할머니가 장부에 적어 주는 동안에는 얌전히 기다렸다. 적어 줄 사람이 없어지자, 이제 직접 거두러 온다. 손등마다 살구꽃이 찍힌 십만 명의 도시로.)']],finish:true}],
   finish:{xp:34000,coin:11000,items:[['hp3',5],['inkvial',8]],sub:'솔타르가 꺼졌다. 그리고 그늘이 스스로 거두러 오고 있었다.',info:'다음: 한 사람의 빚'},
   post(dt){const st=chs('p2c7');if(!st.done&&st.b.start&&['p2c7gate','p2c7city','p2c7house'].includes(M.id)&&P.cur!=='bran')P.cur='bran';},
-  things(cam){if(M.id==='p2c7gate'){for(let i=0;i<60;i++){const x=(30+i*0.95)*TS-cam.x+h2(i,5)*6,y=18*TS-cam.y,h=14+h2(i,6)*6;if(x<-10||x>W+10)continue;g.fillStyle=['#5a4038','#4a3a30','#3e3430'][i%3];g.fillRect(Math.round(x),Math.round(y-h),8,h);g.fillStyle='#9a9690';g.fillRect(Math.round(x+1),Math.round(y-h-5),6,5);}}
+  things(cam){if(M.id==='p2c7gate')VillageDetails.queue(cam);
     if(M.id==='p2c7house'){const X=30*TS-cam.x,Y=17*TS-cam.y;g.fillStyle='#3a2a1a';g.fillRect(Math.round(X-10),Math.round(Y-14),36,3);g.fillRect(Math.round(X-8),Math.round(Y-11),3,11);g.fillRect(Math.round(X+20),Math.round(Y-11),3,11);
       if(!chs('p2c7').flags.dark&&!chs('p2c7').done){g.fillStyle='#f0e8d0';g.fillRect(Math.round(X-4),Math.round(Y-17),10,3);g.fillRect(Math.round(X+8),Math.round(Y-17),10,3);g.fillStyle='#000';g.fillRect(Math.round(X+14),Math.round(Y-17),3,3);}
       else{g.fillStyle='#000';g.fillRect(Math.round(X+6),Math.round(Y-1),3,1);}
@@ -6221,7 +6218,7 @@ function renderLevel(){const b=wb(),key=M.id+':'+Math.round(b*20);if(key===lvKey
   if(th==='arena')for(const c of [5,15,27,37]){if(VillageDetails.decor(x,7,c*TS-14,17*TS,54,13*TS))continue;px(p.tileDk,c*TS,4*TS,TS*1.5,13*TS);px(p.tile,c*TS+2,4*TS,TS*1.5-6,13*TS);for(let r=4;r<17;r+=2)px(p.tileDk,c*TS,r*TS,TS*1.5,1);px(p.tileLt,c*TS-4,4*TS-6,TS*1.5+8,6);}
   if(th==='tower'){for(let r=4;r<M.rows-3;r++)for(let c=1;c<M.cols-1;c++){const off=(r%2)*8;px(((c+r)%3)?p.towerIn:p.towerInLt,c*TS,r*TS,TS,TS);px(p.mortar,c*TS+off,r*TS,1,TS);px(p.mortar,c*TS,r*TS,TS,1);}
     for(const r of [8,22,34])for(const c of [6,15]){px(p.mortar,c*TS-2,r*TS-2,20,28);px(b>0.5?'#ffe7b0':'#1e3040',c*TS,r*TS,16,24);px(p.mortar,c*TS+7,r*TS,2,24);}}
-  if(th==='shade')shadeLevelDeco(x,px,p);ch6LevelDeco(x,px);ch7LevelDeco(x,px);ch8LevelDeco(x,px);engDeco(x,px);
+  if(th==='shade')shadeLevelDeco(x,px,p);ch6LevelDeco(x,px);ch7LevelDeco(x,px);ch8LevelDeco(x,px);VillageDetails.marketProps(x);engDeco(x,px);
   /* 타일 */
   for(let r=0;r<M.rows;r++)for(let c=0;c<M.cols;c++){const t=M.grid[r][c],X=c*TS,Y=r*TS;
     if(t==='#'){const top=!sol(c,r-1)&&r>0;
@@ -9681,7 +9678,47 @@ const VillageDetails=(()=>{
   }
   return cache[i];
  };
- return {decor,prop,tower,fence};
+ const market=new Image();
+ GameArt.ready=Promise.all([GameArt.ready,load(market,'../assets/soltar-market.webp')]);
+ const people=[...new Map(Object.keys(CIVILIANS).map(id=>[CIVILIANS[id].role,id])).values()];
+ function queue(cam){
+  g.save();g.globalAlpha=.87;
+  for(let i=0;i<60;i++){
+   const x=(30+i*.95)*TS-cam.x+4;
+   if(x<-20||x>W+20)continue;
+   const id=people[(i*7+Math.floor(i/5))%people.length];
+   if(id&&GameArt.has(id))GameArt.draw(g,id,x,18*TS-cam.y,'idle',0,1,23+Math.floor(h2(i,6)*7));
+  }
+  g.restore();
+  for(const c of [86,88.5,91])paint(g,market,[0,755,624,417],Math.round(c*TS-cam.x-19),18*TS-cam.y,38,24);
+ }
+ function marketProps(ctx){
+  if(!market.naturalWidth)return;
+  const fence=(c,r,n)=>{
+   for(let j=0;j<n;j++)decorRail(c+j*4,r);
+  };
+  function decorRail(c,r){paint(ctx,market,[631,231,621,212],c*TS,r*TS,65,22)}
+  switch(M.id){
+   case 'p2c3city':case 'p2c7city':{
+    const x=60*TS+8,y=30*TS;
+    paint(ctx,market,[0,0,626,620],x-52,y,104,104);
+    ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font='bold 10px sans-serif';ctx.fillStyle='#ffd689';
+    ctx.fillText('시세판',x-2,y-59,44);
+    ctx.fillStyle='#fff1d4';ctx.font='9px sans-serif';
+    ctx.fillText('등잔 하나',x-2,y-45,46);
+    ctx.fillText(M.id==='p2c3city'?'몸빛 11일':'몸빛 16일',x-2,y-33,46);
+    ctx.restore();
+    fence(41,30,1);fence(72,22,2);fence(87,22,1);break;
+   }
+   case 'p2c3gate':case 'p2c7gate':fence(10,18,4);fence(98,18,2);break;
+   case 'p2c4farm':
+    fence(31,21,3);fence(78,21,5);fence(121,17,3);
+    paint(ctx,market,[628,645,626,551],150*TS+8-38,21*TS,76,68);
+    break;
+  }
+ }
+ return {decor,prop,tower,fence,queue,marketProps};
 })();
 
 /* ===== 1탄 ↔ 2탄 「건넨 해」 공용 (두 산출물 모두에 들어감 · 기획서 v1.5 4-3 · 4-9 · 4-10) =====

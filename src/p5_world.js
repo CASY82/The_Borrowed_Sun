@@ -24,7 +24,7 @@ function renderLevel(){const b=wb(),key=M.id+':'+Math.round(b*20);if(key===lvKey
   if(th==='arena')for(const c of [5,15,27,37]){if(VillageDetails.decor(x,7,c*TS-14,17*TS,54,13*TS))continue;px(p.tileDk,c*TS,4*TS,TS*1.5,13*TS);px(p.tile,c*TS+2,4*TS,TS*1.5-6,13*TS);for(let r=4;r<17;r+=2)px(p.tileDk,c*TS,r*TS,TS*1.5,1);px(p.tileLt,c*TS-4,4*TS-6,TS*1.5+8,6);}
   if(th==='tower'){for(let r=4;r<M.rows-3;r++)for(let c=1;c<M.cols-1;c++){const off=(r%2)*8;px(((c+r)%3)?p.towerIn:p.towerInLt,c*TS,r*TS,TS,TS);px(p.mortar,c*TS+off,r*TS,1,TS);px(p.mortar,c*TS,r*TS,TS,1);}
     for(const r of [8,22,34])for(const c of [6,15]){px(p.mortar,c*TS-2,r*TS-2,20,28);px(b>0.5?'#ffe7b0':'#1e3040',c*TS,r*TS,16,24);px(p.mortar,c*TS+7,r*TS,2,24);}}
-  if(th==='shade')shadeLevelDeco(x,px,p);ch6LevelDeco(x,px);ch7LevelDeco(x,px);ch8LevelDeco(x,px);engDeco(x,px);
+  if(th==='shade')shadeLevelDeco(x,px,p);ch6LevelDeco(x,px);ch7LevelDeco(x,px);ch8LevelDeco(x,px);VillageDetails.marketProps(x);engDeco(x,px);
   /* 타일 */
   for(let r=0;r<M.rows;r++)for(let c=0;c<M.cols;c++){const t=M.grid[r][c],X=c*TS,Y=r*TS;
     if(t==='#'){const top=!sol(c,r-1)&&r>0;

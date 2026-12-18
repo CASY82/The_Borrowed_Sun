@@ -19,7 +19,7 @@ chapter({id:'p2c3',num:'2부 「긴 밤」 · 3장',title:'빛의 시세',short:
     {id:'p2c3gate',name:'솔타르 부두 · 성문',cols:110,rows:22,theme:'soltar',bright:0.85,safe:true,ground:18,props:[[6,'ship'],[20,'lamp'],[28,'lamp'],[36,'lamp'],[44,'lamp'],[58,'stall'],[70,'lamp'],[84,'banner'],[100,'banner']],start:{c:6,r:17},
       npcs:[{id:'porter',c:16,r:17},{id:'porter',c:24,r:17},{id:'tclerk',c:92,r:17},{id:'sguard',c:96,r:17}],portals:[{c:106,r:17,to:'p2c3city',label:'성문 안으로',need:'gate'}]},
     {id:'p2c3city',name:'솔타르 · 계단의 도시',cols:120,rows:40,theme:'soltar',bright:0.9,safe:true,ground:37,solids:[[40,30,119,36],[70,22,119,29],[96,14,119,21]],climbs:[[38,29,36,'H'],[68,21,29,'H'],[94,13,21,'H']],
-      props:[[8,'house'],[20,'house'],[30,'lamp'],[48,'stall',29],[58,'stall',29],[64,'lamp',29],[76,'lamp',21],[84,'house',21],[100,'pillar',13],[108,'pillar',13]],start:{c:4,r:36},
+      props:[[8,'house'],[20,'house'],[30,'lamp'],[48,'stall',29],[53,'stall',29],[64,'lamp',29],[76,'lamp',21],[84,'house',21],[100,'pillar',13],[108,'pillar',13]],start:{c:4,r:36},
       npcs:[{id:'svend',c:52,r:29},{id:'porter',c:14,r:36},{id:'sguard',c:110,r:13}],portals:[{c:2,r:36,to:'p2c3gate',label:'부두로'},{c:116,r:13,to:'p2c3house',label:'살구등 가문의 집'}]},
     {id:'p2c3house',name:'살구등 가문의 집',cols:60,rows:20,theme:'salgu_house',bright:0.8,safe:true,ceil:2,ground:17,props:[[8,'shelf'],[22,'pillar'],[38,'pillar'],[50,'lamp']],start:{c:4,r:16},
       npcs:[{id:'ira',c:46,r:16,glow:'255,200,120'},{id:'sguard',c:40,r:16,after:'bell'}],portals:[{c:2,r:16,to:'p2c3city',label:'계단의 도시로'}]}],
@@ -77,10 +77,7 @@ chapter({id:'p2c3',num:'2부 「긴 밤」 · 3장',title:'빛의 시세',short:
       ['miru','미루','(할머니는 창가에서 동쪽을 본다. 얼굴은 변하지 않는다. 그러나 손등에서, 목에서, 얼굴에서 빛나던 살구빛이 아주 잠깐, 등잔불처럼 흔들린다. 그리고 다시 가만히 빛난다.)']],finish:true}],
   finish:{xp:26000,coin:9000,items:[['hp3',5],['inkvial',6]],sub:'동쪽 성벽의 경종이 울렸다. 검은 해안의 그늘이 성벽 아래까지 왔다.',info:'솔타르 시장 상인에게서 물건을 살 수 있다'},
   things(cam){
-    if(M.id==='p2c3gate'){for(let i=0;i<60;i++){const x=(30+i*0.95)*TS-cam.x+h2(i,5)*6,y=18*TS-cam.y,h=14+h2(i,6)*6;if(x<-10||x>W+10)continue;g.fillStyle=['#5a4038','#4a3a30','#3e3430'][i%3];g.fillRect(Math.round(x),Math.round(y-h),8,h);g.fillStyle=i%4?'#c8a890':'#9a9690';g.fillRect(Math.round(x+1),Math.round(y-h-5),6,5);}
-      const X=88*TS-cam.x,Y=18*TS-cam.y;g.fillStyle='#4a2a1a';for(let i=0;i<3;i++)g.fillRect(Math.round(X+i*20-10),Math.round(Y-10),16,3);}
-    if(M.id==='p2c3city'){const X=60*TS-cam.x,Y=30*TS-cam.y;g.fillStyle='#16100c';g.fillRect(Math.round(X-16),Math.round(Y-56),32,56);g.fillStyle='#f0e8d8';
-      for(let i=0;i<6;i++)g.fillRect(Math.round(X-12),Math.round(Y-50+i*8),i===2?24:14+((i*7)%10),2);g.fillStyle='#6a4a30';g.fillRect(Math.round(X+18),Math.round(Y-48),2,48);for(let i=0;i<6;i++)g.fillRect(Math.round(X+16),Math.round(Y-44+i*8),6,1);}
+    if(M.id==='p2c3gate')VillageDetails.queue(cam);
     if(M.id==='p2c3house'){const X=46*TS-cam.x,Y=17*TS-cam.y;g.fillStyle='#3a2a1a';g.fillRect(Math.round(X+14),Math.round(Y-14),18,3);g.fillStyle='rgba(255,255,255,0.85)';g.fillRect(Math.round(X+20),Math.round(Y-20),5,6);
       g.fillStyle='#4a3020';g.fillRect(Math.round(10*TS-cam.x-10),Math.round(Y-8),26,8);g.fillStyle='#5a3a24';g.fillRect(Math.round(10*TS-cam.x+22),Math.round(Y-14),8,14);g.fillStyle='#3a2a1a';g.fillRect(Math.round(10*TS-cam.x+24),Math.round(Y-22),1,8);g.fillRect(Math.round(10*TS-cam.x+22),Math.round(Y-20),5,1);}},
   lights(cam){if(M.id==='p2c3gate'||M.id==='p2c3city'){for(let i=0;i<14;i++){const c=6+i*(M.cols/14);light(c*TS-cam.x,(M.id==='p2c3city'?(c>96?12:c>70?20:c>40?28:34):15)*TS-cam.y,50,'rgba(255,110,60,A)');}}
