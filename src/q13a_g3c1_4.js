@@ -126,7 +126,7 @@ g2Chapter({id:'g3c3',num:'3부 「메아리」 · 3장',title:'줄어드는 바�
       ['goram','고람','(긴 밤의 소금 평원. 살을 에야 할 땅이 미지근하다. 소금 껍질에 금이 가고 김이 오른다. 거울 염호 가장자리에서도 김.)'],
       ['goram','고람','(호수에 비친 별들 사이, 엄지손톱만 한 검붉은 원. 고개를 들자 진짜 하늘에도 있다 — 녹스. 한쪽 가장자리에 눈부신 빛. 해가 녹스에 있다. 아르타 하늘에서 다른 세계가 보인 적은 천 년 동안 없었다.)'],
       ['dura','두라','(떨리는 손으로 고람의 팔을 붙잡는다.) 할아버지. 저건 무슨 색이에요?'],['goram','고람','(잿빛 손끝을 내려다본다. 발밑 바위가 부풀고, 멈추지 않는다.) 아직 이름이 없다. 우리 말에는 저걸 부를 이름이 없어.']],finish:true}],
-  finish:{coin:15600,items:[['hp4',10],['mp4',10]],sub:'"식은 게 아닙니다. 건넸을 뿐입니다."',info:'고람 시점 · 섬들이 닿는 날 — 111'},
+  finish:{coin:15600,items:[['hp4',10],['mp4',10]],sub:'"식은 게 아니다. 건넸을 뿐이다."',info:'고람 시점 · 섬들이 닿는 날 — 111'},
   spots(st){if(M.id!=='g3c3gordin'||st.b.heat)return [];return G33_HEAT.map(([n,c],i)=>({id:'h'+i,c,sec:1.5,cost:0.3,label:n,col:'#ffb070',say:'(바위 박자를 돌 홈에 센다)'}));},
   post(dt){if(M.id!=='g3c3gordin'||S.state!=='play')return;const f=chs('g3c3').flags;f.qT=(f.qT||0)+dt;if(f.qT>9){f.qT=0;S.shake=7;g2Banner('땅이 흔들린다');if(P.onGround&&Math.floor((P.y+P.h)/TS)<20){P.vy=-180;}}},
   guide(st){if(M.id==='g3c3gordin'){if(!st.b.heat)return g2SpotGuide(st);if(st.b.readok&&!st.b.council)return {c:100,label:'헤른'};if(st.b.council&&!st.b.count)return {c:96,r:19,label:'테사'};}if(M.id==='g3c3stairs'&&!st.b.top)return {c:10,r:9,label:'삼천 단 위'};return null;}});

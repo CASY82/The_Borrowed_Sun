@@ -101,7 +101,7 @@ g2Chapter({id:'g1c4',num:'1부 「늦은 해」 · 4장',title:'환광대의 등
       ['serafin','세라핀','(삼백 단쯤에서 호박빛이 멈췄다. 내려다보니 잉크골 쪽이 온통 따뜻한 색이었다. 아름다웠다. 그래서 더 무서웠다.)'],
       ['serafin','세라핀','(숫자를 센다. 소리 없이. 이번에는 이름이 먼저 왔다. 포리. 겔다. 로트. 하우든. 처음 듣는 이름들인데, 세라핀은 왜인지 알았다.)']],
       fn:()=>{chs('g1c4').flags.chase=0;},finish:true}],
-  finish:{coin:700,items:[['hp1',6],['mp1',4]],sub:'세라핀이 소리 내어 세기 시작했다.',info:'흘림 명부 · 잉크골 지하 창고가 터졌다'},
+  finish:{coin:700,items:[['hp1',6],['mp1',4]],sub:'이름이 숫자보다 먼저 왔다.',info:'흘림 명부 · 잉크골 지하 창고가 터졌다'},
   post(dt){const st=chs('g1c4'),f=st.flags;if(S.state!=='play')return;
     if(M.id==='g1c4stack'&&!st.done&&st.b.stackgo&&!st.b.desk){if(!g4g)g4InitGuards();const crouch=keys.down;
       for(const gd of g4g){if(gd.wait>0){gd.wait-=dt;if(gd.wait<=0)gd.f*=-1;}else{gd.x+=gd.f*30*dt;if(gd.x>gd.c2||gd.x<gd.c1){gd.x=clamp(gd.x,gd.c1,gd.c2);gd.wait=1.8;}}
