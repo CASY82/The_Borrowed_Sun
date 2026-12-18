@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>빌린 태양 · 맵별 배경음 미리 듣기</title>
+<meta name="claude:search" content="빌린 태양 1탄과 2탄 「건넨 해」의 맵별 배경음 135곡을 브라우저에서 바로 들어 보는 페이지. 곡마다 조·빠르기·악기와 그 곡이 나오는 맵 목록이 붙어 있고, 마을·사냥터·깊은 층·보스 편곡을 바꿔 들을 수 있다. 어두운 밤바다 색 바탕에 살구빛 강조, 가운데에 소리 파형이 움직이는 재생 패널이 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4eef7,#1d1529);--panel:light-dark(#fff,#281e37);--ink:light-dark(#1d1529,#f3ece4);--mute:light-dark(#5e5470,#b9aec8);--acc:#ff9a6b;--sea:#2fa597;--line:light-dark(#ddd2e6,#3a2d4d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Gowun Dodum',system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Gowun Batang',serif;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,5vw,48px)}h2{font-size:26px;margin:36px 0 12px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header{background:#120c1c;color:#f3ece4;padding:28px 0 22px}
+header p{color:#cfc4dc;max-width:70ch;margin:10px 0 0}
+.now{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:stretch;margin-top:20px}
+@media(max-width:760px){.now{grid-template-columns:minmax(0,1fr)}}
+canvas{width:100%;height:220px;display:block;background:#0b0712;border-radius:14px}
+.info{background:#231933;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.info b{font-size:20px;color:var(--acc)}.info .d{color:#d8cde6}
+.lv{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px;padding:0 14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lv button{background:#2e2240;color:#f3ece4;border-color:#463659}.lv button[aria-pressed=true]{background:var(--acc);color:#1d1529;border-color:var(--acc)}
+#stop{background:transparent;color:#f3ece4;border-color:#5a4970}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:22px 0 0}
+input[type=search]{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px;flex:1 1 260px}
+.scroll{display:flex;gap:8px;overflow-x:auto}.scroll a{flex:none;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:10px}
+.song{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+.song.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.song .t{font-weight:700}.song .m{color:var(--mute);font-size:14px}
+.song button{grid-row:1/span 2;grid-column:2;align-self:center;background:var(--sea);color:#fff;border:0;width:56px}
+.song details{grid-column:1/-1;font-size:14px;color:var(--mute)}.song summary{cursor:pointer}
+footer{color:var(--mute);font-size:14px;padding:30px 0 50px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="wrap">
+<h1>맵마다 제 곡이 흐른다</h1>
+<p>1탄 「빌린 태양」과 2탄 「건넨 해」의 배경음을 모두 새로 지었습니다. 지역마다 조·선법·빠르기·악기·리듬·환경음이 다르고, 같은 곡도 마을에선 가볍게, 사냥터와 탑 위층에선 북과 대선율을 더해 세게 연주됩니다. 아래 곡을 눌러 들어 보세요.</p>
+<div class="now"><canvas id="cv" aria-label="재생 중인 소리 파형"></canvas>
+<div class="info"><div>지금 재생</div><b id="nm">곡을 고르세요</b><div class="d" id="ds">타이틀부터 들어 보면 주제 동기 「빌린 해」(솔-도-시-솔)가 들립니다.</div>
+<div>편곡</div><div class="lv" id="lv"></div><button id="stop" type="button">멈춤</button></div></div>
+</div></header>
+<main class="wrap">
+<div class="bar"><input type="search" id="q" placeholder="곡 이름이나 맵 이름으로 찾기 (예: 이렌, 보스, 란)" aria-label="곡 찾기"></div>
+<nav class="scroll" style="margin-top:12px" id="nav"></nav>
+<div id="groups"></div>
+</main>
+<footer class="wrap">게임 안과 같은 합성 엔진(src/p9zzzzzb_bgm.js)과 곡 파일을 그대로 넣은 페이지입니다. 소리는 버튼을 누른 뒤에만 납니다.</footer>
+<script>/*ENGINE*/</script>
+<script>/*MAPS*/</script>
+<script>
+{
+const NOTE=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'],MODE={maj:'장조',min:'단조',dor:'도리아',mix:'믹솔리디아',lyd:'리디아',phr:'프리지아',hm:'화성단음계',phd:'프리지아 도미넌트',loc:'로크리아',mm:'가락단음계'};
+const IN={flute:'플루트',ocarina:'오카리나',whistle:'휘파람',bell:'종',celesta:'첼레스타',musicbox:'오르골',kalimba:'칼림바',marimba:'마림바',harp:'하프',pluck:'기타',harpsi:'하프시코드',pizz:'피치카토',reed:'리드',accordion:'아코디언',brass:'금관',horn:'호른',strings:'현악',organ:'오르간',chip:'칩',glass:'유리',voice:'목소리'};
+const LV=[['마을',0],['사냥터',1],['깊은 층',2],['보스 꼴',3]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const grp=id=>/^(title|credits|interlude)/.test(id)?'타이틀 · 엔딩':/boss/.test(id)?'보스':/^g_/.test(id)?'2탄 「건넨 해」 지역':/^fallback/.test(id)?null:'1탄 「빌린 태양」 지역';
+const order=['타이틀 · 엔딩','1탄 「빌린 태양」 지역','2탄 「건넨 해」 지역','보스'];
+const songs=Object.values(BGM.SONGS).filter(s=>grp(s.id));
+const mapsOf=id=>{const u=MAPUSE[id]||{},a=[...(u['1탄']||[])],b=(u['2탄']||[]).filter(x=>!a.includes(x));return a.concat(b);};
+const card=s=>{const [t,...r]=(s.n||s.id).split(' — '),maps=mapsOf(s.id);return `<div class="song" id="s-${s.id}" data-k="${esc((s.n+' '+maps.join(' ')).toLowerCase())}"><div class="t">${esc(t)}</div><button type="button" data-id="${s.id}" aria-label="${esc(t)} 듣기">▶</button><div class="m">${NOTE[s.key%12]} ${MODE[s.mode]} · ${s.m}/4 · ${s.bpm} BPM · ${esc([s.lead,s.lead2,s.acc].filter(Boolean).map(x=>IN[x]||x).filter((x,i,a)=>a.indexOf(x)===i).join('·'))}${r.length?' — '+esc(r.join(' — ')):''}</div>${maps.length?`<details><summary>나오는 맵 ${maps.length}곳</summary>${esc(maps.join(', '))}</details>`:''}</div>`;};
+document.getElementById('groups').innerHTML=order.map((g,i)=>`<h2 id="g${i}">${g}</h2><div class="list">${songs.filter(s=>grp(s.id)===g).map(card).join('')}</div>`).join('');
+document.getElementById('nav').innerHTML=order.map((g,i)=>`<a href="#g${i}">${g} ${songs.filter(s=>grp(s.id)===g).length}</a>`).join('');
+let ctx=null,an=null,cur=null,curId=null,lvl=1;
+const lvEl=document.getElementById('lv');lvEl.innerHTML=LV.map(([n,v])=>`<button type="button" data-v="${v}" aria-pressed="${v===lvl}">${n}</button>`).join('');
+lvEl.onclick=e=>{const b=e.target.closest('button');if(!b)return;lvl=+b.dataset.v;for(const x of lvEl.children)x.setAttribute('aria-pressed',x===b);if(cur)cur.setLvl(lvl);};
+function play(id){try{if(!ctx){ctx=new AudioContext();an=ctx.createAnalyser();an.fftSize=2048;const g=ctx.createGain();g.gain.value=.5;an.connect(g);g.connect(ctx.destination);draw();}ctx.resume();}catch(e){document.getElementById('ds').textContent='이 브라우저에서는 소리를 낼 수 없습니다.';return;}
+ if(cur)cur.stop();document.querySelectorAll('.song.on').forEach(x=>x.classList.remove('on'));curId=id;const s=BGM.SONGS[id];cur=BGM.stream(ctx,an,id,/boss/.test(id)?3:lvl);
+ document.getElementById('s-'+id).classList.add('on');const [t,...r]=s.n.split(' — ');document.getElementById('nm').textContent=t;document.getElementById('ds').textContent=r.join(' — ')||'';}
+document.getElementById('groups').onclick=e=>{const b=e.target.closest('button[data-id]');if(b)play(b.dataset.id);};
+document.getElementById('stop').onclick=()=>{if(cur){cur.stop();cur=null;}document.querySelectorAll('.song.on').forEach(x=>x.classList.remove('on'));document.getElementById('nm').textContent='멈춤';};
+document.getElementById('q').oninput=e=>{const q=e.target.value.trim().toLowerCase();for(const el of document.querySelectorAll('.song'))el.style.display=!q||el.dataset.k.includes(q)?'':'none';};
+const cv=document.getElementById('cv'),c2=cv.getContext('2d');
+function draw(){const w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==w*2){cv.width=w*2;cv.height=h*2;}const W=cv.width,H=cv.height;c2.fillStyle='rgba(11,7,18,.35)';c2.fillRect(0,0,W,H);
+ if(an){const f=new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(f);const n=64;for(let i=0;i<n;i++){const v=f[Math.floor(Math.pow(i/n,1.7)*f.length*.5)]/255,x=i*W/n;c2.fillStyle=`hsl(${18+i*2.2},95%,${45+v*25}%)`;c2.fillRect(x+2,H-v*H*.9,W/n-4,v*H*.9);}
+  const d=new Uint8Array(an.fftSize);an.getByteTimeDomainData(d);c2.strokeStyle='#2fa597';c2.lineWidth=3;c2.beginPath();for(let i=0;i<d.length;i+=4){const x=i/d.length*W,y=d[i]/255*H;i?c2.lineTo(x,y):c2.moveTo(x,y);}c2.stroke();}
+ requestAnimationFrame(draw);}
+}
+</script>
+</body></html>

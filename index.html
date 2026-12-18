@@ -6813,7 +6813,7 @@ document.getElementById('cast-close').onclick=()=>castDialog.close();
 const GameAudio=(()=>{
  const key='borrowed-sun-audio-1';let settings={muted:false,sfx:.45,music:.22};
  try{const v=JSON.parse(localStorage.getItem(key)||'null');if(v){settings.muted=v.muted===true;for(const k of ['sfx','music'])if(Number.isFinite(v[k]))settings[k]=Math.max(0,Math.min(1,v[k]));}}catch(_){}
- let ctx,bus,musicBus,sfxBus,next=0,beat=0,theme='',voices=0;const last={};
+ let ctx,bus,musicBus,sfxBus,next=0,beat=0,theme='',voices=0,ext=false;const last={};
  const score={town:{bpm:78,root:60,notes:[0,4,7,11,7,4,2,7,0,4,9,7,4,2,0,null]},field:{bpm:96,root:57,notes:[0,7,12,10,7,3,5,7,0,3,7,5,3,2,0,null]},boss:{bpm:132,root:45,notes:[0,0,7,0,3,0,8,7,0,0,7,10,8,7,3,2]}};
  function active(){return !document.hidden&&S.state!=='pause'&&S.state!=='dead';}
  function mix(){if(!ctx)return;bus.gain.setTargetAtTime(settings.muted||!active()?0:1,ctx.currentTime,.04);sfxBus.gain.setTargetAtTime(settings.sfx,ctx.currentTime,.03);musicBus.gain.setTargetAtTime(settings.music,ctx.currentTime,.15);}
@@ -6828,12 +6828,12 @@ const GameAudio=(()=>{
  /* 레시피: [[주파수,끝주파수,길이,파형('noise'면 잡음),볼륨,시작지연,Q]...] */
  function playRecipe(name,recipe,gap){if(!ctx||ctx.state!=='running'||settings.muted||!settings.sfx||!active())return;const now=ctx.currentTime;if(now-(last[name]??-100)<(gap??.06))return;last[name]=now;
   for(const n of recipe){const at=now+(n[5]||0);if(n[3]==='noise')noise(n[0],n[1],n[2],n[4],at,sfxBus,n[6]);else tone(n[0],n[1],n[2],n[3],n[4],at,sfxBus);}}
- function tick(){if(!ctx||ctx.state!=='running')return;mix();const now=ctx.currentTime;if(!active()||settings.muted||!settings.music){next=now;return;}const selected=S.bossActive?'boss':(typeof themeFor==='function'&&themeFor())||(M&&M.safe?'town':'field');if(selected!==theme||next<now-.4){theme=selected;beat=0;next=now+.04;}const s=score[theme],step=60/s.bpm/2;while(next<now+.3){const n=s.notes[beat%s.notes.length],hz=m=>440*Math.pow(2,(m-69)/12);if(n!=null)tone(hz(s.root+n),hz(s.root+n),step*(s.len||1.7),s.wave||'sine',s.vol||.10,next,musicBus);if(s.harm&&n!=null&&beat%2===0)tone(hz(s.root+n+s.harm),hz(s.root+n+s.harm),step*1.4,'sine',.035,next,musicBus);if(s.perc&&s.perc[beat%s.perc.length])noise(s.perc[beat%s.perc.length],s.perc[beat%s.perc.length]*.6,.06,.04,next,musicBus,2);if(beat%4===0){const bl=s.bass||[0,5],bass=s.root-12+bl[Math.floor(beat/8)%bl.length];tone(hz(bass),hz(bass),step*3.8,s.bwave||'triangle',.055,next,musicBus);}beat++;next+=step;}}
+ function tick(){if(!ctx||ctx.state!=='running')return;mix();if(ext)return;/* 새 배경음 엔진(p9zzzzzb_bgm)이 맡으면 옛 16음 배경음은 쉰다 */const now=ctx.currentTime;if(!active()||settings.muted||!settings.music){next=now;return;}const selected=S.bossActive?'boss':(typeof themeFor==='function'&&themeFor())||(M&&M.safe?'town':'field');if(selected!==theme||next<now-.4){theme=selected;beat=0;next=now+.04;}const s=score[theme],step=60/s.bpm/2;while(next<now+.3){const n=s.notes[beat%s.notes.length],hz=m=>440*Math.pow(2,(m-69)/12);if(n!=null)tone(hz(s.root+n),hz(s.root+n),step*(s.len||1.7),s.wave||'sine',s.vol||.10,next,musicBus);if(s.harm&&n!=null&&beat%2===0)tone(hz(s.root+n+s.harm),hz(s.root+n+s.harm),step*1.4,'sine',.035,next,musicBus);if(s.perc&&s.perc[beat%s.perc.length])noise(s.perc[beat%s.perc.length],s.perc[beat%s.perc.length]*.6,.06,.04,next,musicBus,2);if(beat%4===0){const bl=s.bass||[0,5],bass=s.root-12+bl[Math.floor(beat/8)%bl.length];tone(hz(bass),hz(bass),step*3.8,s.bwave||'triangle',.055,next,musicBus);}beat++;next+=step;}}
  function set(name,value){if(name==='muted')settings.muted=!!value;else if(['music','sfx'].includes(name)&&Number.isFinite(value))settings[name]=Math.max(0,Math.min(1,value));try{localStorage.setItem(key,JSON.stringify(settings));}catch(_){}mix();label();}
  document.addEventListener('pointerdown',unlock,{capture:true});document.addEventListener('keydown',unlock,{capture:true});document.addEventListener('visibilitychange',()=>{next=0;mix();});setInterval(()=>{try{tick();}catch(_){}},150);
  const controls=document.createElement('details');controls.className='audio-settings';controls.innerHTML='<summary>소리 설정</summary><div><button type="button" id="audio-mute">전체 음소거</button><label>효과음 <input id="audio-sfx" aria-label="효과음 볼륨" type="range" min="0" max="100"></label><label>배경음악 <input id="audio-music" aria-label="배경음악 볼륨" type="range" min="0" max="100"></label><button type="button" id="audio-test">효과음 듣기</button></div>';
  document.querySelector('.wrap').append(controls);const mute=document.getElementById('audio-mute');function label(){mute.textContent=settings.muted?'소리 켜기':'전체 음소거';mute.setAttribute('aria-pressed',String(settings.muted));}label();mute.onclick=()=>{unlock();set('muted',!settings.muted);label();};for(const k of ['sfx','music']){const el=document.getElementById('audio-'+k);el.value=Math.round(settings[k]*100);el.oninput=()=>{unlock();set(k,Number(el.value)/100);};}document.getElementById('audio-test').onclick=()=>{unlock();play('quest');};
- return {play,set,settings,playRecipe,score,ok:()=>!!ctx&&ctx.state==='running'&&!settings.muted&&settings.sfx>0&&active()};
+ return {play,set,settings,playRecipe,score,extMusic:()=>{ext=true;},music:()=>ctx?{ctx,bus:musicBus,on:()=>active()&&!settings.muted&&settings.music>0}:null,ok:()=>!!ctx&&ctx.state==='running'&&!settings.muted&&settings.sfx>0&&active()};
 })();
 const _attackAudio=startAttack;startAttack=function(...args){const result=_attackAudio(...args);GameAudio.play(P.cur==='bran'?'chain':'attack');return result;};
 const _skillAudio=useSkill;useSkill=function(slot){const ch=A(),id=ch.keys[slot],before=ch.cd[id]||0,result=_skillAudio(slot);if(id&&(ch.cd[id]||0)>before)GameAudio.play(ch.id==='bran'?'chain':'light');return result;};
@@ -11507,6 +11507,437 @@ function drawBuffBar(){if(S.state==='title')return;const L=buffList();if(!L.leng
     otxt(fmtClock(o.t),x+sz/2,y+sz+7,9,o.t<10?'#ffb0a0':'#ffffff','#000','center','800');
     hit(x,y,sz,sz+8,null,[o.name,'남은 시간 '+fmtDur(o.t)]);x+=sz+6;}}
 {const _db=drawBottom;drawBottom=function(){_db.apply(this,arguments);try{drawBuffBar();}catch(err){}};}
+
+/* ===== 맵별 배경음(BGM) 엔진 — 1탄·2탄 공용 =====
+   외부 음원 없이 Web Audio로 합성한다. 예전 배경음(p9_audio의 16음 한 줄)을 대신한다.
+   곡 = { 조(key, MIDI 으뜸음) · 선법(mode) · 빠르기(bpm) · 박자(m: 4 또는 3) · 단락(A·B·C…: 8마디 화성 진행 + 선율) ·
+          악기(lead 주선율 · lead2 둘째 회차 주선율 · acc 반주 · pad 화음 바탕 · bass) · 반주 꼴(ap) · 베이스 꼴(bp) ·
+          드럼(dr 싸움 맵 · drT 마을) · 환경음(fx) · 울림(room 초 · wet) · 메아리(echo) }
+   선율은 손으로 쓴 악보(mel) 또는 곡 이름을 씨앗으로 화성에 맞춰 짓는 선율(gen)을 쓴다.
+   맵 성격에 따라 같은 곡 안에서 층을 더한다: 0 마을·쉼터 · 1 사냥터·던전(드럼) · 2 깊은 층(대선율) · 3 탑 꼭대기·보스(센 드럼).
+   같은 곡을 쓰는 맵끼리는 곡이 끊기지 않고 이어진다. */
+const BGM=(()=>{
+ const MODES={maj:[0,2,4,5,7,9,11],min:[0,2,3,5,7,8,10],dor:[0,2,3,5,7,9,10],mix:[0,2,4,5,7,9,10],lyd:[0,2,4,6,7,9,11],phr:[0,1,3,5,7,8,10],hm:[0,2,3,5,7,8,11],phd:[0,1,4,5,7,8,10],loc:[0,1,3,5,6,8,10],mm:[0,2,3,5,7,9,11]};
+ const SONGS={},MAPSONG={},hz=m=>440*Math.pow(2,(m-69)/12);
+ const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
+ const rng=seed=>{let x=hash(seed)||1;return ()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return (x%1000003)/1000003;};};
+
+ /* ---------- 악기: o=[[파형,배율,음량,디튠cent]] a어택 d감쇠 s지속(0이면 타악형) r여운 lp=[필터Hz,필터 엔벨로프 배수,Q] ft필터종류 kt음높이 따라 필터 vib=[속도,깊이cent,지연] ---------- */
+ const INST={
+  flute:{o:[['sine',1,1],['triangle',2,.1]],a:.05,d:.2,s:.85,r:.2,vib:[5,10,.2],v:.9,br:.05},
+  ocarina:{o:[['sine',1,1],['sine',2,.07],['sine',3,.03]],a:.035,d:.1,s:.9,r:.12,vib:[5.5,9,.22],v:.9,br:.03},
+  whistle:{o:[['sine',1,1],['sine',3,.04]],a:.02,d:.1,s:.85,r:.1,vib:[6.2,16,.12],v:.75,br:.04},
+  bell:{o:[['sine',1,1],['sine',2.76,.35],['sine',5.4,.15]],a:.002,d:1.8,s:0,r:.4,v:.5},
+  celesta:{o:[['sine',1,1],['sine',4,.22]],a:.002,d:1,s:0,r:.25,v:.6},
+  musicbox:{o:[['sine',1,1],['sine',3,.18],['sine',6.1,.06]],a:.001,d:.8,s:0,r:.15,v:.55},
+  kalimba:{o:[['sine',1,1],['sine',5.2,.12]],a:.002,d:.55,s:0,r:.1,v:.7},
+  marimba:{o:[['sine',1,1],['sine',4,.28],['sine',10,.04]],a:.002,d:.38,s:0,r:.08,v:.75},
+  harp:{o:[['triangle',1,1],['sine',2,.3]],a:.003,d:1.2,s:0,r:.35,lp:[3200,1,.5],v:.62},
+  pluck:{o:[['sawtooth',1,.55],['triangle',1,.6]],a:.003,d:.5,s:0,r:.14,lp:[700,3.5,1],fd:.2,kt:1,v:.55},
+  harpsi:{o:[['sawtooth',1,.5],['square',2,.12]],a:.002,d:.55,s:0,r:.1,lp:[2600,1.5,.7],fd:.1,v:.32},
+  pizz:{o:[['triangle',1,1],['sawtooth',1,.25]],a:.003,d:.28,s:0,r:.08,lp:[1500,1,1],v:.62},
+  reed:{o:[['sawtooth',1,.7],['square',1,.25,5]],a:.045,d:.2,s:.8,r:.14,lp:[1500,.5,2],vib:[5,9,.25],v:.36},
+  accordion:{o:[['sawtooth',1,.45],['sawtooth',1,.45,11],['square',2,.12]],a:.03,d:.1,s:.85,r:.1,lp:[1900,.2,1],v:.3},
+  brass:{o:[['sawtooth',1,.8],['sawtooth',1,.4,-7]],a:.06,d:.3,s:.75,r:.16,lp:[650,2.4,1.4],fd:.28,kt:.6,v:.38},
+  horn:{o:[['sawtooth',1,.6],['triangle',1,.5]],a:.09,d:.3,s:.8,r:.25,lp:[520,1.4,.9],fd:.35,kt:.5,v:.45},
+  strings:{o:[['sawtooth',1,.5,-8],['sawtooth',1,.5,8]],a:.22,d:.3,s:.9,r:.5,lp:[1700,0,.6],vib:[5,6,.3],v:.3},
+  organ:{o:[['sine',1,1],['sine',2,.5],['sine',3,.25],['sine',4,.14]],a:.03,d:.1,s:1,r:.18,v:.34},
+  chip:{o:[['square',1,1]],a:.003,d:.14,s:.5,r:.05,lp:[3600,0,.5],v:.18},
+  glass:{o:[['sine',1,1],['sine',2.01,.45],['sine',3,.18]],a:.1,d:.5,s:.7,r:.9,vib:[3,6,.1],v:.45},
+  voice:{o:[['sawtooth',1,.5,-6],['sawtooth',1,.5,6]],ft:'bandpass',lp:[950,0,1.4],a:.12,d:.2,s:.9,r:.4,vib:[5,12,.25],v:.75},
+  /* 화음 바탕(패드) */
+  pwarm:{o:[['triangle',1,.6,-6],['sawtooth',1,.22,6]],a:.7,d:.5,s:.85,r:1.3,lp:[900,0,.5],v:.42},
+  pchoir:{o:[['sawtooth',1,.5,-7],['sawtooth',1,.5,7]],ft:'bandpass',lp:[1050,0,2.6],a:.9,d:.5,s:.9,r:1.5,vib:[4.5,7,.4],v:.85},
+  pdark:{o:[['sawtooth',1,.5,-10],['sawtooth',.5,.4,10]],a:1.1,d:.5,s:.9,r:1.6,lp:[420,0,.7],v:.5},
+  pglass:{o:[['sine',1,.6],['sine',2,.3,4],['sine',3,.12,-4]],a:1,d:.5,s:.8,r:1.8,vib:[.7,8,0],v:.42},
+  pstr:{o:[['sawtooth',1,.5,-9],['sawtooth',1,.5,9]],a:.9,d:.5,s:.9,r:1.4,lp:[1300,0,.5],vib:[5,5,.4],v:.34},
+  porgan:{o:[['sine',1,1],['sine',2,.45],['sine',4,.12]],a:.25,d:.2,s:1,r:.6,v:.38},
+  /* 베이스 */
+  bround:{o:[['sine',1,1],['triangle',1,.35]],a:.012,d:.35,s:.7,r:.12,v:.7},
+  bpluck:{o:[['triangle',1,1],['sawtooth',1,.3]],a:.004,d:.45,s:.12,r:.1,lp:[600,2,1],fd:.12,v:.68},
+  bsaw:{o:[['sawtooth',1,.8],['square',.5,.25]],a:.01,d:.22,s:.7,r:.1,lp:[380,2,4],fd:.15,v:.42},
+  bupright:{o:[['triangle',1,1],['sine',2,.18]],a:.008,d:.6,s:.06,r:.1,v:.75},
+  bdrone:{o:[['sawtooth',1,.35,-5],['sine',1,.7]],a:.9,d:.5,s:1,r:1.6,lp:[260,0,.5],v:.45},
+  bsub:{o:[['sine',1,1]],a:.012,d:.25,s:.8,r:.12,v:.75}};
+ /* 역할별 음량 */
+ const ROLE={lead:.11,lead2:.1,ctr:.055,acc:.05,pad:.042,bass:.085};
+
+ let C=null,OUT=null,NB=null,live=0,MAXV=96;
+ function noiseBuf(){if(!NB){NB=C.createBuffer(1,C.sampleRate*2,C.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}return NB;}
+ function note(inst,f,t,dur,vel,dest){const I=INST[inst];if(!I||live>=MAXV||!(f>0))return;live++;
+  const g=C.createGain(),pk=Math.max(.0001,vel*I.v);let head=g,filt=null;
+  if(I.lp){filt=C.createBiquadFilter();filt.type=I.ft||'lowpass';filt.Q.value=I.lp[2]||.7;const base=Math.min(15000,I.lp[0]*(I.kt?Math.pow(f/440,I.kt):1));
+   if(I.lp[1]){filt.frequency.setValueAtTime(Math.min(16000,base*(1+I.lp[1])),t);filt.frequency.exponentialRampToValueAtTime(base,t+(I.fd||.3));}else filt.frequency.setValueAtTime(base,t);filt.connect(g);head=filt;}
+  let end;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+I.a);
+  if(I.s>0){g.gain.setTargetAtTime(pk*I.s,t+I.a,I.d/3);const off=t+Math.max(dur,I.a+.02);g.gain.setTargetAtTime(0,off,I.r/4);end=off+I.r*1.2;}
+  else{const dd=I.d*Math.min(1.6,.55+dur*1.2);g.gain.exponentialRampToValueAtTime(.0001,t+I.a+dd);end=t+I.a+dd+.02;}
+  const oscs=[];let lfo=null,lg=null;
+  if(I.vib){lfo=C.createOscillator();lfo.frequency.value=I.vib[0];lg=C.createGain();lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(I.vib[1],t+I.vib[2]+.25);lfo.connect(lg);lfo.start(t);lfo.stop(end);}
+  for(const [type,ratio,gain,det] of I.o){const o=C.createOscillator(),og=C.createGain();o.type=type;o.frequency.setValueAtTime(f*ratio,t);if(det)o.detune.setValueAtTime(det,t);if(lg)lg.connect(o.detune);og.gain.value=gain;o.connect(og);og.connect(head);o.start(t);o.stop(end);oscs.push(o,og);}
+  let nb=null;if(I.br){nb=C.createBufferSource();nb.buffer=noiseBuf();const bf=C.createBiquadFilter(),bg=C.createGain();bf.type='bandpass';bf.frequency.value=Math.min(9000,f*2);bf.Q.value=1.5;bg.gain.setValueAtTime(0,t);bg.gain.linearRampToValueAtTime(I.br,t+.03);bg.gain.exponentialRampToValueAtTime(.0001,t+.25);nb.connect(bf);bf.connect(bg);bg.connect(g);nb.start(t,Math.random());nb.stop(t+.3);oscs.push(nb,bf,bg);}
+  g.connect(dest);oscs[0].onended=()=>{for(const n of oscs)n.disconnect();if(lfo){lfo.disconnect();lg.disconnect();}if(filt)filt.disconnect();g.disconnect();live--;};}
+
+ /* ---------- 타악기 · 환경음 ---------- */
+ function nz(t,dur,v,type,f,q,dest,a){if(live>=MAXV)return;live++;const s=C.createBufferSource(),fl=C.createBiquadFilter(),g=C.createGain();s.buffer=noiseBuf();fl.type=type;fl.frequency.setValueAtTime(f[0],t);if(f[1])fl.frequency.exponentialRampToValueAtTime(f[1],t+dur);fl.Q.value=q||1;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+(a||.003));g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl);fl.connect(g);g.connect(dest);s.start(t,Math.random()*1.5);s.stop(t+dur+.02);s.onended=()=>{s.disconnect();fl.disconnect();g.disconnect();live--;};}
+ function tn(t,f0,f1,dur,v,type,dest,a){if(live>=MAXV)return;live++;const o=C.createOscillator(),g=C.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+(a||.003));g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.02);o.onended=()=>{o.disconnect();g.disconnect();live--;};}
+ const DRUM={
+  k:(t,v,d)=>tn(t,140,42,.32,v*1.1,'sine',d),                                   /* 북 */
+  s:(t,v,d)=>{nz(t,.17,v*.55,'bandpass',[1900],.8,d);tn(t,200,140,.1,v*.35,'triangle',d);}, /* 스네어 */
+  h:(t,v,d)=>nz(t,.045,v*.28,'highpass',[7000],.7,d),                           /* 닫힌 심벌 */
+  o:(t,v,d)=>nz(t,.22,v*.22,'highpass',[6500],.7,d),                            /* 열린 심벌 */
+  c:(t,v,d)=>{for(let i=0;i<3;i++)nz(t+i*.011,.09,v*.35,'bandpass',[1300],1.2,d);}, /* 손뼉 */
+  r:(t,v,d)=>{tn(t,1750,1700,.035,v*.3,'triangle',d);nz(t,.02,v*.18,'bandpass',[3500],2,d);}, /* 림 */
+  i:(t,v,d)=>tn(t,2700,2600,.018,v*.22,'sine',d),                               /* 째깍 */
+  I:(t,v,d)=>tn(t,1900,1850,.022,v*.22,'sine',d),                               /* 깍 */
+  b:(t,v,d)=>nz(t,.07,v*.2,'bandpass',[5200],2,d,.02),                          /* 셰이커 */
+  t:(t,v,d)=>tn(t,190,95,.26,v*.6,'sine',d),                                    /* 톰 */
+  T:(t,v,d)=>{tn(t,95,48,.55,v*1.1,'sine',d);nz(t,.2,v*.3,'lowpass',[320],.7,d);}, /* 큰북(타이코) */
+  j:(t,v,d)=>{tn(t,3150,3100,.12,v*.07,'sine',d);tn(t+.005,4180,4100,.1,v*.05,'sine',d);tn(t+.01,5300,5200,.08,v*.04,'sine',d);}, /* 방울 */
+  a:(t,v,d)=>{tn(t,1250,1240,.5,v*.12,'sine',d);tn(t,2710,2700,.35,v*.07,'sine',d);tn(t,4020,4000,.22,v*.04,'sine',d);nz(t,.03,v*.2,'highpass',[3000],1,d);}, /* 모루 */
+  x:(t,v,d)=>nz(t,1.4,v*.22,'highpass',[3800],.6,d),                            /* 크래시 */
+  B:(t,v,d)=>{tn(t,98,97.6,2.6,v*.25,'sine',d,.005);tn(t,98*2.76,98*2.75,1.8,v*.1,'sine',d,.005);tn(t,98*5.4,98*5.38,1.1,v*.05,'sine',d,.005);}, /* 종 */
+  H:(t,v,d)=>{tn(t,60,38,.18,v*.9,'sine',d);tn(t+.2,55,36,.16,v*.6,'sine',d);}  /* 심장 */
+ };
+ /* 드럼 꼴: 글자열 한 칸 = 16분음표. 4박 16칸, 3박 12칸 */
+ const DR={
+  soft:{k:'x.......x.......',b:'..x...x...x...x.'},
+  folk:{k:'x.......x.......',r:'....x.......x...',b:'x.x.x.x.x.x.x.x.'},
+  march:{k:'x...x...x...x...',s:'....x.......x..x',h:'x.x.x.x.x.x.x.x.'},
+  drive:{k:'x..x..x.x..x....',s:'....x.......x...',h:'x.xxx.xxx.xxx.xx'},
+  battle:{k:'x.x...x.x.x...x.',s:'....x.......x...',h:'xxxxxxxxxxxxxxxx',T:'x...............'},
+  fest:{k:'x...x...x...x...',c:'....x.......x...',j:'x.x.x.x.x.x.x.x.',t:'..........x.x...'},
+  clock:{i:'x.......x.......',I:'....x.......x...',r:'..x...x...x...x.'},
+  clockfast:{k:'x.......x.x.....',i:'x...x...x...x...',I:'..x...x...x...x.',h:'.x.x.x.x.x.x.x.x'},
+  tribal:{T:'x.....x...x.....',t:'...x.......x..x.',b:'.x.x.x.x.x.x.x.x'},
+  forge:{k:'x.......x.......',a:'....x.......x..x',b:'..x...x...x...x.'},
+  swing:{k:'x.......x.......',r:'....x.......x...',h:'x..xx..xx..xx..x'},
+  tango:{k:'x..x..x.x.......',r:'....x.......x.x.',b:'x.xxx.xxx.xxx.xx'},
+  heart:{H:'x...............'},
+  eerie:{r:'......x.........'},
+  toll:{B:'x...............'},
+  boss:{k:'x.x...x.x.x...x.',s:'....x.......x...',h:'x.xxx.xxx.xxx.xx',T:'x.......x.......'},
+  bosshv:{k:'x.x.x.x.x.x.x.xx',s:'....x.......x...',o:'..x...x...x...x.',T:'x...x...x...x...'},
+  waltz:{k:'x...........',h:'....x...x...'},
+  waltzf:{k:'x.....x.....',h:'..x.x...x.x.',b:'.x.x.x.x.x.x'},
+  jig:{k:'x.....x.....',r:'...x.....x..',b:'x.xx.xx.xx.x'},
+  waltzb:{k:'x.....x.....',s:'....x.....x.',h:'xxxxxxxxxxxx',T:'x...........'},
+  w_eerie:{r:'........x...'},w_soft:{k:'x...........',b:'..x.x...x.x.'},w_clock:{i:'x...x...x...',I:'..x...x...x.'}
+ };
+ /* 리듬 주머니(선율 짓기용, 16분음표 단위·음수=쉼표) */
+ const RH={
+  calm:[[8,8],[4,4,8],[6,2,8],[8,4,4],[4,4,4,4],[12,4],[6,2,4,4]],
+  lively:[[4,2,2,4,4],[2,2,4,2,2,4],[4,4,2,2,4],[3,3,2,4,4],[2,2,2,2,4,4],[4,2,2,8]],
+  march:[[4,2,2,4,4],[6,2,4,4],[4,4,4,4],[6,2,6,2]],
+  sparse:[[16],[12,4],[8,8],[-8,8],[-4,4,8],[-8,4,4]],
+  boss:[[2,2,4,2,2,4],[4,4,4,4],[3,3,2,4,4],[2,2,2,2,8],[6,2,4,4]],
+  w_calm:[[4,4,4],[8,4],[6,2,4],[4,8]],w_lively:[[2,2,4,4],[4,2,2,4],[3,1,4,4],[4,4,2,2]],w_sparse:[[12],[-4,8],[8,4],[-4,4,4]]};
+ const CAD={4:[[4,4,8],[16],[6,2,8],[8,8]],3:[[12],[4,8],[8,4]]};
+
+ /* ---------- 악보 읽기 ---------- */
+ function scaleMidi(song,d,acc){const sc=MODES[song.mode]||MODES.maj,o=Math.floor(d/7),i=((d%7)+7)%7;return song.key+sc[i]+12*o+(acc||0);}
+ function parseChords(s){return s.trim().split(/\s+/).map(tok=>tok.split('.').map(c=>{const m=/^([1-7])(\+?)(s?)$/.exec(c);if(!m)throw Error('BGM chord '+c);return {d:+m[1]-1,sev:!!m[2],sus:!!m[3]};}));}
+ function parseMel(s,spb){const ev=[];let pos=0;const bars=s.split('|');bars.forEach((b,bi)=>{const start=bi*spb;pos=start;for(const tok of b.trim().split(/\s+/).filter(Boolean)){
+   const m=/^(-|[b#]?[1-7][',]*)(?::(\d+))?$/.exec(tok);if(!m)throw Error('BGM note '+tok);const dur=+(m[2]||2);
+   if(m[1]!=='-'){const acc=m[1][0]==='b'?-1:m[1][0]==='#'?1:0,core=m[1].replace(/^[b#]/,''),deg=+core[0]-1,oc=(core.match(/'/g)||[]).length-(core.match(/,/g)||[]).length;ev.push({p:pos,d:deg+7*oc,acc,dur});}
+   pos+=dur;}
+   if(pos-start!==spb)ev.bad=(ev.bad||[]).concat(bi+1);});ev.len=bars.length;return ev;}
+ function chordTones(ch){const r=ch.d;return ch.sus?[r,r+3,r+4]:ch.sev?[r,r+2,r+4,r+6]:[r,r+2,r+4];}
+ const near=(tones,x)=>{let best=null,bd=1e9;for(const t of tones)for(let o=-2;o<=2;o++){const v=t+7*o,dd=Math.abs(v-x);if(dd<bd){bd=dd;best=v;}}return best;};
+
+ /* 선율 짓기: 1·3마디는 같은 리듬(3마디는 화음 따라 옮긴 꼴), 4마디 반마침, 8마디 으뜸음 마침 */
+ function genMel(song,chords,sec,si){const R=rng(song.id+':'+sec+':'+si),spb=song.spb,w=song.m===3,pool=RH[(w?'w_':'')+(song.gen||'calm')]||RH[w?'w_calm':'calm'],cad=CAD[song.m];
+  const pk=a=>a[Math.floor(R()*a.length)];const rA=pk(pool),rB=pk(pool),rC=pk(pool),c1=pk(cad),c2=pk(cad);
+  const rhy=si%2?[rC,rA,rC,c1,rB,rB,rC,c2]:[rA,rB,rA,c1,rC,rB,rA,c2];
+  const ctr=(song.reg??4)+(si%2?2:0),ev=[];let prev=ctr,dir=1,bar0=null;
+  for(let b=0;b<8;b++){const ch=chords[b][0],ct=chordTones(ch),bev=[];let pos=0;
+   if(b===2&&rhy[2]===rhy[0]&&bar0){const sh=chords[2][0].d-chords[0][0].d;const k=((sh%7)+7)%7>3?((sh%7)+7)%7-7:((sh%7)+7)%7;for(const e of bar0)bev.push({...e,p:e.p-0+b*spb,d:Math.max(-3,Math.min(11,e.d+k))});ev.push(...bev);prev=bev.length?bev[bev.length-1].d:prev;continue;}
+   const r=rhy[b];r.forEach((dur,j)=>{const ad=Math.abs(dur);if(dur<0){pos+=ad;return;}const half=pos%(spb/2)===0,last=j===r.length-1;let d;
+     const chHere=chords[b][Math.min(chords[b].length-1,Math.floor(pos/(spb/chords[b].length)))],cth=chordTones(chHere);
+     if(last&&(b===3||b===7)){d=b===7?near([0],prev):near([cth[1],cth[2]],prev);}
+     else if(half||j===0){const drift=(R()*4-2)+(ctr-prev)*.35;d=near(cth,prev+drift);}
+     else{if(R()<.25)dir=-dir;if(prev>ctr+4)dir=-1;if(prev<ctr-3)dir=1;d=prev+dir*(R()<.8?1:2);}
+     if(bev.length>=2&&bev[bev.length-1].d===d&&bev[bev.length-2].d===d)d+=dir;
+     d=Math.max(-3,Math.min(11,d));bev.push({p:b*spb+pos,d,acc:0,dur:ad});prev=d;pos+=ad;});
+   if(b===0)bar0=bev.map(e=>({...e,p:e.p}));ev.push(...bev);}
+  ev.len=8;return ev;}
+ /* 대선율: 박마다 주선율 아래 3도(화음음에 맞춤), 2박 길이 */
+ function genCtr(song,chords,mel){const spb=song.spb,beat=spb/(song.m===3?3:2),ev=[];for(let b=0;b<chords.length;b++)for(let p=0;p<spb;p+=beat){const at=b*spb+p;let cur=null;for(const e of mel)if(e.p<=at)cur=e;else break;const ch=chords[b][Math.min(chords[b].length-1,Math.floor(p/(spb/chords[b].length)))];
+   const base=cur?cur.d-2:(song.reg??4)-2;ev.push({p:at,d:near(chordTones(ch),base),acc:0,dur:beat});}return ev;}
+
+ /* ---------- 곡 등록 ---------- */
+ function prep(id,s){const song={id,m:4,mode:'maj',bpm:90,key:60,form:'AB',lead:'flute',pad:'pwarm',bass:'bround',bp:'half',ap:null,acc:null,room:1.8,wet:.25,fx:[],oct:0,...s};
+  song.spb=song.m===3?12:16;song.sec={};
+  for(const k of Object.keys(s).filter(k=>/^[A-F]$/.test(k))){const chords=parseChords(s[k]);if(chords.length!==8)throw Error('BGM '+id+' '+k+' needs 8 bars');
+   const raw=s['mel'+k];const mel=raw==='-'?[]:raw?parseMel(raw,song.spb):genMel(song,chords,k,'ABCDEF'.indexOf(k));
+   song.sec[k]={chords,mel,ctr:genCtr(song,chords,mel),hand:!!raw};}
+  song.form=[...song.form];for(const k of song.form)if(!song.sec[k])throw Error('BGM '+id+' form '+k);
+  song.bars=song.form.length*8;SONGS[id]=song;return song;}
+ function def(table){for(const [id,s] of Object.entries(table))prep(id,s);}
+
+ /* ---------- 한 칸(16분음표) 연주 ---------- */
+ const BASSP={
+  whole:(b,p,s)=>p===0?[[0,s.spb]]:null, half:(b,p,s)=>p===0?[[0,s.spb/2]]:p===s.spb/2?[[s.m===3?0:4,s.spb/2]]:null,
+  pulse:(b,p,s)=>p%2===0?[[0,1.6]]:null, oct:(b,p,s)=>p%4===0?[[(p/4)%2?7:0,3]]:null,
+  walk:(b,p,s)=>p%4===0?[[[0,2,4,'ap'][p/4%4],4]]:null,
+  waltz:(b,p,s)=>p===0?[[0,4]]:p===8&&s.m===3?[[4,4]]:null,
+  drone:(b,p,s)=>p===0&&b%2===0?[[0,s.spb*2]]:null,
+  gallop:(b,p,s)=>[0,3,4,8,11,12].includes(p)?[[0,1.5]]:null,
+  sync:(b,p,s)=>p===0?[[0,6]]:p===6?[[0,2]]:p===8?[[4,6]]:p===14?[[0,2]]:null,
+  tango:(b,p,s)=>p===0?[[0,5]]:p===6?[[4,2]]:p===8?[[0,4]]:p===12?[[4,4]]:null};
+ const ACCP={
+  arp8:(b,p,s)=>p%2===0?[[[0,1,2,3,2,1,2,1][p/2%8],2]]:null, arp16:(b,p,s)=>[[[0,1,2,3][p%4]+(p%8>3?1:0),1]],
+  up4:(b,p,s)=>p%4===0?[[[0,1,2,3][p/4%4],4]]:null,
+  strum:(b,p,s)=>p===4||p===12?[['c',2]]:null, stab:(b,p,s)=>p%4===2?[['c',1]]:null,
+  waltz:(b,p,s)=>p===4||p===8?[['c',3]]:null, alberti:(b,p,s)=>p%2===0?[[[0,2,1,2][p/2%4],2]]:null,
+  bell:(b,p,s)=>p===0?[[2,8]]:p===s.spb/2?[[1,8]]:null, broken:(b,p,s)=>p%3===0&&p<15?[[[0,2,1,3,2][p/3%5],3]]:null,
+  ost:(b,p,s)=>p%2===0?[[[0,0,2,0,3,0,2,1][p/2%8],2]]:null, w_arp:(b,p,s)=>p%2===0?[[[0,1,2,3,2,1][p/2%6],2]]:null};
+ function chordAt(sec,b,p,song){const cs=sec.chords[b];return cs[Math.min(cs.length-1,Math.floor(p/(song.spb/cs.length)))];}
+ function play(song,st,step,t,dest){const spb=song.spb,step16=60/song.bpm/4,bar=Math.floor(step/spb),pos=step%spb,lb=bar%song.bars,loop=Math.floor(bar/song.bars),k=song.form[Math.floor(lb/8)],sec=song.sec[k],b=lb%8,ch=chordAt(sec,b,pos,song),I=st.lvl,sw=song.swing&&pos%4===2?step16*song.swing:0,at=t+sw;
+  const ct=chordTones(ch),mid=d=>scaleMidi(song,d);
+  /* 주선율 */
+  const inSec=b*spb+pos,alt=loop%2===1&&song.lead2;
+  for(const e of sec.mel)if(e.p===inSec){const inst=alt?song.lead2:song.lead,o=12*((alt?song.oct2||0:0)+song.oct);note(inst,hz(scaleMidi(song,e.d,e.acc)+o),at,e.dur*step16*.95,ROLE[alt?'lead2':'lead']*(song.lv||1),dest);}
+  /* 대선율 */
+  if((I>=2||(alt&&song.ctrAlt))&&song.ctrI!=='none')for(const e of sec.ctr)if(e.p===inSec)note(song.ctrI||'strings',hz(mid(e.d)+12*(song.ctrO||0)),at,e.dur*step16*.95,ROLE.ctr,dest);
+  /* 반주 */
+  if(song.ap&&song.acc&&(!song.accI||I>=song.accI)){const f=ACCP[song.ap](b,pos,song);if(f)for(const [w,dur] of f){const ao=12*(song.accO??-1);if(w==='c'){for(const tt of ct.slice(0,3))note(song.acc,hz(mid(tt)+ao),at,dur*step16,ROLE.acc*.7,dest);}else note(song.acc,hz(mid(w<3&&w<ct.length?ct[w]:ct[(w-3)%3]+7)+ao),at,dur*step16,ROLE.acc,dest);}}
+  /* 화음 바탕 */
+  if(song.pad&&pos%(spb/sec.chords[b].length)===0){const len=spb/sec.chords[b].length;for(const tt of ct.slice(0,song.padN||3))note(song.pad,hz(mid(tt)+12*(song.padO??-1)),t,len*step16*1.02,ROLE.pad,dest);}
+  /* 베이스 */
+  if(song.bass){const bp=I>=3&&song.bp3?song.bp3:song.bp,f=BASSP[bp]&&BASSP[bp](b,pos,song);if(f)for(const [w,dur] of f){let d;if(w==='ap'){const nx=sec.chords[(b+1)%8][0].d;d=nx-1;}else d=ct[0]+w;note(song.bass,hz(scaleMidi(song,((d%7)+7)%7)-24+12*(song.bassO||0)),at,dur*step16,ROLE.bass,dest);}}
+  /* 드럼 */
+  const dk=I>=3&&song.dr3?song.dr3:I>=1?song.dr:song.drT;const pat=dk&&DR[dk];
+  if(pat){for(const [kk,line] of Object.entries(pat))if(line[pos%line.length]==='x')DRUM[kk](at,(pos%4===0?1:.7)*(song.drv||1)*.12,dest);if(pos===0&&b===0&&I>=2&&song.crash!==false)DRUM.x(at,.1,dest);}
+  /* 환경음 */
+  if(pos===0)for(const f of song.fx)FX[f]&&st.R()<(FXP[f]||.5)&&FX[f](t+st.R()*step16*spb*.6,dest,st.R);}
+ const FXP={waves:.35,wind:.3,drip:.6,fire:.7,ice:.45,bubbles:.4,birds:.3,gulls:.18,chains:.35,crowd:.4,hum:.25,embers:.5,gears:.6,paper:.35,reeds:.3,rain:.8,deep:.25};
+ const FX={
+  waves:(t,d)=>{nz(t,3.8,.05,'lowpass',[380,1300],.5,d,1.6);},
+  wind:(t,d,R)=>{nz(t,4.5,.035,'bandpass',[500+R()*400,1300+R()*600],2.5,d,1.8);},
+  drip:(t,d,R)=>{const f=900+R()*900;tn(t,f,f*1.9,.06,.03,'sine',d);},
+  fire:(t,d,R)=>{for(let i=0;i<5;i++)nz(t+R()*1.2,.018,.04,'highpass',[1800+R()*2000],1,d);},
+  embers:(t,d,R)=>{for(let i=0;i<3;i++)nz(t+R()*1.5,.03,.025,'bandpass',[2500+R()*1500],3,d);},
+  ice:(t,d,R)=>{const f=2800+R()*2200;tn(t,f,f,.6,.012,'sine',d,.002);tn(t+.07,f*1.5,f*1.5,.4,.008,'sine',d,.002);},
+  bubbles:(t,d,R)=>{for(let i=0;i<4;i++){const f=350+R()*400;tn(t+i*.09+R()*.05,f,f*2.2,.07,.02,'sine',d);}},
+  birds:(t,d,R)=>{for(let i=0;i<3;i++){const f=2400+R()*900;tn(t+i*.13,f,f*1.35,.07,.012,'sine',d);}},
+  gulls:(t,d,R)=>{for(let i=0;i<2;i++){tn(t+i*.32,1350+R()*200,900,.28,.009,'sawtooth',d,.05);}},
+  chains:(t,d,R)=>{for(let i=0;i<3;i++)DRUM.a(t+i*.11+R()*.04,.05,d);},
+  crowd:(t,d,R)=>{nz(t,3,.02,'bandpass',[450+R()*150,700],1.2,d,1);},
+  hum:(t,d)=>{tn(t,55,55,4,.03,'sine',d,1.5);tn(t,55.6,55.6,4,.025,'sine',d,1.5);},
+  deep:(t,d,R)=>{tn(t,160+R()*60,90,2.5,.018,'sine',d,.6);},
+  gears:(t,d,R)=>{for(let i=0;i<4;i++)tn(t+i*.18,1100+R()*300,1000,.02,.04,'square',d);},
+  paper:(t,d,R)=>{nz(t,.35,.03,'bandpass',[3000+R()*2000],1.5,d,.08);},
+  reeds:(t,d,R)=>{nz(t,2.5,.022,'bandpass',[2600+R()*800,3400],3,d,1);},
+  rain:(t,d,R)=>{for(let i=0;i<10;i++)nz(t+R()*2,.012,.02,'highpass',[4000+R()*3000],1,d);}};
+
+ /* ---------- 울림(리버브)·메아리 ---------- */
+ const IRS={};
+ function ir(sec){const k=Math.round(sec*4)/4;if(IRS[k]&&IRS[k].ctx===C)return IRS[k].b;const n=Math.floor(C.sampleRate*k),b=C.createBuffer(2,n,C.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6);}IRS[k]={ctx:C,b};return b;}
+ function graph(song,out){const g=C.createGain(),dry=C.createGain(),wet=C.createGain(),cv=C.createConvolver(),nodes=[g,dry,wet,cv];cv.buffer=ir(song.room);dry.gain.value=1;wet.gain.value=song.wet;g.connect(dry);dry.connect(out);g.connect(cv);cv.connect(wet);wet.connect(out);
+  if(song.echo){const dl=C.createDelay(2),fb=C.createGain(),eg=C.createGain();dl.delayTime.value=60/song.bpm*(song.echoT||.75);fb.gain.value=song.echo;eg.gain.value=.45;g.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(eg);eg.connect(out);nodes.push(dl,fb,eg);}
+  return {g,nodes};}
+
+ /* ---------- 지금 맵에 맞는 곡 고르기 ---------- */
+ const ctxHooks=[];/* (상태)→곡id 를 돌려주면 그걸 쓴다 (2탄 쪽이 덧붙인다) */
+ function bossSong(){const e=(typeof enemies!=='undefined'?enemies:[]).find(o=>o.boss&&!o.gone),gb=e&&e.gb||{};
+  if(gb.raid||S.raid)return 'boss_raid';if(gb.region||(e&&e.rboss))return 'boss_region';if(gb.field)return 'boss_field';
+  const c=gb.ch||(M&&M.chap)||'';if(/^p3c1[12]$/.test(c))return 'boss_final';if(/^p3c/.test(c))return 'boss_p3';if(/^p2c/.test(c))return 'boss_p2';return 'boss_p1';}
+ const TOWER=/^(as_s|kd_tw|hr_k|nx_s)(\d+)$/;
+ function floorLvl(m){const mm=TOWER.exec(m.id||'');if(!mm)return null;const N=Object.keys(MAPS).filter(k=>{const x=TOWER.exec(k);return x&&x[1]===mm[1];}).length||12;return Math.min(3,1+Math.floor(2.99*(+mm[2])/N));}
+ function songForMap(m){if(!m)return null;if(MAPSONG[m.id])return MAPSONG[m.id];for(const h of ctxHooks){const r=h(m);if(r&&SONGS[r])return r;}if(m.theme&&SONGS[m.theme])return m.theme;return m.safe?'fallback_town':'fallback_field';}
+ function levelForMap(m){if(!m)return 0;const f=floorLvl(m);if(f!=null)return m.safe?Math.max(0,f-1):f;if(m.safe)return 0;const lv=/^hunt(\d+)/.exec(m.region||'');if(lv)return +lv[1]>=150?2:1;if(/^hd/.test(m.region||''))return 2;return 1;}
+ const stateHooks=[];/* ()→[곡id,층] 을 돌려주면 맨 먼저 쓴다 (2탄 보스 등) */
+ function pick(){if(typeof S==='undefined')return null;for(const h of stateHooks){const r=h();if(r&&SONGS[r[0]])return r;}if(S.state==='title')return [SONGS.title2&&BGM.sun2?'title2':'title',0];if(S.state==='credits')return [SONGS.credits2&&BGM.sun2?'credits2':'credits',0];
+  if(S.state==='chcard')return [BGM.sun2&&SONGS.interlude2?'interlude2':'interlude',0];
+  if(S.bossActive){for(const h of bossHooks){const r=h();if(r&&SONGS[r])return [r,3];}return [bossSong(),3];}
+  const id=songForMap(typeof M!=='undefined'?M:null);return id?[id,levelForMap(M)]:null;}
+ const bossHooks=[];
+
+ /* ---------- 스케줄러 ---------- */
+ let cur=null,old=[];
+ const GAIN={};/* 곡별 음량 맞춤(tools/bgm-level.cjs 가 p9zzzzzd_bgm_gain.js 로 만든다) */
+ function start(id,lvl,t,out,fade){const song=SONGS[id],gr=graph(song,out),gv=GAIN[id]||1;gr.g.gain.setValueAtTime(0,t);gr.g.gain.linearRampToValueAtTime(gv,t+(fade??.8));return {id,song,gr,step:0,next:t+.05,lvl,R:rng(id+t)};}
+ function stop(c,t,fade){if(!c)return;c.gr.g.gain.cancelScheduledValues(t);c.gr.g.gain.setValueAtTime(c.gr.g.gain.value,t);c.gr.g.gain.setTargetAtTime(0,t,fade??.45);const nodes=c.gr.nodes;setTimeout(()=>{for(const n of nodes)try{n.disconnect();}catch(_){}},(fade??.45)*6000+2500);}
+ function tick(){const h=GameAudio.music&&GameAudio.music();if(!h||!h.ctx||h.ctx.state!=='running')return;C=h.ctx;OUT=OUT&&OUT.ctx===C?OUT:mkOut(h.bus);
+  const now=C.currentTime;if(!h.on()){if(cur)cur.next=null;return;}const want=pick();if(!want){return;}const [id,lvl]=want;
+  if(!cur||cur.id!==id){const boss=/boss/.test(id);stop(cur,now,boss?.2:.6);cur=start(id,lvl,now+(boss?.05:.25),OUT.n,boss?.15:1.2);}
+  if(cur.next==null||cur.next<now-.3)cur.next=now+.08;
+  const st16=60/cur.song.bpm/4;let n=0;while(cur.next<now+.45&&n++<24){if(cur.step%cur.song.spb===0)cur.lvl=lvl;play(cur.song,cur,cur.step,cur.next,cur.gr.g);cur.step++;cur.next+=st16;}}
+ function master(dest){const comp=C.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=8;comp.ratio.value=6;comp.attack.value=.004;comp.release.value=.2;const g=C.createGain(),sh=C.createWaveShaper(),cv=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1,a=Math.abs(x);cv[i]=Math.sign(x)*(a<.6?a:.6+.4*Math.tanh((a-.6)/.4));}sh.curve=cv;g.gain.value=1.4;g.connect(comp);comp.connect(sh);sh.connect(dest);return g;}/* 압축 뒤 부드러운 클리퍼: 순간 튀는 소리도 깨지지 않게 */
+ function mkOut(bus){return {ctx:C,n:master(bus)};}
+ /* 미리 듣기·시험용: 곡 하나를 주어진 오디오 문맥에 통째로 예약한다 */
+ function render(ctx,dest,id,secs,lvl){C=ctx;NB=null;const mv=MAXV;MAXV=1e9;const g=master(dest);
+  const c=start(id,lvl||0,C.currentTime,g,.05);const st16=60/c.song.bpm/4;let n=Math.ceil(secs/st16);for(let i=0;i<n;i++){play(c.song,c,c.step,c.next,c.gr.g);c.step++;c.next+=st16;}MAXV=mv;live=0;return c;}
+ /* 미리 듣기 페이지용: 게임 밖에서 곡 하나를 실시간으로 튼다 */
+ function stream(ctx,dest,id,lvl){C=ctx;NB=null;const g=master(dest);const c=start(id,lvl||0,C.currentTime+.05,g,.3);const st16=60/c.song.bpm/4;const iv=setInterval(()=>{const now=C.currentTime;if(c.next<now-.3)c.next=now+.05;while(c.next<now+.45){play(c.song,c,c.step,c.next,c.gr.g);c.step++;c.next+=st16;}},90);
+  return {c,setLvl(v){c.lvl=v;},stop(){clearInterval(iv);stop(c,C.currentTime,.3);}};}
+ function live_(){return live;}
+ if(typeof GameAudio!=='undefined'&&GameAudio.extMusic){GameAudio.extMusic();setInterval(()=>{try{tick();}catch(e){if(!BGM.err)BGM.err=e;}},90);}
+ return {SONGS,MAPSONG,GAIN,MODES,INST,DR,def,prep,pick,songForMap,levelForMap,bossSong,ctxHooks,bossHooks,stateHooks,render,stream,parseMel,live:live_,sun2:false,cur:()=>cur};
+})();
+
+/* ===== 맵별 배경음 — 1탄 「빌린 태양」 지역 곡 · 보스곡 · 타이틀 (2탄에서 다시 가는 곳도 이 곡을 쓴다) =====
+   표기: key=으뜸음 MIDI(60=가운데 도) · mode(maj 장조 · min 단조 · dor 도리아 · mix 믹솔리디아 · lyd 리디아 · phr 프리지아 · hm 화성단음계 · phd 프리지아 도미넌트 · loc 로크리아)
+   A·B… = 8마디 화음(선법 안의 음도 1~7, '+' 7화음, 's' 서스, '4.5' 한 마디에 두 화음)
+   melA… = 손으로 쓴 선율(음도·' 한 옥타브 위·, 아래·:길이 16분음표, 기본 :2, '-' 쉼표, '|' 마디). 없으면 곡 이름을 씨앗으로 화음에 맞춰 짓는다(gen: calm·lively·march·sparse·boss).
+   주제 동기 「빌린 해」 = 5 1' 7 5 (타이틀 첫 마디). 루센·마지막 해·새벽·처음·최종 보스에서 다시 나온다. */
+const BGM_MOTIF={
+ titleA:"5:4 1':4 7:4 5:4 | 6:6 5:2 3:8 | 4:4 6:4 1':4 6:4 | 5:12 -:4 | 5:4 1':4 2':4 3':4 | 2':6 1':2 6:8 | 4:4 6:4 5:4 4:4 | 7,:4 2:4 5:8",
+ titleB:"3':8 2':4 1':4 | 7:8 5:4 3:4 | 4:4 6:4 1':4 2':4 | 3':6 2':2 1':8 | 6:4 1':4 4':6 3':2 | 2':8 7:4 5:4 | 1':4 5:4 3:4 5:4 | 1':12 -:4"};
+BGM.def({
+ /* ---------- 타이틀 · 엔딩 · 장 카드 ---------- */
+ title:{n:'타이틀 · 빌린 태양',key:62,bpm:72,mode:'maj',A:'1 3 4 1 6 4 2 5',B:'6 3 4 1 4 5 1 1',melA:BGM_MOTIF.titleA,melB:BGM_MOTIF.titleB,form:'AB',lead:'flute',lead2:'strings',ctrAlt:1,ctrI:'celesta',ctrO:1,acc:'harp',ap:'arp8',accO:0,pad:'pstr',bass:'bround',bp:'half',room:2.6,wet:.35,fx:['waves']},
+ credits:{n:'엔딩 · 돌아가는 장부',key:62,bpm:64,mode:'maj',A:'1 3 4 1 6 4 2 5',B:'6 3 4 1 4 5 1 1',melA:BGM_MOTIF.titleA,melB:BGM_MOTIF.titleB,form:'ABAB',lead:'strings',lead2:'voice',ctrAlt:1,ctrI:'flute',ctrO:1,acc:'harp',ap:'arp8',accO:0,pad:'pchoir',bass:'bround',bp:'half',room:3.2,wet:.45,fx:['waves']},
+ interlude:{n:'장 카드',key:62,bpm:60,A:'1 3 4 1 6 4 2 5',melA:"5:4 1':4 7:4 5:4 | 6:6 5:2 3:8 | 4:4 6:4 1':4 6:4 | 5:16 | - :16 | -:16 | -:16 | -:16".replace('- :16','-:16'),form:'A',lead:'celesta',pad:'pglass',bass:null,room:3,wet:.45},
+
+ /* ---------- 1부 「만기」 ---------- */
+ town:{n:'루센 마을 — 등대 아래 바닷가 마을. 주제 동기를 오카리나로, 기타 뜯기와 파도',key:62,bpm:88,A:'1 4 1 5 1 4 5 1',B:'6 3 4 1 6 2 5 5',
+  melA:"5 1' 7 5 3:4 5:4 | 6:4 4 6 1':8 | 5 1' 7 5 3 2 1:4 | 2:4 5,:4 7,:4 2:4 | 3 5 1':4 7 6 5:4 | 6 1' 4':4 3' 2' 1':4 | 2':4 7:4 5:4 7 2' | 1':8 -:8",
+  melB:"3':4 1':4 6:8 | 7:4 5:4 3:8 | 4 6 1':4 6 4 6:4 | 5:12 -:4 | 6 1' 3':4 2' 1' 6:4 | 4:4 6:4 2':8 | 7:4 2':4 7:4 5:4 | 5:4 7:4 2':8",
+  form:'AABA',lead:'ocarina',lead2:'whistle',acc:'pluck',ap:'strum',pad:'pwarm',bass:'bupright',bp:'half',drT:'soft',dr:'folk',fx:['waves','gulls'],room:1.6},
+ tower:{n:'등대 — 오래된 렌즈와 나선 계단. 오르골 아르페지오',key:57,bpm:70,mode:'min',A:'1 6 3 7 1 6 4 5',B:'4 5 1 6 4 5 7 7',gen:'calm',lead:'celesta',lead2:'glass',acc:'musicbox',ap:'arp8',accO:1,pad:'pglass',bass:'bround',bp:'whole',dr:'eerie',room:2.8,wet:.4,fx:['wind']},
+ arena:{n:'등대 아래 — 첫 싸움터',key:62,bpm:128,mode:'min',A:'1 7 6 7 1 7 6 5',B:'4 5 1 1 4 5 7 7',gen:'boss',lead:'brass',lead2:'reed',acc:'pluck',ap:'ost',pad:'pstr',bass:'bsaw',bp:'pulse',dr:'drive',dr3:'battle'},
+ hill:{n:'루센 언덕길 — 바다가 내려다보이는 들길. 휘파람과 셰이커',key:62,bpm:100,A:'1 5 4 1 6 4 5 5',B:'4 1 4 5 6 3 4 5',gen:'lively',lead:'whistle',lead2:'flute',acc:'pluck',ap:'alberti',pad:'pwarm',bass:'bpluck',bp:'half',dr:'folk',fx:['birds','wind']},
+ burnt:{n:'그을린 비탈 — 탄 풀밭과 불씨. 단조 리드와 북',key:64,bpm:104,mode:'min',A:'1 1 6 7 1 1 4 5',B:'6 7 1 1 6 7 5 5',gen:'march',lead:'reed',lead2:'horn',acc:'pluck',ap:'stab',pad:'pdark',bass:'bsaw',bp:'half',dr:'tribal',dr3:'drive',fx:['fire','embers']},
+ orma:{n:'오르마 들판 · 긁힌 손의 언덕 — 넓은 들. 호른과 바람',key:57,bpm:96,mode:'mix',A:'1 7 4 1 1 7 4 5',B:'4 4 1 1 7 7 5 5',gen:'march',lead:'horn',lead2:'flute',acc:'harp',ap:'up4',pad:'pstr',bass:'bround',bp:'half',dr:'march',fx:['wind','birds']},
+ burrow:{n:'굴마을 — 땅굴 사람들의 마을. 통통 튀는 마림바',key:62,bpm:100,A:'1 4 1 5 6 4 5 1',B:'4 5 3 6 4 5 1 1',
+  melA:"1 2 3 5 6:4 5:4 | 6 5 6 1' 6:4 4:4 | 5 3 2 1 2:4 3:4 | 2 1 6, 1 2:8 | 3 5 6 1' 6:4 5:4 | 4 6 5 4 3:4 1:4 | 2 3 5 3 2:4 7,:4 | 1:8 -:4 5,:4",
+  gen:'lively',form:'AABA',lead:'marimba',lead2:'kalimba',acc:'kalimba',ap:'stab',accO:0,pad:null,bass:'bpluck',bp:'oct',drT:'folk',dr:'drive',fx:['birds']},
+ shade:{n:'그늘계 · 들개왕의 몸 안 — 빛 없는 쪽 세계. 유리 바탕과 물방울',key:59,bpm:60,mode:'phr',A:'1 2 1 7 1 2 6 7',B:'4 2 1 1 6 2 1 1',gen:'sparse',lead:'glass',lead2:'voice',acc:null,pad:'pdark',bass:'bdrone',bp:'drone',drT:'eerie',dr:'heart',room:3.5,wet:.5,echo:.3,fx:['drip','hum']},
+ salgu:{n:'살구등 — 살구빛 등불 마을. 느린 세 박자, 하프와 플루트',key:65,bpm:84,m:3,A:'1 6 4 5 1 6 2 5',B:'4 5 3 6 2 5 1 1',
+  melA:"3:4 5:4 1':4 | 6:8 5:4 | 4:4 6:4 1':4 | 7:8 5:4 | 3:4 5:4 1':4 | 3':8 1':4 | 2':4 1':4 6:4 | 5:12",
+  melB:"6:4 1':4 4':4 | 2':8 7:4 | 3':4 2':4 7:4 | 1':8 6:4 | 4:4 6:4 2':4 | 2':4 7:4 5:4 | 1':8 5:4 | 1':12",
+  lead:'flute',lead2:'celesta',oct2:1,acc:'harp',ap:'waltz',pad:'pwarm',bass:'bupright',bp:'waltz',dr:'w_soft',fx:['embers'],room:2},
+ rail:{n:'열석길 — 달궈진 돌길. 프리지아 도미넌트 리드와 셰이커',key:62,bpm:112,mode:'phd',A:'1 2 1 7 1 2 6 1',B:'4 4 1 1 6 7 2 1',gen:'lively',lead:'reed',lead2:'pluck',acc:'pluck',ap:'arp8',pad:null,bass:'bpluck',bp:'sync',drT:'tribal',dr:'tribal',dr3:'drive',fx:['fire','wind']},
+ haran:{n:'하란 소금밭 — 끝없는 흰 소금. 리디아 유리 종소리',key:62,bpm:88,mode:'lyd',A:'1 2 1 2 5 2 1 1',B:'6 5 2 1 6 5 2 5',gen:'calm',lead:'glass',lead2:'bell',acc:'celesta',ap:'up4',accO:0,pad:'pglass',bass:'bround',bp:'whole',dr:'soft',fx:['wind','ice'],room:3,wet:.4},
+ gordin:{n:'고르딘 — 대장간 마을. 모루 소리와 호른',key:55,bpm:84,mode:'min',A:'1 7 6 5 1 4 5 1',B:'4 4 1 1 6 7 5 5',
+  melA:"5:4 4 3 2:4 1:4 | 7,:4 2:4 4:8 | 3:4 1:4 6,:4 1:4 | 2:12 -:4 | 5:4 6 5 4:4 3:4 | 4:4 6:4 1':8 | 7:4 5:4 2:4 4:4 | 1:12 -:4",
+  gen:'march',lead:'horn',lead2:'brass',acc:'pluck',ap:'stab',pad:'pdark',bass:'bsaw',bp:'half',drT:'forge',dr:'forge',dr3:'march',fx:['fire']},
+ inkgol:{n:'잉크골 — 먹물 흐르는 골짜기 마을. 성긴 하프와 물방울',key:57,bpm:66,mode:'min',A:'1 6 4 5 1 6 2 5',B:'4 1 4 5 6 3 4 5',
+  melA:"5:8 3:4 1:4 | 3:6 2:2 1:8 | 6,:8 1:4 3:4 | 2:12 -:4 | 5:8 6:4 5:4 | 3:6 1:2 6,:8 | 2:4 4:4 3:4 2:4 | 1:12 -:4",
+  gen:'sparse',lead:'harp',lead2:'glass',acc:null,pad:'pglass',bass:'bupright',bp:'whole',dr:'eerie',fx:['drip','paper'],room:2.4,wet:.35},
+ canal:{n:'잉크 수로 — 지하 먹물 물길. 16분 하프와 물소리',key:57,bpm:96,mode:'min',A:'1 7 6 7 1 7 6 5',B:'4 5 6 6 4 5 7 7',gen:'lively',lead:'pluck',lead2:'reed',acc:'harp',ap:'arp16',accO:0,pad:'pdark',bass:'bpluck',bp:'half',dr:'soft',dr3:'drive',fx:['drip','bubbles'],room:2.2},
+ archive:{n:'대서고 — 끝없는 서가. 오르간과 합창',key:62,bpm:60,mode:'min',A:'1 4 7 3 6 2 5 5',B:'6 7 1 1 4 5 1 1',gen:'calm',lead:'organ',lead2:'voice',pad:'pchoir',bass:'bround',bp:'whole',acc:null,room:3.6,wet:.45,fx:['paper']},
+ council:{n:'대서기 회의실 — 숨 막히는 회의. 째깍이는 시계와 피치카토',key:60,bpm:76,mode:'min',A:'1 1 4 4 6 6 5 5',B:'4 5 1 6 4 5 5 5',gen:'march',lead:'strings',lead2:'reed',acc:'pizz',ap:'stab',pad:'pdark',bass:'bupright',bp:'half',drT:'clock',dr:'clock',fx:['paper']},
+ bela:{n:'벨라 숲 · 저광목 숲 — 빛을 덜 받은 나무들. 플루트와 칼림바',key:64,bpm:92,mode:'dor',A:'1 4 1 4 7 4 1 1',B:'3 4 7 1 3 4 5 5',gen:'calm',lead:'flute',lead2:'kalimba',acc:'kalimba',ap:'broken',accO:0,pad:'pwarm',bass:'bround',bp:'half',dr:'soft',fx:['birds','wind']},
+ oldtree:{n:'천년목 — 오래된 성스러운 나무. 리디아 합창과 종',key:63,bpm:60,mode:'lyd',A:'1 1 2 2 5 5 6 1',B:'6 5 1 2 6 5 2 1',
+  melA:"1:8 2:8 | 3:12 5:4 | 4:8 3:8 | 2:16 | 5:8 6:8 | 7:12 2':4 | 6:8 5:4 3:4 | 1:16",gen:'sparse',lead:'voice',lead2:'bell',acc:'bell',ap:'bell',accO:0,pad:'pchoir',bass:'bdrone',bp:'drone',room:4,wet:.5,fx:['birds','wind']},
+ mirur:{n:'미루의 집 — 작은 집의 오르골 왈츠',key:67,bpm:90,m:3,A:'1 1 4 1 6 3 5 1',B:'4 5 3 6 2 5 1 1',
+  melA:"1':4 7:4 6:4 | 5:8 3:4 | 4:4 5:4 6:4 | 5:12 | 1':4 7:4 6:4 | 5:8 3':4 | 2':4 1':4 7:4 | 1':12",gen:'calm',lead:'musicbox',lead2:'celesta',acc:'harp',ap:'waltz',pad:'pwarm',bass:'bround',bp:'waltz',room:1.4},
+ burnarch:{n:'불타는 서고 — 서고가 탄다. 급한 현악 반복과 불꽃',key:62,bpm:138,mode:'hm',A:'1 1 6 5 1 1 4 5',B:'6 4 5 1 6 4 5 5',gen:'boss',lead:'strings',lead2:'brass',acc:'pizz',ap:'ost',pad:'pdark',bass:'bsaw',bp:'pulse',dr:'drive',dr3:'battle',fx:['fire','paper']},
+ canalfire:{n:'잉크 수로(불길) · 잉크 습지 — 물 위의 불. 단조 질주',key:60,bpm:126,mode:'min',A:'1 7 6 5 1 7 6 7',B:'4 5 1 1 4 5 5 5',gen:'boss',lead:'reed',lead2:'strings',acc:'harp',ap:'arp16',accO:0,pad:'pdark',bass:'bsaw',bp:'gallop',dr:'drive',fx:['fire','drip']},
+ origin:{n:'원장실 · 첫 빛의 폐허 — 장부의 주인 방. 오르간과 첼레스타',key:58,bpm:64,mode:'min',A:'1 6 4 5 1 6 7 1',B:'4 4 1 1 6 7 5 5',gen:'calm',lead:'celesta',lead2:'organ',acc:'organ',ap:'bell',pad:'pchoir',bass:'bdrone',bp:'drone',dr:'toll',room:3.6,wet:.45,fx:['paper']},
+
+ /* ---------- 1부 9장~ 바다 · 북쪽 ---------- */
+ irene:{n:'이렌 — 물에 잠긴 돔 도시. 리디아 유리 선율과 거품',key:64,bpm:80,mode:'lyd',A:'1 2 1 2 6 5 2 1',B:'4 3 2 1 4 3 2 5',
+  melA:"5:4 4:2 3:2 2:8 | 6:4 4:4 2:8 | 5:4 7:4 1':8 | 6:12 -:4 | 3':4 2':4 1':4 7:4 | 5:6 4:2 2:8 | 6:4 4:4 3:4 2:4 | 1:12 -:4",
+  gen:'calm',lead:'glass',lead2:'celesta',acc:'harp',ap:'arp8',accO:0,pad:'pglass',bass:'bround',bp:'drone',dr:'soft',fx:['bubbles'],room:3,wet:.4,echo:.25},
+ deepsea:{n:'속바다 밑바닥 · 산호 해구 — 깊은 물. 낮은 울림과 고래 같은 소리',key:61,bpm:58,mode:'min',A:'1 1 6 6 4 4 5 5',B:'6 7 1 1 6 7 5 5',gen:'sparse',lead:'voice',lead2:'glass',acc:null,pad:'pdark',bass:'bdrone',bp:'drone',dr:'heart',room:4,wet:.55,echo:.35,fx:['bubbles','deep']},
+ kron_old:{n:'크론족의 옛길 · 안개 협곡 — 옛 사람들이 판 굴길. 큰북과 도리아 리드',key:62,bpm:100,mode:'dor',A:'1 7 1 4 1 7 4 1',B:'3 4 5 4 3 4 7 7',gen:'march',lead:'reed',lead2:'horn',acc:'marimba',ap:'broken',pad:'pdark',bass:'bpluck',bp:'sync',drT:'tribal',dr:'tribal',dr3:'drive',fx:['wind','drip']},
+ ern:{n:'에른곶 — 소금 바람 부는 곶. 아코디언 뱃노래(세 박자 지그)',key:62,bpm:108,m:3,mode:'mix',A:'1 7 1 5 1 7 4 1',B:'4 4 1 1 7 7 5 5',
+  melA:"5 5 5 3 5:4 | 4:4 2:4 7,:4 | 5 5 5 1' 7:4 | 5:8 -:4 | 1':4 7 5 3:4 | 4:4 6:4 4:4 | 6 5 4 3 2:4 | 1:8 -:4",
+  gen:'lively',lead:'accordion',lead2:'whistle',oct2:1,acc:'pluck',ap:'waltz',pad:null,bass:'bupright',bp:'waltz',drT:'jig',dr:'jig',fx:['waves','gulls','wind']},
+ skychain:{n:'일식궁의 사슬 · 구름 다리 — 하늘에 걸린 사슬. 금관과 쇠사슬',key:66,bpm:112,mode:'min',A:'1 6 7 1 4 6 5 5',B:'6 7 1 1 6 7 5 5',gen:'march',lead:'brass',lead2:'strings',acc:'strings',ap:'ost',pad:'pstr',bass:'bsaw',bp:'oct',dr:'march',dr3:'battle',fx:['wind','chains']},
+ eclyard:{n:'일식궁 · 검은 돌 마당 — 해를 가린 궁. 프리지아 합창',key:61,bpm:80,mode:'phr',A:'1 2 1 7 6 7 1 1',B:'4 3 2 1 4 3 2 2',gen:'calm',lead:'voice',lead2:'brass',acc:'harp',ap:'up4',pad:'pchoir',bass:'bdrone',bp:'drone',dr:'toll',dr3:'boss',room:3.4,wet:.45,fx:['wind']},
+ eclhall:{n:'일식궁 · 장부의 방 · 끝없는 서고 — 마지막 장부. 오르간과 시계',key:58,bpm:70,mode:'hm',A:'1 4 5 1 6 4 5 5',B:'6 6 4 4 2 2 5 5',gen:'calm',lead:'organ',lead2:'strings',acc:'celesta',ap:'arp8',pad:'pchoir',bass:'bround',bp:'whole',drT:'w_clock',dr:'clock',room:3.5,wet:.45,fx:['paper']},
+
+ /* ---------- 2부 「긴 밤」 ---------- */
+ lusen_dusk:{n:'루센 방파제 · 마지막 해 — 해가 지는 날. 주제 동기의 단조판',key:57,bpm:66,mode:'min',A:'1 6 3 7 4 1 2 5',B:'6 7 1 1 6 7 5 5',
+  melA:"5:4 1':4 7:4 5:4 | 6:6 5:2 3:8 | 5:4 3:4 2:4 1:4 | 7,:12 -:4 | 4:4 6:4 1':4 6:4 | 5:6 3:2 1:8 | 2:4 3:4 4:4 2:4 | 5:12 -:4",
+  gen:'calm',lead:'reed',lead2:'strings',acc:'harp',ap:'arp8',accO:0,pad:'pstr',bass:'bround',bp:'half',dr:'soft',fx:['waves','gulls'],room:2.4,wet:.35},
+ lusen_tower:{n:'등대 등실과 부엌 — 남은 사람들의 따뜻한 방. 오르골과 패드',key:65,bpm:72,m:3,A:'1 3 4 1 6 4 5 1',B:'4 5 6 6 4 5 1 1',gen:'calm',lead:'musicbox',lead2:'flute',acc:'harp',ap:'w_arp',pad:'pwarm',bass:'bround',bp:'waltz',room:1.6,fx:['wind']},
+ lusen_night:{n:'얼어붙는 갈대밭 — 밤이 길어진 루센. 서리와 바람, 플루트',key:62,bpm:80,mode:'min',A:'1 7 6 7 1 7 6 5',B:'4 4 1 1 6 6 5 5',gen:'calm',lead:'flute',lead2:'glass',acc:'celesta',ap:'up4',pad:'pglass',bass:'bround',bp:'whole',dr:'soft',fx:['wind','ice','reeds'],room:2.6,wet:.4},
+ innersea:{n:'살구꽃 배 · 속바다 항로 · 얼음 거울 호수 — 뱃길. 세 박자 하프와 리드',key:57,bpm:90,m:3,mode:'maj',A:'1 4 1 5 6 4 5 1',B:'4 5 3 6 2 5 1 5',gen:'calm',lead:'reed',lead2:'flute',acc:'harp',ap:'w_arp',accO:0,pad:'pwarm',bass:'bround',bp:'waltz',dr:'w_soft',fx:['waves','gulls'],room:2.2},
+ soltar:{n:'솔타르 — 계단의 도시. 금관과 기타, 장 보는 사람들',key:62,bpm:104,A:'1 5 6 4 1 5 4 5',B:'4 5 3 6 2 5 1 5',
+  melA:"1 3 5 1' 7:4 5:4 | 2' 7 5 2 5:8 | 3 1 6, 3 4:4 6:4 | 5:4 4 3 4:8 | 1 3 5 1' 2':4 1':4 | 7 5 2 5 7:8 | 6 4 1' 6 4:4 2:4 | 7,:4 2:4 5:8",
+  gen:'march',form:'AABA',lead:'brass',lead2:'flute',oct2:1,acc:'pluck',ap:'strum',pad:'pwarm',bass:'bpluck',bp:'walk',drT:'folk',dr:'march',fx:['crowd']},
+ salgu_house:{n:'살구등 가문의 집 — 오래된 가문의 방. 하프시코드 왈츠',key:63,bpm:92,m:3,A:'1 4 5 1 6 2 5 1',B:'6 3 4 1 2 5 1 1',gen:'calm',lead:'strings',lead2:'flute',acc:'harpsi',ap:'waltz',pad:null,bass:'bupright',bp:'waltz',room:2.2},
+ deadmoss:{n:'서부 이끼 농원 · 갈대 늪 — 빛 농원과 늪. 단조 리드와 개구리 같은 톡톡',key:64,bpm:88,mode:'min',A:'1 4 1 4 6 7 1 1',B:'4 5 6 6 4 5 7 7',gen:'calm',lead:'reed',lead2:'marimba',acc:'marimba',ap:'stab',pad:'pwarm',bass:'bround',bp:'half',dr:'soft',dr3:'folk',fx:['drip','reeds']},
+ branch:{n:'상회 지점 · 허랑의 방 — 장사꾼의 방. 걷는 베이스와 스윙',key:65,bpm:96,mode:'dor',A:'1 4 1 4 2 5 1 1',B:'4 4 1 1 2 5 1 5',gen:'lively',swing:.33,lead:'reed',lead2:'pluck',acc:'pluck',ap:'strum',pad:null,bass:'bupright',bp:'walk',drT:'swing',dr:'swing',room:1.4},
+ cellstair:{n:'서른다섯 칸 · 감옥 마지막 방 — 갇힌 계단. 심장 소리와 쇠사슬',key:60,bpm:58,mode:'min',A:'1 1 2 2 6 6 5 5',B:'4 4 1 1 6 7 5 5',gen:'sparse',lead:'strings',lead2:'glass',acc:null,pad:'pdark',bass:'bdrone',bp:'drone',drT:'heart',dr:'heart',room:2.8,wet:.4,fx:['chains','drip']},
+ kanon_quiet:{n:'카논 대서고(새 장부) — 다시 쓰는 장부. 장엄한 오르간',key:65,bpm:62,A:'1 5 6 3 4 1 4 5',B:'6 4 1 5 6 4 5 1',
+  melA:"1':8 7:4 1':4 | 2':8 5:8 | 3':8 2':4 1':4 | 7:12 -:4 | 6:8 1':4 6:4 | 5:8 3:8 | 4:4 5:4 6:4 7:4 | 5:12 -:4",
+  gen:'calm',lead:'organ',lead2:'voice',acc:null,pad:'pchoir',bass:'bround',bp:'whole',room:3.5,wet:.45,fx:['paper']},
+ tiel:{n:'티엘 갈대밭(기억) · 시간 정원 — 꿈같은 기억. 첼레스타와 긴 울림',key:61,bpm:70,mode:'lyd',A:'1 2 1 2 6 5 2 1',B:'3 2 1 1 6 5 2 5',gen:'calm',lead:'celesta',lead2:'glass',acc:'harp',ap:'arp8',accO:0,pad:'pglass',bass:'bround',bp:'drone',room:4,wet:.55,echo:.3,fx:['reeds','wind']},
+ shadeworld:{n:'그늘계 동쪽 길 · 검은 해안 무너진 도시 — 무너진 바깥. 낮은 현과 바람',key:57,bpm:76,mode:'phr',A:'1 2 1 2 6 7 1 1',B:'4 3 2 2 6 7 1 1',gen:'calm',lead:'strings',lead2:'voice',acc:'pluck',ap:'up4',pad:'pdark',bass:'bdrone',bp:'drone',dr:'eerie',dr3:'tribal',fx:['wind'],room:3,wet:.45},
+ underside:{n:'장부의 뒷면 — 뒤집힌 세계. 로크리아, 거꾸로 부푸는 소리',key:66,bpm:68,mode:'loc',A:'1 2 1 7 1 2 6 7',B:'4 3 2 1 4 3 6 7',gen:'sparse',lead:'glass',lead2:'voice',acc:'celesta',ap:'bell',pad:'pdark',bass:'bdrone',bp:'drone',dr:'eerie',dr3:'heart',room:3.6,wet:.5,echo:.4,fx:['drip','hum','paper']},
+ soltar_dark:{n:'솔타르 가장 높은 지붕 · 장례 · 지하 저수조 — 슬픔. 종과 합창',key:62,bpm:60,mode:'min',A:'1 6 4 5 1 6 4 1',B:'6 7 1 1 4 5 1 1',gen:'calm',lead:'voice',lead2:'strings',acc:null,pad:'pchoir',bass:'bround',bp:'whole',drT:'toll',dr:'toll',dr3:'tribal',room:3.2,wet:.45,fx:['drip']},
+ nox:{n:'녹스 · 씨앗의 들판 · 그림자 시장 — 씨앗이 웅성거리는 들. 목관과 가벼운 북',key:67,bpm:84,A:'1 5 6 4 1 5 4 1',B:'4 1 5 6 4 1 5 5',gen:'calm',lead:'flute',lead2:'reed',acc:'harp',ap:'alberti',pad:'pwarm',bass:'bround',bp:'half',drT:'soft',dr:'folk',fx:['birds','wind']},
+
+ /* ---------- 3부 「공허」 ---------- */
+ lusen_dawn:{n:'루센 등대 렌즈 방 · 첫 등대 — 새벽. 주제를 현과 합창으로',key:60,bpm:70,A:'1 3 4 1 6 4 2 5',B:'6 3 4 1 4 5 1 1',melA:BGM_MOTIF.titleA,melB:BGM_MOTIF.titleB,form:'BA',lead:'strings',lead2:'flute',oct2:1,ctrAlt:1,ctrI:'celesta',ctrO:1,acc:'harp',ap:'arp8',accO:0,pad:'pchoir',bass:'bround',bp:'half',room:3,wet:.4,fx:['waves']},
+ kanon_open:{n:'카논 지붕 없는 대장부실 · 해가 멈춘 사막 — 하늘이 열린 장부실. 리디아 금관',key:58,bpm:76,mode:'lyd',A:'1 2 1 2 5 6 2 1',B:'6 5 1 1 6 5 2 5',gen:'calm',lead:'horn',lead2:'voice',acc:'harp',ap:'up4',pad:'pchoir',bass:'bround',bp:'half',dr:'soft',dr3:'march',room:3,wet:.4,fx:['wind']},
+ northsea:{n:'북쪽 항로 · 고래뼈 해안 · 부서진 등대 해안 — 북쪽 바다. 세 박자 현과 리드',key:64,bpm:96,m:3,mode:'min',A:'1 6 7 1 4 6 5 5',B:'6 7 1 1 6 4 5 5',gen:'calm',lead:'reed',lead2:'strings',acc:'harp',ap:'w_arp',accO:0,pad:'pstr',bass:'bround',bp:'waltz',dr:'w_soft',dr3:'waltzf',fx:['waves','gulls','wind']},
+ eira_ice:{n:'에이라 빙원 · 뼈배 만 — 얼음 벌판. 유리 종과 서리',key:66,bpm:76,mode:'min',A:'1 6 3 7 1 6 4 5',B:'4 5 6 6 4 5 7 7',gen:'calm',lead:'bell',lead2:'flute',acc:'celesta',ap:'arp8',accO:0,pad:'pglass',bass:'bround',bp:'whole',dr:'soft',dr3:'march',fx:['wind','ice'],room:3,wet:.45},
+ eira_hall:{n:'에이라 · 침묵의 관 — 소리를 삼키는 홀. 아주 성긴 첼레스타',key:61,bpm:54,mode:'min',A:'1 6 1 6 4 4 5 5',B:'6 6 1 1 4 4 5 5',gen:'sparse',lead:'celesta',lead2:'voice',acc:null,pad:'pchoir',padN:2,bass:'bdrone',bp:'drone',room:5,wet:.6,fx:['ice']},
+ underfire:{n:'아래불 · 따뜻한 계단 · 잿불 채석장 — 땅속 화덕. 칼림바와 장작 소리',key:57,bpm:82,A:'1 4 1 5 6 4 1 5',B:'4 5 6 6 4 5 1 1',gen:'calm',lead:'kalimba',lead2:'flute',acc:'pluck',ap:'alberti',pad:'pwarm',bass:'bround',bp:'half',drT:'soft',dr:'tribal',fx:['fire'],room:2},
+ semtl:{n:'셈틀 · 쇠의 땅 · 톱니 공장 — 기계 장부. 칩 아르페지오와 톱니',key:64,bpm:116,mode:'min',A:'1 1 6 6 4 4 5 5',B:'1 7 6 7 1 7 5 5',gen:'lively',lead:'chip',lead2:'brass',acc:'chip',ap:'arp16',accO:0,pad:'pdark',bass:'bsaw',bp:'pulse',drT:'clock',dr:'clockfast',dr3:'drive',fx:['gears','chains']},
+ void:{n:'공허 · 뼈배 위 · 공허 산호초 — 이름을 먹는 바다. 낮은 울림, 유리, 메아리',key:63,bpm:62,mode:'min',A:'1 1 6 6 1 1 7 7',B:'4 4 6 6 4 4 5 5',gen:'sparse',lead:'glass',lead2:'voice',acc:null,pad:'pdark',bass:'bdrone',bp:'drone',dr:'heart',room:4.5,wet:.55,echo:.45,fx:['hum','deep']},
+ ashisle:{n:'매듭섬 잿빛 해안 · 재의 들판 — 재가 날리는 섬. 단조 리드와 바람',key:59,bpm:72,mode:'min',A:'1 6 7 1 1 6 4 5',B:'6 7 1 1 6 7 5 5',gen:'calm',lead:'reed',lead2:'strings',acc:'pluck',ap:'up4',pad:'pdark',bass:'bround',bp:'whole',dr:'soft',dr3:'tribal',fx:['wind','embers']},
+ cradle:{n:'요람섬 · 빈 둥지 · 돌아오는 장부 — 이상한 자장가. 어긋난 오르골',key:62,bpm:66,m:3,A:'1 6 4 5 1 6 2 5',B:'4 5 3 6 4 5 1 1',gen:'calm',lead:'musicbox',lead2:'glass',acc:'celesta',ap:'w_arp',accO:0,pad:'pglass',bass:'bround',bp:'waltz',dr:'w_eerie',dr3:'waltzb',room:3.2,wet:.45,echo:.3},
+ firstisle:{n:'처음 · 해가 멈춘 섬 · 빛의 기둥 — 멈춘 해. 종과 합창, 넓은 울림',key:64,bpm:58,A:'1 3 4 1 4 6 2 5',B:'6 4 1 5 6 4 5 1',
+  melA:"5:8 1':8 | 7:16 | 5:8 6:8 | 3:16 | 4:8 6:8 | 1':8 7:8 | 6:8 5:8 | 5:16",gen:'sparse',lead:'bell',lead2:'voice',acc:'celesta',ap:'up4',accO:0,pad:'pchoir',bass:'bdrone',bp:'drone',dr:'soft',dr3:'march',room:4.5,wet:.55,fx:['wind']},
+ raid_shore:{n:'요람섬 · 돌아온 해의 나루 — 돌아온 해. 밝은 금관',key:59,bpm:80,A:'1 4 6 5 1 4 5 1',B:'4 5 3 6 4 5 1 1',gen:'calm',lead:'horn',lead2:'flute',acc:'harp',ap:'arp8',accO:0,pad:'pstr',bass:'bround',bp:'half',drT:'soft',fx:['waves']},
+ raid_ring:{n:'요람섬 · 순환의 홀 — 도는 장부. 원을 그리는 반복',key:55,bpm:120,mode:'min',A:'1 7 6 5 1 7 6 5',B:'4 5 1 1 4 5 5 5',gen:'boss',lead:'brass',lead2:'voice',acc:'strings',ap:'ost',pad:'pchoir',bass:'bsaw',bp:'pulse',dr:'boss'},
+ stair:{n:'노역자의 계단 — 끝없는 계단. 무거운 걸음 북',key:57,bpm:84,mode:'min',A:'1 1 7 7 6 6 5 5',B:'4 4 1 1 6 7 5 5',gen:'march',lead:'horn',lead2:'strings',acc:'pluck',ap:'up4',pad:'pdark',bass:'bsaw',bp:'half',drT:'tribal',dr:'tribal',fx:['wind']},
+
+ /* ---------- 테마 지역: 카르덴 (종이·장부의 도시) ---------- */
+ kd_town:{n:'카르덴 · 쪽수 광장 — 종이 도시의 시끌벅적한 광장. 아코디언 스윙',key:59,bpm:112,mode:'dor',A:'1 7 3 5 1 4 7 1',B:'4 4 1 1 6 7 1 1',swing:.25,
+  melA:"1 2 3 5 4 3 2:4 | 1 7, 6, 7, 1:8 | 3 4 5 7 6 5 4:4 | 3:4 2:4 5,:8 | 1 2 3 5 4 3 2 3 | 4 5 6 5 4:8 | 3 2 1 7, 6,:4 7,:4 | 1:8 -:8",
+  gen:'lively',lead:'accordion',lead2:'pizz',acc:'pizz',ap:'stab',pad:null,bass:'bpluck',bp:'walk',drT:'swing',dr:'drive',fx:['paper','crowd']},
+ kd_alley:{n:'괘선 골목 · 폐기 장부 매립지 — 종이 골목. 피치카토와 스윙',key:57,bpm:100,mode:'dor',A:'1 4 1 4 7 4 1 1',B:'3 4 5 5 3 4 7 7',gen:'lively',swing:.3,lead:'pizz',lead2:'reed',acc:'pluck',ap:'stab',pad:null,bass:'bupright',bp:'walk',dr:'swing',dr3:'drive',fx:['paper']},
+ kd_canal:{n:'잉크 운하 갑문 — 갑문의 쇠바퀴. 기계 반복',key:55,bpm:108,mode:'min',A:'1 1 6 7 1 1 4 5',B:'6 7 1 1 6 7 5 5',gen:'march',lead:'reed',lead2:'chip',acc:'marimba',ap:'ost',pad:'pdark',bass:'bsaw',bp:'pulse',dr:'clockfast',fx:['gears','drip']},
+ kd_roof:{n:'접힌 지붕들 — 종이 지붕 위 바람. 휘파람과 셰이커',key:64,bpm:104,mode:'mix',A:'1 7 4 1 1 7 4 5',B:'4 4 1 1 7 7 5 5',gen:'lively',lead:'whistle',lead2:'flute',acc:'pluck',ap:'arp8',pad:'pwarm',bass:'bpluck',bp:'half',dr:'folk',fx:['wind','paper']},
+ kd_tower:{n:'서가탑 1~12층 — 책탑을 오른다. 층이 오를수록 북이 세진다',key:59,bpm:120,mode:'dor',A:'1 7 1 4 1 7 4 5',B:'3 4 5 5 6 7 1 1',gen:'lively',lead:'brass',lead2:'accordion',acc:'pizz',ap:'arp8',pad:'pstr',bass:'bpluck',bp:'walk',bp3:'pulse',dr:'drive',dr3:'battle',fx:['paper']},
+ /* ---------- 홍로섬 (등불 축제의 섬) ---------- */
+ hr_town:{n:'홍로섬 · 연등 나루 — 등불 축제. 5음계 플루트와 방울',key:64,bpm:120,A:'1 5 6 3 4 1 5 1',B:'4 5 6 6 4 5 1 1',
+  melA:"5 6 1' 6 5:4 3:4 | 2 3 5 3 2:8 | 1 2 3 5 6 5 3 2 | 3:12 -:4 | 6 1' 2' 1' 6:4 5:4 | 3 5 6 5 3:8 | 2 3 2 1 6,:4 2:4 | 1:8 -:8",
+  gen:'lively',lead:'flute',lead2:'whistle',acc:'kalimba',ap:'arp8',accO:0,pad:'pwarm',bass:'bpluck',bp:'oct',drT:'fest',dr:'fest',dr3:'drive',fx:['crowd','embers']},
+ hr_lane:{n:'연등 골목 — 등 사이 좁은 길. 칼림바 5음계',key:62,bpm:108,A:'1 6 4 5 1 6 4 1',B:'4 5 6 6 4 5 1 1',gen:'lively',lead:'kalimba',lead2:'flute',acc:'pluck',ap:'stab',pad:null,bass:'bpluck',bp:'oct',dr:'fest',fx:['embers','crowd']},
+ hr_port:{n:'물등 포구 — 물에 띄운 등. 하프와 물소리',key:60,bpm:92,m:3,A:'1 4 1 5 6 4 5 1',B:'4 5 3 6 2 5 1 1',gen:'calm',lead:'flute',lead2:'harp',acc:'harp',ap:'w_arp',accO:0,pad:'pwarm',bass:'bround',bp:'waltz',dr:'w_soft',fx:['waves','embers']},
+ hr_reed:{n:'갈대불 둑 — 갈대에 붙은 불. 빠른 5음계와 큰북',key:62,bpm:124,mode:'min',A:'1 7 6 7 1 7 4 5',B:'4 5 1 1 6 7 5 5',gen:'lively',lead:'whistle',lead2:'reed',acc:'kalimba',ap:'arp16',accO:0,pad:null,bass:'bpluck',bp:'gallop',dr:'tribal',dr3:'drive',fx:['fire','reeds']},
+ hr_hill:{n:'불꽃놀이 언덕 — 밤하늘 불꽃. 금관 팡파르',key:65,bpm:116,A:'1 4 5 1 6 4 5 1',B:'4 5 3 6 4 5 1 5',gen:'march',lead:'brass',lead2:'flute',acc:'pluck',ap:'strum',pad:'pstr',bass:'bpluck',bp:'oct',dr:'fest',fx:['embers','crowd']},
+ hr_kiln:{n:'등잔 가마 1~10층 — 뜨거운 가마탑. 층마다 세지는 북',key:57,bpm:126,mode:'phd',A:'1 2 1 7 1 2 6 1',B:'4 4 1 1 6 7 2 1',gen:'boss',lead:'reed',lead2:'brass',acc:'kalimba',ap:'arp16',accO:0,pad:'pdark',bass:'bsaw',bp:'pulse',dr:'tribal',dr3:'battle',fx:['fire']},
+ /* ---------- 아스텔 (시계 바늘 아래) ---------- */
+ as_town:{n:'아스텔 · 바늘 아래 마을 — 시계 마을. 오르골과 째깍',key:69,bpm:96,A:'1 1 4 5 1 1 5 1',B:'6 6 4 4 2 2 5 5',
+  melA:"1 5 1' 5 2 5 2' 5 | 3 5 3' 5 1':8 | 4 1' 6 4 3 1' 5 3 | 2:4 5,:4 7,:4 2:4 | 1 5 1' 5 2 5 2' 5 | 3 5 3' 5 4':8 | 3':4 2':4 1':4 7:4 | 1':12 -:4",
+  gen:'calm',lead:'musicbox',lead2:'celesta',acc:'harpsi',ap:'alberti',pad:'pwarm',bass:'bround',bp:'half',drT:'clock',dr:'clockfast',fx:['gears']},
+ as_garden:{n:'톱니 정원 — 톱니로 된 꽃밭. 마림바와 째깍',key:65,bpm:104,A:'1 4 1 5 6 4 5 1',B:'4 4 1 1 2 2 5 5',gen:'lively',lead:'marimba',lead2:'musicbox',acc:'harpsi',ap:'alberti',pad:null,bass:'bpluck',bp:'half',dr:'clockfast',fx:['gears','birds']},
+ as_bridge:{n:'바늘 다리 — 시계 바늘 위를 걷는다. 바람과 첼레스타',key:62,bpm:100,mode:'lyd',A:'1 2 1 2 5 2 1 1',B:'6 5 2 1 6 5 2 5',gen:'lively',lead:'celesta',lead2:'flute',acc:'pizz',ap:'arp8',pad:'pglass',bass:'bround',bp:'half',dr:'clock',dr3:'clockfast',fx:['wind','gears']},
+ as_pend:{n:'추의 방 — 흔들리는 큰 추. 세 박자 무거운 흔들림',key:57,bpm:72,m:3,mode:'min',A:'1 6 4 5 1 6 4 5',B:'6 7 1 1 6 7 5 5',gen:'calm',lead:'organ',lead2:'bell',acc:'harpsi',ap:'w_arp',pad:'pdark',bass:'bround',bp:'waltz',dr:'w_clock',fx:['gears'],room:3},
+ as_tower:{n:'역탑 100층→1층 — 거꾸로 내려가는 시계탑. 내려갈수록 빨라지는 톱니',key:64,bpm:122,mode:'min',A:'1 7 6 5 1 7 6 7',B:'4 5 1 1 4 5 5 5',gen:'lively',lead:'chip',lead2:'strings',acc:'harpsi',ap:'arp16',pad:'pstr',bass:'bsaw',bp:'pulse',dr:'clockfast',dr3:'battle',fx:['gears']},
+ /* ---------- 밤시장 · 무대 아래 ---------- */
+ nx_town:{n:'밤시장 어귀 — 수상한 밤시장. 화성단음계 탱고',key:57,bpm:100,mode:'hm',A:'1 1 4 1 6 4 5 1',B:'4 4 1 1 6 6 5 5',
+  melA:"5:6 6:2 5:4 4:4 | 3:6 2:2 1:8 | #4:2 5:2 6:4 5:4 4:4 | 3:12 -:4 | 1':6 7:2 6:4 5:4 | 4:6 3:2 2:8 | 7,:4 1:4 2:4 3:4 | 1:12 -:4",
+  gen:'calm',lead:'reed',lead2:'accordion',acc:'pizz',ap:'stab',pad:null,bass:'bupright',bp:'tango',drT:'tango',dr:'tango',fx:['crowd']},
+ nx_lane:{n:'밤시장 골목 — 불빛 꺼진 골목. 피치카토 살금살금',key:55,bpm:96,mode:'hm',A:'1 4 1 5 1 4 6 5',B:'6 4 1 5 6 4 5 5',gen:'lively',lead:'pizz',lead2:'reed',acc:'pluck',ap:'stab',pad:'pdark',bass:'bupright',bp:'tango',dr:'tango',fx:['crowd']},
+ nx_seat:{n:'객석 아래 — 무대 밑 어둠. 낮은 현과 째깍',key:53,bpm:84,mode:'hm',A:'1 1 6 5 1 1 4 5',B:'6 6 4 4 2 2 5 5',gen:'sparse',lead:'strings',lead2:'celesta',acc:'pizz',ap:'bell',pad:'pdark',bass:'bdrone',bp:'drone',dr:'eerie',dr3:'heart',fx:['drip']},
+ nx_back:{n:'분장실 복도 — 거울과 분장. 어긋난 왈츠',key:58,bpm:96,m:3,mode:'hm',A:'1 4 5 1 6 4 5 1',B:'4 4 1 1 6 6 5 5',gen:'calm',lead:'musicbox',lead2:'reed',acc:'harpsi',ap:'waltz',pad:null,bass:'bupright',bp:'waltz',dr:'w_eerie',dr3:'waltzf',echo:.25},
+ nx_stage:{n:'무대 아래 1~12막 — 막이 오를수록 극적으로. 현과 탱고',key:57,bpm:118,mode:'hm',A:'1 1 4 5 1 1 6 5',B:'4 4 1 1 6 6 5 5',gen:'boss',lead:'strings',lead2:'accordion',acc:'pizz',ap:'ost',pad:'pstr',bass:'bupright',bp:'tango',bp3:'pulse',dr:'tango',dr3:'battle',fx:['crowd']},
+
+ /* ---------- 보스곡 ---------- */
+ boss_p1:{n:'보스 · 1부 — 현악 반복과 금관',key:62,bpm:140,mode:'hm',A:'1 1 6 5 1 1 4 5',B:'6 7 1 1 4 5 5 5',gen:'boss',lead:'brass',lead2:'strings',acc:'strings',ap:'ost',pad:'pstr',bass:'bsaw',bp:'pulse',dr:'boss',drT:'boss'},
+ boss_p2:{n:'보스 · 2부 — 프리지아 합창과 말발굽 베이스',key:61,bpm:132,mode:'phr',A:'1 2 1 7 1 2 6 7',B:'4 3 2 1 6 7 2 1',gen:'boss',lead:'voice',lead2:'brass',acc:'pizz',ap:'ost',pad:'pchoir',bass:'bsaw',bp:'gallop',dr:'battle',drT:'battle'},
+ boss_p3:{n:'보스 · 3부 — 오르간과 무거운 북',key:64,bpm:148,mode:'min',A:'1 6 3 7 1 6 4 5',B:'4 5 6 7 4 5 7 7',gen:'boss',lead:'organ',lead2:'brass',acc:'pluck',ap:'arp16',pad:'pchoir',bass:'bsaw',bp:'oct',dr:'bosshv',drT:'bosshv'},
+ boss_final:{n:'최종 보스 — 주제 동기를 화성단음계로. 오르간·합창·큰북',key:58,bpm:120,mode:'hm',A:'1 6 5 1 6 4 4 5',B:'6 7 1 5 6 7 5 5',
+  melA:"5:4 1':4 7:4 5:4 | 6:4 5:4 3:8 | 5:4 1':4 7:4 2':4 | 1':12 -:4 | 3':4 2' 1' 7:4 6:4 | 5:4 6:4 7:8 | 1':4 7 6 5:4 4:4 | 5:16",
+  gen:'boss',lead:'organ',lead2:'voice',ctrI:'brass',acc:'strings',ap:'ost',pad:'pchoir',bass:'bsaw',bp:'pulse',dr:'bosshv',drT:'bosshv',room:3},
+ boss_field:{n:'사냥터 주인 — 거친 말발굽 리듬',key:55,bpm:136,mode:'min',A:'1 7 6 7 1 7 6 5',B:'4 5 1 1 4 5 7 7',gen:'boss',lead:'horn',lead2:'reed',acc:'pluck',ap:'stab',pad:'pdark',bass:'bsaw',bp:'gallop',dr:'drive',drT:'drive'},
+ boss_region:{n:'테마 지역 탑 보스 — 빠른 도리아',key:57,bpm:144,mode:'dor',A:'1 7 1 4 1 7 4 5',B:'3 4 5 5 6 7 1 1',gen:'boss',lead:'reed',lead2:'brass',acc:'kalimba',ap:'arp16',pad:'pstr',bass:'bsaw',bp:'pulse',dr:'battle',drT:'battle'},
+ boss_raid:{n:'레이드 — 큰북과 합창의 서사',key:53,bpm:124,mode:'hm',A:'1 1 6 5 1 1 4 5',B:'6 7 1 1 6 4 5 5',gen:'boss',lead:'brass',lead2:'voice',ctrI:'voice',acc:'strings',ap:'ost',pad:'pchoir',bass:'bsaw',bp:'pulse',dr:'bosshv',drT:'bosshv',room:3},
+
+ /* ---------- 테마가 없는 맵용 ---------- */
+ fallback_town:{n:'(이름 없는 쉼터)',key:62,bpm:80,A:'1 4 1 5 6 4 5 1',B:'4 5 3 6 4 5 1 1',gen:'calm',lead:'flute',acc:'harp',ap:'arp8',pad:'pwarm',bass:'bround',bp:'half'},
+ fallback_field:{n:'(이름 없는 사냥터)',key:60,bpm:100,mode:'dor',A:'1 7 1 4 1 7 4 5',B:'3 4 5 5 3 4 7 7',gen:'lively',lead:'reed',acc:'pluck',ap:'arp8',pad:'pwarm',bass:'bpluck',bp:'half',dr:'folk'}
+});
+/* 이야기 장면 전용 맵: 같은 테마라도 장면에 맞는 곡으로 */
+Object.assign(BGM.MAPSONG,{p3c12lusen:'lusen_dawn',egg_desk:'interlude',p2c1port:'lusen_dusk',kingin:'shade'});
+
+/* 배경음 곡별 음량 배율 — tools/bgm-level.cjs 가 만든 파일(손으로 고치지 말 것). 2탄 곡 이름도 들어 있지만 1탄에선 쓰이지 않는다. */
+Object.assign(BGM.GAIN,{title:0.3,credits:0.51,interlude:1.06,town:0.33,tower:0.46,arena:0.74,hill:0.4,burnt:0.76,orma:0.41,burrow:0.78,shade:0.55,salgu:0.32,rail:0.73,haran:0.4,gordin:0.69,inkgol:1,canal:0.83,archive:0.42,council:1.18,bela:0.3,oldtree:0.77,mirur:0.56,burnarch:0.77,canalfire:0.67,origin:0.7,irene:0.43,deepsea:0.72,kron_old:0.69,ern:0.97,skychain:0.75,eclyard:0.67,eclhall:0.43,lusen_dusk:0.45,lusen_tower:0.57,lusen_night:0.3,innersea:0.54,soltar:0.68,salgu_house:1.31,deadmoss:0.47,branch:0.87,cellstair:0.86,kanon_quiet:0.38,tiel:0.67,shadeworld:0.76,underside:0.51,soltar_dark:0.51,nox:0.3,lusen_dawn:0.55,kanon_open:0.43,northsea:0.54,eira_ice:0.45,eira_hall:0.91,underfire:0.45,semtl:0.84,void:0.71,ashisle:0.47,cradle:0.47,firstisle:0.75,raid_shore:0.44,raid_ring:0.65,stair:0.65,kd_town:0.79,kd_alley:1,kd_canal:0.79,kd_roof:0.4,kd_tower:0.69,hr_town:0.33,hr_lane:0.71,hr_port:0.32,hr_reed:0.36,hr_hill:0.67,hr_kiln:0.66,as_town:0.45,as_garden:0.92,as_bridge:0.45,as_pend:0.46,as_tower:0.87,nx_town:0.78,nx_lane:0.8,nx_seat:0.9,nx_back:0.97,nx_stage:0.75,boss_p1:0.62,boss_p2:0.67,boss_p3:0.4,boss_final:0.43,boss_field:0.6,boss_region:0.6,boss_raid:0.51,fallback_town:0.3,fallback_field:0.87,title2:0.3,credits2:0.44,interlude2:1.05,g_firsttower:0.47,g_pier:0.34,g_lusen_shut:1.28,g_lusen_spring:0.41,g_rocks:0.91,g_inkcanal:0.8,g_plaza:0.45,g_stack:1.1,g_goim:0.68,g_irene:0.48,g_iresea:0.73,g_eira_hall:0.87,g_eira_ice:0.31,g_gold:0.88,g_cellar:0.81,g_dock:0.48,g_voidedge:0.53,g_ranport:0.69,g_harbor:0.46,g_rantower:0.72,g_archive:0.42,g_lenstop:0.43,g_shadow:0.57,g_inside:0.48,g_ashisle:0.44,g_voiddeck:0.69,g_home:0.57,g_cradlesky:0.37,g_saltplain:0.61,g_origin:0.88,g_grayshore:0.3,g_soundboat:0.6,g_voidfloor:0.75,g_reached:0.3,g_lighthouse_end:0.46,g2boss_p1:0.61,g2boss_p2:0.61,g2boss_p3:0.43,g2boss_final:0.41,g2boss_mid:0.74,g2boss_field:0.51});
 
 </script>
 </body>
