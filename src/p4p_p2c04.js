@@ -68,6 +68,6 @@ chapter({id:'p2c4',num:'2부 「긴 밤」 · 4장',title:'빛 농원',short:'2�
   finish:{xp:28000,coin:9500,items:[['hp3',4],['inkvial',6]],sub:'오른쪽 인장은 검은 원이었다. 아직 젖어 있었다. 만기 없음.',info:'미루의 손끝에 검은 자국'},
   things(cam){if(M.id!=='p2c4farm')return;const on=chs('p2c4').flags.glow||chs('p2c4').done;if(on){for(let i=0;i<140;i++){const c=2+h2(i,7)*100,X=c*TS-cam.x;if(X<-4||X>W+4)continue;let r=21;for(let rr=1;rr<24;rr++)if(M.grid[rr][Math.floor(c)]!=='.'){r=rr;break;}
       const a=0.4+0.4*Math.sin(S.time*2+i);g.fillStyle=`rgba(170,255,120,${a})`;g.fillRect(Math.round(X),Math.round(r*TS-2-h2(i,3)*6-cam.y),1,1);}}
-    const X=150*TS+8-cam.x,Y=21*TS-cam.y;g.fillStyle='#22201c';g.fillRect(Math.round(X-20),Math.round(Y-56),40,56);g.fillStyle='#0a0a0c';g.fillRect(Math.round(X-12),Math.round(Y-44),24,44);g.fillStyle='#c8a050';g.fillRect(Math.round(X-3),Math.round(Y-52),6,5);},
+  },
   lights(cam){if(M.id==='p2c4farm'&&(chs('p2c4').flags.glow||chs('p2c4').done))light(14*TS-cam.x,19*TS-cam.y,90,'rgba(170,255,130,A)');}
 });
