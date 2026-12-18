@@ -82,21 +82,27 @@ function g2AtStory(){const id=S.g2.lastCh&&!chDone(S.g2.lastCh)?S.g2.lastCh:G2_C
   {const [sx,sy]=g2AtSun();u.fillStyle='rgba(255,220,120,0.35)';u.beginPath();u.arc(SX(sx),SY(sy),12,0,7);u.fill();u.fillStyle='#ffe08a';u.beginPath();u.arc(SX(sx),SY(sy),6,0,7);u.fill();}
   for(const [k,cx,cy] of [['first',0,-34],['ran',0,-28],['nox',0,-19],['kanon',10,62],['void',0,-6]]){if((k==='void'&&st>=3)||!g2AtShown(k))continue;const [px,py]=g2AtPos(k);
     otxt({first:'처음',ran:'란',nox:'녹스',kanon:'아르타',void:'공허'}[k],SX(px+cx/SC*2),SY(py+cy/SC*2),11,'#fff4d0','#1a1208','center','900');}
-  const here=g2AtHere(),blink=Math.floor(S.time*3)%2===0;
+  const here=g2AtHere(),blink=Math.floor(S.time*3)%2===0;let youAt=null;
   if(S.atlasTab==='g2story'){const curPl=cur&&G2AT_CH[cur];
     for(const k in G2AT_PL){if((k==='floor'&&!chDone('g3c9'))||(k==='void'&&st>=3)||!g2AtShown(k))continue;const chs2=Object.keys(G2AT_CH).filter(c=>G2AT_CH[c]===k&&G2_CH.includes(c));if(!chs2.length)continue;
       const [px,py]=g2AtPos(k),X=SX(px),Y=SY(py),out=OUT(X,Y),known=chs2.some(c=>chDone(c)||chs(c).started),r=5;
       if(out)continue;if(curPl===k){u.strokeStyle='#ffd23a';u.lineWidth=2;u.beginPath();u.arc(X,Y,r+5,0,7);u.stroke();}
       u.fillStyle='#1a1208';u.fillRect(X-r-1,Y-r-1,(r+1)*2,(r+1)*2);u.fillStyle=here===k?(blink?'#ffe23a':'#fff8c8'):known?'#ffffff':'#8a8a8a';u.fillRect(X-r,Y-r,r*2,r*2);u.fillStyle=here===k?'#a86a10':'#5a6e9a';u.fillRect(X-2,Y-2,4,4);
-      if(here===k){u.fillStyle='#ffe23a';u.beginPath();u.moveTo(X,Y-r-3);u.lineTo(X-5,Y-r-11);u.lineTo(X+5,Y-r-11);u.fill();}
+      if(here===k)youAt=[X,Y,r];
       const tip=[G2AT_PL[k][0]].concat(chs2.map(c=>{const d=g2ChDef(c);return (chDone(c)?'✓ ':c===cur?'▶ ':'· ')+d.short+' 「'+d.title+'」';}).slice(0,9));if(here===k)tip.push('▶ 지금 여기');hit(X-r-4,Y-r-4,(r+4)*2,(r+4)*2,null,tip);}}
   else{for(const [id,k,dx,dy] of G2AT_F){if(!MAPS[id]||!g2AtShown(k))continue;const [px,py]=g2AtPos(k),X=SX(px+dx*SC/Z),Y=SY(py+dy*SC/Z),out=OUT(X,Y),open=g2FieldOpen(id),lv=g2FieldLv(id),r=5,on=M.id===id;
       if(out)continue;if(lv&&S.lv>=lv[0]-2&&S.lv<=lv[1]+3){u.strokeStyle='#ffd23a';u.lineWidth=2;u.beginPath();u.arc(X,Y,r+5,0,7);u.stroke();}
-      u.fillStyle='#1a1208';u.fillRect(X-r-1,Y-r-1,(r+1)*2,(r+1)*2);u.fillStyle=on?(blink?'#ffe23a':'#fff8c8'):open?'#ff9a6a':'#6a5a58';u.fillRect(X-r,Y-r,r*2,r*2);
+      u.fillStyle='#1a1208';u.fillRect(X-r-1,Y-r-1,(r+1)*2,(r+1)*2);u.fillStyle=on?(blink?'#ffe23a':'#fff8c8'):open?'#ff9a6a':'#6a5a58';u.fillRect(X-r,Y-r,r*2,r*2);if(on)youAt=[X,Y,r];
       const nm=MAPS[id].name,g=nm.split(' · ')[0];otxt(g,X,Y+16,10,open?'#fff4d0':'#a89a8a','#1a1208','center','800');
       const tip=[nm,lv?'몬스터 Lv'+lv[0]+'~'+lv[1]:'',open?(on?'▶ 지금 여기':'클릭: 바로 이동'):'아직 가 보지 않았다 — 이야기에서 입구가 열린다'].filter(Boolean);
       hit(X-r-4,Y-r-4,(r+4)*2,(r+4)*2,open&&!on?()=>g2AtGo(id):null,tip);}}
+  /* 사냥터 탭인데 지금 사냥터가 아니면: 지금 있는 이야기 장소 자리에 표시 · 지도에 없는 맵이면 길로 이어진 가장 가까운 장소 */
+  let nearNm=null;if(!youAt){let k=S.atlasTab==='g2story'?null:here;if(!k&&here==null){const nid=atNearest(M.id,id=>{const c=chOf(id);return !!(c&&G2AT_CH[c.id])||G2AT_F.some(a=>a[0]===id);});
+      if(nid){const c=chOf(nid);k=c&&G2AT_CH[c.id]?G2AT_CH[c.id]:G2AT_F.find(a=>a[0]===nid)[1];nearNm=MAPS[nid].name;}}
+    if(k&&G2AT_PL[k]){const [px,py]=g2AtPos(k),X=SX(px),Y=SY(py);if(!OUT(X,Y))youAt=[X,Y,5];}}
+  if(youAt)atYouMark(youAt[0],youAt[1],youAt[2],nearNm?'근처':'지금 여기');
   u.restore();u.strokeStyle='#5a3a1a';u.lineWidth=3;u.strokeRect(mx-1,my-1,AT_W*SC+2,AT_H*SC+2);
-  if(here==null)txt('지금 있는 맵은 지도에 점이 없다 · '+M.name,x+14,y+h-12,11,'#7a5a3a','left','700');};}
+  if(nearNm)txt('지금: '+M.name+' · 「'+nearNm+'」 근처',x+14,y+h-3,10,'#7a5a3a','left','700');
+  else if(!youAt)txt('지금 있는 맵은 지도에 점이 없다 · '+M.name,x+14,y+h-3,10,'#7a5a3a','left','700');};}
 /* B: 2탄에서는 1탄 사냥 세계로 가지 않고 지도의 「사냥터」 탭을 연다 */
 {const _tw=travelWorldPrompt;travelWorldPrompt=function(){if(!g2On())return _tw();if(!S||!['play','pause'].includes(S.state))return;S.win=S.win==='atlas'?null:'atlas';S.atlasTab='g2hunt';};}

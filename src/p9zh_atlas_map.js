@@ -61,17 +61,33 @@ drawAtlas=function(){const x=50,y=30,w=860,h=460,mx=x+14,my=y+70,SC=2;panel(x,y,
   if(hunt)HUNT_HUBS.forEach((H,i)=>{const [cx,cy]=AT_HUB_POS[i];otxt(H.name.split(' · ')[0]+' Lv'+H.lv[0]+'~',mx+cx*SC,my+(cy+(i%2?-35:39))*SC,11,'#fff4d0','#1a1208','center','900');});
   else{[['1부 · 만기의 땅',105,60],['2부 · 긴 밤의 바다',236,46],['3부 · 북쪽',336,50],['카르덴',232,126],['홍로섬',190,140],['아스텔',286,136],['밤시장',334,144]].forEach(([t,cx,cy])=>otxt(t,mx+cx*SC,my+cy*SC,11,'#fff4d0','#1a1208','center','900'));}
   const nodes=hunt?atHuntNodes():AT_STORY.filter(([id])=>MAPS[id]).map(([id,px,py])=>({id,kind:'village',x:px,y:py}));
-  const vis=S.visitedVillages||{},blink=Math.floor(S.time*3)%2===0;
+  const vis=S.visitedVillages||{},blink=Math.floor(S.time*3)%2===0;let youAt=null;
   for(const n of nodes){const X=mx+n.x*SC,Y=my+n.y*SC,here=n.id===S.map||(n.kind==='dun'&&M&&M.tower==='hd'+(n.hub+1))||(n.kind==='evt'&&M&&M.evt===n.hub),known=vis[n.id]||here||(n.band&&vis['hb'+n.L])||((n.kind==='dun'||n.kind==='evt')&&vis[HUNT_HUBS[n.hub].id]),r=n.kind==='hub'||n.kind==='village'?5:n.kind==='boss'?4:3;
     if(atReco(n)){u.strokeStyle='#ffd23a';u.lineWidth=2;u.beginPath();u.arc(X,Y,r+4,0,7);u.stroke();}
     if(n.kind==='dun'){u.fillStyle='#2a1a10';u.fillRect(X-6,Y-5,12,10);u.fillStyle='#8a6a4a';u.fillRect(X-6,Y-5,12,2);u.fillStyle='#000';u.fillRect(X-3,Y-1,6,6);}
     else if(n.kind==='evt'){u.fillStyle='#6a4a2a';u.fillRect(X-1,Y-7,2,14);u.fillStyle='#ff6a3a';u.fillRect(X+1,Y-7,8,5);u.fillStyle='#ffd060';u.fillRect(X+1,Y-7,8,1);}
     else{u.fillStyle='#1a1208';u.fillRect(X-r-1,Y-r-1,(r+1)*2,(r+1)*2);u.fillStyle=here?(blink?'#ffe23a':'#fff8c8'):n.kind==='boss'?(known?'#ff8a6a':'#8a5a50'):known?'#ffffff':'#8a8a8a';u.fillRect(X-r,Y-r,r*2,r*2);
       if(n.kind==='hub'||n.kind==='village'){u.fillStyle=here?'#a86a10':'#5a6e9a';u.fillRect(X-2,Y-2,4,4);}}
-    if(here){u.fillStyle='#ffe23a';u.beginPath();u.moveTo(X,Y-r-3);u.lineTo(X-5,Y-r-11);u.lineTo(X+5,Y-r-11);u.fill();}
+    if(here)youAt=[X,Y,r];
     const can=near&&MAPS[n.id]&&MAPS[n.id].waypoint&&vis[n.id]&&n.id!==S.map,tip=atInfo(n).concat(can?['클릭: 이동']:[]);
     hit(X-r-4,Y-r-4,(r+4)*2,(r+4)*2,can?()=>{if(travelVillage(n.id))S.win=null;}:null,tip);}
-  if(!hunt&&M&&!AT_STORY.some(([id])=>id===S.map)&&!atHuntNodes().some(n=>n.id===S.map))txt('지금 있는 맵은 마을이 아니라 지도에 점이 없다 · '+M.name,x+14,y+h-12,11,'#7a5a3a','left','700');};
+  /* 지금 있는 곳: 점이 없는 맵(이야기 길·사냥터 안쪽)이면 길로 이어진 가장 가까운 점에 「근처」로 표시한다 */
+  let near2=null;if(!youAt&&M){const ids=new Set(nodes.map(n=>n.id)),nid=atNearest(S.map,id=>ids.has(id));const n=nid&&nodes.find(o=>o.id===nid);if(n){youAt=[mx+n.x*SC,my+n.y*SC,n.kind==='hub'||n.kind==='village'?5:3];near2=MAPS[nid].name;}}
+  if(youAt)atYouMark(youAt[0],youAt[1],youAt[2],near2?'근처':'지금 여기');
+  const other=hunt?AT_STORY.some(([id])=>id===S.map)||atNearest(S.map,id=>AT_STORY.some(a=>a[0]===id)):atHuntNodes().some(n=>n.id===S.map);
+  if(M&&near2)txt('지금: '+M.name+' · 「'+near2+'」 근처',x+14,y+h-3,10,'#7a5a3a','left','700');
+  else if(M&&!youAt)txt('지금 있는 곳('+M.name+')은 '+(other?'「'+(hunt?'마을·지역':'사냥 세계')+'」 탭에 있다':'지도에 점이 없다'),x+14,y+h-3,10,'#7a5a3a','left','700');};
+/* 길(포털)을 따라 가장 가까운 지도 점 맵을 찾는다 */
+function atNearest(start,ok,maxD){if(!start||!MAPS[start])return null;if(ok(start))return start;const seen=new Set([start]);let q=[start];
+  for(let d=0;d<(maxD||8)&&q.length;d++){const nq=[];for(const id of q){for(const p of (MAPS[id]&&MAPS[id].portals)||[]){const t=p.to;if(!t||seen.has(t)||!MAPS[t])continue;if(ok(t))return t;seen.add(t);nq.push(t);}}q=nq;}return null;}
+/* 지금 위치 표시: 그림 지도 위에서도 잘 보이게 — 숨 쉬는 고리 + 크게 흔들리는 핀 + 이름표 */
+function atYouMark(X,Y,r,label){const t=S.time||0,p=(t*1.6)%1,bob=Math.sin(t*5)*2;
+  u.save();u.lineWidth=2;u.strokeStyle='rgba(255,226,58,'+(1-p).toFixed(2)+')';u.beginPath();u.arc(X,Y,r+4+p*14,0,7);u.stroke();
+  u.lineWidth=3;u.strokeStyle='#1a1208';u.beginPath();u.arc(X,Y,r+5,0,7);u.stroke();u.lineWidth=2;u.strokeStyle='#ffe23a';u.beginPath();u.arc(X,Y,r+5,0,7);u.stroke();
+  const ty=Y-r-8+bob;u.fillStyle='#1a1208';u.beginPath();u.moveTo(X,ty+2);u.lineTo(X-9,ty-12);u.lineTo(X+9,ty-12);u.closePath();u.fill();
+  u.fillStyle='#ffe23a';u.beginPath();u.moveTo(X,ty-1);u.lineTo(X-6,ty-10);u.lineTo(X+6,ty-10);u.closePath();u.fill();
+  if(label){u.font='900 11px '+F;const w=u.measureText(label).width+12;rr(X-w/2,ty-30,w,17,4,'rgba(26,18,8,0.9)','#ffe23a');txt(label,X,ty-17,11,'#ffe23a','center','900');}
+  u.restore();}
 /* 위쪽 버튼 줄(모바일에서도 보이는 줄)의 지도 버튼 */
 {const b=typeof document!=='undefined'&&document.getElementById&&document.getElementById('b-map');
  if(b&&b.addEventListener)b.addEventListener('click',e=>{e.currentTarget.blur();if(S.state!=='play'&&S.state!=='pause')return;S.win=S.win==='atlas'?null:'atlas';S.atlasTab=S.atlasTab||'hunt';S.winSel=null;});}

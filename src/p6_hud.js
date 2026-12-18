@@ -40,7 +40,11 @@ function drawMinimap(){const sc=Math.min(150/M.cols,70/M.rows),w=M.cols*sc,h=M.r
   for(const n of visNPCs()){u.fillStyle='#7adf7a';u.fillRect(x+n.c*sc-1,oy+n.r*sc-1,3,3);}
   for(const t of M.torches){u.fillStyle=S.torches[t.id]?'#ffb04a':'#7a6a5a';u.fillRect(x+t.c*sc-1,oy+t.r*sc-1,3,3);}
   for(const e of enemies)if(!e.gone){u.fillStyle=e.state==='bound'?'#ffe7a8':'#ff5a5a';u.fillRect(x+e.x/TS*sc-1,oy+e.y/TS*sc,2,2);}
-  u.fillStyle='#ffe23a';u.fillRect(x+P.x/TS*sc-2,oy+P.y/TS*sc-1,4,4);return oy+h+10;}
+  /* 내 위치: 횃불(주황 점)과 헷갈리지 않게 검은 테두리 + 흰 깜빡임 + 위쪽 작은 화살 */
+  {const px=Math.round(x+(P.x+P.w/2)/TS*sc),py=Math.round(oy+(P.y+P.h/2)/TS*sc),on=Math.floor((S.time||0)*3)%2===0;
+   u.fillStyle='#000';u.fillRect(px-3,py-3,7,7);u.fillStyle=on?'#ffffff':'#ffe23a';u.fillRect(px-2,py-2,5,5);
+   u.fillStyle='#ffe23a';u.fillRect(px-2,py-7,5,1);u.fillRect(px-1,py-6,3,1);u.fillRect(px,py-5,1,1);}
+  return oy+h+10;}
 
 let HUD_DR=['청구','갚음'],HUD_SHOW_H=true;/* 2탄은 받기 · 건네기, 거둔 빛 H 칸 없음 */
 function drawBottom(){const y=490,ch=A();const gr=u.createLinearGradient(0,y,0,UH);gr.addColorStop(0,'#3a4258');gr.addColorStop(1,'#1c2030');u.fillStyle=gr;u.fillRect(0,y,UW,UH-y);u.fillStyle='#6a7898';u.fillRect(0,y,UW,1);
