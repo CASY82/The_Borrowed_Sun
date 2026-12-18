@@ -2,11 +2,11 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const harness=fs.readFileSync('tools/test-world-art.cjs','utf8').split('const assert=')[0];
 const sandbox={require,console};vm.createContext(sandbox);vm.runInContext(harness,sandbox);
 const game=vm.runInContext('c',sandbox),run=s=>vm.runInContext(s,game);
-assert.deepEqual(Array.from(run('CTX_MISS')),[],'story additions must find their chapter and line');
+assert.deepEqual(Array.from(run('CTX_MISS')),[],'story context inserts must find their chapter and line');
 const line=(chapter,beat,part,needle)=>run(`rewLines(CHAPTERS.find(c=>c.id==='${chapter}').byId['${beat}'].${part}.find(e=>String(e[2]).includes(${JSON.stringify(needle)}))[2] instanceof Array ? CHAPTERS.find(c=>c.id==='${chapter}').byId['${beat}'].${part}.find(e=>String(e[2]).includes(${JSON.stringify(needle)}))[2] : [CHAPTERS.find(c=>c.id==='${chapter}').byId['${beat}'].${part}.find(e=>String(e[2]).includes(${JSON.stringify(needle)}))[2]]).join(' ')`);
 assert.equal(run('REW.length'),0,'old prefix rewrites must not override the modern script');
 assert.match(line('c9','page','scene','담보물 제1호'),/담보물 제1호/);
-assert.match(line('p3c11','voice','scene','건네는 일이 빚으로'),/한쪽으로만 갔어요/);
-assert.match(line('p3c11','name','scene','아저씨 이름을 적으면'),/돌아가는 해의 이름/);
-assert.match(line('p3c12','top','scene','처음 이곳에 왔던 겨울밤'),/해를 돌려보낼 줄 몰랐어/);
-console.log('PASS: modern script lines are shown as written (no stale rewrites or context inserts)');
+assert.match(line('p3c11','voice','scene','건네준 게 빚이 되어'),/한쪽으로만 갔어요/);
+assert.match(line('p3c11','name','scene','아저씨 이름은 안 돼요'),/해의 이름이 들어가야/);
+assert.match(line('p3c12','top','scene','어두운 길을 걸어와서'),/처음 그 빛을 이름으로 불렀어/);
+console.log('PASS: modern-style lines are shown as written, context inserts still land');
