@@ -226,7 +226,7 @@ function ch7LevelDeco(x,px){const th=M.theme;
     if(M.carts)for(const c of M.carts){const X=c*TS,Y=27*TS;if(SceneryArt.prop(x,'cart',X,Y))continue;px('#6a4a30',X,Y-14,28,10);px('#8a6a44',X,Y-14,28,2);px('#2a1e14',X+4,Y-5,6,6);px('#2a1e14',X+18,Y-5,6,6);px('#ffffff',X+2,Y-18,24,4);}}
   if(th==='stair'&&M.marks){for(let r=0;r<M.rows;r++)for(let c=1;c<M.cols-1;c++){if(M.grid[r][c]!=='.'||h2(c,r)>0.06)continue;px('#24242a',c*TS+4,r*TS+4,6+(h2(r,c)*4|0),2);px('#3a3a42',c*TS+4,r*TS+4,1,2);}
     for(const mk of M.marks){const X=mk.c*TS,Y=mk.r*TS;px('#18181c',X+2,Y+2,12,10);px('#3a3a44',X+3,Y+3,10,8);px('#18181c',X+5,Y+5,6,4);}}
-  if(th==='gordin'){if(M.pillars)for(const [c,w] of M.pillars){const X=c*TS,Wd=w*TS,gr=27*TS;px('#3a2a24',X,0,Wd,gr);px('#4e3830',X+4,0,5,gr);
+  if(th==='gordin'){if(M.pillars)for(const [c,w] of M.pillars){const X=c*TS,Wd=w*TS,gr=27*TS;if(VillageDetails.tower(x,true,X,gr,Wd))continue;px('#3a2a24',X,0,Wd,gr);px('#4e3830',X+4,0,5,gr);
       for(const wy of [gr-60,gr-130,gr-200,gr-280,gr-340])if(wy>20){px('#160c08',X+12,wy,14,12);px('#ff8a3a',X+14,wy+2,10,8);px('#160c08',X+Wd-26,wy+8,14,12);px('#ffb04a',X+Wd-24,wy+10,10,8);}
       px('#160c08',X+Wd/2-9,gr-26,18,26);px('#ff7a2a',X+Wd/2-7,gr-24,14,24);}
     if(M.crack){const X=M.crack.c*TS,Y=(M.crack.r+1)*TS;for(let i=0;i<40;i++)px(i%3?'#ff5a1a':'#ffb04a',X-20+i,Y-1+(i%5===0?1:0),1,2);}
