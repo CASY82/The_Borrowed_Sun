@@ -5,3 +5,4 @@ ms/
 /dist/
 /.openai/
 !assets/*.png
+/work/bgm-preview.html
