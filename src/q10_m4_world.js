@@ -40,7 +40,7 @@ for(const t of [4,5,6]){const T=G2M_TIER[t],tt='0'+t;
   ITEMS['g2m_hcoat_'+tt]={name:T.nm+' 무거운 옷',type:'mgear',who:'mate',mslot:'mc',kind:'heavy',tier:t,reqLv:T.lv,stats:{hp:Math.round(T.hp*1.4),def:T.def+3},price:T.price,desc:'무거운 옷 — 고람'};
   ITEMS['g2m_kp_'+tt]={name:T.nm+' 정표',type:'mgear',who:'mate',mslot:'mk',kind:'kp',tier:t,reqLv:T.lv,stats:{atk:Math.round(T.atk*0.4),hp:Math.round(T.hp*0.4)},price:T.price,desc:'공용 정표 — 누구나'};}
 ITEMS.g2m_ex_kkot1={name:'꽃담의 첫 쪽지',type:'mgear',who:'mate',mslot:'mk',kind:'ex',owner:'kkotdam',tier:4,reqLv:30,stats:{atk:16,hp:16,skcd:8},price:0,desc:'이름 정표 · 2부 2장 — "돌려주러 올게요. 봄이 오면."'};
-ITEMS.g2m_ex_miru2={name:'미루의 연대 장부',type:'mgear',who:'mate',mslot:'mk',kind:'ex',owner:'miru',tier:5,reqLv:42,stats:{atk:14,hp:30,skcd:10},price:0,desc:'이름 정표 · 2부 8장 — 누가 누구에게 이름을 걸었는지만 적는 장부'};
+ITEMS.g2m_ex_miru2={name:'미루의 매듭장부',type:'mgear',who:'mate',mslot:'mk',kind:'ex',owner:'miru',tier:5,reqLv:42,stats:{atk:14,hp:30,skcd:10},price:0,desc:'이름 정표 · 2부 8장 — 누가 누구에게 이름을 걸었는지만 적는 장부'};
 ITEMS.g2m_ex_tesa3={name:'테사의 「건넬 빛」 칸',type:'mgear',who:'mate',mslot:'mk',kind:'ex',owner:'tesa',tier:5,reqLv:40,stats:{atk:22,hp:18,skcd:10},price:0,desc:'이름 정표 · 2부 7장 — 괄호를 지운 칸'};
 /* 꽃담이 로스터에 있으면 렌즈 날도 판다 (q5 g2MateShop과 같은 말 고르기 가게) */
 function g2MateShop(tier,who){const ks=['orb','ledger','tidebow','hammer'];if((S.g2.rost||[]).includes('kkotdam'))ks.push('lensblade');const L=ks.map(k=>'g2m_'+k+'_0'+tier);L.push('g2m_lcoat_0'+tier,'g2m_hcoat_0'+tier,'g2m_kp_0'+tier);
