@@ -9,8 +9,9 @@ function renderLevel(){const b=wb(),key=M.id+':'+Math.round(b*20);if(key===lvKey
     :th==='arena'?{top:p.tileLt,topLt:p.tileLt,body:p.tile,bodyLt:p.tileLt,bodyDk:p.tileDk}:{top:p.grass,topLt:p.grassLt,body:p.dirt,bodyLt:p.dirtLt,bodyDk:p.dirtDk});
   const sol=(c,r)=>tileAt(c,r)==='#';
   /* 집과 나무 같은 장식(뒤) */
+  if(th==='town')for(const c of [3,14,37,40,50,62])VillageDetails.decor(x,5,c*TS,18*TS,46,22);
   if(th==='town')for(const [c0,wd,ht,rf] of [[6,8,5,0],[18,9,6,1],[29,8,5,0],[54,7,6,1]]){const X=c0*TS,Y=18*TS;const hh=ht*TS;
-    if(VillageArt.decor(x,rf?3:(c0===18?1:c0===29?2:0),X-8,Y,wd*TS+16,hh+32))continue;
+    if(VillageDetails.decor(x,Math.floor(c0/5)%4,X-8,Y,wd*TS+16,hh+32)||VillageArt.decor(x,rf?3:(c0===18?1:c0===29?2:0),X-8,Y,wd*TS+16,hh+32))continue;
     px(p.wall,X,Y-hh,wd*TS,hh);for(let i=0;i<wd*TS;i+=4)px(p.wallDk,X+i,Y-hh,1,hh);px(p.timber,X,Y-hh,wd*TS,3);px(p.timber,X,Y-hh/2,wd*TS,2);
     for(let i=0;i<=30;i++){const ww=wd*TS+16-i*(wd*TS+16)/34;px(i%6===0?p.roof:(rf?p.roofLt:p.roof),X-8+(wd*TS+16-ww)/2,Y-hh-i,ww,1);}px(p.timber,X-8,Y-hh-1,wd*TS+16,2);
     for(let k=1;k<wd-1;k+=3){const lit=b>0.3||h2(c0,k)<0.6;px(p.timber,X+k*TS-1,Y-hh+18,14,14);px(lit?'#ffd88a':'#2a3040',X+k*TS+1,Y-hh+20,10,10);px(p.timber,X+k*TS+5,Y-hh+20,1,10);}
@@ -20,7 +21,7 @@ function renderLevel(){const b=wb(),key=M.id+':'+Math.round(b*20);if(key===lvKey
       if(SceneryArt.prop(x,th==='hill'?'tree':'burnt',X-8,Y))continue;
       if(th==='hill'){px(p.woodDk,X-2,Y-12,4,12);for(let k=0;k<5;k++){const ww=6+(5-k)*4;px(k%2?p.pineLt:p.pine,X-ww/2,Y-12-k*hgt/6-hgt/6,ww,hgt/6+2);}px(p.pineLt,X-1,Y-12-hgt,2,4);}
       else{px(p.burntDk,X-2,Y-hgt*0.7,4,hgt*0.7);px(p.burntDk,X-8,Y-hgt*0.55,7,2);px(p.burntDk,X+2,Y-hgt*0.45,8,2);px(p.burntDk,X-9,Y-hgt*0.55-4,2,4);}}}
-  if(th==='arena')for(const c of [5,15,27,37]){px(p.tileDk,c*TS,4*TS,TS*1.5,13*TS);px(p.tile,c*TS+2,4*TS,TS*1.5-6,13*TS);for(let r=4;r<17;r+=2)px(p.tileDk,c*TS,r*TS,TS*1.5,1);px(p.tileLt,c*TS-4,4*TS-6,TS*1.5+8,6);}
+  if(th==='arena')for(const c of [5,15,27,37]){if(VillageDetails.decor(x,7,c*TS-14,17*TS,54,13*TS))continue;px(p.tileDk,c*TS,4*TS,TS*1.5,13*TS);px(p.tile,c*TS+2,4*TS,TS*1.5-6,13*TS);for(let r=4;r<17;r+=2)px(p.tileDk,c*TS,r*TS,TS*1.5,1);px(p.tileLt,c*TS-4,4*TS-6,TS*1.5+8,6);}
   if(th==='tower'){for(let r=4;r<M.rows-3;r++)for(let c=1;c<M.cols-1;c++){const off=(r%2)*8;px(((c+r)%3)?p.towerIn:p.towerInLt,c*TS,r*TS,TS,TS);px(p.mortar,c*TS+off,r*TS,1,TS);px(p.mortar,c*TS,r*TS,TS,1);}
     for(const r of [8,22,34])for(const c of [6,15]){px(p.mortar,c*TS-2,r*TS-2,20,28);px(b>0.5?'#ffe7b0':'#1e3040',c*TS,r*TS,16,24);px(p.mortar,c*TS+7,r*TS,2,24);}}
   if(th==='shade')shadeLevelDeco(x,px,p);ch6LevelDeco(x,px);ch7LevelDeco(x,px);ch8LevelDeco(x,px);engDeco(x,px);

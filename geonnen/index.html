@@ -1989,13 +1989,13 @@ function ch6LevelDeco(x,px){const th=M.theme;
   if(M.trees)for(const c of M.trees){const X=c*TS,top=(M.rows-3)*TS;let gr=0;for(let r=1;r<M.rows;r++)if(M.grid[r][c]==='#'&&M.grid[r-1][c]!=='#'){gr=r*TS;break;}
     if(SceneryArt.prop(x,'tree',X,gr))continue;const hh=gr-20;px('#16303a',X,gr-hh,12,hh);px('#22485a',X+2,gr-hh,3,hh);for(let k=0;k<hh;k+=7){px('#7ae8ff',X+4+((k/7)%3)*2,gr-hh+k,1,5);px('#bdf6ff',X+5,gr-hh+k+2,1,1);}
     for(let b=0;b<5;b++){const by=gr-hh+20+b*28;px('#16303a',X-14+(b%2)*26,by,16,3);px('#7ae8ff',X-12+(b%2)*26,by+1,10,1);}}
-  if(M.trunks)for(const [c,w] of M.trunks){const X=c*TS,Wd=w*TS,gr=31*TS;px('#3a2c22',X,0,Wd,gr);px('#4e3c2e',X+4,0,6,gr);for(let k=0;k<gr;k+=9)px('#2a2018',X+((k*7)%(Wd-4)),k,3,5);
+  if(M.trunks)for(const [c,w] of M.trunks){const X=c*TS,Wd=w*TS,gr=31*TS;if(VillageDetails.tower(x,false,X,gr,Wd))continue;px('#3a2c22',X,0,Wd,gr);px('#4e3c2e',X+4,0,6,gr);for(let k=0;k<gr;k+=9)px('#2a2018',X+((k*7)%(Wd-4)),k,3,5);
     for(let k=0;k<gr;k+=24)px('rgba(120,230,255,0.5)',X+Wd-10,k+4,2,12);
     px('#1a120c',X+Wd/2-10,gr-28,20,28);px('#5a3e2a',X+Wd/2-9,gr-27,18,27);px('#e8b060',X+Wd/2+5,gr-14,2,2);
     for(const wy of [gr-70,gr-140,gr-210,gr-290,gr-360])if(wy>8){px('#1a120c',X+12,wy,14,14);px('#8ae8ff',X+14,wy+2,10,10);px('#1a120c',X+18,wy+2,2,10);px('#1a120c',X+Wd-26,wy+6,14,14);px('#ffd8a0',X+Wd-24,wy+8,10,10);}}
-  if(M.stalls)for(const c of M.stalls){const X=c*TS,gr=31*TS;if(VillageArt.decor(x,7,X,gr,48))continue;px('#5a3e2a',X,gr-30,3,30);px('#5a3e2a',X+45,gr-30,3,30);for(let i=0;i<48;i+=6)px(i%12?'#e8945a':'#ffd8a0',X+i,gr-34,6,6);px('#4e3424',X,gr-14,48,4);
+  if(M.stalls)for(const c of M.stalls){const X=c*TS,gr=31*TS;if(VillageDetails.decor(x,6,X,gr,60,50)||VillageArt.decor(x,7,X,gr,48))continue;px('#5a3e2a',X,gr-30,3,30);px('#5a3e2a',X+45,gr-30,3,30);for(let i=0;i<48;i+=6)px(i%12?'#e8945a':'#ffd8a0',X+i,gr-34,6,6);px('#4e3424',X,gr-14,48,4);
     px('#8ae8ff',X+6,gr-20,4,6);px('#ffd25a',X+16,gr-20,4,6);px('#c8fcff',X+28,gr-18,8,4);}
-  if(th==='salgu'){for(let r=0;r<M.rows;r++)for(let c=0;c<M.cols;c++)if(M.grid[r][c]==='='){const X=c*TS,Y=r*TS;px('#c8a070',X,Y-9,TS,1);if(c%4===0){px('#6a4a2e',X+7,Y-10,2,10);}for(let i=0;i<TS;i+=4)px('#8a6a44',X+i,Y-8+Math.abs(Math.sin((c*TS+i)/22))*2,1,8);}}
+  if(th==='salgu'){for(let r=0;r<M.rows;r++)for(let c=0;c<M.cols;c++)if(M.grid[r][c]==='='){const X=c*TS,Y=r*TS;if(VillageDetails.fence(x,c,r))continue;px('#c8a070',X,Y-9,TS,1);if(c%4===0){px('#6a4a2e',X+7,Y-10,2,10);}for(let i=0;i<TS;i+=4)px('#8a6a44',X+i,Y-8+Math.abs(Math.sin((c*TS+i)/22))*2,1,8);}}
   if(th==='mirur'){for(let r=3;r<11;r+=2)for(let c=1;c<25;c++){if(h2(c,r)<0.18)continue;const X=c*TS,Y=r*TS;px('#3a2a1a',X,Y+12,TS,2);for(let i=0;i<TS;i+=3)px(['#8a3a2a','#3a5a7a','#7a6a3a','#5a3a5a','#c8a050'][(c*7+i+r)%5],X+i,Y+3+(h2(c+i,r)*3|0),2,9-(h2(c+i,r)*3|0));}
     px('#c8a050',20*TS,9*TS+2,12,10);px('#ffe08a',20*TS+1,9*TS+3,10,2);}
   if(th==='oldtree'){const X=25*TS,gr=17*TS;for(let k=0;k<6;k++)px('#2a1e14',X-40+k*16,gr-2,10,3);}}
@@ -2246,7 +2246,7 @@ function ch7LevelDeco(x,px){const th=M.theme;
     if(M.carts)for(const c of M.carts){const X=c*TS,Y=27*TS;if(SceneryArt.prop(x,'cart',X,Y))continue;px('#6a4a30',X,Y-14,28,10);px('#8a6a44',X,Y-14,28,2);px('#2a1e14',X+4,Y-5,6,6);px('#2a1e14',X+18,Y-5,6,6);px('#ffffff',X+2,Y-18,24,4);}}
   if(th==='stair'&&M.marks){for(let r=0;r<M.rows;r++)for(let c=1;c<M.cols-1;c++){if(M.grid[r][c]!=='.'||h2(c,r)>0.06)continue;px('#24242a',c*TS+4,r*TS+4,6+(h2(r,c)*4|0),2);px('#3a3a42',c*TS+4,r*TS+4,1,2);}
     for(const mk of M.marks){const X=mk.c*TS,Y=mk.r*TS;px('#18181c',X+2,Y+2,12,10);px('#3a3a44',X+3,Y+3,10,8);px('#18181c',X+5,Y+5,6,4);}}
-  if(th==='gordin'){if(M.pillars)for(const [c,w] of M.pillars){const X=c*TS,Wd=w*TS,gr=27*TS;px('#3a2a24',X,0,Wd,gr);px('#4e3830',X+4,0,5,gr);
+  if(th==='gordin'){if(M.pillars)for(const [c,w] of M.pillars){const X=c*TS,Wd=w*TS,gr=27*TS;if(VillageDetails.tower(x,true,X,gr,Wd))continue;px('#3a2a24',X,0,Wd,gr);px('#4e3830',X+4,0,5,gr);
       for(const wy of [gr-60,gr-130,gr-200,gr-280,gr-340])if(wy>20){px('#160c08',X+12,wy,14,12);px('#ff8a3a',X+14,wy+2,10,8);px('#160c08',X+Wd-26,wy+8,14,12);px('#ffb04a',X+Wd-24,wy+10,10,8);}
       px('#160c08',X+Wd/2-9,gr-26,18,26);px('#ff7a2a',X+Wd/2-7,gr-24,14,24);}
     if(M.crack){const X=M.crack.c*TS,Y=(M.crack.r+1)*TS;for(let i=0;i<40;i++)px(i%3?'#ff5a1a':'#ffb04a',X-20+i,Y-1+(i%5===0?1:0),1,2);}
@@ -2633,7 +2633,7 @@ function propDraw(px,kind,X,Y,T){const a=T.accent||'#ffd27a',dk=T.tiles.bodyDk,m
   else if(kind==='ship'){px(md,X-30,Y-18,80,14);px(dk,X-26,Y-6,72,6);px(dk,X+8,Y-70,3,52);px(lt,X+11,Y-64,26,30);}
   else if(kind==='door'){px(dk,X-4,Y-48,24,48);px(a,X+2,Y-40,12,10);}
   else if(kind==='fire'){px(dk,X,Y-6,16,6);const f=Math.floor(S.time*8)%3;px('#ff8a3a',X+3,Y-14-f,10,8+f);px('#ffe08a',X+5,Y-10-f,6,5);}}
-function engDeco(x,px){const T=THEMES[M.theme];if(!T)return;for(const [c,kind,r] of M.props||[]){let gy=(r!=null?r+1:0)*TS;if(r==null){for(let rr=1;rr<M.rows;rr++)if(M.grid[rr][c]==='#'&&M.grid[rr-1][c]!=='#'){gy=rr*TS;break;}}if(kind!=='fire'&&!VillageArt.prop(x,kind,c*TS,gy)&&!SceneryArt.prop(x,kind,c*TS,gy))propDraw(px,kind,c*TS,gy,T);}
+function engDeco(x,px){const T=THEMES[M.theme];if(!T)return;for(const [c,kind,r] of M.props||[]){let gy=(r!=null?r+1:0)*TS;if(r==null){for(let rr=1;rr<M.rows;rr++)if(M.grid[rr][c]==='#'&&M.grid[rr-1][c]!=='#'){gy=rr*TS;break;}}if(kind!=='fire'&&!VillageDetails.prop(x,kind,c*TS,gy)&&!VillageArt.prop(x,kind,c*TS,gy)&&!SceneryArt.prop(x,kind,c*TS,gy))propDraw(px,kind,c*TS,gy,T);}
   if(T.grass)for(let r=1;r<M.rows;r++)for(let c=0;c<M.cols;c++){if((M.grid[r][c]==='#'||M.grid[r][c]==='=')&&M.grid[r-1][c]==='.'){for(let i=0;i<TS;i+=3)if(h2(c*5+i,r)<0.4)px(T.grass,c*TS+i,r*TS-2-(h2(c+i,r)*3|0),1,2+(h2(c+i,r)*3|0));}}}
 function engThings(cam){const T=THEMES[M.theme];if(!T)return;
   for(const [c,kind,r] of M.props||[]){if(kind!=='fire')continue;let gy=(r!=null?r+1:0)*TS;if(r==null){for(let rr=1;rr<M.rows;rr++)if(M.grid[rr][c]==='#'&&M.grid[rr-1][c]!=='#'){gy=rr*TS;break;}}
@@ -6206,8 +6206,9 @@ function renderLevel(){const b=wb(),key=M.id+':'+Math.round(b*20);if(key===lvKey
     :th==='arena'?{top:p.tileLt,topLt:p.tileLt,body:p.tile,bodyLt:p.tileLt,bodyDk:p.tileDk}:{top:p.grass,topLt:p.grassLt,body:p.dirt,bodyLt:p.dirtLt,bodyDk:p.dirtDk});
   const sol=(c,r)=>tileAt(c,r)==='#';
   /* 집과 나무 같은 장식(뒤) */
+  if(th==='town')for(const c of [3,14,37,40,50,62])VillageDetails.decor(x,5,c*TS,18*TS,46,22);
   if(th==='town')for(const [c0,wd,ht,rf] of [[6,8,5,0],[18,9,6,1],[29,8,5,0],[54,7,6,1]]){const X=c0*TS,Y=18*TS;const hh=ht*TS;
-    if(VillageArt.decor(x,rf?3:(c0===18?1:c0===29?2:0),X-8,Y,wd*TS+16,hh+32))continue;
+    if(VillageDetails.decor(x,Math.floor(c0/5)%4,X-8,Y,wd*TS+16,hh+32)||VillageArt.decor(x,rf?3:(c0===18?1:c0===29?2:0),X-8,Y,wd*TS+16,hh+32))continue;
     px(p.wall,X,Y-hh,wd*TS,hh);for(let i=0;i<wd*TS;i+=4)px(p.wallDk,X+i,Y-hh,1,hh);px(p.timber,X,Y-hh,wd*TS,3);px(p.timber,X,Y-hh/2,wd*TS,2);
     for(let i=0;i<=30;i++){const ww=wd*TS+16-i*(wd*TS+16)/34;px(i%6===0?p.roof:(rf?p.roofLt:p.roof),X-8+(wd*TS+16-ww)/2,Y-hh-i,ww,1);}px(p.timber,X-8,Y-hh-1,wd*TS+16,2);
     for(let k=1;k<wd-1;k+=3){const lit=b>0.3||h2(c0,k)<0.6;px(p.timber,X+k*TS-1,Y-hh+18,14,14);px(lit?'#ffd88a':'#2a3040',X+k*TS+1,Y-hh+20,10,10);px(p.timber,X+k*TS+5,Y-hh+20,1,10);}
@@ -6217,7 +6218,7 @@ function renderLevel(){const b=wb(),key=M.id+':'+Math.round(b*20);if(key===lvKey
       if(SceneryArt.prop(x,th==='hill'?'tree':'burnt',X-8,Y))continue;
       if(th==='hill'){px(p.woodDk,X-2,Y-12,4,12);for(let k=0;k<5;k++){const ww=6+(5-k)*4;px(k%2?p.pineLt:p.pine,X-ww/2,Y-12-k*hgt/6-hgt/6,ww,hgt/6+2);}px(p.pineLt,X-1,Y-12-hgt,2,4);}
       else{px(p.burntDk,X-2,Y-hgt*0.7,4,hgt*0.7);px(p.burntDk,X-8,Y-hgt*0.55,7,2);px(p.burntDk,X+2,Y-hgt*0.45,8,2);px(p.burntDk,X-9,Y-hgt*0.55-4,2,4);}}}
-  if(th==='arena')for(const c of [5,15,27,37]){px(p.tileDk,c*TS,4*TS,TS*1.5,13*TS);px(p.tile,c*TS+2,4*TS,TS*1.5-6,13*TS);for(let r=4;r<17;r+=2)px(p.tileDk,c*TS,r*TS,TS*1.5,1);px(p.tileLt,c*TS-4,4*TS-6,TS*1.5+8,6);}
+  if(th==='arena')for(const c of [5,15,27,37]){if(VillageDetails.decor(x,7,c*TS-14,17*TS,54,13*TS))continue;px(p.tileDk,c*TS,4*TS,TS*1.5,13*TS);px(p.tile,c*TS+2,4*TS,TS*1.5-6,13*TS);for(let r=4;r<17;r+=2)px(p.tileDk,c*TS,r*TS,TS*1.5,1);px(p.tileLt,c*TS-4,4*TS-6,TS*1.5+8,6);}
   if(th==='tower'){for(let r=4;r<M.rows-3;r++)for(let c=1;c<M.cols-1;c++){const off=(r%2)*8;px(((c+r)%3)?p.towerIn:p.towerInLt,c*TS,r*TS,TS,TS);px(p.mortar,c*TS+off,r*TS,1,TS);px(p.mortar,c*TS,r*TS,TS,1);}
     for(const r of [8,22,34])for(const c of [6,15]){px(p.mortar,c*TS-2,r*TS-2,20,28);px(b>0.5?'#ffe7b0':'#1e3040',c*TS,r*TS,16,24);px(p.mortar,c*TS+7,r*TS,2,24);}}
   if(th==='shade')shadeLevelDeco(x,px,p);ch6LevelDeco(x,px);ch7LevelDeco(x,px);ch8LevelDeco(x,px);engDeco(x,px);
@@ -9629,6 +9630,59 @@ hitMob=function(e,mult,kb,tag){
  }
  return _hitMob_levelDodge(e,mult,kb,tag);
 };
+
+// Shared foreground scenery. Coordinates are source pixels, anchors are ground level.
+const VillageDetails=(()=>{
+ const sheet=new Image(), towers=new Image();
+ const rects=[[4,5,297,311],[321,4,292,312],[631,10,300,306],[950,4,300,310],
+ [5,429,300,164],[318,430,294,155],[630,355,302,255],[995,329,197,294]];
+ function load(im,url){
+  return new Promise(resolve=>{
+   im.onload=()=>{lvKey=-1;resolve()};
+   im.onerror=()=>{GameArt.errors.push(url);resolve()};
+   im.src=url;
+  });
+ }
+ GameArt.ready=Promise.all([GameArt.ready,load(sheet,'../assets/village-details.webp'),load(towers,'../assets/tower-homes.webp')]);
+ function paint(ctx,im,rect,x,y,w,h){
+  if(!im.naturalWidth)return false;
+  ctx.save();ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(im,...rect,Math.round(x),y-h,w,h);ctx.restore();return true;
+ }
+ function decor(ctx,n,x,y,w,h){return paint(ctx,sheet,rects[n],x,y,w,h)}
+ function tower(ctx,stone,x,y,w){return paint(ctx,towers,stone?[575,0,363,1532]:[71,0,365,1532],x,y,w,y)}
+ function prop(ctx,kind,x,y){
+  if(kind==='stall')return decor(ctx,6,x-25,y,66,55);
+  if(kind!=='house')return false;
+  const c=x/TS;
+  let w=M.id==='c11ern'?128:104;
+  for(const [other,k] of M.props||[])if(k==='house'&&other!==c)w=Math.min(w,Math.max(72,Math.abs(other-c)*TS-4));
+  return decor(ctx,(Math.floor(c/3)+M.id.length)%4,x+8-w/2,y,w,Math.round(w*.94));
+ }
+ function fence(ctx,c,r){
+  if(!sheet.naturalWidth)return false;
+  let start=c;
+  while(start>0&&M.grid[r][start-1]==='=')start--;
+  if((c-start)%3===0){
+   let count=1;
+   while(count<3&&M.grid[r][c+count]==='=')count++;
+   decor(ctx,4,c*TS,r*TS,count*TS,16);
+  }
+  return true;
+ }
+ const keys=['coin','hp1','hp2','mp1','mp2','breath','soot','shard'],cache=[],old=icon;
+ icon=function(id){
+  const i=keys.indexOf(iid(id));
+  if(i<0||!sheet.naturalWidth)return old(id);
+  if(!cache[i]){
+   const canvas=mkC(32,32),ctx=canvas.getContext('2d');
+   ctx.drawImage(sheet,313*(i%4)+4,i<4?630:930,305,i<4?295:322,0,0,32,32);
+   cache[i]=canvas;
+  }
+  return cache[i];
+ };
+ return {decor,prop,tower,fence};
+})();
 
 /* ===== 1탄 ↔ 2탄 「건넨 해」 공용 (두 산출물 모두에 들어감 · 기획서 v1.5 4-3 · 4-9 · 4-10) =====
    1탄 저장(borrowed-sun-maple-1 · _x)은 읽기만 한다. 이 파일이 쓰는 키는 2탄 환생 기록(_legacy)의 unlock 한 필드뿐이다.
