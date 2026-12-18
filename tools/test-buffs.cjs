@@ -23,6 +23,10 @@ ok(run('C.seon.buf.ward.t===180&&C.seon.buf.watch.t===180&&C.seon.buf.beacon.t>=
 ok(run("/^3분/.test(skDef(C.seon,'ward').desc(10))&&/^3분/.test(skDef(C.seon,'s2_watch').desc(20))"),'설명에도 새 시간');
 ok(run('SUM_T.call(20)===180&&SUM_T.ult(20)===180&&SUM_T.guard(20)===120'),'소환 3분 · 지키기 2분');
 ok(run("buffList().some(o=>o.k==='ward'&&o.s&&o.s.id==='ward')"),'버프 줄에 기술 아이콘');
+/* 모든 기술 버프는 글자 대신 쓴 기술 아이콘으로 (연계 파동 pulse_·오라·청산·연대 장부 포함) */
+run("const pid=Object.keys(AWP).find(id=>AWP[id].f==='pulse'),aid=Object.keys(AWP).find(id=>AWP[id].f==='aura');C.seon.buf={};C.bran.buf={};const pw=SKILLS.seon.some(x=>x.id===pid)?'seon':'bran';C[pw].buf['pulse_'+pid]={sid:pid,t:8};C.seon.buf.joint={t:15};C.seon.buf.forgive={t:3};C.seon.buf.watch={t:15};globalThis.__pw=pw;globalThis.__pid=pid");
+ok(run("(()=>{const sw=P.cur;const out=[];for(const w of ['seon','bran']){P.cur=w;out.push(...buffList());}P.cur=sw;return out.length>=4&&out.every(o=>o.item||o.s);})()"),'버프 줄: 파동·연대 장부·탕감 모두 기술 아이콘');
+ok(run("(()=>{const ch=C.bran;ch.buf={pulse_x:{t:5},settle:{t:5}};const sw=P.cur;P.cur='bran';const L=buffList();P.cur=sw;return L.find(o=>o.k==='settle').s&&L.find(o=>o.k==='settle').s.id==='settle';})()"),'청산 버프도 기술 아이콘');
 /* 2탄 */
 const g2=load('geonnen/index.html');g2('g2ProtoNew()');g2("S.talk=null;S.state='play';toast=()=>{};const ch=C.seon;ch.sk={give1:1,pull:1,chaing:1,twolamp:1,lend:20,again:20};ch.keys={A:'lend',S:'again',X:null,C:null,A2:null,S2:null,X2:null,C2:null};ch.L=999;ch.cd={};S.g2.sel=0;mates[0].x=P.x+20;useSkill('A');useSkill('S')");
 ok(g2('mates[0].lendT===120&&S.g2.againT>=90'),'2탄 손등 맞대기 2분 · 또 와 1분 30초 이상');

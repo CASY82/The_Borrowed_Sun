@@ -72,7 +72,7 @@ function pbShopAdd(list){if(!Array.isArray(list)||!list.some(id=>/^hp\d$/.test(i
 const BUFF_BAR_EXTRA=[];
 const BUFF_NAME={ward:'등불 방패',beacon:'등대의 가호',guard:'장부 방패',watch:'긴 밤의 파수',joint:'연대 장부',again:'또 와',forgive:'장부 탕감',settle:'청산',summonGuard:'소환체 지키기',awAura:'오라',tagFirst:'교대'};
 function buffList(){const ch=A(),out=[];if(!ch)return out;S._bufT=S._bufT||{};
-  for(const k in ch.buf){const b=ch.buf[k];if(!b||typeof b!=='object'||!(b.t>0))continue;const sid=b.sid||BUFF_SKILL[k]||(k==='again'?'s3_again':k==='forgive'?'b2_forgive':null),s=sid&&skDef(ch,sid);
+  for(const k in ch.buf){const b=ch.buf[k];if(!b||typeof b!=='object'||!(b.t>0))continue;const sid=b.sid||BUFF_SKILL[k]||(k==='again'?'s3_again':k==='forgive'?'b2_forgive':/^pulse_/.test(k)?k.slice(6):skDef(ch,k)?k:null),s=sid&&(skDef(ch,sid)||Object.keys(SKILLS).map(w=>SKILLS[w].find(x=>x.id===sid)).find(Boolean));
     const key=ch.id+':'+k;if(!S._bufT[key]||b.t>S._bufT[key].t+0.5||S._bufT[key].o!==b)S._bufT[key]={T:b.t,o:b};S._bufT[key].t=b.t;
     out.push({k,name:(s&&s.name)||BUFF_NAME[k]||k,t:b.t,T:S._bufT[key].T,s});}
   if(typeof SUMMON!=='undefined'){const mine=SUMMON.filter(c=>c.who===ch.id&&c.map===M.id&&c.t>0);if(mine.length){const t=Math.min(...mine.map(c=>c.t)),T=Math.max(t,...mine.map(c=>c.strong?SUM_T.ult(c.level||1):SUM_T.call(c.level||1)));

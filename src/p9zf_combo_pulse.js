@@ -8,7 +8,7 @@ for(const who of ['seon','bran'])for(const s of SKILLS[who]){const d=AWP[s.id];i
   s.desc=l=>PULSE_DUR(l).toFixed(1).replace('.0','')+'초 동안 둘레에 0.5초마다 '+EL[d.el||s.el].n+' 파동 · 한 번에 '+pc2(Math.round((base+l*lv)*0.25))+' · 레벨이 오를수록 오래 간다';}
 const _awCast_pulse=awCast;awCast=function(ch,s,d,l){if(d.f!=='pulse')return _awCast_pulse(ch,s,d,l);
   const dur=PULSE_DUR(l),key='pulse_'+s.id,el=d.el||s.el,rgb=awRgb(el),col=EL[el].c[1],r=d.r||110;
-  ch.buf[key]={t:dur};const n=Math.floor(dur/d.tick);
+  ch.buf[key]={sid:s.id,t:dur};const n=Math.floor(dur/d.tick);
   const wave=()=>{if(!ch.buf[key]||A()!==ch)return;const c=pc(),m=skMult(ch,s,(d.m+d.ml*l)*0.25);vfx.push({k:'ring',col:rgb,r0:10,r1:r,t:0.35,T:0.35});burst(c.x,c.y,col,6,r*0.6);
     for(const e of live())if(Math.hypot(e.x+e.w/2-c.x,e.y+e.h/2-c.y)<r){const hp=e.hp;hitMob(e,m,0,el);if(e.hp<hp)applyEl(e,el,m,{});}};
   wave();for(let i=1;i<=n;i++)later(i*d.tick,wave);

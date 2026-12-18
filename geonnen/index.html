@@ -7370,7 +7370,7 @@ function awCast(ch,s,d,l){const M2=b=>skMult(ch,s,b)*(ch.id==='bran'&&s.bk==='b2
       for(const e of live())if(Math.abs(e.x+e.w/2-x)<38&&Math.abs(e.y+e.h-gy)<70)hit(e,m,0);});break;}
     case 'screen':{S.flash=0.35;S.shake=5;for(const e of screenAll()){if(d.pullAll&&!e.boss&&!e.fboss&&!e.gb)e.x+=(c.x+f*60-e.x)*0.5;hit(e,m,0);burst(e.x+e.w/2,e.y+e.h/2,col,6,60);}break;}
     case 'summon':{const n=Math.round(d.dur/d.tick);for(let i=0;i<n;i++)later(i*d.tick,()=>{const t=nearest(1,220)[0];if(!t)return;hit(t,m,0);vfx.push({k:'line',x:t.x+t.w/2,y:t.y+t.h/2,t:0.25,T:0.25});burst(t.x+t.w/2,t.y+t.h/2,col,6,50);});toast(s.name,1);break;}
-    case 'aura':{ch.buf.awAura={t:d.dur,dr:(d.dr||0)+(d.drL?Math.floor(l*d.drL):0),reflect:d.reflect?d.reflect+l*3:0,m,el};if(d.shieldP){ch.shield=Math.max(ch.shield||0,ch.st.hpMax*(d.shieldP+(d.shieldL||0)*l)/100);ch.shieldT=S.time+d.dur;}vfx.push({k:'ring',col:rgb,r0:8,r1:50,t:0.5,T:0.5});
+    case 'aura':{ch.buf.awAura={sid:s.id,t:d.dur,dr:(d.dr||0)+(d.drL?Math.floor(l*d.drL):0),reflect:d.reflect?d.reflect+l*3:0,m,el};if(d.shieldP){ch.shield=Math.max(ch.shield||0,ch.st.hpMax*(d.shieldP+(d.shieldL||0)*l)/100);ch.shieldT=S.time+d.dur;}vfx.push({k:'ring',col:rgb,r0:8,r1:50,t:0.5,T:0.5});
       if(d.tick){const n=Math.round(d.dur/d.tick);for(let i=1;i<=n;i++)later(i*d.tick,()=>{if(!ch.buf.awAura)return;if(d.heal){ch.hp=Math.min(ch.st.hpMax,ch.hp+ch.st.hpMax*d.heal/100);}const cc=pc();vfx.push({k:'ring',col:rgb,r0:10,r1:d.r||120,t:0.35,T:0.35});for(const e of live())if(Math.hypot(e.x+e.w/2-cc.x,e.y+e.h/2-cc.y)<(d.r||120))hit(e,m,0);});}
       toast(s.name,1.2);break;}
   }
@@ -8252,7 +8252,7 @@ const _awEffect_sum=awEffect;awEffect=function(ch,sid,l){const d=SUMMON_SKILLS[s
  if(d.kind===1){for(const c of companions){const target=live().filter(e=>Math.hypot(e.x+e.w/2-c.x,e.y+e.h/2-c.y)<250).sort((a,b)=>Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y))[0];
   if(target){const hp=target.hp;hitMob(target,skMult(ch,s,300+l*22),0,d.el);if(target.hp>=hp)continue;if(ch.id==='bran')target.branMarkUntil=S.time+5;else applyEl(target,d.el,skMult(ch,s,180),{});
    c.x=target.x+target.w/2;c.y=target.y-14;burst(c.x,c.y,d.color,9,60);}}return;}
- if(d.kind===3){if(!companions.length)return;ch.buf.summonGuard={t:6,red:Math.min(15,3+l*0.6)};
+ if(d.kind===3){if(!companions.length)return;ch.buf.summonGuard={sid,t:6,red:Math.min(15,3+l*0.6)};
   vfx.push({k:'ring',col:ch.id==='bran'?'190,210,255':'255,225,150',r0:8,r1:55,t:0.4,T:0.4});return;}
 };
 const _useSkill_sum=useSkill;useSkill=function(slot){const ch=A(),sid=ch.keys[slot],d=SUMMON_SKILLS[sid];
@@ -8627,7 +8627,7 @@ for(const who of ['seon','bran'])for(const s of SKILLS[who]){const d=AWP[s.id];i
   s.desc=l=>PULSE_DUR(l).toFixed(1).replace('.0','')+'초 동안 둘레에 0.5초마다 '+EL[d.el||s.el].n+' 파동 · 한 번에 '+pc2(Math.round((base+l*lv)*0.25))+' · 레벨이 오를수록 오래 간다';}
 const _awCast_pulse=awCast;awCast=function(ch,s,d,l){if(d.f!=='pulse')return _awCast_pulse(ch,s,d,l);
   const dur=PULSE_DUR(l),key='pulse_'+s.id,el=d.el||s.el,rgb=awRgb(el),col=EL[el].c[1],r=d.r||110;
-  ch.buf[key]={t:dur};const n=Math.floor(dur/d.tick);
+  ch.buf[key]={sid:s.id,t:dur};const n=Math.floor(dur/d.tick);
   const wave=()=>{if(!ch.buf[key]||A()!==ch)return;const c=pc(),m=skMult(ch,s,(d.m+d.ml*l)*0.25);vfx.push({k:'ring',col:rgb,r0:10,r1:r,t:0.35,T:0.35});burst(c.x,c.y,col,6,r*0.6);
     for(const e of live())if(Math.hypot(e.x+e.w/2-c.x,e.y+e.h/2-c.y)<r){const hp=e.hp;hitMob(e,m,0,el);if(e.hp<hp)applyEl(e,el,m,{});}};
   wave();for(let i=1;i<=n;i++)later(i*d.tick,wave);
@@ -10885,7 +10885,7 @@ function pbShopAdd(list){if(!Array.isArray(list)||!list.some(id=>/^hp\d$/.test(i
 const BUFF_BAR_EXTRA=[];
 const BUFF_NAME={ward:'등불 방패',beacon:'등대의 가호',guard:'장부 방패',watch:'긴 밤의 파수',joint:'연대 장부',again:'또 와',forgive:'장부 탕감',settle:'청산',summonGuard:'소환체 지키기',awAura:'오라',tagFirst:'교대'};
 function buffList(){const ch=A(),out=[];if(!ch)return out;S._bufT=S._bufT||{};
-  for(const k in ch.buf){const b=ch.buf[k];if(!b||typeof b!=='object'||!(b.t>0))continue;const sid=b.sid||BUFF_SKILL[k]||(k==='again'?'s3_again':k==='forgive'?'b2_forgive':null),s=sid&&skDef(ch,sid);
+  for(const k in ch.buf){const b=ch.buf[k];if(!b||typeof b!=='object'||!(b.t>0))continue;const sid=b.sid||BUFF_SKILL[k]||(k==='again'?'s3_again':k==='forgive'?'b2_forgive':/^pulse_/.test(k)?k.slice(6):skDef(ch,k)?k:null),s=sid&&(skDef(ch,sid)||Object.keys(SKILLS).map(w=>SKILLS[w].find(x=>x.id===sid)).find(Boolean));
     const key=ch.id+':'+k;if(!S._bufT[key]||b.t>S._bufT[key].t+0.5||S._bufT[key].o!==b)S._bufT[key]={T:b.t,o:b};S._bufT[key].t=b.t;
     out.push({k,name:(s&&s.name)||BUFF_NAME[k]||k,t:b.t,T:S._bufT[key].T,s});}
   if(typeof SUMMON!=='undefined'){const mine=SUMMON.filter(c=>c.who===ch.id&&c.map===M.id&&c.t>0);if(mine.length){const t=Math.min(...mine.map(c=>c.t)),T=Math.max(t,...mine.map(c=>c.strong?SUM_T.ult(c.level||1):SUM_T.call(c.level||1)));

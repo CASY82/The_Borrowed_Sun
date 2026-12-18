@@ -45,7 +45,7 @@ const _awEffect_sum=awEffect;awEffect=function(ch,sid,l){const d=SUMMON_SKILLS[s
  if(d.kind===1){for(const c of companions){const target=live().filter(e=>Math.hypot(e.x+e.w/2-c.x,e.y+e.h/2-c.y)<250).sort((a,b)=>Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y))[0];
   if(target){const hp=target.hp;hitMob(target,skMult(ch,s,300+l*22),0,d.el);if(target.hp>=hp)continue;if(ch.id==='bran')target.branMarkUntil=S.time+5;else applyEl(target,d.el,skMult(ch,s,180),{});
    c.x=target.x+target.w/2;c.y=target.y-14;burst(c.x,c.y,d.color,9,60);}}return;}
- if(d.kind===3){if(!companions.length)return;ch.buf.summonGuard={t:6,red:Math.min(15,3+l*0.6)};
+ if(d.kind===3){if(!companions.length)return;ch.buf.summonGuard={sid,t:6,red:Math.min(15,3+l*0.6)};
   vfx.push({k:'ring',col:ch.id==='bran'?'190,210,255':'255,225,150',r0:8,r1:55,t:0.4,T:0.4});return;}
 };
 const _useSkill_sum=useSkill;useSkill=function(slot){const ch=A(),sid=ch.keys[slot],d=SUMMON_SKILLS[sid];
