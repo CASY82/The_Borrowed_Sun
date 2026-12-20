@@ -1,7 +1,7 @@
 'use strict';
 /* ====================== 기본 ====================== */
 const W=480,H=270,TS=16;
-const game=document.getElementById('game'),g=game.getContext('2d');
+const game=document.getElementById('game');let g=game.getContext('2d'); /* let: 몬스터 픽셀아트 변환(p9zzzzzi_pixel_mobs)이 잠시 그림판을 바꿔 그린다 */
 const hudC=document.getElementById('hud'),u=hudC.getContext('2d');
 g.imageSmoothingEnabled=false;
 const LC=document.createElement('canvas');LC.width=W;LC.height=H;const lc=LC.getContext('2d');
