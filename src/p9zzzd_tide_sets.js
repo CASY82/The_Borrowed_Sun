@@ -1,4 +1,6 @@
-/* 같은 계열의 서로 다른 착용 부위만 계산한다. 저장값에 완성 보너스를 쓰지 않는다. */
+/* 같은 계열의 서로 다른 착용 부위만 계산한다. 저장값에 완성 보너스를 쓰지 않는다.
+   5부위를 모두 끼면 각 부위가 곧바로 다음 구간(+50레벨) 장비 능력치가 된다. 강화·주문서는 그 장비 기준으로 환산해 얹는다.
+   (예전엔 35%만 즉시 반영하고 나머지는 강화·주문서 칸을 다 채워야 올라서, 갓 맞춘 50 세트가 80레벨 장비보다 약했다) */
 const TideSets=(()=>{
  const slots=['weapon','hat','coat','boots','ring'];
  const series=[
@@ -29,9 +31,8 @@ const TideSets=(()=>{
    const x=ch.eq?.[slot],it=ITEMS[iid(x)];
    if(!it?.tide||it.slot!==slot||gearBlocked(ch,it))continue;
    const {lv,steps}=it.tide;
-   const group=out[lv]??={count:0,steps,progress:1};
+   const group=out[lv]??={count:0,steps};
    group.count++;
-   group.progress=Math.min(group.progress,ien(x)/enCap(x),scN(x)/scMax(x));
   }
   return out;
  }
@@ -52,12 +53,12 @@ const TideSets=(()=>{
   const projected=enStats({id:t.crown?iid(x):t.refID,r:t.goal,en,sc:x.sc});
   // 250의 2~4세트에서 이미 받은 신화 기본 옵션은 한 번만 더한다.
   if(t.crown){projected.amp-=8;projected.critx-=5;projected.sklv-=1;}
-  const weight=.35+.65*g.progress;
+  const out={};
   for(const k of new Set([...Object.keys(raw),...Object.keys(projected)])){
-   const v=raw[k]||0,goal=(projected[k]||0)+(x.tideScroll?.[k]||0);
-   raw[k]=Math.round((v+(goal-v)*weight)*100)/100;
+   const goal=Math.max(raw[k]||0,(projected[k]||0)+(x.tideScroll?.[k]||0));
+   if(goal)out[k]=Math.round(goal*100)/100;
   }
-  return raw;
+  return out;
  }
  function active(x,ch){
   const t=ITEMS[iid(x)]?.tide;
@@ -70,8 +71,8 @@ const TideSets=(()=>{
   return ['착용 '+count+'/5 · 같은 세트 효과 누적',...t.steps.map((step,i)=>{
    const [k,v]=Object.entries(step)[0];
    return mark(i+2)+labels[k]+' +'+v+(['sklv','lightRegen'].includes(k)?'':'%');
-  }),mark(5)+(t.lv===250?'신화 무기':'Lv.'+(t.lv+50)+' 장비')+' 성장'+(count===5?' '+Math.round(35+65*g.progress)+'%':''),
-  '전 부위 강화·주문서 칸을 채우면 최대'];
+  }),mark(5)+(t.lv===250?'신화 무기':'Lv.'+(t.lv+50)+' 장비')+' 능력치'+(count===5?' 적용 중':''),
+  '강화·주문서는 '+(t.lv===250?'신화 무기':'Lv.'+(t.lv+50)+' 장비')+' 기준으로 환산'];
  }
  function pick(e){
   if(e.noReward||e.summon||e.d.noReward||!(e.d.xp>0)||!(e.d.lv>=50))return;
