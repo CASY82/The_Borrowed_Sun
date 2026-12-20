@@ -171,3 +171,10 @@
 - 기획서와 다른 점: 펫(작은 심지불·등잔불)은 펫 상점 4칸 고정이라 뺐다. 「감사」 저주는 1탄에 물약 쿨이 없어 물약 4초 잠금으로.
 - 밸런스: `tools/mtower-ttk.cjs --real`(걷는 봇) 기준 일반 층 50~100초, 구간보스 160~240초. 계수는 `TW_K`(1탄 sun1=2.8, boss=1.6).
 - 시험 `tools/test-tower.cjs`, 화면 `tools/mtower.js`, 아이콘 `tools/gen-tower-items.py` → `assets/tower-items-v1.png`.
+
+## 2026-12-20 몬스터·펫 픽셀아트 통일
+- 매끈하게(원·곡선·그라데이션) 그리던 몬스터를 녹틸식 도트로: `src/p9zzzzzi_pixel_mobs.js`(1탄 끝, 동물·정령·레이드 보스) + `src/q31_pixel_mobs.js`(2탄 끝, q16 고임 계열).
+  작은 그림판에 그린 뒤 알파 문턱 → 몬스터 고유 색 ≤10개로 줄이기 → 위 결/아래 그늘 1칸 → 어두운 1칸 테두리. 2π초 48장으로 끊어 캐시.
+  이를 위해 `p1_base.js` 의 `g` 를 `let` 으로 바꿈(변환 중 잠시 그림판을 바꿔 끼운다).
+- 펫 4종을 20×20 도트로 새로 그림(`p9zo_pets.js` PET_PIX), 1:1로 그리고 빛 원·조준선도 도트로.
+- 검사 `tools/test-pixel-mobs.cjs`, 줄 세운 그림 `tools/mpixelmobs.js [폴더] [접미사]`.
