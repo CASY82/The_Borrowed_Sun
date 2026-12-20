@@ -42,8 +42,8 @@ chapter({id:'p2c3',num:'2부 「긴 밤」 · 3장',title:'빛의 시세',short:
   finish:{xp:26000,coin:9000,items:[['hp3',5],['inkvial',6]],sub:'동쪽 성벽의 경종이 울렸다. 검은 해안의 그늘이 성벽 아래까지 왔다.',info:'솔타르 시장 상인에게서 물건을 살 수 있다'},
   things(cam){
     if(M.id==='p2c3gate')VillageDetails.queue(cam);
-    if(M.id==='p2c3house'){const X=46*TS-cam.x,Y=17*TS-cam.y;g.fillStyle='#3a2a1a';g.fillRect(Math.round(X+14),Math.round(Y-14),18,3);g.fillStyle='rgba(255,255,255,0.85)';g.fillRect(Math.round(X+20),Math.round(Y-20),5,6);
-      g.fillStyle='#4a3020';g.fillRect(Math.round(10*TS-cam.x-10),Math.round(Y-8),26,8);g.fillStyle='#5a3a24';g.fillRect(Math.round(10*TS-cam.x+22),Math.round(Y-14),8,14);g.fillStyle='#3a2a1a';g.fillRect(Math.round(10*TS-cam.x+24),Math.round(Y-22),1,8);g.fillRect(Math.round(10*TS-cam.x+22),Math.round(Y-20),5,1);}},
+    if(M.id==='p2c3house'){const X=46*TS-cam.x,Y=17*TS-cam.y;StoryArt.table(X+22,Y,32,25);
+      StoryArt.bed(10*TS-cam.x,Y,36,33);StoryArt.dark(12*TS-cam.x,Y,12,22);}},
   lights(cam){if(M.id==='p2c3gate'||M.id==='p2c3city'){for(let i=0;i<14;i++){const c=6+i*(M.cols/14);light(c*TS-cam.x,(M.id==='p2c3city'?(c>96?12:c>70?20:c>40?28:34):15)*TS-cam.y,50,'rgba(255,110,60,A)');}}
     if(M.id==='p2c3house')light(46*TS+20-cam.x,16*TS-cam.y,60,'rgba(255,240,210,A)');}
 });

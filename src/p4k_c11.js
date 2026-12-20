@@ -57,11 +57,11 @@ chapter({id:'c11',num:'1부 「만기」 · 11장',title:'자매',short:'11장',
   hud(){const d=c11days();if(d==null)return;otxt(d>0?'만기까지 '+d+'일':'만기의 날',480,64,15,d>0?'#e8e0c8':'#ff9a6a','#100808','center','800');},
   things(cam){
     if(M.id==='c11ern'){const st=chs('c11');if(!st.b.night){const X=56*TS-cam.x,Y=15*TS-cam.y;
-        for(let i=0;i<5;i++){const x=X+10+i*24;g.fillStyle='#4a4038';g.fillRect(x,Y-12,10,12);g.fillStyle='#d8b89a';g.fillRect(x+2,Y-18,6,6);g.fillStyle='#6a5a40';g.fillRect(x+10,Y-6,8,2);}
+        for(let i=0;i<5;i++){const x=X+10+i*24;StoryArt.person(i,x,Y,24);}
         const W2=frames('warden');for(let i=0;i<3;i++)draw(g,W2.idle0,X+18+i*34-CGX,Y-CGY+1,i===2);}
-      if(!st.b.night)for(let i=0;i<40;i++){const x=(40+h2(i,4)*32)*TS-cam.x+h2(i,5)*10,y=18*TS-cam.y,h=14+h2(i,6)*6;g.fillStyle=['#3a3a40','#4a4038','#2e3438'][i%3];g.fillRect(Math.round(x),Math.round(y-h),8,h);g.fillStyle='#c8a890';g.fillRect(Math.round(x+1),Math.round(y-h-5),6,5);}}
+      if(!st.b.night)for(let i=0;i<40;i++){const x=(40+h2(i,4)*32)*TS-cam.x+h2(i,5)*10,y=18*TS-cam.y,h=14+h2(i,6)*6;StoryArt.person(i,x,y,h+8);}}
     if(M.id==='c11chain'){g.strokeStyle='rgba(20,20,26,0.9)';g.lineWidth=3;for(const [a,b,r] of C11P){if(r<6)continue;const cx=((a+b)/2)*TS-cam.x,cy=r*TS-cam.y;g.beginPath();g.ellipse(Math.round(cx),Math.round(cy+10),(b-a)*TS/2+6,30,0,0,7);g.stroke();}
-      g.lineWidth=1;g.fillStyle='#1a1a20';for(let r=5;r<108;r+=2){g.fillRect(Math.round(22*TS+5-cam.x),Math.round(r*TS-cam.y),6,22);}
+      g.lineWidth=1;g.fillStyle='#1a1a20';for(let r=5;r<108;r+=2){StoryArt.chain(22*TS+8-cam.x,r*TS+32-cam.y,9,33);}
       for(let i=0;i<12;i++){const x=(4+i*3.2)*TS-cam.x,y=111*TS-cam.y+Math.sin(S.time+i)*2;g.fillStyle='#ffd08a';g.fillRect(Math.round(x),Math.round(y),2,3);}}
     if(M.id==='c11yard'){const st=chs('c11');const sx=W*0.26,sy=46,on=st.flags.ecl||st.done;
       g.fillStyle='#ff9a4a';g.beginPath();g.arc(sx,sy,16,0,7);g.fill();g.fillStyle='#ffe0a0';g.beginPath();g.arc(sx,sy,11,0,7);g.fill();

@@ -31,7 +31,7 @@ chapter({id:'p2c5',num:'2부 「긴 밤」 · 5장',title:'세라핀의 감옥',
   hud(){if(M.id==='p2c5stair'){const n=Math.max(0,Math.min(35,Math.floor(P.x/TS)-2));otxt('계단 '+n+' / 35',480,64,15,'#e8e0c8','#100808','center','800');}},
   things(cam){if(M.id==='p2c5tiel'){for(let i=0;i<300;i++){const X=(h2(i,2)*88+1)*TS-cam.x;if(X<-4||X>W+4)continue;const h=18+h2(i,3)*14,sw=Math.sin(S.time*1.2+i)*2;g.strokeStyle=i%3?'#c8b080':'#a89060';g.beginPath();g.moveTo(Math.round(X),17*TS-cam.y);g.lineTo(Math.round(X+sw),Math.round(17*TS-h-cam.y));g.stroke();}
       g.fillStyle='rgba(120,120,120,0.18)';g.fillRect(0,0,W,H);}
-    if(M.id==='p2c5cell'){const X=22*TS-cam.x,Y=13*TS-cam.y;g.fillStyle='#2a2622';g.fillRect(Math.round(X-6),Math.round(Y-8),30,8);g.fillStyle='#3a3530';g.fillRect(Math.round(X+28),Math.round(Y-6),8,6);
+    if(M.id==='p2c5cell'){const X=22*TS-cam.x,Y=13*TS-cam.y;StoryArt.cot(X+8,Y,46,24);
       if(chs('p2c5').flags.lit||chs('p2c5').done){for(const x of [14,18]){const f=Math.floor(S.time*8)%2;g.fillStyle='#ffb060';g.fillRect(Math.round(x*TS-cam.x),Math.round(9*TS-cam.y-f),3,4);}}}},
   lights(cam){if(M.id==='p2c5cell'&&(chs('p2c5').flags.lit||chs('p2c5').done)){light(14*TS-cam.x,9*TS-cam.y,70,'rgba(255,190,120,A)');light(18*TS-cam.x,9*TS-cam.y,70,'rgba(255,190,120,A)');}
     if(M.id==='p2c5stair')light(P.x+5-cam.x,P.y-10-cam.y,50,'rgba(255,200,130,A)');}

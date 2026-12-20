@@ -37,7 +37,7 @@ g2Chapter({id:'g3c6',num:'3부 「메아리」 · 6장',title:'세온의 기억'
   maps:[
     {id:'g3c6tower',name:'루센 · 첫 등대 꼭대기',cols:80,rows:22,theme:'lusen_tower',bright:0.36,ground:18,safe:true,
       props:[[6,'lamp'],[24,'house'],[40,'lamp'],[60,'shelf'],[74,'lamp']],start:{c:6,r:17},npcs:[{id:'nel',c:14,r:17}]}].concat(
-    G36_R.map(r=>({id:r.id,name:r.nm,cols:64,rows:20,theme:r.th,bright:0.4,ground:16,safe:true,recall:true,props:[[8,'lamp'],[32,'house'],[56,'rock']],start:{c:5,r:15}}))),
+    G36_R.map(r=>({id:r.id,name:r.nm,cols:64,rows:20,theme:r.th,bright:0.4,ground:16,safe:true,recall:true,props:[[8,'lamp'],[32,r.id==='g3c6r1'?'rock':r.id==='g3c6r3'?'lamp':'house'],[56,'rock']],start:{c:5,r:15}}))),
   beats:[
     {id:'start',when:{map:'g3c6tower'},card:true,scene:[],fn:()=>{S.g2.grayF=7;},hint:'등 아래 작은 방'},
     {id:'room',when:{map:'g3c6tower',at:{c:60,r:17,label:'등 아래 작은 방'}},scene:[],go:{map:'g3c6r1',c:5,r:15}},

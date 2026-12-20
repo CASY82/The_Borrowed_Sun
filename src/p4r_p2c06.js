@@ -40,7 +40,7 @@ chapter({id:'p2c6',num:'2부 「긴 밤」 · 6장',title:'검은 해안',short:
   things(cam){if(M.id!=='p2c6shade'&&M.id!=='p2c6city')return;
     g.fillStyle='rgba(230,230,240,0.35)';for(let c=0;c<M.cols;c+=3){const X=c*TS-cam.x;if(X<-2||X>W)continue;let r=M.rows-3;for(let rr=1;rr<M.rows;rr++)if(M.grid[rr][c]==='#'&&M.grid[rr-1][c]!=='#'){r=rr;break;}g.fillRect(Math.round(X),Math.round(r*TS-cam.y),1,TS*3);}
     for(let i=0;i<5;i++){const X=(h2(i,9)*W*1.4-cam.x*0.05)%W,Y=20+h2(i,8)*60;g.fillStyle='rgba(240,240,248,0.5)';g.fillRect(Math.round(X),Math.round(Y),10+h2(i,4)*14,6+h2(i,5)*8);}
-    if(M.id==='p2c6shade'){for(let i=0;i<14;i++){const c=70+i*7,X=c*TS-cam.x;if(X<-10||X>W+10)continue;let r=21;for(let rr=1;rr<24;rr++)if(M.grid[rr][c]==='#'){r=rr;break;}g.fillStyle='rgba(200,200,210,0.16)';g.fillRect(Math.round(X),Math.round(r*TS-22-cam.y),8,22);g.fillRect(Math.round(X+1),Math.round(r*TS-28-cam.y),6,6);}}
+    if(M.id==='p2c6shade'){for(let i=0;i<14;i++){const c=70+i*7,X=c*TS-cam.x;if(X<-10||X>W+10)continue;let r=21;for(let rr=1;rr<24;rr++)if(M.grid[rr][c]==='#'){r=rr;break;}StoryArt.person(i,X,r*TS-cam.y,28,.25);}}
     if(M.id==='p2c6city'){const st=chs('p2c6'),f=st.flags;const X0=(f.chase?f.mx:60*TS)-cam.x,br=1+Math.sin(S.time*0.8)*0.08,sz=f.chase?1.6:(st.b.turn?1.4:1);
       g.fillStyle='#000';g.beginPath();g.ellipse(Math.round(X0+(f.chase?40:0)),Math.round(18*TS-cam.y),Math.round(60*sz*br),Math.round(46*sz*br),0,Math.PI,0);g.fill();
       for(let i=0;i<24;i++){const a=S.time*0.4+i;g.fillStyle='rgba(220,220,230,0.55)';g.fillRect(Math.round(X0+(f.chase?40:0)+Math.cos(a)*40*sz),Math.round(18*TS-20-Math.abs(Math.sin(a*1.3))*30*sz-cam.y),3,1);}

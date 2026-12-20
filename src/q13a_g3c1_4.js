@@ -97,7 +97,7 @@ g2Chapter({id:'g3c4',num:'3부 「메아리」 · 4장',title:'두 하늘',short
       spawns:[[30,17,'g_grayhand'],[48,17,'g_ashsun52'],[66,17,'g_grayhand']],
       portals:[{c:94,r:17,to:'g3c4sea',label:'뼈배 — 동쪽 속바다',need:'ina'}]},
     {id:'g3c4sea',name:'동쪽 속바다 (닷새 · 산호 바닥)',cols:110,rows:22,theme:'innersea',bright:0.4,ground:18,
-      plats:[[24,34,15],[56,66,15],[84,94,15]],props:[[6,'ship'],[50,'crystal'],[100,'ship']],start:{c:6,r:17},
+      plats:[[24,34,15],[56,66,15],[84,94,15]],props:[[6,'rock'],[50,'crystal'],[100,'rock']],start:{c:6,r:17},
       spawns:[[28,17,'g_cradlemoth'],[44,17,'g_ashsun52'],[62,17,'g_cradlemoth'],[78,17,'g_ashsun52'],[92,17,'g_cradlemoth']]},
     {id:'g3c4irene',name:'이렌 · 물 밖으로 나온 돔',cols:90,rows:22,theme:'irene',bright:0.36,ground:18,safe:true,
       props:[[8,'pillar'],[24,'crystal'],[44,'pillar'],[62,'house'],[80,'pillar']],start:{c:6,r:17}}],

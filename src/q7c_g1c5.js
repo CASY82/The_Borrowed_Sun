@@ -58,7 +58,7 @@ g2Chapter({id:'g1c5',num:'1부 「늦은 해」 · 5장',title:'고인 빛',shor
     if(!f.fade40&&e.hp<e.hpMax*0.4){f.fade40=1;S.g2.fade=100;S.g2.called=0;S.g2.fadeOn=false;g2FadeIn();}},
   things(cam){if(M.id!=='g1c5stack')return;const st=chs('g1c5');if(st.done)return;
     g.fillStyle='rgba(255,160,50,0.25)';g.fillRect(Math.round(12*TS-cam.x),Math.round(16*TS-cam.y),Math.round(52*TS),Math.round(2*TS));
-    for(const t of g5Traps()){const X=t.c*TS+8-cam.x,Y=18*TS-cam.y;if(!t.freed){g.fillStyle='rgba(255,170,60,0.7)';g.fillRect(Math.round(X-9),Math.round(Y-30),18,30);g.fillStyle='rgba(255,230,160,0.6)';g.fillRect(Math.round(X-5),Math.round(Y-26),4,12);
+    for(const t of g5Traps()){const X=t.c*TS+8-cam.x,Y=18*TS-cam.y;if(!t.freed){StoryArt.amber(X,Y,25,37,.85);
         const FR2=frames('lusenfolk');g.globalAlpha=0.55;draw(g,FR2.idle0,X-CGX,Y-CGY+1,false);g.globalAlpha=1;
         g.fillStyle=t.known?'#fff2c8':'#c8a070';g.font='bold 8px '+F;g.textAlign='center';g.fillText(t.known?t.name:'???',Math.round(X),Math.round(Y-36));g.textAlign='left';
         if(t.prog>0){g.fillStyle='#ffe08a';g.fillRect(Math.round(X-9),Math.round(Y-33),Math.round(18*t.prog/2),2);}}

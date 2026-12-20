@@ -32,7 +32,7 @@ chapter({id:'p3c11',num:'3부 「공허」 · 11장',title:'첫 세계',short:'3
   things(cam){if(M.id!=='p3c11first')return;const st=chs('p3c11'),gy=17*TS-cam.y;
     for(let i=0;i<10;i++){const X=(6+i*8)*TS-cam.x;g.strokeStyle='rgba(255,210,150,0.45)';g.beginPath();g.ellipse(Math.round(X),Math.round(gy+4),10,3,0,0,7);g.stroke();g.beginPath();g.moveTo(Math.round(X+10),Math.round(gy+4));g.lineTo(Math.round(X+8*TS-10),Math.round(gy+4));g.stroke();}
     const cx=40*TS-cam.x;g.strokeStyle='rgba(255,200,140,0.6)';g.beginPath();g.ellipse(Math.round(cx),Math.round(gy-2),60,8,0,0,7);g.stroke();
-    ALT.forEach(([c],i)=>{const X=c*TS-cam.x;g.fillStyle='#5a4a3a';g.fillRect(Math.round(X-8),Math.round(gy-34),20,34);g.fillStyle='#7a6a58';g.fillRect(Math.round(X-10),Math.round(gy-36),24,4);if(st.flags['n'+i]||st.done){g.fillStyle='rgba(255,220,140,0.9)';g.fillRect(Math.round(X-2),Math.round(gy-26),8,2);}});
+    ALT.forEach(([c],i)=>{const X=c*TS-cam.x;StoryArt.altar(X+2,gy,28,36);if(st.flags['n'+i]||st.done){g.fillStyle='rgba(255,220,140,0.9)';g.fillRect(Math.round(X-2),Math.round(gy-26),8,2);}});
     g.fillStyle='#ffa060';g.beginPath();g.arc(Math.round(cx),Math.round(4*TS-cam.y),16,0,7);g.fill();
     if(st.flags.give||st.done){for(let i=0;i<30;i++){const t=(S.time*0.4+i/30)%1;g.fillStyle=`rgba(255,220,140,${1-t})`;g.fillRect(Math.round(cx+Math.sin(i*2.1)*20),Math.round(gy-10-t*(gy-4*TS+cam.y-10)),2,2);}}},
   lights(cam){if(M.id==='p3c11first'){light(40*TS-cam.x,4*TS-cam.y,260,'rgba(255,180,110,A)');light(P.x+5-cam.x,P.y-cam.y,70,'rgba(255,220,140,A)');}}

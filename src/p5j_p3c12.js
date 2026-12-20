@@ -27,11 +27,11 @@ chapter({id:'p3c12',num:'3부 「공허」 · 12장',title:'돌아가는 장부'
   post(dt){const st=chs('p3c12');if(!st.done&&st.b.start&&P.cur!=='seon')P.cur='seon';},
   things(cam){const st=chs('p3c12');
     if(M.id==='p3c12first'){const cx=40*TS-cam.x,gy=17*TS-cam.y;g.fillStyle='rgba(255,230,170,0.35)';g.fillRect(Math.round(cx-3),0,8,Math.round(gy));g.fillStyle='rgba(255,245,210,0.8)';g.fillRect(Math.round(cx-1),0,3,Math.round(gy));
-      for(let i=0;i<7;i++){const X=(16+i*8+(i>2?8:0))*TS-cam.x;g.fillStyle='#5a4a3a';g.fillRect(Math.round(X-8),Math.round(gy-34),20,34);g.fillStyle='rgba(255,220,140,0.95)';g.fillRect(Math.round(X-4),Math.round(gy-26),12,2);g.fillRect(Math.round(X-2),Math.round(gy-20),8,2);}
+      for(let i=0;i<7;i++){const X=(16+i*8+(i>2?8:0))*TS-cam.x;StoryArt.altar(X+2,gy,28,36);g.fillStyle='rgba(255,220,140,0.95)';g.fillRect(Math.round(X-4),Math.round(gy-26),12,2);g.fillRect(Math.round(X-2),Math.round(gy-20),8,2);}
       const a=st.flags.turn||st.done?S.time*0.8:0;g.fillStyle='#ffb070';g.beginPath();g.arc(Math.round(cx+Math.cos(a)*70),Math.round(4*TS-cam.y+Math.sin(a)*14),15,0,7);g.fill();}
     if(M.id==='p3c12eira'){boneShip(cam,4*TS-cam.x,17*TS-cam.y,1.6);}
-    if(M.id==='p3c12hall'){const X=36*TS-cam.x,Y=17*TS-cam.y;g.fillStyle='#596677';g.fillRect(Math.round(X-22),Math.round(Y-48),44,48);g.fillStyle='#e1cf9b';g.fillRect(Math.round(X-6),Math.round(Y-37),12,25);g.fillStyle='#ffdc8a';g.fillRect(Math.round(X-3),Math.round(Y-34),6,18);}
-    if(M.id==='p3c12lusen'){const X=44*TS-cam.x;g.fillStyle='#6a6470';g.fillRect(Math.round(X),Math.round(9*TS-cam.y),16*TS,12*TS);g.fillStyle='#4a4450';for(let r=10;r<21;r+=2)g.fillRect(Math.round(X+TS*3),Math.round(r*TS-cam.y),TS*2,2);
+    if(M.id==='p3c12hall'){const X=36*TS-cam.x,Y=17*TS-cam.y;StoryArt.light(X,Y,35,62);}
+    if(M.id==='p3c12lusen'){const X=44*TS-cam.x;StoryArt.tower(X+8*TS,21*TS-cam.y,135,201);
       if(st.flags.dawn||st.done){g.fillStyle='rgba(255,190,120,0.9)';g.beginPath();g.arc(Math.round(W*0.12),Math.round(H*0.55),26,Math.PI,0);g.fill();}}},
   lights(cam){if(M.id==='p3c12first')light(40*TS-cam.x,8*TS-cam.y,300,'rgba(255,210,150,A)');
     if(M.id==='p3c12eira')light(60*TS-cam.x,16*TS-cam.y,160,'rgba(255,200,130,A)');

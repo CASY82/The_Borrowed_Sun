@@ -16,7 +16,7 @@ chapter({id:'p3c7',num:'3부 「공허」 · 7장',title:'먼저 온 사람들',
       ['miru','미루','그럼 나도 가요! 내가 없으면 공허에서 세온 이름을 불러 줄 사람이 없잖아요.']],finish:true}],
   finish:{xp:86000,coin:24000,items:[['hp3',6],['inkvial',10]],sub:'"나 없이 가면 네 이름 누가 불러." 세온이 공허를 건너기로 했다.',info:'다음: 뼈배를 띄우다'},
   post(dt){const st=chs('p3c7');if(!st.done&&st.b.start&&M.id==='p3c7hall'&&P.cur!=='bran')P.cur='bran';},
-  things(cam){if(M.id!=='p3c7hall')return;for(let i=0;i<16;i++){const X=(4+i*3)*TS-cam.x,Y=17*TS-cam.y;g.fillStyle='rgba(230,210,160,0.3)';g.fillRect(Math.round(X),Math.round(Y-12),36,12);g.fillStyle='rgba(50,70,90,0.5)';g.fillRect(Math.round(X+8),Math.round(Y-9),18,6);}
-    const LX=54*TS+8-cam.x,LY=14*TS-cam.y;g.fillStyle='#22303e';g.fillRect(Math.round(LX-10),Math.round(LY+6),20,4);g.fillStyle='rgba(200,220,240,0.35)';g.beginPath();g.arc(Math.round(LX),Math.round(LY),8,0,7);g.fill();g.fillStyle='#ffd070';g.fillRect(Math.round(LX-1),Math.round(LY-3),3,6);},
+  things(cam){if(M.id!=='p3c7hall')return;for(let i=0;i<16;i++){const X=(4+i*3)*TS-cam.x,Y=17*TS-cam.y;StoryArt.ice(X+18,Y,40,20,.92);}
+    const LX=54*TS+8-cam.x,LY=14*TS-cam.y;StoryArt.light(LX,LY+10,20,38);},
   lights(cam){if(M.id==='p3c7hall')light(54*TS+8-cam.x,14*TS-cam.y,240,'rgba(255,220,140,A)');}
 });

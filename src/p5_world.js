@@ -65,7 +65,7 @@ function renderSky(){const b=wb(),key=Math.round(b*20);if(key===bgKey)return;bgK
   nearC=mkC(W*2,H);const n=nearC.getContext('2d');
   for(let i=0;i<9;i++){const cx=h2(i,30)*W*2,cy=20+h2(i,31)*80,cw=40+h2(i,32)*50;
     for(const [ox,oy,r] of [[0,0,10],[14,-6,13],[30,0,10],[-12,3,7],[44,3,8]]){n.fillStyle=p.cloudDk;n.beginPath();n.arc(cx+ox*cw/40,cy+oy+3,r,0,7);n.fill();n.fillStyle=p.cloudLt;n.beginPath();n.arc(cx+ox*cw/40,cy+oy,r,0,7);n.fill();}}}
-function drawBG(cam){if(GameArt.hasBackground(M.theme)){GameArt.background(g,M.theme,cam,M.cols*TS,M.rows*TS,S.bright);return;}if(drawCh4BG(cam))return;renderSky();g.drawImage(skyC,0,0);const fx=-(cam.x*0.15)%(W*2),nx=-(cam.x*0.3+S.time*3)%(W*2);
+function drawBG(cam){if(StoryArt.background(cam))return;if(GameArt.hasBackground(M.theme)){GameArt.background(g,M.theme,cam,M.cols*TS,M.rows*TS,S.bright);return;}if(drawCh4BG(cam))return;renderSky();g.drawImage(skyC,0,0);const fx=-(cam.x*0.15)%(W*2),nx=-(cam.x*0.3+S.time*3)%(W*2);
   const yo=Math.round(-cam.y*0.08);
   if(M.theme!=='tower'){g.drawImage(farC,Math.floor(fx),yo+10);g.drawImage(farC,Math.floor(fx)+W*2,yo+10);}
   g.globalAlpha=M.theme==='tower'?0.4:0.9;g.drawImage(nearC,Math.floor(nx),yo);g.drawImage(nearC,Math.floor(nx)+W*2,yo);g.globalAlpha=1;

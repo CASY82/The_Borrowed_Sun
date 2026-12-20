@@ -70,6 +70,6 @@ g2Chapter({id:'g1c4',num:'1부 「늦은 해」 · 4장',title:'환광대의 등
   things(cam){if(M.id==='g1c4stack'&&g4g&&!bDone('g1c4','desk')){for(const gd of g4g){const X=gd.x-cam.x,Y=gd.y-cam.y;const gr=g.createLinearGradient(X,0,X+gd.f*92,0);gr.addColorStop(0,'rgba(255,220,140,0.35)');gr.addColorStop(1,'rgba(255,220,140,0)');
       g.fillStyle=gr;g.beginPath();g.moveTo(X,Y-14);g.lineTo(X+gd.f*92,Y-30);g.lineTo(X+gd.f*92,Y);g.closePath();g.fill();const F=frames('g2scribe');draw(g,F['idle'+(Math.floor(S.time*3)%4)],X-CGX,Y-CGY+1,gd.f<0);}}
     if(M.id==='g1c4stair'){const f=chs('g1c4').flags;const y=(f.chase?f.lv:79*TS)-cam.y;if(y<270){g.fillStyle='rgba(255,160,50,0.55)';g.fillRect(0,Math.round(y),480,270);g.fillStyle='rgba(255,230,150,0.8)';for(let x=0;x<480;x+=6)g.fillRect(x,Math.round(y+Math.sin(S.time*3+x*0.1)*2),4,2);}}
-    if(M.id==='g1c4lamp'){const X=36*TS-cam.x,Y=18*TS-cam.y;g.fillStyle='#3a3630';g.fillRect(Math.round(X-4),Math.round(Y-26),8,26);g.fillStyle='rgba(255,236,190,0.9)';g.fillRect(Math.round(X-6),Math.round(Y-36),12,10);}},
+    if(M.id==='g1c4lamp'){const X=36*TS-cam.x,Y=18*TS-cam.y;StoryArt.light(X,Y,22,44);}},
   lights(cam){if(M.id==='g1c4lamp')light(36*TS-cam.x,16*TS-cam.y,90,'rgba(255,230,170,A)');if(M.id==='g1c4stack'&&g4g)for(const gd of g4g)light(gd.x-cam.x,gd.y-20-cam.y,40,'rgba(255,220,140,A)');}
 });
