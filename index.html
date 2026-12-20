@@ -11594,6 +11594,37 @@ const TW_CELL={tw_whet:0,tw_glow:1,tw_cut:2,tw_bond:3,tw_mark:4,tw_sure:5,tw_mov
     if(!im.naturalWidth){if(ITEMS[key]&&ITEMS[key].icon!=='tw')return _ic(id);if(fb[key])return fb[key];const c=mkC(16,16),x=c.getContext('2d'),col=(ITEMS[key]||{}).color||TW_COL.wick;x.fillStyle=col[2];x.fillRect(3,3,10,10);x.fillStyle=col[1];x.fillRect(4,4,8,8);x.fillStyle=col[0];x.fillRect(6,5,3,3);return fb[key]=c;}
     if(cache[key])return cache[key];const c=mkC(64,64),x=c.getContext('2d'),sw=im.naturalWidth/6,sh=im.naturalHeight/4;x.imageSmoothingEnabled=true;x.drawImage(im,n%6*sw,Math.floor(n/6)*sh,sw,sh,0,0,64,64);return cache[key]=c;};}
 
+/* 백 층 등대 전용 풍경. 지형 테마와 전투용 조명은 유지한다. */
+(()=>{
+ const fallback=drawBG;
+ const sheets=[new Image(),new Image()];
+ const paths=['./assets/beacon-lower.webp','./assets/beacon-upper.webp'];
+ GameArt.ready=Promise.all([GameArt.ready,...sheets.map((im,i)=>new Promise(resolve=>{
+   im.onload=()=>resolve();
+   im.onerror=()=>{GameArt.errors.push(paths[i]);resolve()};
+   im.src=paths[i];
+ }))]);
+ // Each sheet has two columns. Trim the seams and leave room for camera motion.
+ const rows=[[3,384,747,1142],[3,385,766,1142]];
+ drawBG=function(cam){
+   if(!M.tw && M.id!==TW_LOBBY)return fallback(cam);
+   const scene=M.id===TW_LOBBY?0:M.twB===9&&twRun?.f===100?11:M.twB+1;
+   const sheet=Math.floor(scene/6),im=sheets[sheet];
+   if(!im.naturalWidth)return fallback(cam);
+   const row=Math.floor(scene%6/2),top=rows[sheet][row];
+   const height=Math.min(360,rows[sheet][row+1]-top-13),width=Math.round(height*W/H);
+   const progress=(pos,span)=>Math.max(0,Math.min(1,pos/Math.max(1,span)));
+   const x=scene%2*687+5+Math.round((677-width)*progress(cam.x,M.cols*TS-W));
+   const y=top+Math.round(5*progress(cam.y,M.rows*TS-H));
+   g.save();
+   g.imageSmoothingEnabled=true;
+   g.drawImage(im,x,y,width,height,0,0,W,H);
+   g.fillStyle=scene===0?'rgba(9,12,27,.14)':'rgba(9,12,27,.31)';
+   g.fillRect(0,0,W,H);
+   g.restore();
+ };
+})();
+
 /* ===== 백 층 등대 — 1탄 「빌린 태양」 어댑터 (기획서 tower-100-gdd-v1 3장 · 7-4 · 7-5) =====
    · 입구: 루센 · 첫 등대 꼭대기(엔딩 뒤) → 계단참. 안내는 넬(원고에서 하멜 할아버지는 1부 1장에 돌아가셨다 — 일지는 넬이 읽어 준다)
    · 실패: 세온·브란 둘 다 쓰러지면(한 사람이 쓰러지면 자동 교대)
