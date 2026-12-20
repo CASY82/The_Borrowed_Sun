@@ -24,8 +24,8 @@ chapter({id:'p2c7',num:'2부 「긴 밤」 · 7장',title:'아무도 빌리지 �
   finish:{xp:34000,coin:11000,items:[['hp3',5],['inkvial',8]],sub:'솔타르가 꺼졌다. 그리고 그늘이 스스로 거두러 오고 있었다.',info:'다음: 한 사람의 빚'},
   post(dt){const st=chs('p2c7');if(!st.done&&st.b.start&&['p2c7gate','p2c7city','p2c7house'].includes(M.id)&&P.cur!=='bran')P.cur='bran';},
   things(cam){if(M.id==='p2c7gate')VillageDetails.queue(cam);
-    if(M.id==='p2c7house'){const X=30*TS-cam.x,Y=17*TS-cam.y;g.fillStyle='#3a2a1a';g.fillRect(Math.round(X-10),Math.round(Y-14),36,3);g.fillRect(Math.round(X-8),Math.round(Y-11),3,11);g.fillRect(Math.round(X+20),Math.round(Y-11),3,11);
-      if(!chs('p2c7').flags.dark&&!chs('p2c7').done){g.fillStyle='#f0e8d0';g.fillRect(Math.round(X-4),Math.round(Y-17),10,3);g.fillRect(Math.round(X+8),Math.round(Y-17),10,3);g.fillStyle='#000';g.fillRect(Math.round(X+14),Math.round(Y-17),3,3);}
+    if(M.id==='p2c7house'){const X=30*TS-cam.x,Y=17*TS-cam.y;StoryArt.table(X+8,Y,42,31);
+      if(!chs('p2c7').flags.dark&&!chs('p2c7').done){StoryArt.book(X+6,Y-18,21,12);}
       else{g.fillStyle='#000';g.fillRect(Math.round(X+6),Math.round(Y-1),3,1);}
       if(chs('p2c7').flags.dark||chs('p2c7').done){g.fillStyle='rgba(0,0,0,0.55)';g.fillRect(0,0,W,H*0.5);}}},
   lights(cam){if(M.id==='p2c7gate'||(M.id==='p2c7city')){for(let i=0;i<14;i++){const c=6+i*(M.cols/14);light(c*TS-cam.x,(M.id==='p2c7city'?(c>96?12:c>70?20:c>40?28:34):15)*TS-cam.y,50,'rgba(255,110,60,A)');}}

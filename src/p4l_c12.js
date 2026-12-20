@@ -37,7 +37,7 @@ chapter({id:'c12',num:'1부 「만기」 · 12장',title:'여덟 번째 조항',
   post(dt){const st=chs('c12');if(M.id==='c12hall'&&st.b.fade)P.cur='bran';},
   things(cam){if(M.id!=='c12hall')return;const st=chs('c12');const X=38*TS+8-cam.x,Y=12*TS-cam.y+Math.sin(S.time*1.2)*2;
     for(let i=0;i<40;i++){const gx=(i*37)%(70*TS)-cam.x,gy=3*TS+((i*53)%(9*TS))-cam.y;g.fillStyle='rgba(30,30,40,0.18)';g.fillRect(Math.round(gx),Math.round(gy),3+(i%3),1);}
-    if(!st.b.fade){g.fillStyle='#2a2a34';g.fillRect(Math.round(X-18),Math.round(Y-12),36,24);g.fillStyle='#f4ecd8';g.fillRect(Math.round(X-16),Math.round(Y-10),15,20);g.fillRect(Math.round(X+1),Math.round(Y-10),15,20);
+    if(!st.b.fade){StoryArt.book(X,Y+13,40,28);
       for(let i=0;i<6;i++){const t=(S.time*0.4+i/6)%1;g.fillStyle='rgba(40,30,30,0.7)';g.fillRect(Math.round(X-14+(i%2)*17),Math.round(Y-9+t*18),11,1);}
       if(st.b.sign){g.fillStyle='rgba(255,170,90,0.9)';g.fillRect(Math.round(X+6),Math.round(Y+4),5,5);}
       const n=st.b.gyeop?0:st.b.read?40:st.b.orban?22:12;for(let i=0;i<n;i++){const a=S.time*(0.6+(i%5)*0.1)+i*2.4,rr=26+(i%7)*4;g.fillStyle=i%2?'#ffb070':'#ff7a3a';g.fillRect(Math.round(X+Math.cos(a)*rr),Math.round(Y+Math.sin(a)*rr*0.5),2,2);}

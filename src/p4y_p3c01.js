@@ -24,7 +24,7 @@ chapter({id:'p3c1',num:'3부 「공허」 · 1장',title:'짧아지는 낮',shor
     {id:'ina',when:{map:'p3c1lamp',at:{c:4,r:14,label:'돌지 않는 그림자'}},scene:[
       ['ina','이나','(루센 등대 그림자 속에서 에코와 함께 걸어 나오며) 녹스의 장로와 아우르가 보냈어. 해가 어디로 가는지 물어보러 같이 가자, 에이라로!']],finish:true}],
   finish:{xp:60000,coin:18000,items:[['hp3',6],['inkvial',10]],sub:'해가 이틀 늦게 떴다. 그리고 녹스의 사자가 왔다.',info:'3부 「공허」 시작'},
-  things(cam){if(M.id==='p3c1lamp'){const X=20*TS-cam.x,Y=15*TS-cam.y;g.fillStyle='#6a5a3a';g.fillRect(Math.round(X-14),Math.round(Y-30),28,30);g.fillStyle='rgba(255,230,170,0.8)';g.fillRect(Math.round(X-10),Math.round(Y-26),20,18);
+  things(cam){if(M.id==='p3c1lamp'){const X=20*TS-cam.x,Y=15*TS-cam.y;StoryArt.lens(X,Y,34,45);
       const a=S.time*0.8;g.fillStyle='rgba(255,230,160,0.10)';g.beginPath();g.moveTo(X,Y-17);g.lineTo(X+Math.cos(a)*300,Y-17+Math.sin(a)*40-30);g.lineTo(X+Math.cos(a+0.15)*300,Y-17+Math.sin(a+0.15)*40);g.fill();
       if(chs('p3c1').b.back&&!chs('p3c1').b.ina){g.fillStyle='rgba(0,0,0,0.55)';g.fillRect(Math.round(4*TS-cam.x),Math.round(Y-26),10,26);}}},
   lights(cam){if(M.id==='p3c1lamp')light(20*TS-cam.x,13*TS-cam.y,90,'rgba(255,220,160,A)');}

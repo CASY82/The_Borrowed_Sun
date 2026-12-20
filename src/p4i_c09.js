@@ -45,7 +45,7 @@ chapter({id:'c9',num:'1부 「만기」 · 9장',title:'첫 장의 이름',short
   post(dt){const st=chs('c9');if(M.id==='c9canal'&&st.b.canal&&!st.b.pincer&&S.state==='play'){st.fireX=(st.fireX||-60)+26*dt;
       if(P.x<st.fireX+12){hurtPlayer(60,st.fireX-20,true);P.x=Math.max(P.x,st.fireX+14);}}},
   things(cam){const st=chs('c9');
-    if(M.id==='c9origin'){const X=11*TS+8-cam.x,Y=11*TS-cam.y;g.fillStyle='#3a3028';g.fillRect(X-10,Y-24,20,24);g.fillStyle='#fff8d8';g.fillRect(X-16,Y-32,32,8);g.fillStyle='rgba(255,250,220,0.5)';
+    if(M.id==='c9origin'){const X=11*TS+8-cam.x,Y=11*TS-cam.y;StoryArt.lectern(X,Y,42,46);g.fillStyle='rgba(255,250,220,0.5)';
       for(let i=0;i<4;i++)g.fillRect(Math.round(X-12+i*7),Math.round(Y-40-((S.time*10+i*7)%24)),5,1);}
     if(M.id==='c9canal'&&st.b.canal&&!st.b.pincer){const X=(st.fireX||0)-cam.x;const gr=g.createLinearGradient(X-60,0,X+14,0);gr.addColorStop(0,'rgba(255,90,30,0.9)');gr.addColorStop(1,'rgba(255,90,30,0)');g.fillStyle=gr;g.fillRect(X-60,0,74,H);
       for(let i=0;i<10;i++){g.fillStyle='#ffd07a';g.fillRect(Math.round(X-6+Math.sin(S.time*9+i)*5),Math.round(H-20-((S.time*60+i*23)%120)),2,3);}}

@@ -33,9 +33,9 @@ chapter({id:'p3c3',num:'3부 「공허」 · 3장',title:'마지막 등',short:'
   finish:{xp:70000,coin:20000,items:[['hp3',6],['inkvial',10]],sub:'"잊었다. 그러니 네가 찾아 주렴." 뼈 나침반은 공허 쪽을 가리켰다.',info:'뼈 나침반을 얻었다'},
   post(dt){const st=chs('p3c3');if(!st.done&&st.b.start&&['p3c3lamp','p3c3south','p3c3cave'].includes(M.id)&&P.cur!=='bran')P.cur='bran';},
   things(cam){
-    if(M.id==='p3c3lamp'){const LX=30*TS+8-cam.x,LY=10*TS-cam.y;g.fillStyle='#22303e';g.fillRect(Math.round(LX-14),Math.round(LY+20),28,12);g.fillStyle='rgba(200,220,240,0.35)';g.beginPath();g.arc(Math.round(LX),Math.round(LY+8),12,0,7);g.fill();
+    if(M.id==='p3c3lamp'){const LX=30*TS+8-cam.x,LY=10*TS-cam.y;StoryArt.dark(LX,LY+32,28,52);
       if(chs('p3c3').b.line||chs('p3c3').done){g.strokeStyle='rgba(230,240,255,'+(0.3+0.3*Math.sin(S.time*3))+')';g.beginPath();g.moveTo(Math.round(LX),Math.round(15*TS-cam.y));g.lineTo(-10,Math.round(15*TS-cam.y+3));g.stroke();}}
-    if(M.id==='p3c3south'){for(const [c] of P3S){const X=c*TS-cam.x,Y=21*TS-cam.y;if(X<-20||X>W+20)continue;g.fillStyle='#121418';g.fillRect(Math.round(X),Math.round(Y-30),14,30);g.fillStyle='rgba(240,248,255,0.8)';g.fillRect(Math.round(X+9),Math.round(Y-30),5,18);}
+    if(M.id==='p3c3south'){for(const [c] of P3S){const X=c*TS-cam.x,Y=21*TS-cam.y;if(X<-20||X>W+20)continue;StoryArt.stone(X+7,Y,26,32);}
       g.strokeStyle='rgba(230,240,255,0.25)';g.beginPath();g.moveTo(-cam.x,21*TS-cam.y+2);g.lineTo(180*TS-cam.x,21*TS-cam.y+2);g.stroke();}
     if(M.id==='p3c3cave'){const st=chs('p3c3');if(!st.b.voice){const X=40*TS+8-cam.x,Y=12*TS-cam.y;g.fillStyle=`rgba(255,220,160,${0.4+0.3*Math.sin(S.time*1.5)})`;g.fillRect(Math.round(X-1),Math.round(Y-2),3,3);}
       else{g.fillStyle='rgba(250,250,255,0.85)';g.beginPath();g.ellipse(Math.round(40*TS+8-cam.x),Math.round(13*TS-cam.y),12,4,0,Math.PI,0);g.fill();}

@@ -44,8 +44,8 @@ chapter({id:'c10',num:'1부 「만기」 · 10장',title:'등불을 끄면',shor
       for(let i=0;i<8;i++){const t=(S.time*0.3+i*0.13)%1;g.fillStyle='rgba(150,210,255,0.6)';g.fillRect(Math.round(X+Math.cos(i)*r*0.8),Math.round(Y+r-t*r*2),1,2);}
       const ex=P.x+P.face*90-cam.x;const E=frames('echo');g.globalAlpha=0.8;draw(g,E.idle0,ex-CGX,Y-20,P.face<0);g.globalAlpha=1;}
     if(M.id==='c10irene'){for(let i=0;i<120;i++){const c=2+h2(i,1)*86,X=c*TS-cam.x,gr=19*TS;const Y=(h2(i,3)<0.25&&c>20&&c<36?14*TS:h2(i,3)<0.45&&c>54&&c<70?14*TS:gr)-cam.y;const a=0.35+0.25*Math.sin(S.time*0.8+i);
-      g.fillStyle='#16161e';g.fillRect(Math.round(X-6),Math.round(Y-6),12,6);g.fillStyle=`rgba(200,210,255,${a})`;g.fillRect(Math.round(X-2),Math.round(Y-5),4,3);}
-      const X=76*TS-cam.x,Y=19*TS-cam.y;g.fillStyle='#1e1e26';g.fillRect(X-14,Y-10,28,10);g.fillStyle='rgba(220,230,255,0.7)';g.fillRect(X-4,Y-8,8,4);
+      StoryArt.marker(X,Y,12,15,a+.2);}
+      const X=76*TS-cam.x,Y=19*TS-cam.y;StoryArt.marker(X,Y,27,34);
       if(chs('c10').b.list){const E=frames('echo');draw(g,E.idle0,X+8-CGX,Y-CGY+1,true);}}},
   lights(cam){if(M.id==='c10irene'){for(let i=0;i<120;i+=3){const c=2+h2(i,1)*86;light(c*TS-cam.x,19*TS-6-cam.y,20,'rgba(190,200,255,A)');}}}
 });

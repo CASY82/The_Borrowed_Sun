@@ -43,10 +43,10 @@ chapter({id:'p2c1',num:'2부 「긴 밤」 · 1장',title:'두 번째 밤',short
   finish:{xp:22000,coin:7000,items:[['inkvial',8]],sub:'불 꺼진 반딧 상회의 배가 루센에 닿았다. 아무도 내리지 않았다.',info:'2부 「긴 밤」 시작'},
   post(dt){const st=chs('p2c1');if(!st.done&&st.b.start&&!st.b.hands&&P.cur!=='seon')P.cur='seon';},
   things(cam){
-    if(M.id==='p2c1tower'){const X=34*TS+8-cam.x,Y=12*TS-cam.y;g.fillStyle='#6a5a3a';g.fillRect(Math.round(X-14),Math.round(Y-30),28,30);g.fillStyle='rgba(255,230,170,0.8)';g.fillRect(Math.round(X-10),Math.round(Y-26),20,18);
-      g.fillStyle='rgba(255,255,255,0.6)';g.fillRect(Math.round(X-8),Math.round(Y-24),3,10);
+    if(M.id==='p2c1tower'){const X=34*TS+8-cam.x,Y=12*TS-cam.y;StoryArt.lens(X,Y,33,44);
+
       if(!bDone('p2c1','echo')||bDone('p2c1','reed3')){const E=frames('echo');g.globalAlpha=0.85;draw(g,E.idle0,X+20-CGX,Y-CGY+1,true);g.globalAlpha=1;}}
-    if(M.id==='p2c1port'){const st=chs('p2c1');for(let i=0;i<46;i++){const x=(8+h2(i,4)*62)*TS-cam.x,y=18*TS-cam.y,h=14+h2(i,6)*6;g.fillStyle=['#3a3040','#4a3a38','#2e3438'][i%3];g.fillRect(Math.round(x),Math.round(y-h),8,h);g.fillStyle='#c8a890';g.fillRect(Math.round(x+1),Math.round(y-h-5),6,5);
+    if(M.id==='p2c1port'){const st=chs('p2c1');for(let i=0;i<46;i++){const x=(8+h2(i,4)*62)*TS-cam.x,y=18*TS-cam.y,h=14+h2(i,6)*6;StoryArt.person(i,x,y,h+9);
         if(st.b.sunset&&i%4===0){g.fillStyle='#ffb070';g.fillRect(Math.round(x+3),Math.round(y-h-12),2,4);}}}},
   lights(cam){if(M.id==='p2c1port'&&chs('p2c1').b.sunset){for(let i=0;i<46;i+=4)light((8+h2(i,4)*62)*TS-cam.x,16*TS-cam.y,30,'rgba(255,170,100,A)');light(84*TS-cam.x,4*TS-cam.y,120,'rgba(255,230,170,A)');}
     if(M.id==='p2c1tower')light(34*TS+8-cam.x,11*TS-cam.y,90,'rgba(255,220,160,A)');}

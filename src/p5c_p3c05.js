@@ -27,7 +27,7 @@ chapter({id:'p3c5',num:'3부 「공허」 · 5장',title:'뼈배 만',short:'3�
       for(let i=0;i<n;i++){const x=X-w/2+i*(w/(n-1));g.beginPath();g.moveTo(Math.round(x),Math.round(gy));g.quadraticCurveTo(Math.round(x-12*s),Math.round(gy-h*0.6),Math.round(x+6*s),Math.round(gy-h));g.stroke();}
       g.lineWidth=Math.max(2,4*s);g.beginPath();g.moveTo(Math.round(X-w/2-10),Math.round(gy-4));g.lineTo(Math.round(X+w/2+10),Math.round(gy-4));g.stroke();g.lineWidth=1;}
     const st=chs('p3c5');if(st.flags.gold||st.done){const X=172*TS-cam.x;for(let i=0;i<8;i++){g.fillStyle=`rgba(255,210,110,${0.5+0.3*Math.sin(S.time*2+i)})`;g.fillRect(Math.round(X+14),Math.round(gy-50+i*6),6,1);}}
-    if(st.flags.fire||st.done){const X=100*TS-cam.x,f=Math.floor(S.time*8)%3;g.fillStyle='#e8e0d0';g.fillRect(Math.round(X-6),Math.round(gy-3),16,3);g.fillStyle='#ffd08a';g.fillRect(Math.round(X-1),Math.round(gy-10-f),6,7+f);}
+    if(st.flags.fire||st.done){const X=100*TS-cam.x,f=Math.floor(S.time*8)%3;StoryArt.fire(X,gy);}
     g.fillStyle='rgba(200,220,240,0.35)';g.fillRect(Math.round(180*TS-cam.x),0,W,H);},
   lights(cam){if(M.id==='p3c5bay'){light(P.x+5-cam.x,P.y-6-cam.y,90,'rgba(255,210,150,A)');const st=chs('p3c5');if(st.flags.fire||st.done)light(100*TS-cam.x,18*TS-cam.y,110,'rgba(255,190,120,A)');if(st.flags.gold||st.done)light(173*TS-cam.x,16*TS-cam.y,80,'rgba(255,210,110,A)');}
     if(M.id==='p3c5tunnel')light(P.x+5-cam.x,P.y-cam.y,70,'rgba(255,120,60,A)');}

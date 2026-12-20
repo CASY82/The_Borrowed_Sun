@@ -28,7 +28,7 @@ chapter({id:'p2c10',num:'2부 「긴 밤」 · 10장',title:'녹스',short:'2부
   things(cam){if(M.id!=='p2c10nox')return;const st=chs('p2c10');
     for(let i=0;i<SEEDS.length;i++){const c=SEEDS[i],X=c*TS-cam.x;if(X<-20||X>W+20)continue;let r=19;for(let rr=1;rr<22;rr++)if(M.grid[rr][Math.floor(c)]!=='.'){r=rr;break;}const Y=r*TS-cam.y,s=0.7+h2(i,2)*0.6;
       const lit=(st.b.wake||st.done)&&Math.abs(c-112)<14,a=lit?0.85:0.15+0.25*Math.max(0,Math.sin(S.time*0.6+i));
-      g.fillStyle='rgba(230,226,214,0.55)';g.beginPath();g.ellipse(Math.round(X),Math.round(Y-9*s),Math.round(9*s),Math.round(9*s),0,0,7);g.fill();g.fillStyle=`rgba(255,${lit?200:220},${lit?110:180},${a})`;g.fillRect(Math.round(X-2*s),Math.round(Y-12*s),Math.round(4*s),Math.round(6*s));}
+      StoryArt.bud(X,Y,18*s,24*s,.5+a*.55);}
     if(st.b.aur&&!st.b.fall){const t=(S.time*0.25)%1;g.fillStyle='#fff6d8';g.fillRect(Math.round(48*TS-cam.x),Math.round(t*17*TS-cam.y),1,2);}
     if(st.b.alone&&!st.b.five){for(let i=0;i<5;i++){const X=(108+i*1.5)*TS-cam.x,Y=20+i*6+((S.time*6)%40);g.fillStyle=i===0?'#3a3a40':'#5a5a5e';g.fillRect(Math.round(X),Math.round(Y),2,3);if(i===4){g.fillStyle='#ffd070';g.fillRect(Math.round(X+2),Math.round(Y+1),1,1);}}}
     if(st.flags.line||st.done){const X=P.x+P.w/2-cam.x,Y=P.y-6-cam.y;for(let i=0;i<10;i++){const a=S.time*3+i*0.63;g.fillStyle='rgba(255,210,110,0.9)';g.fillRect(Math.round(X+Math.cos(a)*10),Math.round(Y+Math.sin(a)*4),1,1);}}
