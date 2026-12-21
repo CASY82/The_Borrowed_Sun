@@ -66,8 +66,9 @@ function drawBottom(){const y=490,ch=A();const gr=u.createLinearGradient(0,y,0,U
     const kl=keyOf(o.act);u.font='800 9px '+F;const kw=Math.max(12,u.measureText(kl).width+5);rr(sx+1,y+7,kw,12,3,'rgba(10,12,20,0.85)');txt(kl,sx+1+kw/2,y+16,9,'#ffffff','center','800');hit(sx,y+6,sz,sz,o.empty?()=>toggleWin('skill'):null,o.empty?'스킬 칸 '+keyOf(o.act)+' 비어 있음 · 스킬 창에서 지정':o.s?[o.s.name,o.s.desc(rank(ch,o.s.id))]:o.item?ITEMS[o.item].name:o.nm);sx+=sz+3;}
   /* 메뉴 버튼 */
   const menu=[['인벤','inv'],['장비','equip'],['능력','stat'],['스킬','skill'],['퀘스트','quest'],['키 설정','keys']];
-  menu.forEach(([nm,w],i)=>{const mx=782+(i%3)*58,my=y+5+Math.floor(i/3)*19;const dot=(w==='stat'&&(C.seon.apFree||C.bran.apFree&&S.tagUnlocked))||(w==='skill'&&(C.seon.spFree||C.bran.spFree&&S.tagUnlocked));
-    rr(mx,my,55,16,4,S.win===w?'#f2a63a':'#5a6688');txt(nm,mx+27.5,my+12,10,'#fff','center','700');if(dot){u.fillStyle='#ff4a4a';u.beginPath();u.arc(mx+52,my+2,3.5,0,7);u.fill();}hit(mx,my,55,16,()=>toggleWin(w));});
+  menu.forEach(([nm,w],i)=>{const mx=782+(i%3)*44,my=y+5+Math.floor(i/3)*19;const dot=(w==='stat'&&(C.seon.apFree||C.bran.apFree&&S.tagUnlocked))||(w==='skill'&&(C.seon.spFree||C.bran.spFree&&S.tagUnlocked));
+    rr(mx,my,42,16,4,S.win===w?'#f2a63a':'#5a6688');txt(nm,mx+21,my+12,10,'#fff','center','700');if(dot){u.fillStyle='#ff4a4a';u.beginPath();u.arc(mx+39,my+2,3.5,0,7);u.fill();}hit(mx,my,42,16,()=>toggleWin(w));});
+  rr(914,y+5,42,35,4,'#f6c25a');txt('도감',935,y+20,12,'#38280f','center','800');txt(keyOf('winCatalog'),935,y+34,10,'#38280f','center','700');hit(914,y+5,42,35,()=>ItemCatalog.open());
   {u.font='700 12px '+F;const cs=S.coins.toLocaleString(),cw=u.measureText(cs).width;rr(UW-cw-42,8,cw+34,22,6,'rgba(12,16,30,0.78)','#5a6a8a');drawIcon('coin',UW-cw-36,11,1);txt(cs,UW-14,24,12,'#ffe08a','right','700');}
   /* EXP */
   const need=needXP(S.lv),ey=UH-10;u.fillStyle='#0c0e16';u.fillRect(0,ey,UW,10);const f=S.xp/need;const eg=u.createLinearGradient(0,ey,0,UH);eg.addColorStop(0,'#fff6a0');eg.addColorStop(1,'#e0b020');u.fillStyle=eg;u.fillRect(0,ey+1,UW*f,8);

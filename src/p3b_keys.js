@@ -1,11 +1,12 @@
 /* ====================== 키 설정 ====================== */
 KEYMAP.KeyL='winKeys';KEYMAP.KeyN='winRecall';
+KEYMAP.Digit0='winCatalog';
 const KEY_DEFAULT=Object.assign({},KEYMAP);
 const KEYS_SAVE='borrowed-sun-keys-1';
 const KEY_ACTIONS=[
   ['이동',[['left','왼쪽으로'],['right','오른쪽으로'],['up','위 · 말 걸기 · 포털'],['down','아래 · 발판 내려가기'],['jump','점프'],['dash','대시']]],
   ['전투',[['attack','기본 공격'],['sk1','스킬 칸 1'],['sk2','스킬 칸 2'],['sk3','스킬 칸 3'],['sk4','스킬 칸 4'],['claim','빛 청구'],['repay','갚기'],['tag','교대']]],
-  ['물건',[['pot1','HP 물약'],['pot2','빛병'],['use','조사하기']]],
+  ['물건',[['pot1','HP 물약'],['pot2','빛병'],['use','조사하기'],['winCatalog','아이템 도감']]],
   ['창',[['winInv','인벤토리'],['winEq','장비'],['winStat','능력치'],['winSkill','스킬'],['winQuest','퀘스트'],['winPet','펫 관리'],['travelWorld','이야기 ↔ 사냥 세계'],['winKeys','키 설정'],['winRecall','회상 (엔딩 후)'],['pause','일시정지']]]];
 const KEY_FIXED={Enter:'ok',Escape:'esc'};
 const KEY_NAMES={ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Space:'Space',ShiftLeft:'Shift',ShiftRight:'R-Shift',ControlLeft:'Ctrl',ControlRight:'R-Ctrl',
@@ -29,6 +30,7 @@ function bindCode(a,code){if(KEY_FIXED[code]){toast(keyName(code)+'는 확인·�
 addEventListener('keydown',e=>{if(!S||!S.keyCap)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
   const a=S.keyCap;S.keyCap=null;if(e.code==='Escape'){toast('키 바꾸기를 취소했다');return;}bindCode(a,e.code);},true);
 loadKeys();
+if(!codesFor('winCatalog').length&&!KEYMAP.Digit0)KEYMAP.Digit0='winCatalog';
 
 function drawKeysWin(){const x=70,y=34,w=820,h=450;panel(x,y,w,h,'키 설정');
   txt('바꿀 항목을 누르고 새 키를 누르세요. 이미 쓰는 키면 그 항목에서 빠집니다. Esc 취소 · Enter와 Esc는 고정',x+16,y+50,12,'#7a6a50','left','600');
