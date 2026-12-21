@@ -110,6 +110,7 @@ body{font-size:16px;background:radial-gradient(ellipse at 20% 0%,#172f36 0%,#080
       <button id="b-skill">스킬 (K)</button>
       <button id="b-quest" hidden>퀘스트 (J)</button>
       <button id="b-pet" hidden type="button">펫 관리 (V)</button>
+      <button id="b-catalog" type="button">아이템 도감</button>
       <button id="b-map">지도 (M)</button>
       <button id="b-keys">키 설정 (L)</button>
       <button id="b-pause">일시정지</button>
@@ -666,12 +667,13 @@ function goMap(id){S.fade=0.001;S.fadeTo=id;}
 
 /* ====================== 키 설정 ====================== */
 KEYMAP.KeyL='winKeys';KEYMAP.KeyN='winRecall';
+KEYMAP.Digit0='winCatalog';
 const KEY_DEFAULT=Object.assign({},KEYMAP);
 const KEYS_SAVE='borrowed-sun-keys-1';
 const KEY_ACTIONS=[
   ['이동',[['left','왼쪽으로'],['right','오른쪽으로'],['up','위 · 말 걸기 · 포털'],['down','아래 · 발판 내려가기'],['jump','점프'],['dash','대시']]],
   ['전투',[['attack','기본 공격'],['sk1','스킬 칸 1'],['sk2','스킬 칸 2'],['sk3','스킬 칸 3'],['sk4','스킬 칸 4'],['claim','빛 청구'],['repay','갚기'],['tag','교대']]],
-  ['물건',[['pot1','HP 물약'],['pot2','빛병'],['use','조사하기']]],
+  ['물건',[['pot1','HP 물약'],['pot2','빛병'],['use','조사하기'],['winCatalog','아이템 도감']]],
   ['창',[['winInv','인벤토리'],['winEq','장비'],['winStat','능력치'],['winSkill','스킬'],['winQuest','퀘스트'],['winPet','펫 관리'],['travelWorld','이야기 ↔ 사냥 세계'],['winKeys','키 설정'],['winRecall','회상 (엔딩 후)'],['pause','일시정지']]]];
 const KEY_FIXED={Enter:'ok',Escape:'esc'};
 const KEY_NAMES={ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Space:'Space',ShiftLeft:'Shift',ShiftRight:'R-Shift',ControlLeft:'Ctrl',ControlRight:'R-Ctrl',
@@ -695,6 +697,7 @@ function bindCode(a,code){if(KEY_FIXED[code]){toast(keyName(code)+'는 확인·�
 addEventListener('keydown',e=>{if(!S||!S.keyCap)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
   const a=S.keyCap;S.keyCap=null;if(e.code==='Escape'){toast('키 바꾸기를 취소했다');return;}bindCode(a,e.code);},true);
 loadKeys();
+if(!codesFor('winCatalog').length&&!KEYMAP.Digit0)KEYMAP.Digit0='winCatalog';
 
 function drawKeysWin(){const x=70,y=34,w=820,h=450;panel(x,y,w,h,'키 설정');
   txt('바꿀 항목을 누르고 새 키를 누르세요. 이미 쓰는 키면 그 항목에서 빠집니다. Esc 취소 · Enter와 Esc는 고정',x+16,y+50,12,'#7a6a50','left','600');
@@ -5124,8 +5127,9 @@ function drawBottom(){const y=490,ch=A();const gr=u.createLinearGradient(0,y,0,U
     const kl=keyOf(o.act);u.font='800 9px '+F;const kw=Math.max(12,u.measureText(kl).width+5);rr(sx+1,y+7,kw,12,3,'rgba(10,12,20,0.85)');txt(kl,sx+1+kw/2,y+16,9,'#ffffff','center','800');hit(sx,y+6,sz,sz,o.empty?()=>toggleWin('skill'):null,o.empty?'스킬 칸 '+keyOf(o.act)+' 비어 있음 · 스킬 창에서 지정':o.s?[o.s.name,o.s.desc(rank(ch,o.s.id))]:o.item?ITEMS[o.item].name:o.nm);sx+=sz+3;}
   /* 메뉴 버튼 */
   const menu=[['인벤','inv'],['장비','equip'],['능력','stat'],['스킬','skill'],['퀘스트','quest'],['키 설정','keys']];
-  menu.forEach(([nm,w],i)=>{const mx=782+(i%3)*58,my=y+5+Math.floor(i/3)*19;const dot=(w==='stat'&&(C.seon.apFree||C.bran.apFree&&S.tagUnlocked))||(w==='skill'&&(C.seon.spFree||C.bran.spFree&&S.tagUnlocked));
-    rr(mx,my,55,16,4,S.win===w?'#f2a63a':'#5a6688');txt(nm,mx+27.5,my+12,10,'#fff','center','700');if(dot){u.fillStyle='#ff4a4a';u.beginPath();u.arc(mx+52,my+2,3.5,0,7);u.fill();}hit(mx,my,55,16,()=>toggleWin(w));});
+  menu.forEach(([nm,w],i)=>{const mx=782+(i%3)*44,my=y+5+Math.floor(i/3)*19;const dot=(w==='stat'&&(C.seon.apFree||C.bran.apFree&&S.tagUnlocked))||(w==='skill'&&(C.seon.spFree||C.bran.spFree&&S.tagUnlocked));
+    rr(mx,my,42,16,4,S.win===w?'#f2a63a':'#5a6688');txt(nm,mx+21,my+12,10,'#fff','center','700');if(dot){u.fillStyle='#ff4a4a';u.beginPath();u.arc(mx+39,my+2,3.5,0,7);u.fill();}hit(mx,my,42,16,()=>toggleWin(w));});
+  rr(914,y+5,42,35,4,'#f6c25a');txt('도감',935,y+20,12,'#38280f','center','800');txt(keyOf('winCatalog'),935,y+34,10,'#38280f','center','700');hit(914,y+5,42,35,()=>ItemCatalog.open());
   {u.font='700 12px '+F;const cs=S.coins.toLocaleString(),cw=u.measureText(cs).width;rr(UW-cw-42,8,cw+34,22,6,'rgba(12,16,30,0.78)','#5a6a8a');drawIcon('coin',UW-cw-36,11,1);txt(cs,UW-14,24,12,'#ffe08a','right','700');}
   /* EXP */
   const need=needXP(S.lv),ey=UH-10;u.fillStyle='#0c0e16';u.fillRect(0,ey,UW,10);const f=S.xp/need;const eg=u.createLinearGradient(0,ey,0,UH);eg.addColorStop(0,'#fff6a0');eg.addColorStop(1,'#e0b020');u.fillStyle=eg;u.fillRect(0,ey+1,UW*f,8);
@@ -5422,7 +5426,7 @@ function fx(dt){S.shake=Math.max(0,S.shake-dt*20);S.flash=Math.max(0,S.flash-dt*
 
 /* ====================== 루프 ====================== */
 let last=performance.now(),acc=0;
-function frame(now){requestAnimationFrame(frame);/* 다음 프레임을 먼저 걸어 둔다: step 예외 한 번에 루프 전체가 멈추지 않게 */const dt=Math.min(0.1,(now-last)/1000);last=now;acc+=dt;
+function frame(now){requestAnimationFrame(frame);/* 다음 프레임을 먼저 걸어 둔다: step 예외 한 번에 루프 전체가 멈추지 않게 */const dt=Math.min(0.1,(now-last)/1000);last=now;if(typeof ItemCatalog!=="undefined"&&ItemCatalog.isOpen())return;acc+=dt;
   while(acc>=1/60){acc-=1/60;let ok;try{ok=step(1/60);}catch(err){for(const k in pressed)pressed[k]=false;throw err;}if(ok)for(const k in pressed)pressed[k]=false;}
   try{renderWorld();renderHUD();}catch(err){console.error(err);}}
 addEventListener('keydown',e=>{if(e.code==='KeyC'&&S&&S.state==='title'&&loadData())continueGame();});
@@ -8486,6 +8490,123 @@ const StoryArt=(()=>{
  }
  function fire(x,y){SceneryArt.prop(g,'fire',x-8,y)}
  return {background,maps,lectern,lens,bed,table,cot,ice,dark,light,book,chain,stone,altar,tower,amber,seeds,gear,boat,marker,city,bud,person,fire};
+})();
+
+/* 소지품과 독립된 아이템 원형 목록. */
+const ItemCatalog=(()=>{
+  let box, search, category, order, list, detail, count, selected;
+  const labels=new Map([['equip','장비'],...EQ_SLOTS,['tide','세트'],['relic','유니크'],['use','소비'],['etc','기타']]);
+  const isOpen=()=>!!box?.open;
+  function clearInput(){
+    for(const state of [keys,pressed])for(const k in state)state[k]=false;
+  }
+  function node(tag,parent,text){
+    const el=document.createElement(tag);
+    if(text!=null)el.textContent=text;
+    parent.appendChild(el);
+    return el;
+  }
+  function picture(parent,id){
+    const canvas=node('canvas',parent);
+    canvas.width=canvas.height=48;
+    const ctx=canvas.getContext('2d');
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(icon(id),0,0,48,48);
+  }
+  function select(id,button){
+    list.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
+    button.setAttribute('aria-pressed','true');
+    selected=id;
+    const it=ITEMS[id],card=itemTip(id).itemCard;
+    detail.replaceChildren();
+    picture(detail,id);
+    node('small',detail,[labels.get(it.slot)||labels.get(it.type)||'기타',it.tide?'세트':it.relic?'유니크':it.myth?'신화':it.legend?'전설':''].filter(Boolean).join(' · '));
+    node('h2',detail,it.name);
+    for(const line of [...card.stats,card.description,...card.requirements,...card.extra])
+      if(line&&!line.startsWith('착용 불가'))node('p',detail,line);
+    detail.scrollTop=0;
+  }
+  function refresh(){
+    const term=search.value.trim().toLowerCase(),filter=category.value;
+    const rows=Object.entries(ITEMS).filter(([id,it])=>{
+      const type=['equip','use'].includes(it.type)?it.type:'etc';
+      return (!filter||type===filter||it.slot===filter||(filter==='tide'&&it.tide)||(filter==='relic'&&it.relic))
+        &&(it.name+' '+id).toLowerCase().includes(term);
+    });
+    rows.sort(([a,x],[b,y])=>((x.reqLv||0)-(y.reqLv||0)||a.localeCompare(b,'en',{numeric:true}))*Number(order.value));
+    count.textContent=rows.length+'종';
+    list.replaceChildren();
+    detail.replaceChildren();
+    if(!rows.length){node('p',list,'검색 결과가 없습니다.');return;}
+    if(!rows.some(([id])=>id===selected))selected=rows[0][0];
+    for(const [id,it] of rows){
+      const btn=node('button',list);
+      picture(btn,id);
+      node('span',btn,(it.reqLv?'Lv.'+it.reqLv+' · ':'')+it.name);
+      btn.onclick=()=>select(id,btn);
+      if(id===selected)select(id,btn);
+    }
+    list.scrollTop=list.querySelector("[aria-pressed=true]").offsetTop-list.offsetTop-10;
+  }
+  function init(){
+    box=node('dialog',document.getElementById('stage'));
+    box.id='catalog';
+    box.setAttribute('aria-label','아이템 도감');
+    box.innerHTML=`<style>
+    #catalog{width:min(900px,95vw);height:min(585px,91dvh);padding:0;border:2px solid #ac9059;border-radius:12px;background:#f6efd9;color:#382b18;font:14px/1.5 sans-serif;touch-action:auto}
+    #catalog::backdrop{background:#0b1021b8}
+    #catalog[open]{display:flex;flex-direction:column}
+    #catalog header,#catalog nav{display:flex;align-items:center;gap:8px;padding:7px 10px}
+    #catalog header{background:#53698f;color:white;font-size:17px}
+    #catalog output{font-size:13px;color:#ffe597}
+    #catalog button,#catalog input,#catalog select{font:inherit;color:inherit;border:1px solid #cbb991;background:#fffaf0;padding:6px;border-radius:6px;min-width:0}
+    #catalog header button{margin-left:auto;background:#ffca61;color:#30250e;padding:3px 14px}
+    #catalog input{flex:1;user-select:text;font-size:16px}
+    #catalog section{display:grid;grid-template-columns:55% 45%;min-height:0;flex:1}
+    #catalog article,#catalog aside{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:9px}
+    #catalog article{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:5px;align-content:start}
+    #catalog article button{display:flex;align-items:center;text-align:left;gap:6px;cursor:pointer}
+    #catalog article button:hover,#catalog [aria-pressed=true]{background:#ffe59d;border-color:#a46711}
+    #catalog aside{background:#fffaf0;padding:14px;overflow-wrap:anywhere}
+    #catalog canvas{position:static;width:34px;height:34px;flex:none;image-rendering:pixelated}
+    #catalog aside canvas{float:left;width:48px;height:48px;margin-right:10px}
+    #catalog h2{font-size:18px;margin:0 0 14px}
+    #catalog p{margin:5px 0;clear:both}
+    @media(max-width:540px){#catalog section{grid-template-columns:44% 56%}#catalog article,#catalog aside{padding:5px;font-size:13px}#catalog article button{flex-direction:column;text-align:center}#catalog nav{gap:3px}}
+    </style><header><strong>아이템 도감</strong><output></output><button>닫기</button></header>
+    <nav><input type="search" placeholder="이름 검색" aria-label="아이템 검색"><select aria-label="분류"><option value="">전체</option></select>
+    <select aria-label="정렬"><option value="1">레벨 ↑</option><option value="-1">레벨 ↓</option></select></nav>
+    <section><article></article><aside></aside></section>`;
+    [search,category,order]=box.querySelectorAll('input,select');
+    [count,list,detail]=box.querySelectorAll('output,article,aside');
+    for(const [key,label] of labels)node('option',category,label).value=key;
+    search.oninput=category.onchange=order.onchange=refresh;
+    box.querySelector('button').onclick=()=>box.close();
+    box.onclose=clearInput;
+  }
+  function open(){
+    if(!S||S.state!=='play'||S.keyCap||isOpen())return;
+    if(!box)init();
+    clearInput();
+    refresh();
+    box.showModal();
+    list.querySelector("[aria-pressed=true]")?.scrollIntoView({block:"nearest"});
+  }
+  addEventListener('keydown',e=>{
+    const hot=KEYMAP[e.code]==='winCatalog';
+    if(isOpen()){
+      e.stopImmediatePropagation();
+      if(!e.isComposing&&(e.code==='Escape'||(hot&&e.target!==search))){
+        e.preventDefault();
+        if(!e.repeat)box.close();
+      }
+    }else if(hot&&S?.state==='play'&&!S.keyCap){
+      e.preventDefault();e.stopImmediatePropagation();
+      if(!e.repeat)open();
+    }
+  },true);
+  document.getElementById('b-catalog')?.addEventListener('click',open);
+  return {open,isOpen};
 })();
 
 /* ===== 1탄 ↔ 2탄 「건넨 해」 공용 (두 산출물 모두에 들어감 · 기획서 v1.5 4-3 · 4-9 · 4-10) =====
