@@ -98,7 +98,7 @@ function g2AiMenu(after){const L=mates.map(m=>({label:m.d.name+' · '+G2_AI[g2Ai
 /* ---------- 새로 시작 · 이어하기 · 저장 ---------- */
 {const _in=g2InitState;g2InitState=function(o){_in(o);o=o||{};Object.assign(S.g2,{party:o.party&&o.party.slots||['miru'],knotMax:o.knotMax||1,ai:o.ai||{},pov:'dawn',home:o.home||null,lastCh:o.lastCh||null,againT:0});
   S.g2.knots=Math.min(S.g2.knots,S.g2.knotMax);};}
-ITEMS.g2_glove0={name:'등대 견습 장갑',type:'equip',slot:'weapon',who:'seon',icon:'pouch',stats:{atk:10},price:0,desc:'미루가 줄여 준 낡은 장갑. 손등에 빛이 모인다'};
+ITEMS.g2_glove0={name:'등대 견습 장갑',type:'equip',slot:'weapon',who:'seon',icon:'pouch',stats:{atk:10},starter:true,price:0,desc:'미루가 줄여 준 낡은 장갑. 손등에 빛이 모인다'};
 function g2NewGame(){reset();for(const k in G2_MSTORE)delete G2_MSTORE[k];mates=[];g2InitState();S.lv=1;S.xp=0;S.coins=80;S.inv.use={hp1:8,mp1:4};S.state='play';
   const c=C.seon;c.sk={};c.keys={A:null,S:null,X:null,C:null,A2:null,S2:null,X2:null,C2:null};c.spFree=0;c.eq={weapon:'g2_glove0'};c.name='새벽';S.skSel='give1';
   for(const id in C)calc(C[id]);c.hp=c.st.hpMax;c.L=Lmx(c);g2GoChapter(G2_CH[0]);}

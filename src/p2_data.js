@@ -13,10 +13,10 @@ const ITEMS={
   coat1:{name:'등대지기 외투',type:'equip',slot:'coat',who:'any',icon:'coat',color:['#8ad6c2','#4f968a','#2e5f5a'],stats:{def:10,hp:40,int:2},price:1200,reqLv:6,desc:'소금기 밴 청록 외투'},
   boots1:{name:'가죽 장화',type:'equip',slot:'boots',who:'any',icon:'boot',color:['#b07a4c','#7a4e2c','#4a2e18'],stats:{def:3,dex:2,speed:6},price:420,reqLv:4,desc:'발이 가벼워진다'},
   ring1:{name:'놋쇠 반지',type:'equip',slot:'ring',who:'any',icon:'ring',color:['#ffe08a','#c89a3a','#7a5a1a'],stats:{luk:3,int:1},price:500,reqLv:5,desc:'배급소에서 쓰던 표식 반지'},
-  hook0:{name:'등실 갈고리',type:'equip',slot:'weapon',who:'seon',icon:'hook',stats:{atk:10},price:0,desc:'등실 벽에 걸려 있던 쇠갈고리'},
+  hook0:{name:'등실 갈고리',type:'equip',slot:'weapon',who:'seon',icon:'hook',stats:{atk:10},starter:true,price:0,desc:'등실 벽에 걸려 있던 쇠갈고리'},
   hook1:{name:'쇠 갈고리',type:'equip',slot:'weapon',who:'seon',icon:'hook',stats:{atk:18,dex:1},price:900,reqLv:5,desc:'날을 새로 세운 갈고리'},
   hook2:{name:'빛 두른 갈고리',type:'equip',slot:'weapon',who:'seon',icon:'hook',stats:{atk:28,int:3},price:2600,reqLv:10,desc:'끝에 등불빛이 맺힌다'},
-  chain0:{name:'추심관의 사슬',type:'equip',slot:'weapon',who:'bran',icon:'chain',stats:{atk:13},price:0,desc:'오래 쓴 거둠 사슬'},
+  chain0:{name:'추심관의 사슬',type:'equip',slot:'weapon',who:'bran',icon:'chain',stats:{atk:13},starter:true,price:0,desc:'오래 쓴 거둠 사슬'},
   chain1:{name:'무거운 사슬 추',type:'equip',slot:'weapon',who:'bran',icon:'chain',stats:{atk:22,str:2},price:1000,reqLv:5,desc:'끝에 추를 단 사슬'}
 };
 const SHOP=['hp1','mp1','hp2','mp2','hat1','boots1','ring1','hook1','chain1'];

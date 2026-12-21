@@ -482,10 +482,10 @@ const ITEMS={
   coat1:{name:'등대지기 외투',type:'equip',slot:'coat',who:'any',icon:'coat',color:['#8ad6c2','#4f968a','#2e5f5a'],stats:{def:10,hp:40,int:2},price:1200,reqLv:6,desc:'소금기 밴 청록 외투'},
   boots1:{name:'가죽 장화',type:'equip',slot:'boots',who:'any',icon:'boot',color:['#b07a4c','#7a4e2c','#4a2e18'],stats:{def:3,dex:2,speed:6},price:420,reqLv:4,desc:'발이 가벼워진다'},
   ring1:{name:'놋쇠 반지',type:'equip',slot:'ring',who:'any',icon:'ring',color:['#ffe08a','#c89a3a','#7a5a1a'],stats:{luk:3,int:1},price:500,reqLv:5,desc:'배급소에서 쓰던 표식 반지'},
-  hook0:{name:'등실 갈고리',type:'equip',slot:'weapon',who:'seon',icon:'hook',stats:{atk:10},price:0,desc:'등실 벽에 걸려 있던 쇠갈고리'},
+  hook0:{name:'등실 갈고리',type:'equip',slot:'weapon',who:'seon',icon:'hook',stats:{atk:10},starter:true,price:0,desc:'등실 벽에 걸려 있던 쇠갈고리'},
   hook1:{name:'쇠 갈고리',type:'equip',slot:'weapon',who:'seon',icon:'hook',stats:{atk:18,dex:1},price:900,reqLv:5,desc:'날을 새로 세운 갈고리'},
   hook2:{name:'빛 두른 갈고리',type:'equip',slot:'weapon',who:'seon',icon:'hook',stats:{atk:28,int:3},price:2600,reqLv:10,desc:'끝에 등불빛이 맺힌다'},
-  chain0:{name:'추심관의 사슬',type:'equip',slot:'weapon',who:'bran',icon:'chain',stats:{atk:13},price:0,desc:'오래 쓴 거둠 사슬'},
+  chain0:{name:'추심관의 사슬',type:'equip',slot:'weapon',who:'bran',icon:'chain',stats:{atk:13},starter:true,price:0,desc:'오래 쓴 거둠 사슬'},
   chain1:{name:'무거운 사슬 추',type:'equip',slot:'weapon',who:'bran',icon:'chain',stats:{atk:22,str:2},price:1000,reqLv:5,desc:'끝에 추를 단 사슬'}
 };
 const SHOP=['hp1','mp1','hp2','mp2','hat1','boots1','ring1','hook1','chain1'];
@@ -974,7 +974,12 @@ function autoAP(){const ch=A(),weights={str:2,dex:1,light:1,health:1},keys=Objec
 function resetAP(){const ch=A();keepResourceRatio(ch,()=>{ch.apFree+=Object.values(ch.ap).reduce((a,b)=>a+b,0);ch.ap={str:0,dex:0,light:0,health:0};});
   toast('무료 초기화 · AP 반환 · 조건 미달 장비는 효과 비활성',4);save();}
 function buy(id){const it=ITEMS[id];if(S.coins<it.price){toast('광닢이 모자라다');return;}if(!addItem(id,1))return;S.coins-=it.price;logMsg(it.name+' 구입 · 광닢 -'+it.price,'#ffe08a');}
-function sellEquip(idx){const id=S.inv.equip[idx],it=ITEMS[iid(id)];const v=Math.max(1,Math.round((it.price||100)*0.25*(1+0.1*ien(id))));S.inv.equip.splice(idx,1);S.coins+=v;logMsg(enName(id)+' 판매 · 광닢 +'+v,'#ffe08a');}
+function equipmentSalePrice(id){
+  const it=ITEMS[iid(id)];
+  if(it.starter)return S.lv>=10?1:0;
+  return it.price===0?0:Math.max(1,Math.round((it.price||100)*0.25*(1+0.1*ien(id))));
+}
+function sellEquip(idx){const id=S.inv.equip[idx],v=equipmentSalePrice(id);if(!v)return;S.inv.equip.splice(idx,1);S.coins+=v;logMsg(enName(id)+' 판매 · 광닢 +'+v,'#ffe08a');}
 function sellEtc(id){const it=ITEMS[id];const n=S.inv.etc[id];if(!n)return;const v=it.sell*n;delete S.inv.etc[id];S.coins+=v;logMsg(it.name+' '+n+'개 판매 · 광닢 +'+v,'#ffe08a');}
 
 /* ====================== 저장 ====================== */
@@ -4833,7 +4838,7 @@ const _buy_r=buy;buy=function(id){S._noRoll=true;try{_buy_r(id);}finally{S._noRo
 /* 정예·보스 드롭은 더 좋은 확률 */
 const _dropLoot_r=dropLoot;dropLoot=function(e){const n0=drops.length;_dropLoot_r(e);const rq=e.elite?1:(e.boss||e.fboss||e.rboss||(e.gb))?2:0;for(const d of drops.slice(n0))d.rq=rq;};
 /* 판매가: 추가 능력치 1개 +50%, 2개 +100% */
-const _sellEquip_r=sellEquip;sellEquip=function(idx){const x=S.inv.equip[idx],q=(x&&x.q)||0;if(!q)return _sellEquip_r(idx);const c0=S.coins;_sellEquip_r(idx);const got=S.coins-c0;S.coins+=Math.round(got*0.5*q);};
+const _sellEquip_r=sellEquip;sellEquip=function(idx){const x=S.inv.equip[idx],q=(x&&x.q)||0;if(!q||ITEMS[iid(x)].starter)return _sellEquip_r(idx);const c0=S.coins;_sellEquip_r(idx);const got=S.coins-c0;S.coins+=Math.round(got*0.5*q);};
 
 /* ===== 새 몸 모양 10종 (기존 도트 방식: 회색 단계로 그리고 RAMPS 색으로 다시 칠함, 흰 눈·검은 테두리는 유지) =====
    정령(wisp) · 골렘(golem) · 태엽 인형(doll) · 가면 그늘(mask) · 새(bird) · 물고기·고래(fish) · 장부(book) · 톱니(gear) · 씨앗(plant) · 등잔귀(lamp) */
@@ -5543,14 +5548,14 @@ drawQuestWin=function(){const x=65,y=42,w=830,h=456;panel(x,y,w,h,'퀘스트 · 
  rr(x+338,y+39,478,395,8,'#fff8ea','#c8b48a');const id=ids.includes(S.qGuide)?S.qGuide:null;if(!id){txt('왼쪽 퀘스트를 클릭하세요.',x+358,y+85,16,'#7a6a50');return;}
  txtFit(QUESTS[id].name,x+358,y+68,436,18,'#3a2a10','800');const lines=questGuidance(id).flatMap(t=>wrap(String(t),430,15).concat([''])),dp=Math.max(1,Math.ceil(lines.length/15));S.qGuidePage=clamp(S.qGuidePage||0,0,dp-1);lines.slice(S.qGuidePage*15,S.qGuidePage*15+15).forEach((t,i)=>txt(t,x+358,y+102+i*19,15,'#5a4a30','left','500'));pageControls(x+358,y+402,438,S.qGuidePage,dp,p=>{S.qGuidePage=p;});};
 function tradeRows(tab){if(tab==='buy')return (S.shopList||SHOP).filter(id=>ITEMS[id]&&Number.isFinite(ITEMS[id].price)).map(id=>({id}));return bagRows(S.sellTab||'equip');}
-function salePrice(row,tab){const it=ITEMS[iid(row.id)];return tab==='equip'?(it.price===0?0:Math.max(1,Math.round((it.price||100)*.25*(1+.1*ien(row.id))))):(it.sell||0);}
+function salePrice(row,tab){const it=ITEMS[iid(row.id)];return tab==='equip'?equipmentSalePrice(row.id):(it.sell||0);}
 function sellRow(row,tab,all){const it=ITEMS[iid(row.id)],price=salePrice(row,tab);if(price<=0)return;if(itemLocked(tab,row)){toast('잠긴 아이템은 판매할 수 없다');return;}
  if(tab==='equip'){if(S.inv.equip[row.i]!==row.id)return;sellEquip(row.i);}else{const count=S.inv[tab][row.id]||0,n=all?count:Math.min(1,count);if(!n)return;S.inv[tab][row.id]-=n;if(!S.inv[tab][row.id])delete S.inv[tab][row.id];S.coins+=price*n;logMsg(it.name+' '+n+'개 판매 · 광닢 +'+price*n,'#ffe08a');}save();}
 function drawPagedShop(){const x=150,y=38,w=660,h=460;panel(x,y,w,h,(M.shop?.name||M.name+' 상점'));S.shopTab=S.shopTab||'buy';S.tradePages=S.tradePages||{};S.sellTab=S.sellTab||'equip';
  ['buy','sell'].forEach((k,i)=>btn(x+16+i*120,y+38,112,28,k==='buy'?'구매':'판매',()=>{S.shopTab=k;},S.shopTab===k));
  if(S.shopTab==='sell')[['equip','장비'],['use','소비'],['etc','기타']].forEach(([k,n],i)=>btn(x+380+i*90,y+38,84,28,n,()=>{S.sellTab=k;},S.sellTab===k));
  const tab=S.shopTab,key=tab==='buy'?'buy':S.sellTab,rows=tradeRows(tab),pages=Math.max(1,Math.ceil(rows.length/7)),page=S.tradePages[key]=clamp(S.tradePages[key]||0,0,pages-1);
- rows.slice(page*7,page*7+7).forEach((row,i)=>{const yy=y+78+i*43,it=ITEMS[iid(row.id)],price=tab==='buy'?it.price:salePrice(row,S.sellTab),locked=tab==='sell'&&itemLocked(S.sellTab,row);rr(x+14,yy,w-28,39,5,'#fff8ea','#c8b48a');drawIcon(row.id,x+20,yy+3,2);txtFit((S.sellTab==='equip'&&tab==='sell'?enName(row.id):it.name)+(row.n?' ×'+row.n:''),x+62,yy+17,360,14,'#3a2a10','800');txt(locked?'잠금 · 판매 불가':price>0?price+' 광닢 / 개':'판매 불가',x+62,yy+33,12,locked?'#a05b24':'#8a6a2a');hit(x+14,yy,430,39,null,itemTip(row.id));
+ rows.slice(page*7,page*7+7).forEach((row,i)=>{const yy=y+78+i*43,it=ITEMS[iid(row.id)],price=tab==='buy'?it.price:salePrice(row,S.sellTab),locked=tab==='sell'&&itemLocked(S.sellTab,row);rr(x+14,yy,w-28,39,5,'#fff8ea','#c8b48a');drawIcon(row.id,x+20,yy+3,2);txtFit((S.sellTab==='equip'&&tab==='sell'?enName(row.id):it.name)+(row.n?' ×'+row.n:''),x+62,yy+17,360,14,'#3a2a10','800');txt(locked?'잠금 · 판매 불가':price>0?price+' 광닢 / 개':tab==='sell'&&it.starter?'레벨 10부터 판매 가능 · 1광닢':'판매 불가',x+62,yy+33,12,locked?'#a05b24':'#8a6a2a');hit(x+14,yy,430,39,null,itemTip(row.id));
  if(tab==='buy')btn(x+w-104,yy+6,86,27,'구매',()=>{buy(row.id);save();},false,S.coins<price);else{btn(x+w-190,yy+6,80,27,'1개 판매',()=>sellRow(row,S.sellTab,false),false,price<=0||locked);if(S.sellTab!=='equip')btn(x+w-104,yy+6,86,27,'전체 판매',()=>sellRow(row,S.sellTab,true),false,price<=0||locked);}});
  if(!rows.length)txt('목록이 비어 있습니다.',x+24,y+110,15,'#7a6a50');pageControls(x+210,y+390,420,page,pages,p=>{S.tradePages[key]=p;});txt(S.coins.toLocaleString()+' 광닢',x+20,y+410,15,'#6a4a10','left','800');txt('판매 불가 물품은 보관됩니다.',x+20,y+440,13,'#7a6a50');}
 const _drawWin_comfort=drawWin;drawWin=function(){if(S.win==='inv')return drawPagedBag();if(S.win==='shop')return drawPagedShop();return _drawWin_comfort();};
@@ -6232,7 +6237,7 @@ const _hitMob_lg=hitMob;hitMob=function(e,m,kb,tag){const a=(A().st&&A().st.amp)
 const _buy_n=buy;buy=function(id){const it=ITEMS[id],q=S.buyQty??1;if(S.win==='shop'&&it&&it.type==='use'&&q!==1)return buyN(id,q||999);return _buy_n(id);};
 function buyN(id,want){const it=ITEMS[id];if(!it)return;const n=Math.min(want,Math.floor(S.coins/it.price));if(n<=0){toast('광닢이 모자라다');return;}
   S._noRoll=true;let ok;try{ok=addItem(id,n);}finally{S._noRoll=false;}if(!ok)return;S.coins-=it.price*n;logMsg(it.name+' '+n+'개 구입 · 광닢 -'+(it.price*n).toLocaleString(),'#ffe08a');save();}
-function bulkSellable(maxQ){return S.inv.equip.map((x,i)=>({x,i})).filter(({x})=>{const it=ITEMS[iid(x)];return it&&!itemLocked('equip',{id:x})&&!it.legend&&it.price>0&&((x&&x.q)||0)<=maxQ&&!ien(x);});}
+function bulkSellable(maxQ){return S.inv.equip.map((x,i)=>({x,i})).filter(({x})=>{const it=ITEMS[iid(x)];return it&&!itemLocked('equip',{id:x})&&!it.legend&&(it.starter?equipmentSalePrice(x)>0:it.price>0)&&((x&&x.q)||0)<=maxQ&&!ien(x);});}
 function bulkSell(kind){const c0=S.coins,lm=logMsg;let n=0;logMsg=()=>{};
   try{if(kind==='use'||kind==='etc'){for(const [id,c] of Object.entries(S.inv[kind])){const p=ITEMS[id]&&ITEMS[id].sell||0;if(p>0&&c>0&&!itemLocked(kind,{id})){S.coins+=p*c;n+=c;delete S.inv[kind][id];}}}
    else{const rows=bulkSellable(kind==='eq0'?0:1);for(let k=rows.length-1;k>=0;k--){sellEquip(rows[k].i);n++;}}}
@@ -11988,7 +11993,7 @@ function g2AiMenu(after){const L=mates.map(m=>({label:m.d.name+' · '+G2_AI[g2Ai
 /* ---------- 새로 시작 · 이어하기 · 저장 ---------- */
 {const _in=g2InitState;g2InitState=function(o){_in(o);o=o||{};Object.assign(S.g2,{party:o.party&&o.party.slots||['miru'],knotMax:o.knotMax||1,ai:o.ai||{},pov:'dawn',home:o.home||null,lastCh:o.lastCh||null,againT:0});
   S.g2.knots=Math.min(S.g2.knots,S.g2.knotMax);};}
-ITEMS.g2_glove0={name:'등대 견습 장갑',type:'equip',slot:'weapon',who:'seon',icon:'pouch',stats:{atk:10},price:0,desc:'미루가 줄여 준 낡은 장갑. 손등에 빛이 모인다'};
+ITEMS.g2_glove0={name:'등대 견습 장갑',type:'equip',slot:'weapon',who:'seon',icon:'pouch',stats:{atk:10},starter:true,price:0,desc:'미루가 줄여 준 낡은 장갑. 손등에 빛이 모인다'};
 function g2NewGame(){reset();for(const k in G2_MSTORE)delete G2_MSTORE[k];mates=[];g2InitState();S.lv=1;S.xp=0;S.coins=80;S.inv.use={hp1:8,mp1:4};S.state='play';
   const c=C.seon;c.sk={};c.keys={A:null,S:null,X:null,C:null,A2:null,S2:null,X2:null,C2:null};c.spFree=0;c.eq={weapon:'g2_glove0'};c.name='새벽';S.skSel='give1';
   for(const id in C)calc(C[id]);c.hp=c.st.hpMax;c.L=Lmx(c);g2GoChapter(G2_CH[0]);}
