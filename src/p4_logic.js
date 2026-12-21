@@ -260,7 +260,12 @@ function autoAP(){const ch=A(),weights={str:2,dex:1,light:1,health:1},keys=Objec
 function resetAP(){const ch=A();keepResourceRatio(ch,()=>{ch.apFree+=Object.values(ch.ap).reduce((a,b)=>a+b,0);ch.ap={str:0,dex:0,light:0,health:0};});
   toast('무료 초기화 · AP 반환 · 조건 미달 장비는 효과 비활성',4);save();}
 function buy(id){const it=ITEMS[id];if(S.coins<it.price){toast('광닢이 모자라다');return;}if(!addItem(id,1))return;S.coins-=it.price;logMsg(it.name+' 구입 · 광닢 -'+it.price,'#ffe08a');}
-function sellEquip(idx){const id=S.inv.equip[idx],it=ITEMS[iid(id)];const v=Math.max(1,Math.round((it.price||100)*0.25*(1+0.1*ien(id))));S.inv.equip.splice(idx,1);S.coins+=v;logMsg(enName(id)+' 판매 · 광닢 +'+v,'#ffe08a');}
+function equipmentSalePrice(id){
+  const it=ITEMS[iid(id)];
+  if(it.starter)return S.lv>=10?1:0;
+  return it.price===0?0:Math.max(1,Math.round((it.price||100)*0.25*(1+0.1*ien(id))));
+}
+function sellEquip(idx){const id=S.inv.equip[idx],v=equipmentSalePrice(id);if(!v)return;S.inv.equip.splice(idx,1);S.coins+=v;logMsg(enName(id)+' 판매 · 광닢 +'+v,'#ffe08a');}
 function sellEtc(id){const it=ITEMS[id];const n=S.inv.etc[id];if(!n)return;const v=it.sell*n;delete S.inv.etc[id];S.coins+=v;logMsg(it.name+' '+n+'개 판매 · 광닢 +'+v,'#ffe08a');}
 
 /* ====================== 저장 ====================== */
