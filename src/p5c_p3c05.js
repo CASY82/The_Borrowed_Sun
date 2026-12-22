@@ -6,7 +6,10 @@ addEntry('p3c4fire',{c:40,r:14,to:'p3c5tunnel',label:'먼저 온 사람들의 �
 chapter({id:'p3c5',num:'3부 「공허」 · 5장',title:'뼈배 만',short:'3부 5장',prev:'p3c4',home:'p3c5bay',
   party:st=>[{id:'miru',sc:0.82,glow:'255,190,140'},{id:'ina',sc:0.88},{id:'lena'},{id:'goram',sc:1.25,stone:true}],
   maps:[
-    {id:'p3c5tunnel',name:'먼저 온 사람들의 길',cols:120,rows:18,theme:'underfire',bright:0.08,safe:true,ceil:3,ground:15,start:{c:4,r:14},npcs:[{id:'ukron',c:110,r:14}]},
+    {id:'p3c5tunnel',name:'먼저 온 사람들의 길',cols:120,rows:18,theme:'underfire',bright:0.08,safe:true,ceil:3,ground:15,start:{c:4,r:14},npcs:[{id:'ukron',c:110,r:14}],
+      // 첫 진행은 우크론의 이동 연출을 유지한다. 완료 세이브는 개별 대화 기록이 없어도 통과한다.
+      portals:[{c:4,r:14,to:'p3c4fire',label:'아래불 · 두르마의 방',hidden:()=>!chDone('p3c5')&&!bDone('p3c5','guide')},
+        {c:116,r:14,to:'p3c5bay',label:'뼈배 만',hidden:()=>!chDone('p3c5')&&!bDone('p3c5','guide')}]},
     {id:'p3c5bay',name:'뼈배 만',cols:190,rows:22,theme:'eira_ice',bright:0.18,ground:19,start:{c:4,r:18},
       spawns:[[26,15,'ribwind'],[60,14,'ribwind'],[98,15,'ribwind'],[124,14,'ribwind'],[160,13,'ribwind']]}],
   beats:[

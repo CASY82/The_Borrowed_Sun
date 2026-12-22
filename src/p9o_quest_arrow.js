@@ -59,6 +59,11 @@ function qTarget(id){
   if(id==='__main')return mainTarget();
   const q=QUESTS[id],s=qSt(id);if(!q)return null;
   const toNpc=(npc,why)=>{const ms=npcMaps(npc);return ms.length?{maps:ms,label:NAMEOF(npc)+(why?' · '+why:''),pt:npcPt(npc)}:null;};
+  if(currentTrial(id)&&(trialOffer(id)||qReady(id))){
+    const action=qReady(id)?'각성하기':'시험 받기';
+    const maps=Object.keys(MAPS).filter(m=>MAPS[m].safe);
+    return {maps,label:q.blurb+' · '+(M.safe?keyOf('winQuest')+' 퀘스트 → '+action:'쉬는 곳으로'),pt:()=>null};
+  }
   if(!s)return toNpc(q.npc,'「'+q.name+'」 받기');
   if(s.st==='done')return null;
   if(qReady(id))return q.kind==='awaken'?{maps:[S.map],label:'K 스킬 창에서 각성하자',pt:()=>null}:toNpc(q.npc,'「'+q.name+'」 완료 보고 (보상)');
@@ -97,7 +102,7 @@ function routeInfo(t){if(!t||!t.maps.length)return null;const nx=routeNext(S.map
   return {pt:null,label:t.label,here:false,blocked:true};}
 function qArrowInfo(){const id=S.qTrack;if(!id)return null;
   if(id!=='__main'&&(!QUESTS[id]||qSt(id)?.st==='done')){S.qTrack=null;return null;}
-  const key=id+'|'+S.map;if(qArrowCache.key===key&&S.time-qArrowCache.t<0.5)return qArrowCache.r;
+  const key=id+'|'+S.map+(currentTrial(id)?'|'+(qSt(id)?.step??-1)+'|'+qReady(id):'');if(qArrowCache.key===key&&S.time-qArrowCache.t<0.5)return qArrowCache.r;
   let r=routeInfo(qTarget(id));
   /* 지금 있는 곳에서 갈 수 없으면(이야기 구간 등) 메인 이야기 쪽을 대신 가리킨다 */
   if(r&&r.blocked){const nm=id==='__main'?'메인 이야기':'「'+QUESTS[id].name+'」';const m=id==='__main'?null:routeInfo(mainTarget());

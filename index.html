@@ -3540,7 +3540,10 @@ addEntry('p3c4fire',{c:40,r:14,to:'p3c5tunnel',label:'먼저 온 사람들의 �
 chapter({id:'p3c5',num:'3부 「공허」 · 5장',title:'뼈배 만',short:'3부 5장',prev:'p3c4',home:'p3c5bay',
   party:st=>[{id:'miru',sc:0.82,glow:'255,190,140'},{id:'ina',sc:0.88},{id:'lena'},{id:'goram',sc:1.25,stone:true}],
   maps:[
-    {id:'p3c5tunnel',name:'먼저 온 사람들의 길',cols:120,rows:18,theme:'underfire',bright:0.08,safe:true,ceil:3,ground:15,start:{c:4,r:14},npcs:[{id:'ukron',c:110,r:14}]},
+    {id:'p3c5tunnel',name:'먼저 온 사람들의 길',cols:120,rows:18,theme:'underfire',bright:0.08,safe:true,ceil:3,ground:15,start:{c:4,r:14},npcs:[{id:'ukron',c:110,r:14}],
+      // 첫 진행은 우크론의 이동 연출을 유지한다. 완료 세이브는 개별 대화 기록이 없어도 통과한다.
+      portals:[{c:4,r:14,to:'p3c4fire',label:'아래불 · 두르마의 방',hidden:()=>!chDone('p3c5')&&!bDone('p3c5','guide')},
+        {c:116,r:14,to:'p3c5bay',label:'뼈배 만',hidden:()=>!chDone('p3c5')&&!bDone('p3c5','guide')}]},
     {id:'p3c5bay',name:'뼈배 만',cols:190,rows:22,theme:'eira_ice',bright:0.18,ground:19,start:{c:4,r:18},
       spawns:[[26,15,'ribwind'],[60,14,'ribwind'],[98,15,'ribwind'],[124,14,'ribwind'],[160,13,'ribwind']]}],
   beats:[
@@ -5613,8 +5616,14 @@ for(const [map,id0] of Object.entries(VILLAGE_SHOPS)){const m=MAPS[map];if(!m)co
  m.shop={npc:id,c:map==='inkgol'?86:m.npcs.find(n=>n.id===id).c,name:m.name+' 잡화점'};}
 function villageStock(){switch(M.id){case 'town':return cleared()?HUB_SHOP():SHOP;case 'salgu':return SHOP_SALGU;case 'gordin':return SHOP_GORDIN;case 'inkgol':return SHOP_INK;case 'kd_town':return KD_SHOP;case 'hr_town':return HR_SHOP();case 'as_town':return AS_SHOP();case 'nx_town':return ['hp5','hp6','mp4','ret1'];case 'p2c3city':case 'p2c7city':return ['hp2','hp3','mp2','mp3',G10.hook,G10.chain,G10.coat];default:return HUB_SHOP();}}
 const _npcTalk_comfort=npcTalk;npcTalk=function(id){if(M.shop?.npc!==id||Math.abs(P.x-M.shop.c*TS)>48)return _npcTalk_comfort(id);const options=[{label:'구매 · 판매',fn:()=>{S.shopList=villageStock();S.shopTab='buy';S.tradePages={};S.win='shop';}}];if(!id.startsWith('shop_'))options.push({label:'대화 · 퀘스트',fn:()=>_npcTalk_comfort(id)});options.push({label:'그만두기',fn:()=>{}});talk(id,NPCNAME[id],['필요한 물건을 사거나, 가방의 물건을 팔 수 있어요.'],options);};
-function openQuestGuide(id){S.qTab=qSt(id)?.st==='done'?'done':qActive(id)?'on':'can';S.qGuide=id;S.qGuidePage=0;const ids=Object.keys(QUESTS).filter(k=>S.qTab==='on'?qActive(k):S.qTab==='done'?qSt(k)?.st==='done':qAvail(k)&&!QUESTS[k].hidden);S.qPage=Math.max(0,Math.floor(ids.indexOf(id)/4));S.win='quest';}
-drawQuestTracker=function(){const ids=Object.keys(QUESTS).filter(id=>qActive(id));if(!ids.length)return;
+function openQuestGuide(id){
+  S.qTab=qSt(id)?.st==='done'?'done':qActive(id)||trialOffer(id)?'on':'can';
+  S.qCat='all';S.qGuide=id;S.qGuidePage=0;
+  S.qPage=Math.max(0,Math.floor(questRows(S.qTab,S.qCat).indexOf(id)/4));S.win='quest';
+}
+drawQuestTracker=function(){const ids=Object.keys(QUESTS).filter(id=>qActive(id)||QUESTS[id].kind==='awaken'&&trialOffer(id));
+  const priority=id=>id===S.qTrack?0:QUESTS[id].kind==='awaken'?1:2;
+  ids.sort((a,b)=>priority(a)-priority(b));if(!ids.length)return;
   const closed=!!S.questTrackerCollapsed,w=closed?170:252,x=UW-w-8,y=46,h=closed?30:30+Math.min(3,ids.length)*48;
   rr(x,y,w,h,6,'rgba(12,16,30,0.82)','#5a6a8a');
   txt('퀘스트 ('+ids.length+')',x+10,y+20,13,'#ffd23a','left','800');
@@ -6215,24 +6224,65 @@ function mainStory(){
     const b=ch.beats.find(b=>!st.b[b.id]&&beatReady(ch,b))||ch.beats.find(b=>!st.b[b.id]);
     return {t:ch.num+' · '+ch.title,lines:['현재 목표: '+((b&&b.hint)||'대화를 이어 가자'),b&&b.when&&b.when.map&&MAPS[b.when.map]?'장소: '+MAPS[b.when.map].name:'']};}
   return {t:'이야기 완결',lines:['모든 장을 마쳤다. 덧붙인 장과 사냥터가 열려 있다.']};}
-const _questGuidance_c=questGuidance;questGuidance=function(id){if(id==='__main'){const m=mainStory();return [m.t,...m.lines.filter(Boolean)];}return _questGuidance_c(id);};
+// 퀘스트 목록·추적기·가이드에서 같은 각성 단계와 수락 조건을 사용한다.
+function currentTrial(id){
+  const q=QUESTS[id];
+  return q?.kind==='awaken' && AW_TRIAL[q.who]?.[q.lvl]===id &&
+    !(typeof g2On==='function' && g2On() && q.who==='bran');
+}
+function trialOffer(id){
+  const q=QUESTS[id];
+  return currentTrial(id) && !qSt(id) && !awCanStart(q.who,q.lvl);
+}
+function trialProgress(id){
+  if(id==='aw1b' && qSt(id)?.step===1)
+    return '갚은 빚 '+Math.min(100,Math.floor(S.aw?.prog?.aw1b_r||0))+' / 100';
+  return qProgress(id)+' / '+qNeedN(id);
+}
+function questRows(tab,cat){
+  let ids=Object.keys(QUESTS).filter(id=>{
+    if(tab==='done')return qSt(id)?.st==='done';
+    if(QUESTS[id].kind==='awaken')return trialOffer(id)||(tab==='on'&&qActive(id));
+    return tab==='on'?qActive(id):qAvail(id)&&!QUESTS[id].hidden;
+  });
+  if(tab==='on')ids.unshift('__main');
+  if(cat!=='all')ids=ids.filter(id=>qCat(id)===cat || (cat==='sub'&&currentTrial(id)));
+  const rank=id=>id==='__main'?0:currentTrial(id)?1:qCat(id)==='main'?2:qCat(id)==='rep'?4:3;
+  return ids.sort((a,b)=>rank(a)-rank(b));
+}
+function trialGuide(id){
+  const q=QUESTS[id], step=qSt(id)?.step||0, steps=qSteps(q);
+  const where='쉬는 곳에서 퀘스트 창 또는 '+keyOf('winSkill')+' 스킬 → '+q.blurb;
+  if(!qActive(id))return [q.blurb+' · 시험 받기',where+' → 시험 받기',...steps.map((s,i)=>(i+1)+'. '+s.prog)];
+  if(qReady(id))return [q.blurb+' · 각성하기',where+' → 각성하기'];
+  const lines=[q.blurb+' · '+trialProgress(id),'현재 목표 ('+(step+1)+'/'+steps.length+') · '+qStep(id).prog];
+  if(steps[step+1])lines.push('다음 · '+steps[step+1].prog);
+  if(id==='aw3s'||id==='aw3b')lines.push('이나의 뱃길에서 시험 목적지를 선택하세요.');
+  return [...lines,'완료 후 '+where+' → 각성하기'];
+}
+const _questGuidance_c=questGuidance;questGuidance=function(id){if(id==='__main'){const m=mainStory();return [m.t,...m.lines.filter(Boolean)];}if(currentTrial(id)&&qSt(id)?.st!=='done')return trialGuide(id);return _questGuidance_c(id);};
 drawQuestWin=function(){const x=65,y=42,w=830,h=456;panel(x,y,w,h,'퀘스트 · 항목을 클릭하면 가이드');S.qTab=S.qTab||'on';S.qCat=S.qCat||'all';
   [['on','진행'],['can','받을 수 있음'],['done','완료']].forEach(([k,n],i)=>btn(x+14+i*104,y+39,98,28,n,()=>{S.qTab=k;S.qPage=0;S.qGuide=null;S.qGuidePage=0;},S.qTab===k));
-  [['all','전체'],['main','메인'],['sub','서브'],['rep','반복'],['aw','각성']].forEach(([k,n],i)=>{const bx=x+14+i*62,on=S.qCat===k,c=QCAT[k];rr(bx,y+72,58,22,5,on?(c?c.tag:'#6a512c'):'#efe4cc',c?c.bd:'#a89060');txt(n,bx+29,y+88,12,on?'#ffffff':(c?c.tag:'#5a4a30'),'center','800');hit(bx,y+72,58,22,()=>{S.qCat=k;S.qPage=0;});});
-  let ids=Object.keys(QUESTS).filter(id=>S.qTab==='on'?qActive(id):S.qTab==='done'?qSt(id)?.st==='done':qAvail(id)&&!QUESTS[id].hidden);
-  if(S.qTab==='on')ids.unshift('__main');
-  if(S.qCat!=='all')ids=ids.filter(id=>qCat(id)===S.qCat);
-  const ord={main:0,aw:1,sub:2,rep:3};ids.sort((a,b)=>ord[qCat(a)]-ord[qCat(b)]);
+  [['all','전체'],['main','메인'],['sub','서브'],['rep','반복'],['aw','각성']].forEach(([k,n],i)=>{const bx=x+14+i*62,on=S.qCat===k,c=QCAT[k];rr(bx,y+72,58,22,5,on?(c?c.tag:'#6a512c'):'#efe4cc',c?c.bd:'#a89060');txt(n,bx+29,y+88,12,on?'#ffffff':(c?c.tag:'#5a4a30'),'center','800');hit(bx,y+72,58,22,()=>{S.qCat=k;S.qPage=0;S.qGuide=null;S.qGuidePage=0;});});
+  const ids=questRows(S.qTab,S.qCat);
   const per=4,pages=Math.max(1,Math.ceil(ids.length/per));S.qPage=clamp(S.qPage||0,0,pages-1);
   ids.slice(S.qPage*per,S.qPage*per+per).forEach((id,i)=>{const yy=y+102+i*72,cat=qCat(id),c=QCAT[cat],sel=S.qGuide===id;
     rr(x+14,yy,308,66,6,sel?'#ffe5a3':c.bg,sel?'#c8962a':c.bd);rr(x+20,yy+8,40,18,4,c.tag);txt(c.n,x+40,yy+21,11,'#ffffff','center','900');
     const name=id==='__main'?'메인 이야기 · '+mainStory().t:QUESTS[id].name;txtFit(name,x+66,yy+22,250,14,'#3a2a10','800');
-    const sub=id==='__main'?(mainStory().lines[0]||''):qSt(id)?.st==='done'?'완료':qActive(id)?'진행 '+qProgress(id)+' / '+qNeedN(id):'수락 가능';
+    const sub=currentTrial(id)?QUESTS[id].blurb+' · '+(qSt(id)?.st==='done'?'완료':qReady(id)?'각성 가능':qActive(id)?trialProgress(id):'시험 받기'):id==='__main'?(mainStory().lines[0]||''):qSt(id)?.st==='done'?'완료':qActive(id)?'진행 '+qProgress(id)+' / '+qNeedN(id):'수락 가능';
     txtFit(sub,x+24,yy+50,S.qTrack===id?200:290,13,'#7a6a50','600');if(S.qTrack===id){rr(x+232,yy+38,84,20,5,'#ffd23a','#6a3a08');txt('➤ 가이던스',x+274,yy+52,11,'#3a2008','center','900');}hit(x+14,yy,308,66,()=>{S.qGuide=id;S.qGuidePage=0;});});
   pageControls(x+14,y+402,308,S.qPage,pages,p=>{S.qPage=p;});if(!ids.length)txt('해당 퀘스트가 없습니다.',x+25,y+130,14,'#7a6a50');
   rr(x+338,y+39,478,395,8,'#fff8ea','#c8b48a');const id=ids.includes(S.qGuide)?S.qGuide:null;if(!id){txt('왼쪽 퀘스트를 클릭하세요.',x+358,y+85,16,'#7a6a50');return;}
   const c=QCAT[qCat(id)];rr(x+358,y+52,40,20,4,c.tag);txt(c.n,x+378,y+67,11,'#ffffff','center','900');
   txtFit(id==='__main'?'메인 이야기':QUESTS[id].name,x+406,y+68,276,18,'#3a2a10','800');
+  if(currentTrial(id)&&(trialOffer(id)||qReady(id))){
+    const q=QUESTS[id],ready=qReady(id);
+    btn(x+358,y+374,192,25,ready?'각성하기':'시험 받기',()=>{
+      if(!M.safe){S.qTrack=id;qArrowCache.key='';toast('쉬는 곳에서 진행하세요 · 가이던스 켜짐');return;}
+      if(ready && qReady(id)){S.win=null;awFinish(q.who,q.lvl);}
+      else if(trialOffer(id)){awStart(q.who,q.lvl);S.qTrack=id;qArrowCache.key='';openQuestGuide(id);}
+    },true);
+  }
   const lines=questGuidance(id).flatMap(t=>wrap(String(t),430,15).concat([''])),dp=Math.max(1,Math.ceil(lines.length/15));S.qGuidePage=clamp(S.qGuidePage||0,0,dp-1);
   lines.slice(S.qGuidePage*15,S.qGuidePage*15+15).forEach((t,i)=>txt(t,x+358,y+102+i*19,15,'#5a4a30','left','500'));pageControls(x+358,y+402,438,S.qGuidePage,dp,p=>{S.qGuidePage=p;});};
 
@@ -6361,6 +6411,11 @@ function qTarget(id){
   if(id==='__main')return mainTarget();
   const q=QUESTS[id],s=qSt(id);if(!q)return null;
   const toNpc=(npc,why)=>{const ms=npcMaps(npc);return ms.length?{maps:ms,label:NAMEOF(npc)+(why?' · '+why:''),pt:npcPt(npc)}:null;};
+  if(currentTrial(id)&&(trialOffer(id)||qReady(id))){
+    const action=qReady(id)?'각성하기':'시험 받기';
+    const maps=Object.keys(MAPS).filter(m=>MAPS[m].safe);
+    return {maps,label:q.blurb+' · '+(M.safe?keyOf('winQuest')+' 퀘스트 → '+action:'쉬는 곳으로'),pt:()=>null};
+  }
   if(!s)return toNpc(q.npc,'「'+q.name+'」 받기');
   if(s.st==='done')return null;
   if(qReady(id))return q.kind==='awaken'?{maps:[S.map],label:'K 스킬 창에서 각성하자',pt:()=>null}:toNpc(q.npc,'「'+q.name+'」 완료 보고 (보상)');
@@ -6399,7 +6454,7 @@ function routeInfo(t){if(!t||!t.maps.length)return null;const nx=routeNext(S.map
   return {pt:null,label:t.label,here:false,blocked:true};}
 function qArrowInfo(){const id=S.qTrack;if(!id)return null;
   if(id!=='__main'&&(!QUESTS[id]||qSt(id)?.st==='done')){S.qTrack=null;return null;}
-  const key=id+'|'+S.map;if(qArrowCache.key===key&&S.time-qArrowCache.t<0.5)return qArrowCache.r;
+  const key=id+'|'+S.map+(currentTrial(id)?'|'+(qSt(id)?.step??-1)+'|'+qReady(id):'');if(qArrowCache.key===key&&S.time-qArrowCache.t<0.5)return qArrowCache.r;
   let r=routeInfo(qTarget(id));
   /* 지금 있는 곳에서 갈 수 없으면(이야기 구간 등) 메인 이야기 쪽을 대신 가리킨다 */
   if(r&&r.blocked){const nm=id==='__main'?'메인 이야기':'「'+QUESTS[id].name+'」';const m=id==='__main'?null:routeInfo(mainTarget());

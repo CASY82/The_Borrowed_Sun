@@ -54,8 +54,14 @@ for(const [map,id0] of Object.entries(VILLAGE_SHOPS)){const m=MAPS[map];if(!m)co
  m.shop={npc:id,c:map==='inkgol'?86:m.npcs.find(n=>n.id===id).c,name:m.name+' 잡화점'};}
 function villageStock(){switch(M.id){case 'town':return cleared()?HUB_SHOP():SHOP;case 'salgu':return SHOP_SALGU;case 'gordin':return SHOP_GORDIN;case 'inkgol':return SHOP_INK;case 'kd_town':return KD_SHOP;case 'hr_town':return HR_SHOP();case 'as_town':return AS_SHOP();case 'nx_town':return ['hp5','hp6','mp4','ret1'];case 'p2c3city':case 'p2c7city':return ['hp2','hp3','mp2','mp3',G10.hook,G10.chain,G10.coat];default:return HUB_SHOP();}}
 const _npcTalk_comfort=npcTalk;npcTalk=function(id){if(M.shop?.npc!==id||Math.abs(P.x-M.shop.c*TS)>48)return _npcTalk_comfort(id);const options=[{label:'구매 · 판매',fn:()=>{S.shopList=villageStock();S.shopTab='buy';S.tradePages={};S.win='shop';}}];if(!id.startsWith('shop_'))options.push({label:'대화 · 퀘스트',fn:()=>_npcTalk_comfort(id)});options.push({label:'그만두기',fn:()=>{}});talk(id,NPCNAME[id],['필요한 물건을 사거나, 가방의 물건을 팔 수 있어요.'],options);};
-function openQuestGuide(id){S.qTab=qSt(id)?.st==='done'?'done':qActive(id)?'on':'can';S.qGuide=id;S.qGuidePage=0;const ids=Object.keys(QUESTS).filter(k=>S.qTab==='on'?qActive(k):S.qTab==='done'?qSt(k)?.st==='done':qAvail(k)&&!QUESTS[k].hidden);S.qPage=Math.max(0,Math.floor(ids.indexOf(id)/4));S.win='quest';}
-drawQuestTracker=function(){const ids=Object.keys(QUESTS).filter(id=>qActive(id));if(!ids.length)return;
+function openQuestGuide(id){
+  S.qTab=qSt(id)?.st==='done'?'done':qActive(id)||trialOffer(id)?'on':'can';
+  S.qCat='all';S.qGuide=id;S.qGuidePage=0;
+  S.qPage=Math.max(0,Math.floor(questRows(S.qTab,S.qCat).indexOf(id)/4));S.win='quest';
+}
+drawQuestTracker=function(){const ids=Object.keys(QUESTS).filter(id=>qActive(id)||QUESTS[id].kind==='awaken'&&trialOffer(id));
+  const priority=id=>id===S.qTrack?0:QUESTS[id].kind==='awaken'?1:2;
+  ids.sort((a,b)=>priority(a)-priority(b));if(!ids.length)return;
   const closed=!!S.questTrackerCollapsed,w=closed?170:252,x=UW-w-8,y=46,h=closed?30:30+Math.min(3,ids.length)*48;
   rr(x,y,w,h,6,'rgba(12,16,30,0.82)','#5a6a8a');
   txt('퀘스트 ('+ids.length+')',x+10,y+20,13,'#ffd23a','left','800');
