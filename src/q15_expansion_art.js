@@ -11,7 +11,7 @@ const G2ExpansionArt=(()=>{
   const a=['g_lusen_spring','g_lusen_shut','g_pier','g_rocks','g_inkcanal','g_goim','g_stack','g_plaza','g_grayshore','g_harbor','g_ranport','g_rantower','g_cellar','g_lenstop','g_gold','g_saltplain'];
   const b=['g_ashisle','g_shadow','g_origin','g_eira_hall','g_iresea','g_irene','g_voiddeck','g_voidedge','g_voidfloor','g_inside','g_dock','g_archive'];
   const lookup={};a.forEach((id,n)=>lookup[id]=['a',n]);b.forEach((id,n)=>lookup[id]=['b',n]);
-  const skillNames=['hand','pull','chain','tower','spark','sun','shield','eye','loop','stamp','arc','flame','feather','bell','heart','boot','beam','shout','orb','drop','wave','snow','bolt','star','rain','starfall','swirl','fan','shadowh','ledgerx','hammer','chainx'];
+  const skillNames=['hand','pull','chain','tower','spark','sun','shield','eye','loop','stamp','arc','flame','feather','bell','heart','boot','beam','shout','orb','drop','wave','snow','bolt','star','rain','starfall','swirl','fan','shadowh','ledgerx','hammer','chainx','tflame','halo','lantern','knotx'];
   const skillIndex=Object.fromEntries(skillNames.map((name,n)=>[name,n]));
   const itemKind={orb:2,ledger:3,tidebow:4,hammer:5,lensblade:6,light:7,heavy:8,kp:9};
   const cachedItems={},cachedSkills={};

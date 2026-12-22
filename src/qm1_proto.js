@@ -60,7 +60,7 @@ function g2InitState(o){o=o||{};S.g2={proto:1,sel:0,giveCd:0,recvCd:0,rallyT:0,c
 function g2ProtoNew(){reset();g2InitState();S.lv=1;S.xp=0;S.coins=120;S.inv.use={hp1:10,mp1:5};S.state='play';for(const id in C)calc(C[id]);C.seon.hp=C.seon.st.hpMax;C.seon.L=Lmx(C.seon);S.g2.party=['miru','tesa'];
   loadMap('g2p_flat',null);mates=[mkMate('miru'),mkMate('tesa')];for(const m of mates){mateCalc(m);m.hp=m.hpMax;}loadMap('g2p_flat',null);
   talk('','',['「건넨 해」 시험판 · 파티 전투 시험 사냥터. 이야기와 그림은 아직이고, 싸움의 손맛부터 맞춰 본다.',
-    '새벽은 약하다(기본 공격 35%). 미루와 테사는 알아서 사냥한다. R로 고른 동료에게 빛을 건네면(광 20%) 빛 단계가 오르고, 2단부터 고유 기술을 스스로 쓴다. 쥔 빛은 12초마다 한 단씩 썩는다.',
+    '새벽은 손바닥의 빛으로 싸운다(K에서 공격·방어·패시브·동료 버프를 찍는다). 미루와 테사는 알아서 사냥한다. R로 고른 동료에게 빛을 건네면(광 20%) 빛 단계가 오르고, 2단부터 고유 기술을 스스로 쓴다. 쥔 빛은 12초마다 한 단씩 썩는다.',
     'D 받기(매듭을 풀어 광 +30%) · Q 또는 3·4 동료 고르기 · F 집중 · G 모여(길게: 곁에 있어) · T 대기 · W 지금 써. 쓰러진 동료 앞에서 R을 길게 누르면 일으킨다.']);save();}
 /* ---------- 파티 HUD (10-4 · 시안 4·5) ---------- */
 function drawPartyHUD(){if(!g2On()||S.state==='title'||S.state==='credits'||S.state==='talk'||S.win)return;/* 창·대화가 열리면 그쪽이 위 (이름표를 가리지 않게) */const n=mates.length,x=10,w=190,h=40;let y=UH-78-n*(h+4);

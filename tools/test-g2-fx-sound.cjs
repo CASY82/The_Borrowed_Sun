@@ -1,4 +1,4 @@
-/* 2탄 · 새벽 스킬 연출 효과음 73종 (q26_g2_fx_sound): 연출마다 소리 · 공용 스킬음 대신 · 박자 맞춤 · 1탄 빌드엔 없음 */
+/* 2탄 · 새벽 스킬 연출 효과음 80종 (q26_g2_fx_sound): 연출마다 소리 · 공용 스킬음 대신 · 박자 맞춤 · 1탄 빌드엔 없음 */
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const storage=new Map();
 const mkLS=()=>({getItem:k=>storage.has(k)?storage.get(k):null,setItem:(k,v)=>storage.set(String(k),String(v)),removeItem:k=>storage.delete(String(k)),clear:()=>storage.clear()});
@@ -18,7 +18,7 @@ T(`for(const id of G2_CH){const st=chs(id);st.done=true;for(const b of g2ChDef(i
   S.state='play';S.talk=null;S.lv=250;awSt().seon={1:'done',2:'done',3:'done'};calc(C.seon);loadMap('g2f_dock',null);P.x=60*TS;P.y=23*TS-P.h;P.face=1;S.g2.pov='dawn';S.g2.combatT=0;
   globalThis.__rec=[];globalThis.__pl=[];GameAudio.playRecipe=(k,r,g)=>{__rec.push({k,r});};/* 공용 스킬음은 p9zd 가 playRecipe('sk_'+id) 로 낸다 → 그 기록으로 확인 */`);
 const ids=JSON.parse(T('JSON.stringify(Array.from(G2_FX_SND.ids))'));
-ok('효과음 대상 73종 (궁극 12 · 기본 10 · 각성 51)',ids.length===73);
+ok('효과음 대상 80종 (궁극 12 · 기본 17 · 각성 51)',ids.length===80);
 const bad=[];let cnt=0;
 for(const id of ids){const r=JSON.parse(T(`JSON.stringify((()=>{for(const e of enemies)e.gone=true;enemies.length=0;for(let i=0;i<5;i++){const e=mkMob('g_icedrop',Math.round(P.x/TS)+3+i*2,22,null);e.hpMax=e.hp=1e9;e.mak=0;enemies.push(e);}
   mates.forEach((m,i)=>{m.down=false;m.hp=m.hpMax;m.x=P.x-30-i*30;m.y=P.y;m.stage=1;});S.g2.sel=1;S.g2.knots=3;S.g2.fade=0;S.g2.againT=0;S.g2.dmLampT=S.g2.dmRopeT=S.g2.dmSpringT=0;
@@ -27,7 +27,7 @@ for(const id of ids){const r=JSON.parse(T(`JSON.stringify((()=>{for(const e of e
   const all=__rec.filter(o=>o.k.startsWith('g2s_${id}'));const bad=all.some(o=>o.r.some(n=>!(n[0]>0&&n[1]>0&&n[2]>0&&n[4]>0&&n[4]<=0.2&&(n[3]==='noise'||['sine','triangle','square','sawtooth'].includes(n[3])))));
   return {now,n:all.length,notes:all.reduce((a,o)=>a+o.r.length,0),bad,maxNow:Math.max(0,...__rec.filter(o=>o.k==='g2s_${id}').map(o=>o.r.length))};})())`));
   if(!r.now||r.bad)bad.push(id+JSON.stringify(r));if(r.maxNow>40)bad.push(id+' 한 번에 너무 많음 '+r.maxNow);cnt++;}
-ok('73종 모두 시전 때 소리 · 레시피 값 정상 · 한 번에 목소리 40 이하',!bad.length,bad.join(' | '));
+ok('80종 모두 시전 때 소리 · 레시피 값 정상 · 한 번에 목소리 40 이하',!bad.length,bad.join(' | '));
 /* 박자: 타오르는 원 0.5초 틱 · 봄이 오면은 끝날 때 */
 const ring=JSON.parse(T(`JSON.stringify(G2_FX_SND.cueOf({k:'ufx2',fx:'ring',T:5.3}).map(e=>+e[0].toFixed(2)))`));
 ok('타오르는 원 · 0.5초마다 틱 (피해 박자)',ring.filter(t=>t>=0.5&&t<5.2&&Math.abs(t*2-Math.round(t*2))<1e-6).length>=9,ring.join(','));
