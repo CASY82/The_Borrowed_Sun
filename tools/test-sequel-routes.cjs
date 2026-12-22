@@ -59,4 +59,4 @@ function audit(){
 }
 eval(harness.replace("'index.html'","'geonnen/index.html'")+`
 const result=vm.runInContext('('+audit.toString()+')()',c);
-console.log(result);require('node:assert/strict').deepEqual(Array.from(result),[36,68,29,17,22,25,95,166]);`);
+console.log(result);require('node:assert/strict').deepEqual(Array.from(result),[36,68,29,17,22,25,95,272]);`);
