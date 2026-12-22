@@ -6,6 +6,8 @@ const _reset5=reset;reset=function(){_reset5();S.ch={};};
 function chs(id){if(!S.ch)S.ch={};return S.ch[id]||(S.ch[id]={started:false,b:{},done:false,flags:{}});}
 function chDone(id){if(id==='c8')return !!(S.c8&&S.c8.done);if(id==='c7')return !!(S.c7&&S.c7.done);return !!(S.ch&&S.ch[id]&&S.ch[id].done);}
 function bDone(ch,b){return !!chs(ch).b[b];}
+/* 끝냈거나, 뒤 장으로 넘어간 장. 완료 저장에 박자 기록이 없어도 지나간 것으로 본다 */
+function chPassed(id){return chDone(id)||CHAPTERS.some(c=>c.prev===id&&S.ch&&S.ch[c.id]&&(S.ch[c.id].started||chPassed(c.id)));}
 /* 레벨 상한 */
 const _gainXP0=gainXP;
 (function(){/* gainXP 안의 60 상한을 99로 */})();
@@ -34,7 +36,7 @@ function buildMap(d){const m=mkMap(d.id,d.name,d.cols,d.rows,d.theme);m.bright=d
   if(!d.noWalls){solid(m,0,0,0,d.rows-1);solid(m,d.cols-1,0,d.cols-1,d.rows-1);}if(d.ceil)solid(m,0,0,d.cols-1,d.ceil-1);
   const gr=d.ground!=null?d.ground:d.rows-3;solid(m,1,gr,d.cols-2,d.rows-1);
   for(const s of d.solids||[])solid(m,s[0],s[1],s[2],s[3]);for(const p of d.plats||[])plat(m,p[0],p[1],p[2]);for(const c of d.climbs||[])climb(m,c[0],c[1],c[2],c[3]);
-  m.portals=(d.portals||[]).map(p=>Object.assign({},p,{hidden:p.need||p.needCh?()=>!((p.need?bDone(d.chap,p.need):true)&&(p.needCh?chDone(p.needCh):true)):p.hidden}));
+  m.portals=(d.portals||[]).map(p=>Object.assign({},p,{hidden:p.need||p.needCh?()=>!((p.need?bDone(d.chap,p.need)||chPassed(d.chap):true)&&(p.needCh?chDone(p.needCh):true)):p.hidden}));
   m.npcs=(d.npcs||[]).map(n=>Object.assign({},n,{show:n.after||n.before||n.showIf?()=>(!n.after||bDone(d.chap,n.after))&&(!n.before||!bDone(d.chap,n.before))&&(!n.showIf||n.showIf()):n.show}));
   m.spawns=(d.spawns||[]).map(([c,r,mob])=>({c,r,mob}));m.props=d.props||[];m.marks2=d.marks||[];if(d.start)m.start=d.start;if(d.guards)m.guards=d.guards;if(d.ink)m.ink=d.ink;
   Object.assign(m,d.extra||{});MAPS[d.id]=m;return m;}

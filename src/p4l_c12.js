@@ -34,7 +34,7 @@ chapter({id:'c12',num:'1부 「만기」 · 12장',title:'여덟 번째 조항',
       ['seon','세온','(웃으며) 이자는 안 붙이실 거죠? …다녀올게요.'],
       ['seon','세온','(일식궁의 고리가 닫히며 세온이 흩어졌다. 차광력 1000년 동지, 해가 떠난 아르타에 역사상 첫 번째 \'긴 밤\'이 찾아왔다.)']],fn:()=>{P.cur='bran';MAPS.c12hall.bright=0.06;lvKey=-1;},finish:true}],
   finish:{xp:30000,coin:12000,items:[['inkvial',12]],sub:'제1부 「만기」 끝 — 아르타의 첫 번째 긴 밤이 시작되었다.',info:'세온의 손바닥에 불꽃 무늬'},
-  post(dt){const st=chs('c12');if(M.id==='c12hall'&&st.b.fade)P.cur='bran';},
+  post(dt){const st=chs('c12');if(M.id==='c12hall'&&st.b.fade&&!st.done)P.cur='bran';},
   things(cam){if(M.id!=='c12hall')return;const st=chs('c12');const X=38*TS+8-cam.x,Y=12*TS-cam.y+Math.sin(S.time*1.2)*2;
     for(let i=0;i<40;i++){const gx=(i*37)%(70*TS)-cam.x,gy=3*TS+((i*53)%(9*TS))-cam.y;g.fillStyle='rgba(30,30,40,0.18)';g.fillRect(Math.round(gx),Math.round(gy),3+(i%3),1);}
     if(!st.b.fade){StoryArt.book(X,Y+13,40,28);

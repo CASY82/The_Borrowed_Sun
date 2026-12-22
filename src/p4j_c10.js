@@ -37,7 +37,7 @@ chapter({id:'c10',num:'1부 「만기」 · 10장',title:'등불을 끄면',shor
       ['aurg','아우르','기다렸다, 담보의 아이여. 만기의 날, 하늘의 \'일식궁\'에서 빌린 쪽(아르타)과 빌려준 쪽(녹스)의 두 장부가 맞대어진다.'],
       ['aurg','아우르','그런데 불을 든 여자(세라핀)가 불씨 장부를 들고 일식궁으로 오르고 있다. 경고하노니, 두 장부 중 하나라도 불에 타면… 해의 약속도, 두 세계도 함께 타 버린다. 어서 일식궁으로 올라가라!']],finish:true}],
   finish:{xp:13000,coin:4500,items:[['inkvial',8]],sub:'먼 북쪽 하늘에서, 불씨 장부를 진 세라핀은 일식궁을 향해 한 칸 더 올랐다.',info:'에코가 동행한다'},
-  post(dt){const st=chs('c10');if(M.id==='c10sea'&&S.state==='play'&&!st.b.sea){P.cur='seon';pressed.tag=false;const ch=C.seon;ch.L=Math.max(0,ch.L-2.4*dt);if(ch.D>0)ch.D=Math.max(0,ch.D-ch.D);
+  post(dt){const st=chs('c10');if(M.id==='c10sea'&&S.state==='play'&&!st.done&&!st.b.sea){P.cur='seon';pressed.tag=false;const ch=C.seon;ch.L=Math.max(0,ch.L-2.4*dt);if(ch.D>0)ch.D=Math.max(0,ch.D-ch.D);
       for(const k of ['claim','sk1','sk2','sk3','sk4'])pressed[k]=false;if(ch.L<=0){S.flash=0.6;toast('빛이 꺼졌다… 물의 벽 앞으로 돌아왔다',2.6);ch.L=60;P.x=4*TS;P.y=17*TS-P.h;}}
     if(M.id==='c10sea'&&S.state==='play')C.seon.out=0;},
   things(cam){if(M.id==='c10sea'){const X=P.x+P.w/2-cam.x,Y=P.y+P.h/2-cam.y,r=26+C.seon.L*0.9;g.strokeStyle='rgba(140,210,255,0.55)';g.lineWidth=2;g.beginPath();g.arc(Math.round(X),Math.round(Y),r,0,7);g.stroke();g.lineWidth=1;
