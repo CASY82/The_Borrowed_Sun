@@ -191,3 +191,8 @@
 - 새 안내 글에는 `'K 스킬 창'` 대신 `KT.winSkill+' 스킬 창'` 으로 쓴다. 키가 비어 있으면 「미지정」.
 - 의뢰 안내의 「F로 켜기·생포」는 없어진 키라 실제 조사하기 키(기본 E)로 고쳤다.
 - 테스트 `tools/test-key-labels.cjs`.
+
+## 스킬 칸 묶음 1·2 (2026-12-22)
+- `swapSlotPage()`에 키가 연결돼 있지 않던 것을 살렸다: 1탄 W, 2탄 Tab(2탄 W 는 「지금 써」). 아래 칸 왼쪽에 묶음 번호, 스킬 창에 「묶음 1 ⇄」 단추, 터치 버튼, 다른 묶음에 넣은 스킬 표시(`src/p9zzzzzl_slot_page.js`).
+- 키 지도 저장칸은 1·2탄 공용이라 1탄은 2탄 전용 동작을 빼 두었다 저장 때 되돌리고, 1탄 묶음 키는 `borrowed-sun-keys-slot1`에 따로 적는다(`src/p9zzzzzm_slot_key_sun1.js`).
+- 테스트 `tools/test-slot-page.cjs`.

@@ -116,8 +116,9 @@ const aw1Both=()=>awDone('seon',1)&&awDone('bran',1);
 function aw1Left(){return ['seon','bran'].filter(w=>!awDone(w,1)).map(w=>C[w].name+' 「'+QUESTS[AW_TRIAL[w][1]].name+'」').join(', ');}
 const _useThing_aw=useThing;useThing=function(it){if(it.k==='portal'&&it.p.to==='c12hall'&&!chDone('c12')&&!aw1Both()){talk('seon','세온',['(문 너머가 밝다. 아직은 아니다. 빌린 빛을 남겨 두는 법부터.)']);toast('1차 각성 필요 · 남은 시험: '+aw1Left()+' · '+KT.winSkill+' 스킬 창',4.5);return;}_useThing_aw(it);};
 const _beatReady_aw=beatReady;beatReady=function(ch,b){const i=CHAPTERS.findIndex(c=>c.id==='c12');if(!aw1Both()&&CHAPTERS.indexOf(ch)>=i&&!chs(ch.id).started){if(!S.awBlockT||S.time-S.awBlockT>6){S.awBlockT=S.time;toast('다음 장으로 가려면 두 사람 모두 1차 각성이 필요하다 · '+KT.winSkill+' 스킬 창',4);}return false;}return _beatReady_aw(ch,b);};
-/* 단축키 2묶음: A S X C ↔ A2 S2 X2 C2 (W) — 칸 위치·모양은 그대로 */
-function swapSlotPage(){const any=awDone('seon',1)||awDone('bran',1);if(!any){toast('스킬 칸 묶음 2는 1차 각성 뒤에 열린다');return;}
+/* 단축키 2묶음: A S X C ↔ A2 S2 X2 C2 — 표시·키·터치 버튼은 p9zzzzzl_slot_page */
+function slotPageOpen(){return awDone('seon',1)||awDone('bran',1);}
+function swapSlotPage(){if(!slotPageOpen()){toast('스킬 칸 묶음 2는 1차 각성 뒤에 열린다');return;}
   for(const id in C){const k=C[id].keys;for(const s of SLOT_KEYS){const t=k[s];k[s]=k[s+'2']||null;k[s+'2']=t||null;}}S.slotPage=S.slotPage?0:1;toast('스킬 칸 묶음 '+(S.slotPage+1),1.2);}
 /* 각성 스킬 효과 */
 function nearest(n,r){const c=pc();return live().map(e=>({e,d:Math.hypot(e.x+e.w/2-c.x,e.y+e.h/2-c.y)})).filter(o=>o.d<r).sort((a,b)=>a.d-b.d).slice(0,n).map(o=>o.e);}
