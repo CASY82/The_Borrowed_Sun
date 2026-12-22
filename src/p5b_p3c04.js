@@ -20,7 +20,7 @@ chapter({id:'p3c4',num:'3부 「공허」 · 4장',title:'얼음 아래의 불',
       portals:[{c:4,r:14,to:'p3c4stair',label:'아래불 · 따뜻한 계단'}]}],
   beats:[
     {id:'start',when:{map:'p3c4north'},card:true,fn:()=>{P.cur='bran';},scene:[],hint:'얼음의 산 밑동까지'},
-    {id:'warm',when:{map:'p3c4north',x:[150,158]},scene:[],hint:'얼음의 금 · 숨구멍 (↑)'},
+    {id:'warm',when:{map:'p3c4north',x:[150,158]},scene:[],hint:'얼음의 금 · 숨구멍 ('+KT.up+')'},
     {id:'door',when:{map:'p3c4north',at:{c:164,r:20,label:'얼음의 금'}},scene:[
       ['goram','고람','(얼음 틈에 대고 크론 옛말로) 불을 나누자. 아무에게도 빌리지 않은 불이다.']],hint:'계단 아래로'},
     {id:'stair',when:{map:'p3c4stair',x:[20,30]},scene:[]},

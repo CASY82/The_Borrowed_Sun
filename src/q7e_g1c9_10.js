@@ -16,7 +16,7 @@ g2Chapter({id:'g1c9',num:'1부 「늦은 해」 · 9장',title:'다 건네고',s
     {id:'last',when:{map:'g1c9lamp',talk:'bran'},scene:[
       ['miru','미루','(사흘 동안 브란은 에이라 주민 모두에게 빛을 건넸다. 마지막으로 미루, 레나, 새벽, 이나에게 따뜻한 빛을 감싸 주고 눈을 감았다. 에이라 풍습대로 가슴에 올린 심지는 끝내 타지 않았다. 남기고 간 빛이 하나도 없다는 뜻이었다.)']],flash:0.6},
     {id:'funeral',when:{map:'g1c9lamp',x:[18,26]},scene:[],
-      hint:'참석자 앞에서 R 길게 — 요르 · 에이라 사람 · 레나 · 새벽 차례로'},
+      hint:'참석자 앞에서 '+KT.repay+' 길게 — 요르 · 에이라 사람 · 레나 · 새벽 차례로'},
     {id:'buried',when:{map:'g1c9lamp',cond:()=>g9Rit().rit>=G9_ATT.length},scene:[
       ['yor','어부 요르','(고개를 숙이며) …다 건네고 가셨습니다.'],
       ['lena','레나','이제 마지막 등의 보증인 자리는 내가 맡을게, 미루.']]},
@@ -51,20 +51,20 @@ g2Chapter({id:'g1c10',num:'1부 「늦은 해」 · 10장',title:'고임의 겨�
   beats:[
     {id:'start',when:{map:'g1c10gold'},card:true,scene:[
       ['tesa','테사','(자기 집 창고에서 터진 고임을 보며) 할아버지 집안 창고마저… 숫자만 1,359개 적혀 있고 건넬 사람 이름은 하나도 없었어. 세라핀 감독관님 말씀이 맞았어요. 셈이 두려움을 부르고, 두려움이 쌓음을 불렀어요!']],
-      hint:'테사 시점 · 손님 세라핀 — R 건네기 · T 대기(그 자리에 세워 둔다)'},
+      hint:'테사 시점 · 손님 세라핀 — '+KT.repay+' 건네기 · '+KT.cmdHold+' 대기(그 자리에 세워 둔다)'},
     {id:'n1',when:{map:'g1c10gold',x:[22,30]},scene:[],fn:()=>{chs('g1c10').flags.n1=1;g10Spawn(36);},
-      hint:'양면 고임 — 세라핀에게 빛을 건네고(R), 고임 반대편으로 데려가 T 대기 → 테사는 이쪽에서 R 길게. 두 면이 2초 안에 함께 풀려야 한다'},
+      hint:'양면 고임 — 세라핀에게 빛을 건네고('+KT.repay+'), 고임 반대편으로 데려가 '+KT.cmdHold+' 대기 → 테사는 이쪽에서 '+KT.repay+' 길게. 두 면이 2초 안에 함께 풀려야 한다'},
     {id:'n1done',when:{map:'g1c10gold',cond:()=>chs('g1c10').flags.n1&&!live().some(e=>e.kind==='g_store20')},scene:[],toast:'첫째 밤 · 돈마의 마루',hint:'둘째 밤 — 거리 가운데 창고'},
     {id:'n2',when:{map:'g1c10gold',x:[62,72]},card:false,scene:[],fn:()=>{chs('g1c10').flags.n2=1;g10Spawn(76);}},
     {id:'n2done',when:{map:'g1c10gold',cond:()=>chs('g1c10').flags.n2&&!live().some(e=>e.kind==='g_store20')},scene:[],hint:'오른쪽 · 케달에게'},
     {id:'kedal',when:{map:'g1c10gold',talk:'kedal'},scene:[],toast:'케달 저택 창고 (오른쪽)'},
     {id:'cellar',when:{map:'g1c10cellar',x:[8,20]},scene:[
-      ['serafin','세라핀','일단 잉크골 사람들을 불러서 서로 이름을 부르며 빛을 건네자! 그게 고임을 푸는 유일한 법이야.']],hint:'B02 — 세라핀을 오른쪽 문 앞에 세워 두고(T), 테사는 왼쪽에서 R 길게. 문 숫자 대신 이름이 건네질 때마다 고임이 줄어든다'},
+      ['serafin','세라핀','일단 잉크골 사람들을 불러서 서로 이름을 부르며 빛을 건네자! 그게 고임을 푸는 유일한 법이야.']],hint:'B02 — 세라핀을 오른쪽 문 앞에 세워 두고('+KT.cmdHold+'), 테사는 왼쪽에서 '+KT.repay+' 길게. 문 숫자 대신 이름이 건네질 때마다 고임이 줄어든다'},
     {id:'boss',when:{map:'g1c10cellar',x:[4,66]},boss:{mob:'g_goldheart',c:35,r:15},
       after:[],flash:0.8,toast:'금테 창고의 고임이 풀렸다'},
     {id:'ledger',when:{map:'g1c10cellar'},scene:[
       ['tesa','테사','(고임을 간신히 가라앉힌 직후, 대서고에서 책장이 저절로 넘어가는 소리가 들렸다. 테사가 달려가 본 옛 대원장 마지막 장에는 아무도 쓰지 않은 새 글씨가 선명히 떠올라 있었다. \'빌린 자: 란.\')']],finish:true}],
-  finish:{coin:2400,items:[['hp3',4],['mp2',6]],sub:'빌린 자: 란 · 빌린 것: 해 · 갚을 날: (빈칸)',info:'양면 고임 · 대기(T) · 사냥터 G04 · 이름 정표 「테사의 금테 단추」'},
+  finish:{coin:2400,items:[['hp3',4],['mp2',6]],sub:'빌린 자: 란 · 빌린 것: 해 · 갚을 날: (빈칸)',info:'양면 고임 · 대기('+KT.cmdHold+') · 사냥터 G04 · 이름 정표 「테사의 금테 단추」'},
   g2after(){g2Join('tesa');},
   post(dt){if(S.state!=='play')return;g10Channel(dt);if(M.id!=='g1c10cellar')return;const f=chs('g1c10').flags,e=enemies.find(o=>o.kind==='g_goldheart'&&!o.gone);if(!e)return;e.g2boss=true;if(e.gb){e.x=e.gb.home;e.vx=0;}
     if(!e.onTwo)e.onTwo=o=>{f.names=(f.names||0)+1;const NM=['테사가 오벌린에게 건넨다.','테사가 미아에게 건넨다.','테사가 바름에게 건넨다.','테사가 돈마에게 건넨다.','케달이…'];
@@ -73,8 +73,8 @@ g2Chapter({id:'g1c10',num:'1부 「늦은 해」 · 10장',title:'고임의 겨�
     f.swell=(f.swell||0)+dt;if(f.swell>14&&live().filter(o=>o.kind==='g_drop20').length<6){f.swell=0;g2Banner('부푸는 소리…');later(2,()=>{if(e.gone)return;for(const dc of [-8,8,0]){const a=mkMob('g_drop20',Math.round((e.x+e.w/2)/TS)+dc,dc?15:11,null);a.temp=true;a.hpShow=3;enemies.push(a);}});}},
   guide(st){const m=g10Ser(),e=g10Two();if(!e||!m)return st.b.n1done&&!st.b.n2?{c:67,label:'둘째 창고'}:st.b.n2done&&!st.b.kedal?{c:104,label:'케달'}:null;
     const ec=Math.round((e.x+e.w/2)/TS),pc=Math.round((P.x+P.w/2)/TS),far=M.id==='g1c10cellar'?G10_DOOR.R:ec+7;
-    const held=m.hold&&Math.abs(m.hold.x/TS-far)<5&&m.stage>=1;if(!held)return {c:far,label:'세라핀 대기 (T)',mate:{id:'serafin',c:far}};
-    const T=e.two;return {c:ec-Math.ceil(e.w/TS/2)-2,label:'왼쪽에서 R 길게',hold:T.L>20||T.R<=0};},
+    const held=m.hold&&Math.abs(m.hold.x/TS-far)<5&&m.stage>=1;if(!held)return {c:far,label:'세라핀 대기 ('+KT.cmdHold+')',mate:{id:'serafin',c:far}};
+    const T=e.two;return {c:ec-Math.ceil(e.w/TS/2)-2,label:'왼쪽에서 '+KT.repay+' 길게',hold:T.L>20||T.R<=0};},
   hud(){const e=g10Two();if(!e||!e.two)return;const T=e.two;const W=120;
     rr(480-W-6,60,W,10,3,'#262c38');rr(480-W-6,60,W*T.L/T.max,10,3,T.L>0?'#ffc860':'#5a5040');rr(486,60,W,10,3,'#262c38');rr(486,60,W*T.R/T.max,10,3,T.R>0?'#ffc860':'#5a5040');
     otxt('왼쪽 면 '+Math.ceil(T.L)+' · 오른쪽 면 '+Math.ceil(T.R)+(chs('g1c10').flags.names?' · 이름 '+chs('g1c10').flags.names+'/5':''),480,88,13,'#ffe2a6','#000000','center','800');}});

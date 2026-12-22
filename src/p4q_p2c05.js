@@ -20,7 +20,7 @@ chapter({id:'p2c5',num:'2부 「긴 밤」 · 5장',title:'세라핀의 감옥',
       ['lena','레나','브란 선배, 미루한테 편지가 왔어요. 솔타르에 겹빚이 나타났대요. 겹빚을 어떻게 쫓아야 할지 아는 사람은… 지하 감옥에 있는 언니뿐이에요.']],hint:'원장실 뒷벽 · 감옥 계단 (오른쪽 끝)'},
     {id:'bors',when:{map:'p2c5stair',talk:'bors'},scene:[],hint:'마지막 방'},
     {id:'cell',when:{map:'p2c5cell',talk:'serafin'},fn:()=>{chs('p2c5').flags.lit=1;MAPS.p2c5cell.bright=0.22;lvKey=-1;},scene:[
-      ['serafin','세라핀','(검은 자국이 두 마디까지 번진 손을 보이며) 오랜만이네, 레나. 이 검은 자국? 일식궁에서 겹빚이 날 밀어낼 때 묻은 거야. 아주 천천히 올라오고 있어.']],hint:'갈대 냄새 · 티엘의 기억 (방 안쪽 · ↑)'},
+      ['serafin','세라핀','(검은 자국이 두 마디까지 번진 손을 보이며) 오랜만이네, 레나. 이 검은 자국? 일식궁에서 겹빚이 날 밀어낼 때 묻은 거야. 아주 천천히 올라오고 있어.']],hint:'갈대 냄새 · 티엘의 기억 (방 안쪽 · '+KT.up+')'},
     {id:'memory',when:{map:'p2c5cell',at:{c:28,r:12,label:'갈대 냄새'}},go:{map:'p2c5tiel',c:4,r:16},scene:[],hint:'(기억) 갈대 속으로 · 언니를 따라'},
     {id:'reeds',when:{map:'p2c5tiel',x:[50,62]},scene:[],go:{map:'p2c5cell',c:22,r:12}},
     {id:'tiel',when:{map:'p2c5cell'},scene:[

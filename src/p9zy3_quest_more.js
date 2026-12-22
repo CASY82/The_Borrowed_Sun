@@ -105,7 +105,7 @@ function qxTalk(id){
 function qxHudLines(){const L=[];
   for(const [id,n] of qtList('mark'))if(n.map===M.id)L.push('표식 사냥 · 빛 표식 붙은 것만 '+(qSt(id).n||0)+'/'+qN(n));
   for(const [id,n] of qtList('nohit'))if(n.map===M.id)L.push('흠 없이 · 맞지 않고 '+(qSt(id).n||0)+'/'+qN(n)+' (맞으면 처음부터)');
-  for(const [id,n] of qtList('rescue'))if(n.map===M.id)L.push('구조 · '+(n.whoName||'길 잃은 사람')+' 찾기 '+((qSt(id).got||[]).length)+'/'+qN(n)+' (머리 위 ? 에서 F)');
+  for(const [id,n] of qtList('rescue'))if(n.map===M.id)L.push('구조 · '+(n.whoName||'길 잃은 사람')+' 찾기 '+((qSt(id).got||[]).length)+'/'+qN(n)+' (머리 위 ? 에서 '+KT.use+')');
   for(const [id,n] of qtList('rush')){const s=qSt(id);L.push(s.carry?'급한 전갈 · '+Math.max(0,Math.ceil((s.until-Date.now())/1000))+'초 → '+(NPCNAME[n.to]||''):'급한 전갈 · 늦었다 → '+NPCNAME[QUESTS[id].npc]+'에게 다시');}
   return L;}
 
@@ -124,11 +124,11 @@ function qxRepeatSet(cfg){const P=cfg.pre,ids=[];const W=cfg.words||{};const pic
     q.reward.roll=o.roll;q.reward.items=o.items||[];if(q.again){q.again.roll=o.roll;q.again.items=o.items||[];q.again.xp={k:.18*(['escort','defend','timed','bounty','nohit'].includes(o.need.type)?1.3:1)};}
     q.baseName=o.name;ids.push(o.id);return q;};
   def({id:P+'_gat',name:'오늘의 채집',repeat:{cd:14400},need:{type:'gather',map:'',nodes:[1,4,7,10,13],n:8,what:'빛풀',col:'#c8f08a'},
-    start:[].concat(cfg.say.gat),prog:'반짝이는 자리에서 F × 8.',done:['잘 거뒀어요. 장부 「받은 빛」 칸에 적어 둘게요.'],items:[['whet',2]],roll:[['sc100',1],['sc60',1,.2]]});
+    start:[].concat(cfg.say.gat),prog:'반짝이는 자리에서 '+KT.use+' × 8.',done:['잘 거뒀어요. 장부 「받은 빛」 칸에 적어 둘게요.'],items:[['whet',2]],roll:[['sc100',1],['sc60',1,.2]]});
   def({id:P+'_tim',name:'해 지기 전에',repeat:{cd:14400},need:{type:'timed',map:'',at:0,sec:60,n:15},
-    start:[].concat(cfg.say.tim),prog:'깃발에서 F · 60초 안에 15마리.',done:['시간 안에 해냈네요. 해가 조금 더 머문 것 같아요.'],roll:[['sc60',1],['sc30',1,.1]]});
+    start:[].concat(cfg.say.tim),prog:'깃발에서 '+KT.use+' · 60초 안에 15마리.',done:['시간 안에 해냈네요. 해가 조금 더 머문 것 같아요.'],roll:[['sc60',1],['sc30',1,.1]]});
   def({id:P+'_cap',name:'산 채로',repeat:{cd:14400},need:{type:'capture',map:'',n:5},
-    start:[].concat(cfg.say.cap),prog:'체력 30% 아래에서 F · 5마리.',done:['다섯 다 산 채로. 조사가 끝나면 돌려보낼게요.'],items:[['glow',1]],roll:[['sc100',1]]});
+    start:[].concat(cfg.say.cap),prog:'체력 30% 아래에서 '+KT.use+' · 5마리.',done:['다섯 다 산 채로. 조사가 끝나면 돌려보낼게요.'],items:[['glow',1]],roll:[['sc100',1]]});
   def({id:P+'_mrk',name:'표식 사냥',repeat:{cd:14400},need:{type:'mark',map:'',n:8,k:3},
     start:[].concat(cfg.say.mrk),prog:'빛 표식 붙은 몹만 8마리.',done:['표식 붙은 것만 골라냈네요. 다른 것들은 놀라지도 않았대요.'],items:[['shard',1]],roll:[['sc60',1]]});
   def({id:P+'_noh',name:'흠 없이',repeat:{cd:21600},need:{type:'nohit',map:'',n:10},

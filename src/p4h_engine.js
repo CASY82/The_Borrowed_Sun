@@ -157,7 +157,7 @@ function engThings(cam){const T=THEMES[M.theme];if(!T)return;
   const ch=chOf(M.id);if(!ch)return;if(ch.things)ch.things(cam);for(const bt of ch.beats){const w=bt.when||{};if(!w.at||(w.map&&w.map!==M.id)||!beatReady(ch,bt))continue;const X=w.at.c*TS+8-cam.x,Y=w.at.r*TS-cam.y,a=0.6+0.4*Math.sin(S.time*5);
     g.fillStyle=`rgba(255,240,190,${a})`;g.fillRect(Math.round(X-1),Math.round(Y-6),3,8);g.fillRect(Math.round(X-4),Math.round(Y-3),9,2);}}
 function engLabels(cam){const ch=chOf(M.id);if(!ch)return;for(const bt of ch.beats){const w=bt.when||{};if(!w.at||(w.map&&w.map!==M.id)||!beatReady(ch,bt))continue;
-  if(Math.hypot(w.at.c*TS-P.x,w.at.r*TS-P.y)<90)otxt('↑ '+(w.at.label||'살펴보기'),(w.at.c*TS+8-cam.x)*2,(w.at.r*TS-cam.y)*2-24,13,'#fff0c8','#201008','center','800');}}
+  if(Math.hypot(w.at.c*TS-P.x,w.at.r*TS-P.y)<90)otxt(KT.up+' '+(w.at.label||'살펴보기'),(w.at.c*TS+8-cam.x)*2,(w.at.r*TS-cam.y)*2-24,13,'#fff0c8','#201008','center','800');}}
 function engLights(cam){const T=THEMES[M.theme];if(!T)return;for(const [c,kind,r] of M.props||[]){if(kind!=='lamp'&&kind!=='fire'&&kind!=='crystal')continue;let gy=(r!=null?r+1:0)*TS;if(r==null){for(let rr=1;rr<M.rows;rr++)if(M.grid[rr][c]==='#'&&M.grid[rr-1][c]!=='#'){gy=rr*TS;break;}}
   light(c*TS+8-cam.x,gy-30-cam.y,kind==='fire'?90:60,T.lightCol||'rgba(255,200,130,A)');}
   const ch=chOf(M.id);if(ch&&ch.lights)ch.lights(cam);}

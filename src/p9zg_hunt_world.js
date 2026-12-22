@@ -91,7 +91,7 @@ for(const [L,name,base,type,sky,mobs,bossName,matName] of HUNT_BANDS){const id='
   const base0={theme:base,region:'hunt'+L,lv:[L,L+9],props:['lamp','rock','ruin','bone']},nm=k=>'Lv'+L+' · '+name+' · '+subs[k];
   const m=huntMap(Object.assign({},base0,{id,name:nm(0),style:styles[0],seed:L,mobs:[mids[0],mids[1],mids[0],mids[2]],left:hub.id,leftLabel:hub.name.split(' · ')[0]+'(으)로',right:id+'_2',rightLabel:subs[1]+' →',npcs:[{id:nid,c:6}]}));
   huntMap(Object.assign({},base0,{id:id+'_2',name:nm(1),style:styles[1],seed:L+1,mobs:[mids[1],mids[2],mids[0],mids[1]],left:id,leftLabel:'← '+subs[0],right:id+'_3',rightLabel:subs[2]+' →',eliteP:0.04,
-    up:nextSameHub?'hb'+next[0]:null,upLabel:nextSameHub?'↑ Lv'+next[0]+' · '+next[1]:''}));
+    up:nextSameHub?'hb'+next[0]:null,upLabel:nextSameHub?KT.up+' Lv'+next[0]+' · '+next[1]:''}));
   huntMap(Object.assign({},base0,{id:id+'_3',name:nm(2),style:styles[2],seed:L+2,mobs:[mids[2],mids[1],mids[2],mids[0]],left:id+'_2',leftLabel:'← '+subs[1],eliteP:0.05,boss:{id:bid,name:bossName,re:900}}));
   m.hunt=L;{let wc=12,wr=0;for(;wc<30;wc++){wr=MAPS[id].grid.findIndex((row,r)=>r>0&&row[wc]==='#');if(wr>1&&MAPS[id].grid[wr-1][wc]==='.'&&!MAPS[id].portals.some(p=>Math.abs(p.c-wc)<4)&&!MAPS[id].npcs.some(n=>Math.abs(n.c-wc)<4))break;}m.waypoint={c:wc,r:wr-1};}HUNT_BOSS_MAP[bid]=id+'_3';HUNT_BAND_BY[id]={L,name,mat,bid,bossName,hub:hub.id,subs};
   /* 전용 퀘스트: 첫 사냥 → 재료 → 우두머리, 그리고 일일 */
@@ -180,7 +180,7 @@ const _npcTalk_hw=npcTalk;npcTalk=function(id){const H=HUNT_HUBS.find(h=>h.ids&&
   const bands=HUNT_BANDS.filter(b=>hubOf(b[0])===H);
   if(id===H.ids.shop){talk(id,NPCNAME[id],['먼 길 왔네요. 물약부터 챙겨요.'],[{label:'물건 사고팔기',fn:()=>{S.shopList=['hp2','mp2','hp3','mp3','ret1','whet','hunt_ticket'];S.shopTab='buy';S.tradePages={};S.win='shop';}},{label:'그만두기',fn:()=>{}}]);return;}
   if(id===H.ids.guide){const rec=bands.find(b=>S.lv>=b[0]&&S.lv<b[0]+10)||bands.find(b=>S.lv<b[0])||bands[bands.length-1];
-    talk(id,NPCNAME[id],['여긴 '+H.name+'. Lv'+H.lv[0]+'~'+H.lv[1]+' 사냥꾼이 모이는 곳이에요.','지금 Lv'+S.lv+'이면 「Lv'+rec[0]+' · '+rec[1]+'」을(를) 추천해요. 출구는 마을 가운데 줄지어 있어요.','M 키로 지도를 보면 구간과 보스, 던전이 한눈에 보여요.'],
+    talk(id,NPCNAME[id],['여긴 '+H.name+'. Lv'+H.lv[0]+'~'+H.lv[1]+' 사냥꾼이 모이는 곳이에요.','지금 Lv'+S.lv+'이면 「Lv'+rec[0]+' · '+rec[1]+'」을(를) 추천해요. 출구는 마을 가운데 줄지어 있어요.',KT.winMap+' 키로 지도를 보면 구간과 보스, 던전이 한눈에 보여요.'],
       [{label:'추천 사냥터로 바로 가기',fn:()=>goMap('hb'+rec[0])},{label:'이야기로 돌아가기',fn:()=>goMap(storyHome())},{label:'그만두기',fn:()=>{}}]);return;}
   if(id===H.ids.dun){const D=HUNT_DUN['hd'+(H.i+1)],best=(S.floorBest||{})['hd'+(H.i+1)]||0;
     talk(id,NPCNAME[id],['「'+D.name+'」 입구예요. 10층까지, 층마다 녹틸을 모두 거둬야 아래로 내려가요.','9층은 시간이 정해져 있고 10층엔 주인이 있어요. 지금까지 '+best+'층까지 내려갔어요.'],

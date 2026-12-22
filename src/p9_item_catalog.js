@@ -8,7 +8,7 @@ const ItemCatalog=(()=>{
   }
   function node(tag,parent,text){
     const el=document.createElement(tag);
-    if(text!=null)el.textContent=text;
+    if(text!=null)el.textContent=typeof text==='string'?keyText(text):text;
     parent.appendChild(el);
     return el;
   }

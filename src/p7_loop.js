@@ -4,7 +4,7 @@ function newGame(){reset();S.state='play';
    ['seon','세온','(빌린 기한은 딱 천 년. 올해 동지가 바로 빚을 다 갚아야 하는 만기일이다. 만기가 다가오자 해는 점점 짧아졌고, 수도 카논의 장부원은 바닷가 작은 마을 루센의 등대 배급마저 끊어 버렸다.)'],
    ['seon','세온','(등대지기 하멜 할아버지는 배급이 끊긴 달마다 자기 몸빛을 짜내 등대를 켰다. 결국 빛이 바닥나 등실 바닥에 쓰러졌고, 루센 첫 등대는 꺼져 버렸다.)'],
    ['seon','세온','할아버지가 쓰러지신 뒤로 밤이 무서울 정도로 길어졌어. 빚을 못 갚아 생기는 검은 괴물 \'녹틸\'까지 언덕 아래로 내려온대.'],
-   ['seon','세온','오늘 밤 넬 아버지가 탄 어선단 18척이 돌아오는데… 등대가 꺼져 있으면 암초에 부딪힐 거야. 할아버지는 절대 내 왼손을 쓰지 말라고 하셨지만, 일단 넬한테 가 보자.']],()=>hint('move','←→ 이동 · Space 점프 · NPC 앞에서 ↑ 말 걸기'));save();}
+   ['seon','세온','오늘 밤 넬 아버지가 탄 어선단 18척이 돌아오는데… 등대가 꺼져 있으면 암초에 부딪힐 거야. 할아버지는 절대 내 왼손을 쓰지 말라고 하셨지만, 일단 넬한테 가 보자.']],()=>hint('move',KT.left+KT.right+' 이동 · '+KT.jump+' 점프 · NPC 앞에서 '+KT.up+' 말 걸기'));save();}
 function respawn(){const loss=Math.round(needXP(S.lv)*0.03);S.xp=Math.max(0,S.xp-loss);
   for(const id in C){const c=C[id];c.down=false;c.out=0;c.hp=Math.ceil(c.st.hpMax*0.5);c.D=Math.min(c.D,20);c.stack=0;}
   S.bossActive=false;S.state='play';loadMap(S.c4&&S.c4.met?'burrow':S.c4&&S.c4.started?'orma1':'town',null);P.inv=1.5;toast('마을에서 다시 일어났다 · EXP -'+loss);save();}

@@ -18,8 +18,8 @@ g2Chapter({id:'g3c1',num:'3부 「메아리」 · 1장',title:'하늘의 요람'
       ['miru','미루','하늘의 빈 요람에서 꺼진 아기해들이 떨어지고 있어! 절대 창고에 쌓아 두면 안 돼. 썰물 동굴에 그린 원의 열린 틈으로 흘려보내자.']],
       fn:()=>{S.g2.age19=true;S.g2.meet=null;S.g2.grayF=0;g2Banner('새벽 · 열아홉');},hint:'넬의 등대 — 열석 나눔'},
     {id:'nel',when:{map:'g3c1lusen',talk:'nel'},scene:[],
-      hint:'떨어지는 꺼진 아기해를 받는다 — 동료를 흩어 세우면(고르기 → T 대기) 넓게 받는다',toast:'아기해 받기 — '+G31.need},
-    {id:'fall',when:{map:'g3c1lusen',cond:()=>(chs('g3c1').flags.caught||0)>=G31.need},scene:[],hint:'썰물 동굴 원의 벌어진 틈 쪽으로 — R 길게로 줄 세우기'},
+      hint:'떨어지는 꺼진 아기해를 받는다 — 동료를 흩어 세우면(고르기 → '+KT.cmdHold+' 대기) 넓게 받는다',toast:'아기해 받기 — '+G31.need},
+    {id:'fall',when:{map:'g3c1lusen',cond:()=>(chs('g3c1').flags.caught||0)>=G31.need},scene:[],hint:'썰물 동굴 원의 벌어진 틈 쪽으로 — '+KT.repay+' 길게로 줄 세우기'},
     {id:'line',when:{map:'g3c1lusen',cond:()=>!!(chs('g3c1').flags.hd||{}).line},scene:[],hint:'넬의 가운데 딸에게'},
     {id:'dream',when:{map:'g3c1lusen',talk:'nelkid'},scene:[
       ['nel','넬','(겁에 질려 달려오며) 새벽! 미루 언니! 우리 애가 잠꼬대로 란의 자장가를 부르고 있어요! 마을 사람들이 전부 자기가 겪은 적도 없는 남의 기억을 꿈꾸기 시작했어요!']],finish:true}],
@@ -43,7 +43,7 @@ g2Chapter({id:'g3c2',num:'3부 「메아리」 · 2장',title:'돌아오는 것�
     {id:'start',when:{map:'g3c2night'},card:true,scene:[
       ['serafin','세라핀','열다섯 살 때부터 매일 밤 잠들기 전에 고향 티엘에서 죽은 312명의 이름을 셌어. 공허가 먹었던 기억을 돌려주면서 그 사람들이 \'기억그늘\'로 돌아오고 있어.'],
       ['tesa','테사','빚이 사라졌으니 빼앗아 갈 것도 없어요. 그냥 기억해 달라고 찾아온 거예요.']],hint:'테사의 책상'},
-    {id:'dream',when:{map:'g3c2night',talk:'tesa'},scene:[],hint:'문 앞의 기억그늘 — 앞에서 R 길게 = 이름을 부른다 (공격하지 않는다)'},
+    {id:'dream',when:{map:'g3c2night',talk:'tesa'},scene:[],hint:'문 앞의 기억그늘 — 앞에서 '+KT.repay+' 길게 = 이름을 부른다 (공격하지 않는다)'},
     {id:'maren',when:{map:'g3c2night',cond:()=>!!(chs('g3c2').flags.hd||{}).n0},scene:[]},
     {id:'all',when:{map:'g3c2night',cond:()=>(chs('g3c2').flags.hdN||0)>=G32_NAMES.length},scene:[
       ['serafin','세라핀','(계단 앞에 의자를 놓고 한 사람씩 이름을 부르며) 마렌 오스… 이제 편히 가. 숫자 말고 이름으로 불러 줄게. …그런데 테사, 공허의 회색 가장자리가 벌써 루센 앞바다까지 왔대.']],fn:()=>{S.g2.grayF=1;},finish:true}],
@@ -72,7 +72,7 @@ g2Chapter({id:'g3c3',num:'3부 「메아리」 · 3장',title:'줄어드는 바�
       spawns:[[14,68,'g_saltbat'],[28,56,'g_saltbat'],[12,44,'g_saltbat'],[28,32,'g_saltbat']]}],
   beats:[
     {id:'start',when:{map:'g3c3gordin'},card:true,scene:[],
-      fn:()=>{S.g2.grayF=Math.max(S.g2.grayF,1);},hint:'고람 시점 — 탱커 몸. 흔들릴 때 발판에서 떨어지지 않게 · 바위 박자 셋을 읽는다(R 길게)'},
+      fn:()=>{S.g2.grayF=Math.max(S.g2.grayF,1);},hint:'고람 시점 — 탱커 몸. 흔들릴 때 발판에서 떨어지지 않게 · 바위 박자 셋을 읽는다('+KT.repay+' 길게)'},
     {id:'heat',when:{map:'g3c3gordin',cond:()=>(chs('g3c3').flags.hdN||0)>=3},fn:()=>g33Read()},
     {id:'readok',when:{map:'g3c3gordin',cond:()=>!!chs('g3c3').flags.read},hint:'맹약의 방 — 헤른 (오른쪽 끝)'},
     {id:'council',when:{map:'g3c3gordin',talk:'hern'},scene:[]},

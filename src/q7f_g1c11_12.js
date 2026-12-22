@@ -54,7 +54,7 @@ g2Chapter({id:'g1c12',num:'1부 「늦은 해」 · 12장',title:'늦은 해',sh
     {id:'start',when:{map:'g1c12dock'},card:true,scene:[
       ['goram','고람','진수대 얼음 밑에서 큰 고임이 솟았다! 등잔을 지켜라! …좋아, 배가 떴다!']],
       fn:()=>{g2Join('goram',{cap:3,party:true});chs('g1c12').flags.lamp=100;chs('g1c12').flags.defT=0;g2Banner('고람 합류 · 편성 3칸');},
-      toast:'고람 합류 — 편성 3칸',hint:'진수 90초 방어 — 고람을 등잔 앞에 대기(고르기 → T), 딜러는 양옆. 실패는 없다'},
+      toast:'고람 합류 — 편성 3칸',hint:'진수 90초 방어 — 고람을 등잔 앞에 대기(고르기 → '+KT.cmdHold+'), 딜러는 양옆. 실패는 없다'},
     {id:'defend',when:{map:'g1c12dock',cond:()=>(chs('g1c12').flags.defT||0)>=G12D.dur},scene:[],flash:0.4},
     {id:'lusen',when:{map:'g1c12dock'},scene:[]},
     {id:'kanon',when:{map:'g1c12dock'},scene:[],go:{map:'g1c12sea',c:20,r:15}},
@@ -73,7 +73,7 @@ g2Chapter({id:'g1c12',num:'1부 「늦은 해」 · 12장',title:'늦은 해',sh
   lights(cam){if(M.id==='g1c12dock'){const f=chs('g1c12').flags;light(G12D.lamp*TS+8-cam.x,18*TS-34-cam.y,60+60*((f.lamp==null?100:f.lamp)/100),'rgba(255,200,120,A)');}},
   hud(){if(!g12Def())return;const f=chs('g1c12').flags,left=Math.max(0,Math.ceil(G12D.dur-(f.defT||0)));rr(400,56,160,12,4,'#262c38');rr(400,56,160*(f.lamp==null?100:f.lamp)/100,12,4,'#ffc860');
     otxt('진수 '+left+'초 · 뼈배 등잔 '+Math.round(f.lamp==null?100:f.lamp),480,88,14,'#ffe2a6','#000000','center','800');},
-  guide(st){if(g12Def()){const gm=mates.find(m=>m.id==='goram');if(gm&&!(gm.hold&&Math.abs(gm.hold.x/TS-G12D.lamp)<4))return {c:G12D.lamp,label:'고람 대기 (T)',mate:{id:'goram',c:G12D.lamp}};}return null;}});
+  guide(st){if(g12Def()){const gm=mates.find(m=>m.id==='goram');if(gm&&!(gm.hold&&Math.abs(gm.hold.x/TS-G12D.lamp)<4))return {c:G12D.lamp,label:'고람 대기 ('+KT.cmdHold+')',mate:{id:'goram',c:G12D.lamp}};}return null;}});
 /* 상점 상인 (8-6): 카논 = 잉크골(M2) · 에이라 = 긴 밤(M3) */
 defLook('g2vend2',{hs:'bob',hair:['#4a3a32','#32261e','#1e1612'],coat:['#5a6a9a','#3e4c7a','#28304e'],scarf:['#e0b850','#b08a30','#6a5018']});
 defLook('g2vend3',{hs:'braids',hair:['#e8e4dc','#c0bab0','#8a847a'],coat:['#4a5a6a','#36424e','#222a32'],scarf:['#ffcf8a','#d8a060','#8a6030']});

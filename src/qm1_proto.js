@@ -46,7 +46,7 @@ function g2HeartTick(e,dt){if(e.kind!=='g2_heart'||e.gone)return;e.g2boss=true;e
 {const _lm=loadMap;loadMap=function(id,from){_lm(id,from);if(!g2On())return;
   if(G2_MAPS.includes(id)){
     M.portals.find(p=>p.trialExit).to=g2ChDef(trialStoryChapter()).maps[0].id;
-    toast('입구 오른쪽 ↑ 스토리 복귀',3);
+    toast('입구 오른쪽 '+KT.up+' 스토리 복귀',3);
   }
   for(const m of mates){m.tgt=null;m.hold=null;m.revive=0;if(m.down)mateRise(m,0.3);m.x=P.x-14*(mates.indexOf(m)+1)*P.face;m.y=P.y;m.vx=m.vy=0;m.farT=m.stuckT=0;}
   S.g2.focus=null;S.g2.called=0;
@@ -60,8 +60,8 @@ function g2InitState(o){o=o||{};S.g2={proto:1,sel:0,giveCd:0,recvCd:0,rallyT:0,c
 function g2ProtoNew(){reset();g2InitState();S.lv=1;S.xp=0;S.coins=120;S.inv.use={hp1:10,mp1:5};S.state='play';for(const id in C)calc(C[id]);C.seon.hp=C.seon.st.hpMax;C.seon.L=Lmx(C.seon);S.g2.party=['miru','tesa'];
   loadMap('g2p_flat',null);mates=[mkMate('miru'),mkMate('tesa')];for(const m of mates){mateCalc(m);m.hp=m.hpMax;}loadMap('g2p_flat',null);
   talk('','',['「건넨 해」 시험판 · 파티 전투 시험 사냥터. 이야기와 그림은 아직이고, 싸움의 손맛부터 맞춰 본다.',
-    '새벽은 손바닥의 빛으로 싸운다(K에서 공격·방어·패시브·동료 버프를 찍는다). 미루와 테사는 알아서 사냥한다. R로 고른 동료에게 빛을 건네면(광 20%) 빛 단계가 오르고, 2단부터 고유 기술을 스스로 쓴다. 쥔 빛은 12초마다 한 단씩 썩는다.',
-    'D 받기(매듭을 풀어 광 +30%) · Q 또는 3·4 동료 고르기 · F 집중 · G 모여(길게: 곁에 있어) · T 대기 · W 지금 써. 쓰러진 동료 앞에서 R을 길게 누르면 일으킨다.']);save();}
+    '새벽은 손바닥의 빛으로 싸운다('+KT.winSkill+'에서 공격·방어·패시브·동료 버프를 찍는다). 미루와 테사는 알아서 사냥한다. '+KT.repay+'로 고른 동료에게 빛을 건네면(광 20%) 빛 단계가 오르고, 2단부터 고유 기술을 스스로 쓴다. 쥔 빛은 12초마다 한 단씩 썩는다.',
+    KT.claim+' 받기(매듭을 풀어 광 +30%) · '+KT.tag+' 또는 '+KT.mate1+'·'+KT.mate2+' 동료 고르기 · '+KT.cmdFocus+' 집중 · '+KT.cmdRally+' 모여(길게: 곁에 있어) · '+KT.cmdHold+' 대기 · '+KT.cmdOrder+' 지금 써. 쓰러진 동료 앞에서 '+KT.repay+'을 길게 누르면 일으킨다.']);save();}
 /* ---------- 파티 HUD (10-4 · 시안 4·5) ---------- */
 function drawPartyHUD(){if(!g2On()||S.state==='title'||S.state==='credits'||S.state==='talk'||S.win)return;/* 창·대화가 열리면 그쪽이 위 (이름표를 가리지 않게) */const n=mates.length,x=10,w=190,h=40;let y=UH-78-n*(h+4);
   /* 매듭 · 엷음 */
@@ -77,9 +77,9 @@ function drawPartyHUD(){if(!g2On()||S.state==='title'||S.state==='credits'||S.st
     const sk=Math.max(0,m.skillCd);u.fillStyle='#262c38';u.beginPath();u.arc(x+w-16,yy+20,9,0,Math.PI*2);u.fill();if(sk>0){u.fillStyle='rgba(120,130,150,0.9)';u.beginPath();u.moveTo(x+w-16,yy+20);u.arc(x+w-16,yy+20,9,-Math.PI/2,-Math.PI/2+Math.PI*2*sk/m.d.skill.cd);u.closePath();u.fill();}
     txt(m.stage>=2&&sk<=0?'기':'',x+w-16,yy+24,10,'#ffe08a','center','800');
     rr(x+36,yy+25,w-66,8,3,'#262c38');if(!m.down)rr(x+36,yy+25,(w-66)*m.hp/m.hpMax,8,3,m.hp<m.hpMax*0.35?'#e05a4a':'#5ac86a');
-    txt(m.down?'꺼짐 · R 길게':(m.hold?'대기':m.tgt?'사냥':'따라감'),x+136,yy+16,10,m.down?'#e0a070':'#9aa2b8','left','600');});
+    txt(m.down?'꺼짐 · '+KT.repay+' 길게':(m.hold?'대기':m.tgt?'사냥':'따라감'),x+136,yy+16,10,m.down?'#e0a070':'#9aa2b8','left','600');});
   /* 건넴·받기·집중·모여·대기·지금 써·일으키기: 스킬 아이콘과 분리된 시스템 명령 */
-  const commandKeys=['R','D','F','G','T','W','R+'];[2,3,4,5,6,7,8].forEach((cell,i)=>{const xx=x+5+i*26,yy=y+n*(h+4)+5;G2Art.icon(u,cell,xx,yy,20);txt(commandKeys[i],xx+10,yy+31,10,'#d8d8e8','center','700');});
+  const commandKeys=[KT.repay,KT.claim,KT.cmdFocus,KT.cmdRally,KT.cmdHold,KT.cmdOrder,KT.repay+'+'];[2,3,4,5,6,7,8].forEach((cell,i)=>{const xx=x+5+i*26,yy=y+n*(h+4)+5;G2Art.icon(u,cell,xx,yy,20);let fs=10;for(;fs>6;fs--){u.font='700 '+fs+'px '+F;if(u.measureText(commandKeys[i]).width<=25)break;}txt(commandKeys[i],xx+10,yy+31,fs,'#d8d8e8','center','700');});
   /* 말풍선 · 명령 띠 */
   const cam=S.cam;for(const m of mates)if(m.bubT>0&&m.bub){const X=(m.x+m.w/2-cam.x)*2,Y=(m.y-cam.y)*2-56;u.font='700 12px '+F;const tw=u.measureText(m.bub).width+14;rr(X-tw/2,Y-16,tw,22,6,'rgba(250,244,228,0.95)','#c8a060');txt(m.bub,X,Y,12,'#3a2a10','center','700');}
   if(S.g2.banner){u.globalAlpha=Math.min(1,S.g2.banner.life*2);rr(UW/2-150,74,300,28,6,'rgba(12,18,30,0.85)','#c8a060');txt(S.g2.banner.t,UW/2,93,14,'#ffe2a6','center','800');u.globalAlpha=1;}}

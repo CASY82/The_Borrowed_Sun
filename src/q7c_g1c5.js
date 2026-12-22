@@ -9,7 +9,7 @@ function g5Boss(){return enemies.find(e=>e.kind==='g_heart'&&!e.gone);}
 /* 테사의 「이름 읽기」가 보스 방에서는 갇힌 사람의 이름을 읽는다 */
 {const _ms=mateSkill;mateSkill=function(m,forced){const ok=_ms(m,forced);if(ok&&m.id==='tesa'&&g5Arena()){const t=g5Traps().filter(t=>!t.known).sort((a,b)=>Math.abs(a.c*TS-m.x)-Math.abs(b.c*TS-m.x))[0];
     if(t){t.known=true;mateSay(m,t.home+', '+t.name+'.',2.6);g2Banner('테사가 이름을 읽었다 · '+t.name);}}return ok;};}
-G2_HOLD.unshift({near:()=>!!g5TrapNear(),tick:()=>{const t=g5TrapNear();if(!t.known){if(S.time-(t.warn||0)>1.2){t.warn=S.time;toast('이름을 모른다 · 받는 사람이 없으면 그냥 쏟는 것 — 테사가 읽어야 한다 (테사에게 2단 + W)',2.4);}return;}
+G2_HOLD.unshift({near:()=>!!g5TrapNear(),tick:()=>{const t=g5TrapNear();if(!t.known){if(S.time-(t.warn||0)>1.2){t.warn=S.time;toast('이름을 모른다 · 받는 사람이 없으면 그냥 쏟는 것 — 테사가 읽어야 한다 (테사에게 2단 + '+KT.cmdOrder+')',2.4);}return;}
   const ch=C.seon,c=Lmx(ch)*G2C.holdCost*g2GiveCostMul();if(ch.L>=c)ch.L-=c;else S.g2.fade=Math.min(100,S.g2.fade+G2C.fadeHold);S.g2.lastGive=S.time;
   t.prog+=G2C.holdTick;burst(t.c*TS+8,18*TS-10,'#ffe7a8',6,50);if(t.prog>=2){t.freed=true;floats.push({x:t.c*TS+8,y:18*TS-40,t:'"새벽이 '+t.name+'에게 건넨다."',life:2,col:'#fff2c8'});g2Banner(t.name+'이(가) 풀려나 건넴 줄에 선다');}}});
 function g5TrapNear(){if(!g5Arena())return null;return g5Traps().find(t=>!t.freed&&Math.abs(t.c*TS+8-(P.x+P.w/2))<34)||null;}
@@ -25,17 +25,17 @@ g2Chapter({id:'g1c5',num:'1부 「늦은 해」 · 5장',title:'고인 빛',shor
       plats:[[8,18,14],[54,64,14]],props:[[4,'shelf'],[66,'shelf']],start:{c:5,r:17},
       portals:[{c:2,r:17,to:'g1c5deep',label:'잉크골 지하로'}]}],
   beats:[
-    {id:'start',when:{map:'g1c5deep'},card:true,scene:[],hint:'고임 방울을 풀며 앞으로 · 길게 건네기(R 길게) · 미루에게 건네기(R)'},
+    {id:'start',when:{map:'g1c5deep'},card:true,scene:[],hint:'고임 방울을 풀며 앞으로 · 길게 건네기('+KT.repay+' 길게) · 미루에게 건네기('+KT.repay+')'},
     {id:'pori',when:{map:'g1c5deep',x:[20,32]},scene:[],fn:()=>{S.g2.knotMax=Math.max(S.g2.knotMax,3);S.g2.knots=S.g2.knotMax;},toast:'매듭 +1 (3)'},
     {id:'tesa',when:{map:'g1c5deep',x:[40,52]},scene:[],
-      hint:'테사 합류 · 편성 2칸 · Q 또는 3·4로 고르기 · 테사 고유 기술 「이름 읽기」(빛 2단)'},
+      hint:'테사 합류 · 편성 2칸 · '+KT.tag+' 또는 '+KT.mate1+'·'+KT.mate2+'로 고르기 · 테사 고유 기술 「이름 읽기」(빛 2단)'},
     {id:'cmd',when:{map:'g1c5deep',x:[60,70]},scene:[],
-      hint:'F 집중 — 앞의 적 하나에 둘 다 붙는다 · G 모여 — 새벽 곁으로(길게: 곁에 있어 켜기/끄기) · 명령이 없어도 알아서 싸운다'},
+      hint:KT.cmdFocus+' 집중 — 앞의 적 하나에 둘 다 붙는다 · '+KT.cmdRally+' 모여 — 새벽 곁으로(길게: 곁에 있어 켜기/끄기) · 명령이 없어도 알아서 싸운다'},
     {id:'elitedone',when:{map:'g1c5deep',cond:()=>(G2_KILLS().g_store||0)>=1},scene:[
       ['tesa','테사','(터진 창고 상자의 금테 표식을 보고 굳어지며) …우리 집 창고야. 대서고 계단까지 올라가고 있어! 계단 아래 사람 셋이 갇혔어요!']],
       hint:'오른쪽 끝 → 대서고 계단'},
     {id:'trap',when:{map:'g1c5stack',x:[6,14]},scene:[],
-      hint:'갇힌 세 사람 — 테사의 「이름 읽기」(빛 2단 · W 지금 써)로 이름을 읽고, 그 사람 앞에서 R 길게 → 풀려난 사람이 건넴 줄에 서서 심장의 막을 깎는다'},
+      hint:'갇힌 세 사람 — 테사의 「이름 읽기」(빛 2단 · '+KT.cmdOrder+' 지금 써)로 이름을 읽고, 그 사람 앞에서 '+KT.repay+' 길게 → 풀려난 사람이 건넴 줄에 서서 심장의 막을 깎는다'},
     {id:'boss',when:{map:'g1c5stack',x:[12,64]},boss:{mob:'g_heart',c:58,r:17},fn:()=>{},
       after:[],
       flash:0.8,toast:'창고 심장이 풀렸다'},

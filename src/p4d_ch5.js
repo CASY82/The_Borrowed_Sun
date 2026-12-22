@@ -40,7 +40,7 @@ function palmFull(){const c5=S.c5;c5.phase='out0';
     ['bran','브란','젠장, 거둔 빛이 너무 많아 내 손이 타 버리겠어! 사르! 꺼진 횃대에 갈대를 전부 쑤셔 넣어! 거둔 빛을 횃불로 태워 대원장에 돌려보내는 거야!']],()=>{c5.phase='pour';c5.pour=0;c5.lit=0;loadMap('hilltop',null);S.flash=1;P.cur='bran';P.x=19*TS;P.y=17*TS-P.h;
     scene([
     ['sar','사르','굴마을 사람들, 전부 나와라! 40년 동안 꺼져 있던 횃대에 불을 올린다! 우리 빚을 태워 돌려보내자!']],
-      ()=>hint('ch5c','사다리를 올라 횃대 바구니 옆에서 ↑를 누르고 있자 · 거둔 빛을 불에 붓는다'));});}
+      ()=>hint('ch5c','사다리를 올라 횃대 바구니 옆에서 '+KT.up+'를 누르고 있자 · 거둔 빛을 불에 붓는다'));});}
 function unravel(){const c5=S.c5;c5.phase='unravel';c5.unravel=0.001;toast('들개왕이 풀린다',3);S.shake=4;}
 function afterUnravel(){const c5=S.c5;c5.phase='lea0';
   scene([
@@ -156,7 +156,7 @@ function drawCh5HUD(){const c5=S.c5;if(!c5||!c5.started||c5.done)return;const y=
     txt('떨어져 나온 들개(?)를 거두자 · 붙어 있는 개는 거둘 수 없다 · 손이 다 얼면 다시',UW/2,y+42,11,'#2a2a32','center','700');}
   if(c5.phase==='approach'&&M.id==='hilltop'){txt('그림자가 빛을 거슬러 언덕을 올라온다',UW/2,y+10,13,'#f0e8ff','center','800');}
   if(c5.phase==='pour'&&M.id==='hilltop'){const x=UW/2-180;rr(x,y,360,46,8,'rgba(20,16,12,0.85)','#ffd27a');txt('돌려드림',x+14,y+20,12,'#ffe7a8','left','900');bar(x+80,y+9,220,13,c5.pour,1,'#fffbe8','#f0b04a');
-    txt('횃대 '+c5.lit+'/12',x+346,y+20,11,'#ffe7a8','right','800');txt(c5.canPour?'↑ 누르고 있기':'사다리를 올라 바구니 옆으로',UW/2,y+38,11,'#ffe7a8','center','700');}}
+    txt('횃대 '+c5.lit+'/12',x+346,y+20,11,'#ffe7a8','right','800');txt(c5.canPour?KT.up+' 누르고 있기':'사다리를 올라 바구니 옆으로',UW/2,y+38,11,'#ffe7a8','center','700');}}
 /* 들개왕의 앞발 (작은 들개들이 엉겨 붙은 다리) */
 MOBS.kpaw.vk='kleg';MOBS.kpaw.s=1;MOBS.kpaw.bw=34;MOBS.kpaw.bh=96;
 let LEGC=null;

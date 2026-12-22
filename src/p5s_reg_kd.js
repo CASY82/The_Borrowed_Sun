@@ -83,7 +83,7 @@ Object.assign(QUESTS,{
   kd10:{kind:'daily',region:'kd',name:'오늘의 쪽수 정리',npc:'kd_lib',pre:'kd07',repeat:'daily',dailyGroup:'region_kd',dailyCap:1,blurb:'카르덴 녹틸 150',need:{type:'harvest',region:'kd',n:150},
     start:['오늘의 쪽수 정리요. 카르덴 어디서든 녹틸 백오십.'],prog:'카르덴에서 녹틸 150마리',done:['정리됐소. 내일 또.'],reward:{xp:KD_K(0.10),coin:0,items:[['glow',1]]}},
   kd11:{kind:'collect',region:'kd',name:'서른여섯 개의 책갈피',npc:'kd_hanui',pre:'kd05',blurb:'서가탑 책갈피 36',need:{type:'collect',set:Array.from({length:36},(_,i)=>'bm'+(Math.floor(i/3)+1)+'_'+(i%3))},
-    start:['한 권에 책갈피 하나씩 끼우고 싶어요. 서가탑에 서른여섯 권이 있대요.','층마다 숨어 있는 책갈피 세 개씩, 찾아 줄래요?'],prog:'서가탑 층마다 책갈피 3개 (↑로 줍기)',done:['서른여섯 개! 이제 어느 권을 펴도 어디까지 읽었는지 알 수 있어요.'],reward:{xp:KD_K(0.4),coin:0,items:[],title:'서른여섯 개의 책갈피'}},
+    start:['한 권에 책갈피 하나씩 끼우고 싶어요. 서가탑에 서른여섯 권이 있대요.','층마다 숨어 있는 책갈피 세 개씩, 찾아 줄래요?'],prog:'서가탑 층마다 책갈피 3개 ('+KT.up+'로 줍기)',done:['서른여섯 개! 이제 어느 권을 펴도 어디까지 읽었는지 알 수 있어요.'],reward:{xp:KD_K(0.4),coin:0,items:[],title:'서른여섯 개의 책갈피'}},
   kd12:{kind:'side',region:'kd',name:'거꾸로 접힌 학',npc:'kd_hanui',pre:'kd11',hidden:()=>(S.inv.etc.kd_rcrane||0)>0,blurb:'숨은 이야기',need:{type:'item',item:'kd_rcrane',n:1},
     start:['어? 그 학… 거꾸로 접혔어요!','거꾸로 접은 학은 날지 못하지만 떨어지지도 않아요. 저한테 보여 줄래요?'],prog:'거꾸로 접힌 학을 하늬에게',done:['이거, 반지로 만들어 드릴게요. 떨어지지 말라고.'],reward:{xp:KD_K(0.3),coin:0,items:[['kd_ring2',1]]}}});
 /* 카르덴 몹은 지역 'kd'로 센다 */

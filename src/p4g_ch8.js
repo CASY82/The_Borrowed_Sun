@@ -114,16 +114,16 @@ function canalScene(){S.c8.canalSeen=true;
   scene([],()=>hint('canal','먹물은 빛과 발을 붙잡는다 · 세온은 먹이 물러나서 덜 느려진다 · 왼쪽(북쪽)으로, 975까지'));}
 function archiveScene(){S.c8.archSeen=true;
   scene([
-    ['lena','레나','여기 서가 721번, 맨 아래 칸을 직접 봐요, 선배. 선배 아버지 오웬 님이 왜 처형당했는지, 그리고 \'보전 계정\'이 뭔지.']],()=>hint('arch','칠백이십일 번 서가 앞에서 ↑ · 야경꾼의 불빛 안에서는 멈추자'));}
+    ['lena','레나','여기 서가 721번, 맨 아래 칸을 직접 봐요, 선배. 선배 아버지 오웬 님이 왜 처형당했는지, 그리고 \'보전 계정\'이 뭔지.']],()=>hint('arch','칠백이십일 번 서가 앞에서 '+KT.up+' · 야경꾼의 불빛 안에서는 멈추자'));}
 function owenScene(){const c8=S.c8;c8.owen=true;P.cur='bran';
   scene([
     ['bran','브란','(기록을 펼치며 손이 떨린다) …말도 안 돼. \'환광형 — 하층민과 연고 없는 마을 주민의 몸빛을 끝까지 짜내어 부족한 빛을 메운다.\' 우리 고향도, 레나 너희 고향 티엘도 이렇게 사라진 건가?! 아버지는 횡령한 게 아니라 이걸 고발하려다 죽임당한 거였어…!'],
-    ['lena','레나','진짜 보전 장부는 북쪽 끝 \'대서기 회의실\'에 있어요. 대서기 손바닥이 아니면 침입자로 울리는 봉인이 걸려 있지만… 세온, 아까 수로에서 먹물이 널 피해 갔지? 네 손은 장부가 사람으로 세지 않으니까 봉인도 안 울릴 거야.']],()=>{c8.stage='door';hint('door','서고 맨 왼쪽(북쪽) 끝의 검은 판 앞에서 ↑');save();});}
+    ['lena','레나','진짜 보전 장부는 북쪽 끝 \'대서기 회의실\'에 있어요. 대서기 손바닥이 아니면 침입자로 울리는 봉인이 걸려 있지만… 세온, 아까 수로에서 먹물이 널 피해 갔지? 네 손은 장부가 사람으로 세지 않으니까 봉인도 안 울릴 거야.']],()=>{c8.stage='door';hint('door','서고 맨 왼쪽(북쪽) 끝의 검은 판 앞에서 '+KT.up);save();});}
 function doorScene(){const c8=S.c8;P.cur='seon';
   scene([],()=>{c8.door=true;S.flash=0.4;save();});}
 function minutesScene(){const c8=S.c8;c8.minutes=true;P.cur='bran';
   scene([
-    ['seon','세온','(세온이 봉인에 왼손을 대자 문이 소리 없이 열렸다. 탁자 위 검은 천에 싸인 \'보전 계정\' 장부를 브란이 밀랍을 깨고 펼쳤다. 장부원의 3급 추심관이 스스로 규정을 깨고 진실을 마주한 순간이었다.)']],()=>{hint('ledger','탁자 위의 검은 장부 앞에서 ↑');});}
+    ['seon','세온','(세온이 봉인에 왼손을 대자 문이 소리 없이 열렸다. 탁자 위 검은 천에 싸인 \'보전 계정\' 장부를 브란이 밀랍을 깨고 펼쳤다. 장부원의 3급 추심관이 스스로 규정을 깨고 진실을 마주한 순간이었다.)']],()=>{hint('ledger','탁자 위의 검은 장부 앞에서 '+KT.up);});}
 function ledgerScene(){const c8=S.c8;c8.ledger=true;P.cur='bran';
   scene([],()=>later(0.8,finishCh8));}
 function finishCh8(){const c8=S.c8;c8.done=true;c8.stage='done';gainXP(9000);S.coins+=3500;addItem('inkvial',8);for(const id in C)C[id].spFree+=1;

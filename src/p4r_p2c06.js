@@ -16,7 +16,7 @@ chapter({id:'p2c6',num:'2부 「긴 밤」 · 6장',title:'검은 해안',short:
     {id:'p2c6city',name:'검은 해안 · 무너진 도시',cols:110,rows:22,theme:'shadeworld',bright:0.05,ground:18,props:[[10,'ruin'],[24,'ruin'],[40,'ruin'],[86,'ruin'],[100,'ruin']],start:{c:6,r:17}}],
   beats:[
     {id:'start',when:{map:'p2c6dock'},card:true,fn:()=>{P.cur='seon';},scene:[],hint:'부두 끝으로 · 배에서 내리는 사람들'},
-    {id:'dock',when:{map:'p2c6dock',x:[8,16]},scene:[],hint:'문을 잠그고 · 창고 이층에서 계약서를 읽자 (↑)'},
+    {id:'dock',when:{map:'p2c6dock',x:[8,16]},scene:[],hint:'문을 잠그고 · 창고 이층에서 계약서를 읽자 ('+KT.up+')'},
     {id:'read',when:{map:'p2c6dock',at:{c:42,r:17,label:'창고 이층 · 등 하나'}},scene:[
       ['miru','미루','다들 와 줬군요! 이게 할머니 저장고에서 찾은 계약서예요.'],
       ['lena','레나','(계약서를 세 번 읽고 굳어지며) 이건 704년 대소등 때 망한 동쪽 도시들—\'검은 해안\'의 닫힌 장부를 겹빚이 다시 연 거야! 당장 가서 본체를 확인해야 해.'],
@@ -26,7 +26,7 @@ chapter({id:'p2c6',num:'2부 「긴 밤」 · 6장',title:'검은 해안',short:
       ['miru','미루','(무너진 도시를 지나며) 저기… 배에서 만났던 카이 아저씨처럼 몸빛표 다섯 장을 못 갚은 사람들이 그늘이 되어 여기까지 흘러온 거예요…']]},
     {id:'arrive',when:{map:'p2c6shade',x:[162,168]},go:{map:'p2c6city',c:6,r:17},scene:[]},
     {id:'hill',when:{map:'p2c6city',x:[14,24]},fn:()=>{chs('p2c6').flags.scout=1;},scene:[
-      ['serafin','세라핀','저 거대한 검은 언덕이 겹빚 본체야! 안에서 솔타르 사람들의 이름을 읽고 있어!']],hint:'돌벽 틈으로 지켜보자 (↑)'},
+      ['serafin','세라핀','저 거대한 검은 언덕이 겹빚 본체야! 안에서 솔타르 사람들의 이름을 읽고 있어!']],hint:'돌벽 틈으로 지켜보자 ('+KT.up+')'},
     {id:'turn',when:{map:'p2c6city',at:{c:30,r:17,label:'돌벽 틈'}},scene:[
       ['miru','미루','(그 순간 계약서를 만졌던 미루의 검지가 얼음처럼 시려지며 겹빚이 일행을 덮쳤다. 세온이 흩어질 위기에 처하자 미루가 마지막 남은 몸빛까지 전부 걸어 세온을 붙들었고, 브란은 검은 줄에 빛을 빨려 등급이 떨어졌다.)'],
       ['goram','고람','(미루와 브란을 양팔에 들쳐 업고 뛰며) 뒤돌아보지 마! 일단 솔타르로 빠져나가자!']],

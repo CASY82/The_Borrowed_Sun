@@ -10,7 +10,7 @@ chapter({id:'p3c3',num:'3부 「공허」 · 3장',title:'마지막 등',short:'
       spawns:[[20,17,'icewisp'],[36,20,'frostkin'],[58,20,'frostkin'],[78,15,'icewisp'],[90,20,'frostkin'],[118,20,'frostkin'],[138,14,'icewisp'],[160,20,'frostkin']]},
     {id:'p3c3cave',name:'썰물 굴',cols:50,rows:16,theme:'eira_hall',bright:0.08,safe:true,ceil:4,ground:13,start:{c:4,r:12},npcs:[{id:'seventh',c:40,r:12,before:'voice'}]}],
   beats:[
-    {id:'start',when:{map:'p3c3lamp'},card:true,fn:()=>{P.cur='bran';},scene:[],hint:'단의 얼음 · ↑'},
+    {id:'start',when:{map:'p3c3lamp'},card:true,fn:()=>{P.cur='bran';},scene:[],hint:'단의 얼음 · '+KT.up},
     {id:'line',when:{map:'p3c3lamp',at:{c:30,r:14,label:'단과 맞닿은 얼음'}},scene:[
       ['ina','이나','여기 얼음 밑에 투명한 줄이 남쪽으로 이어져 있어요! 누군가 천 년 동안 이 줄로 등에 빛을 보내고 있었던 거예요.']],go:{map:'p3c3south',c:4,r:20},hint:'에코를 따라 남쪽으로 · 얼음 위에 선 돌들'},
     ...P3S.map(([c],i)=>({id:'stone'+i,when:{map:'p3c3south',at:{c,r:20,label:'얼음 위의 돌'}},scene:i===0?[
@@ -27,7 +27,7 @@ chapter({id:'p3c3',num:'3부 「공허」 · 3장',title:'마지막 등',short:'
     {id:'voice',when:{map:'p3c3cave'},scene:[
       ['lena','레나','(길가의 검은 돌을 읽으며) \'일곱\'… 일곱 등지기 중 여섯은 아르타에서 죽었는데, 기록에서 빠진 일곱 번째 사람이 여기 왔었어!'],
       ['echo','일곱째','(굴 끝에 투명하게 앉아 있던 노인이 에코를 통해 말한다) 아이야… 세온. 천 년 전 우리 일곱이 각자 조각을 엮어 널 만들고 녹스에 담보로 걸었지. 미안하다. 난 녹스에 해를 빌려준 자들이 남긴 이 등을 지키려 여기 남았어. 네가 버틸 때 나도 버텼는데, 3년 전 네가 위기였을 때 내 빛도 다해 등이 꺼졌구나.'],
-      ['echo','일곱째','공허를 건너 북쪽으로 가거라. 해를 빌려준 자들에게 \'너희는 누구에게 빌렸느냐\'고 물어라. 빚의 사슬은 녹스에서 끝나지 않아. 내 밑에 길을 남겨 두었다… 내 이름도 공허에 먹혀 잊었으니, 네가 찾아 주렴.']],hint:'두 손바닥이 닿아 있던 얼음 · ↑'},
+      ['echo','일곱째','공허를 건너 북쪽으로 가거라. 해를 빌려준 자들에게 \'너희는 누구에게 빌렸느냐\'고 물어라. 빚의 사슬은 녹스에서 끝나지 않아. 내 밑에 길을 남겨 두었다… 내 이름도 공허에 먹혀 잊었으니, 네가 찾아 주렴.']],hint:'두 손바닥이 닿아 있던 얼음 · '+KT.up},
     {id:'compass',when:{map:'p3c3cave',at:{c:40,r:12,label:'두 손바닥 자리'}},fn:()=>{chs('p3c3').flags.comp=1;},scene:[
       ['miru','미루','(칠번이 눈가루가 되어 사라진 얼음 밑을 고람이 깨뜨리자, 북쪽 공허를 정확히 가리키는 거대한 \'뼈 나침반\'이 나타났다.)']],finish:true}],
   finish:{xp:70000,coin:20000,items:[['hp3',6],['inkvial',10]],sub:'"잊었다. 그러니 네가 찾아 주렴." 뼈 나침반은 공허 쪽을 가리켰다.',info:'뼈 나침반을 얻었다'},

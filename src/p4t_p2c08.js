@@ -10,12 +10,12 @@ chapter({id:'p2c8',num:'2부 「긴 밤」 · 8장',title:'한 사람의 빚',sh
   beats:[
     {id:'start',when:{map:'p2c8room'},card:true,fn:()=>{P.cur='bran';},scene:[],hint:'떠나기 전, 이라 할머니 곁에'},
     {id:'ira',when:{map:'p2c8room',talk:'ira'},scene:[
-      ['ira','이라','(잿빛으로 누운 채) 가거라, 미루. 내 빚은 내가 여기서 기다리마.']],hint:'바닥의 구멍 · ↑'},
+      ['ira','이라','(잿빛으로 누운 채) 가거라, 미루. 내 빚은 내가 여기서 기다리마.']],hint:'바닥의 구멍 · '+KT.up},
     {id:'down',when:{map:'p2c8room',at:{c:24,r:14,label:'바닥의 구멍'}},go:{map:'p2c8under',c:4,r:15},scene:[
       ['serafin','세라핀','바닥에 뚫린 이 구멍은 겹빚이 제 길을 내려고 얇게 만든 틈이야. 저 아래에 겹빚의 뿌리가 있어.']]},
     {id:'under',when:{map:'p2c8under'},scene:[
       ['echo','에코','(여섯 명(미루·세온·레나·세라핀·브란·고람)은 에코의 안내로 그늘계로 내려갔다. 하얀 하늘과 검은 장부 괘선이 끝없이 펼쳐진 곳이었다.)']],hint:'에코를 따라 검은 줄을 걷자 · 칸마다 녹틸이 웅크리고 있다'},
-    {id:'nolight',when:{map:'p2c8under',x:[56,66]},scene:[],hint:'미루 곁에서 · ↑'},
+    {id:'nolight',when:{map:'p2c8under',x:[56,66]},scene:[],hint:'미루 곁에서 · '+KT.up},
     {id:'seon',when:{map:'p2c8under',at:{c:84,r:15,label:'미루의 손바닥'}},fn:()=>{chs('p2c8').flags.gone=1;},scene:[
       ['echo','에코','(그늘계 깊숙이 들어가자 돌아가는 구멍마저 사라졌다. 빛이 차단된 이곳에서 세온을 붙들던 빛의 줄이 오히려 미루의 생명을 갉아먹고 있었다. 손가락 한 마디 크기로 줄어든 세온이 미루의 손바닥 위에서 눈을 떴다.)'],
       ['seon','세온','미루… 이대로 가면 네가 죽어. 그동안 날 붙잡아 줘서 정말 고마웠어.'],

@@ -74,7 +74,7 @@ Object.assign(QUESTS,{
     steps:[{need:{type:'harvest',who:'seon',n:40},prog:'세온으로 녹틸 40마리를 처치하자'},{need:{type:'awk',key:'s_multi',n:15},prog:'세온으로 녹틸 3마리 이상을 한꺼번에 쓰러뜨리자 · 15번 (스킬 한 방에 셋 이상)'}],
     start:'(등대 렌즈의 고리는 안쪽부터 하나씩 켜진다. 한 점에 모인 빛이 고리를 거치며 넓게 퍼진다.)',prog:'',done:['(등대 렌즈의 고리는 안쪽부터 하나씩 켜진다. 한 점에 모은 빛이 바다 끝까지 간다.)','한 번의 빛으로 여럿을. 렌즈지기의 빛이다.'],reward:{xp:0,coin:0,items:[]}},
   aw1b:{kind:'awaken',name:'집행관 승급',npc:'@bran',who:'bran',lvl:1,preLv:30,preCh:'c10',open:()=>S.tagUnlocked,blurb:'브란 1차 각성',
-    steps:[{need:{type:'awk',key:'b_debt',n:20},prog:'빚을 진 채로 브란이 녹틸 20마리를 처치하자 (빚 10 이상 · 빚이 줄어든 뒤 4초까지 인정) · D 청구로 빚을 진다'},{need:{type:'cond',n:1,fn:()=>(awSt().prog.aw1b_r||0)>=100},prog:'R 갚기로 빚을 합계 100 갚자 (거둔 빛 → 모자라면 광으로 갚는다)'}],
+    steps:[{need:{type:'awk',key:'b_debt',n:20},prog:'빚을 진 채로 브란이 녹틸 20마리를 처치하자 (빚 10 이상 · 빚이 줄어든 뒤 4초까지 인정) · '+KT.claim+' 청구로 빚을 진다'},{need:{type:'cond',n:1,fn:()=>(awSt().prog.aw1b_r||0)>=100},prog:KT.repay+' 갚기로 빚을 합계 100 갚자 (거둔 빛 → 모자라면 광으로 갚는다)'}],
     start:'추심관의 셈은 정확해야 한다.',prog:'',done:['추심관의 셈은 정확해야 한다. 빌린 만큼, 갚은 만큼. 덧빛 하나까지.','(장부에 붉은 인장이 찍힌다.)'],reward:{xp:0,coin:0,items:[]}},
   aw2s:{kind:'awaken',name:'돌려주는 빛',npc:'@seon',who:'seon',lvl:2,preLv:70,preClear:true,blurb:'세온 2차 각성',
     steps:[{need:{type:'item',item:'ember',n:3},prog:'아래불·고래뼈 해안·씨앗 들판의 필드 보스나 짙은 녹틸에게서 「빌린 불씨」 3개'}],
@@ -96,13 +96,13 @@ function awStart(who,n){const why=awCanStart(who,n);if(why){toast(why);return;}i
   if(id==='aw1s')S.aw.prog.aw1s_l=0;if(id==='aw1b')S.aw.prog.aw1b_r=0;}
 function awFinish(who,n){const id=AW_TRIAL[who][n];if(!qReady(id))return;if(!M.safe){toast('각성은 쉬는 곳(마을)에서');return;}const q=QUESTS[id];
   talk(who,C[who].name,[].concat(q.done),null,()=>{qSt(id).st='done';qSt(id).cnt=1;awSt()[who][n]='done';C[who].spFree+=3;awSt()[who].freeReset=1;S.flash=0.6;burst(P.x+5,P.y+6,'#fff2c8',50,140);
-    vfx.push({k:'ring',col:'255,240,200',r0:6,r1:90,t:0.8,T:0.8});toast(C[who].name+' '+n+'차 각성 · 「'+AW_NAME[who][n]+'」 · SP +3 · K 스킬 창 각성 트리',4);logMsg(n+'차 각성 「'+AW_NAME[who][n]+'」','#ffe08a');save();});}
+    vfx.push({k:'ring',col:'255,240,200',r0:6,r1:90,t:0.8,T:0.8});toast(C[who].name+' '+n+'차 각성 · 「'+AW_NAME[who][n]+'」 · SP +3 · '+KT.winSkill+' 스킬 창 각성 트리',4);logMsg(n+'차 각성 「'+AW_NAME[who][n]+'」','#ffe08a');save();});}
 /* 시험 진행 카운트 */
 const _trySpend_aw=trySpend;trySpend=function(ch,cost){if(ch.id==='seon'&&rank(ch,'s3_nokeep'))cost=Math.round(cost*(1-rank(ch,'s3_nokeep')*0.005));const ok=_trySpend_aw(ch,cost);
   return ok;};
 const _harvest_aw=harvest;harvest=function(e,full){const was=e.gone;_harvest_aw(e,full);if(was||e.noReward)return;
   if(P.cur==='seon'&&qActive('aw1s')&&qSt('aw1s').step===1){const t=S.time;if(t-awMulti.t>0.35){awMulti.n=0;awMulti.hit=false;}awMulti.t=t;awMulti.n++;if(awMulti.n>=3&&!awMulti.hit){awMulti.hit=true;qBump('awk',1,{key:'s_multi'});const c=qProgress('aw1s');if(c<15)toast('한꺼번에 '+awMulti.n+' · 렌즈지기의 시험 '+c+' / 15',1.4);}}
-  if(P.cur==='bran'){if(qActive('aw1b')&&qSt('aw1b').step===0){if(C.bran.D>=10||S.time-(S.awDebtT??-99)<=4)qBump('awk',1,{key:'b_debt'});else if(S.time-(S.awDebtTip??-99)>8){S.awDebtTip=S.time;toast('빚이 없어 인정되지 않았다 · D 청구로 빚을 지자 (빚 10 이상)',3);}}if(qActive('aw2b'))qBump('awk',1,{key:'b_nostack'});}
+  if(P.cur==='bran'){if(qActive('aw1b')&&qSt('aw1b').step===0){if(C.bran.D>=10||S.time-(S.awDebtT??-99)<=4)qBump('awk',1,{key:'b_debt'});else if(S.time-(S.awDebtTip??-99)>8){S.awDebtTip=S.time;toast('빚이 없어 인정되지 않았다 · '+KT.claim+' 청구로 빚을 지자 (빚 10 이상)',3);}}if(qActive('aw2b'))qBump('awk',1,{key:'b_nostack'});}
   if(qActive('aw2s')&&(e.elite&&Math.random()<0.2||e.fboss)&&['hf_lavastair','hf_whalebone','hf_seedfield'].includes(M.id))addItem('ember',1);};
 const _qMatch_aw=qMatch;qMatch=function(need,ctx){if(need.type==='awk')return need.key===(ctx||{}).key;return _qMatch_aw(need,ctx);};
 let awPrevD=0,awAlarm=0;const awMulti={t:-9,n:0,hit:false};
@@ -110,12 +110,12 @@ const _updateTQ_aw=updateTQ;updateTQ=function(dt){_updateTQ_aw(dt);const b=C.bra
   if(qActive('aw1b')&&qSt('aw1b').step===1){if(b.D<awPrevD&&b.out<=0){awSt().prog.aw1b_r=(S.aw.prog.aw1b_r||0)+(awPrevD-b.D);}}awPrevD=b.D;if(b.D>=10)S.awDebtT=S.time;
   if(qActive('aw2b')&&b.stack>0&&qSt('aw2b').n){qSt('aw2b').n=0;toast('덧빛이 붙었다 · 덧빛 없는 장부가 처음부터',2.4);}
   if(pressed.slotPage)swapSlotPage();
-  if(S.lv>=30&&!S.awHint&&!(awDone('seon',1)&&awDone('bran',1))&&chs('c10').done){S.awHint=1;toast('1부 12장으로 가려면 두 사람 모두 1차 각성을 마쳐야 한다 · K 스킬 창 → 각성 트리',4.5);}};
+  if(S.lv>=30&&!S.awHint&&!(awDone('seon',1)&&awDone('bran',1))&&chs('c10').done){S.awHint=1;toast('1부 12장으로 가려면 두 사람 모두 1차 각성을 마쳐야 한다 · '+KT.winSkill+' 스킬 창 → 각성 트리',4.5);}};
 /* 1차 강제: 일식궁 마당의 열린 문, 그리고 12장 이후 아직 시작하지 않은 장의 첫 박자 */
 const aw1Both=()=>awDone('seon',1)&&awDone('bran',1);
 function aw1Left(){return ['seon','bran'].filter(w=>!awDone(w,1)).map(w=>C[w].name+' 「'+QUESTS[AW_TRIAL[w][1]].name+'」').join(', ');}
-const _useThing_aw=useThing;useThing=function(it){if(it.k==='portal'&&it.p.to==='c12hall'&&!chDone('c12')&&!aw1Both()){talk('seon','세온',['(문 너머가 밝다. 아직은 아니다. 빌린 빛을 남겨 두는 법부터.)']);toast('1차 각성 필요 · 남은 시험: '+aw1Left()+' · K 스킬 창',4.5);return;}_useThing_aw(it);};
-const _beatReady_aw=beatReady;beatReady=function(ch,b){const i=CHAPTERS.findIndex(c=>c.id==='c12');if(!aw1Both()&&CHAPTERS.indexOf(ch)>=i&&!chs(ch.id).started){if(!S.awBlockT||S.time-S.awBlockT>6){S.awBlockT=S.time;toast('다음 장으로 가려면 두 사람 모두 1차 각성이 필요하다 · K 스킬 창',4);}return false;}return _beatReady_aw(ch,b);};
+const _useThing_aw=useThing;useThing=function(it){if(it.k==='portal'&&it.p.to==='c12hall'&&!chDone('c12')&&!aw1Both()){talk('seon','세온',['(문 너머가 밝다. 아직은 아니다. 빌린 빛을 남겨 두는 법부터.)']);toast('1차 각성 필요 · 남은 시험: '+aw1Left()+' · '+KT.winSkill+' 스킬 창',4.5);return;}_useThing_aw(it);};
+const _beatReady_aw=beatReady;beatReady=function(ch,b){const i=CHAPTERS.findIndex(c=>c.id==='c12');if(!aw1Both()&&CHAPTERS.indexOf(ch)>=i&&!chs(ch.id).started){if(!S.awBlockT||S.time-S.awBlockT>6){S.awBlockT=S.time;toast('다음 장으로 가려면 두 사람 모두 1차 각성이 필요하다 · '+KT.winSkill+' 스킬 창',4);}return false;}return _beatReady_aw(ch,b);};
 /* 단축키 2묶음: A S X C ↔ A2 S2 X2 C2 (W) — 칸 위치·모양은 그대로 */
 function swapSlotPage(){const any=awDone('seon',1)||awDone('bran',1);if(!any){toast('스킬 칸 묶음 2는 1차 각성 뒤에 열린다');return;}
   for(const id in C){const k=C[id].keys;for(const s of SLOT_KEYS){const t=k[s];k[s]=k[s+'2']||null;k[s+'2']=t||null;}}S.slotPage=S.slotPage?0:1;toast('스킬 칸 묶음 '+(S.slotPage+1),1.2);}
@@ -183,5 +183,5 @@ const _drawSkillWin_aw=drawSkillWin;drawSkillWin=function(){_drawSkillWin_aw();i
 const XKEYS=['aw','fb','fieldRet','fieldSeen','days','slotPage','titles','title','egg','awHint'];
 const _save_x=save;save=function(){_save_x();try{const o={};for(const k of XKEYS)o[k]=S[k];o.keys2={};for(const id in C)o.keys2[id]=Object.fromEntries(SLOT_KEYS.map(s=>[s+'2',C[id].keys[s+'2']||null]));localStorage.setItem(SAVE_KEY+'_x',JSON.stringify(o));}catch(_){}};
 const _continue_x=continueGame;continueGame=function(){_continue_x();try{const o=JSON.parse(localStorage.getItem(SAVE_KEY+'_x')||'null');if(o){for(const k of XKEYS)if(o[k]!=null)S[k]=o[k];for(const id in C)Object.assign(C[id].keys,(o.keys2||{})[id]||{});}}catch(_){}
-  for(const id in C)calc(C[id]);if(S.lv>=30&&chDone('c11')&&!aw1Both())later(1,()=>toast('1차 각성이 필요하다 · K 스킬 창 → 각성 트리',4));};
+  for(const id in C)calc(C[id]);if(S.lv>=30&&chDone('c11')&&!aw1Both())later(1,()=>toast('1차 각성이 필요하다 · '+KT.winSkill+' 스킬 창 → 각성 트리',4));};
 const _newGame_x=newGame;newGame=function(){_newGame_x();for(const k of XKEYS)delete S[k];};

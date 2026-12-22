@@ -31,7 +31,7 @@ g2Chapter({id:'g1c6',num:'1부 「늦은 해」 · 6장',title:'녹스의 늦봄
       fn:()=>g6Table(),hint:'녹스 서기의 표와 테사의 장부를 맞대 보자 — 해가 가장 많이 사라진 곳은?'},
     {id:'tableok',when:{map:'g1c6kanon',cond:()=>!!g6f().table},scene:[
       ['ina','이나','녹스 서기들이 잰 결과야. \'처음\'을 떠날 때 100이라면, 녹스에 닿을 땐 91, 아르타엔 88로 줄었어. \'처음\'과 녹스 사이 어딘가에서 누군가 빛을 빼가고 있어!']],
-      fn:()=>{g2Join('ina');g2Banner('이나·에코 합류 · 로스터 3명');},toast:'이나·에코 합류 — 동료 셋, 편성 칸 둘',hint:'공동 등잔대(왼쪽)에서 누구와 갈지 고른다 · H 동료 관리 창'},
+      fn:()=>{g2Join('ina');g2Banner('이나·에코 합류 · 로스터 3명');},toast:'이나·에코 합류 — 동료 셋, 편성 칸 둘',hint:'공동 등잔대(왼쪽)에서 누구와 갈지 고른다 · '+KT.g2Mates+' 동료 관리 창'},
     {id:'lamp',when:{map:'g1c6kanon',at:{c:30,r:17,label:'공동 등잔대 · 편성'}},scene:[],
       fn:()=>{S.win='g2mates';S.g2.mwTab=0;},hint:'편성 칸 1~2에 넣고 빼기 · 「장비」 탭에서 동료 장비 · 「행동 설정」 탭에서 성향'},
     {id:'echo',when:{map:'g1c6kanon',talk:'echo'},scene:[
@@ -40,10 +40,10 @@ g2Chapter({id:'g1c6',num:'1부 「늦은 해」 · 6장',title:'녹스의 늦봄
       toast:'오른쪽 부두 → 이렌 · 잠긴 돔'},
     {id:'irene',when:{map:'g1c6irene',x:[6,20]},scene:[],hint:'돔 안과 앞바다(G03)의 고임 · 나방을 정리하자 (8)'},
     {id:'gear',when:{map:'g1c6irene',cond:()=>g2KillSum(['g_dropd','g_dropd16','g_seamoth','g_seamoth17','g_store15'])>=8},scene:[],
-      fn:()=>{addItem('g2m_lcoat_02',1);addItem('g2m_tidebow_02',1);},toast:'동료 장비 2개 — H 「장비」 탭',hint:'동료 장비는 새벽이 입지 못한다 · 무기는 그 동료만, 옷은 무게가 맞아야'},
+      fn:()=>{addItem('g2m_lcoat_02',1);addItem('g2m_tidebow_02',1);},toast:'동료 장비 2개 — '+KT.g2Mates+' 「장비」 탭',hint:'동료 장비는 새벽이 입지 못한다 · 무기는 그 동료만, 옷은 무게가 맞아야'},
     {id:'letter',when:{map:'g1c6irene',talk:'g2scribe'},scene:[
       ['g2scribe','녹스 서기','(이렌 돔에서 편지를 건네며) 에이라의 레나 님께서 보내신 급한 편지입니다. \'꽃담이 침묵의 관에서 깨어난 사람들과 함께 사라졌다\'고 합니다!']],finish:true}],
-  finish:{coin:1600,items:[['hp2',6],['mp2',3]],sub:'해는 처음과 녹스 사이에서 이미 아홉 푼이 없었다.',info:'이나·에코 합류 · 동료 관리 창(H) · 동료 장비 · 사냥터 G03'},
+  finish:{coin:1600,items:[['hp2',6],['mp2',3]],sub:'해는 처음과 녹스 사이에서 이미 아홉 푼이 없었다.',info:'이나·에코 합류 · 동료 관리 창('+KT.g2Mates+') · 동료 장비 · 사냥터 G03'},
   guide(st){if(!st.b.lamp&&st.b.tableok)return {c:30,label:'등잔대'};if(!st.b.echo&&st.b.lamp)return {c:64,label:'에코'};if(!st.b.irene&&st.b.soundok&&M.id==='g1c6kanon')return {c:93,label:'부두'};return null;}});
 
 /* ---------- 7장 · 꽃담 시점 ---------- */
@@ -91,7 +91,7 @@ g2Chapter({id:'g1c8',num:'1부 「늦은 해」 · 8장',title:'마지막 등의
       npcs:[{id:'bran',c:46,r:15,before:'fall'},{id:'lena',c:38,r:15}],
       portals:[{c:2,r:15,to:'g1c8south',label:'빙원으로'}]}],
   beats:[
-    {id:'start',when:{map:'g1c8south'},card:true,scene:[],hint:'추위 장판 — 미루 「몸빛 덮개」(빛 2단, W) 또는 화롯불 곁 · 오른쪽 끝 마지막 등으로'},
+    {id:'start',when:{map:'g1c8south'},card:true,scene:[],hint:'추위 장판 — 미루 「몸빛 덮개」(빛 2단, '+KT.cmdOrder+') 또는 화롯불 곁 · 오른쪽 끝 마지막 등으로'},
     {id:'cross',when:{map:'g1c8south',cond:()=>g2KillsIn('g1c8south')>=8},scene:[]},
     {id:'bran',when:{map:'g1c8hall',x:[28,40]},scene:[],hint:'등 옆의 장부'},
     {id:'ledger',when:{map:'g1c8hall',at:{c:50,r:15,label:'마지막 등 장부'}},scene:[]},

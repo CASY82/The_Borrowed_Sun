@@ -43,12 +43,12 @@ g2Chapter({id:'g2c2',num:'2부 「바깥」 · 2장',title:'큰 렌즈',short:'2
       portals:[{c:2,r:19,to:'g2f_port',label:'G06 · 란 항구 호박 둑',need:'kkot'},{c:108,r:19,to:'g2c3tower',label:'꽃담네 탑으로',needCh:'g2c2'}]}],
   beats:[
     {id:'start',when:{map:'g2c2port'},card:true,scene:[],hint:'부두의 뼈 홈통 (왼쪽 기둥)'},
-    {id:'trough',when:{map:'g2c2port',at:{c:26,r:19,label:'뼈 홈통'}},scene:[],hint:'호박 웅덩이 위에서 R 길게 — 웅덩이 둘을 말린다'},
+    {id:'trough',when:{map:'g2c2port',at:{c:26,r:19,label:'뼈 홈통'}},scene:[],hint:'호박 웅덩이 위에서 '+KT.repay+' 길게 — 웅덩이 둘을 말린다'},
     {id:'dry',when:{map:'g2c2port',cond:()=>(chs('g2c2').flags.dryN||0)>=2},scene:[],toast:'꽃담이 왔다'},
     {id:'kkot',when:{map:'g2c2port',talk:'kkotdam'},scene:[
       ['kkotdam','꽃담','(반갑게 달려오며) 새벽, 미루! 에이라에서 브란 씨가 건넨 빛을 공허 너머에서도 느꼈어요… 브란 씨, 다 건네고 가셨군요.']],
       fn:()=>{g2Join('kkotdam');g2mGive('kkotdam','g2m_lensblade_04');g2mGive('kkotdam','g2m_lcoat_04');g2Banner('꽃담 합류 · 로스터 다섯');},
-      toast:'꽃담 합류 — H 「편성」에서 고른다 · 렌즈 박자 HUD',hint:'항구 동쪽 고임을 정리하자 (10) · G06 (왼쪽 끝) 열림'},
+      toast:'꽃담 합류 — '+KT.g2Mates+' 「편성」에서 고른다 · 렌즈 박자 HUD',hint:'항구 동쪽 고임을 정리하자 (10) · G06 (왼쪽 끝) 열림'},
     {id:'hunt',when:{map:'g2c2port',cond:()=>g2KillSum(['g_portdrop','g_portdrop33'])>=10},scene:[],hint:'부두 끝의 하제'},
     {id:'haze',when:{map:'g2c2port',talk:'haze'},scene:[
       ['haze','하제','(맨발로 뼈 판에 원을 새기며 차갑게 말한다) 너희가 15년 전 \'돌아가는 장부\'를 만들 때, 우리 란은 원 바깥에 버려뒀지. 너희 원에 우리가 없었으니, 이제 우리 원에도 너희는 없다. 탑에 잠든 백만 동족이 다 깨어날 때까지 해는 절대 안 놓아 준다!']],flash:0.4,finish:true}],
@@ -90,7 +90,7 @@ g2Chapter({id:'g2c3',num:'2부 「바깥」 · 3장',title:'탑 속의 잠',shor
       go:{map:'g2c3shore',c:5,r:72},flash:0.4},
     {id:'shore',when:{map:'g2c3shore'},scene:[
       ['kkotdam','꽃담','(그때 굉음과 함께 도시 끝 바닷가 탑이 호박빛 고임에 잠식되어 무너졌다. 해를 억지로 가둬 두자 빛이 순환하지 못하고 란 내부에서도 썩기 시작한 것이다.)']],
-      fn:()=>{const f=chs('g2c3').flags;f.amT=0;f.saved=0;f.lost=0;},hint:'층마다 R 길게 = 깨워서 내려보내기 · 호박빛이 아래부터 차오른다 (실패는 없다)'},
+      fn:()=>{const f=chs('g2c3').flags;f.amT=0;f.saved=0;f.lost=0;},hint:'층마다 '+KT.repay+' 길게 = 깨워서 내려보내기 · 호박빛이 아래부터 차오른다 (실패는 없다)'},
     {id:'rescued',when:{map:'g2c3shore',cond:()=>{const f=chs('g2c3').flags;return (f.saved||0)+(f.lost||0)>=G23S.floors;}},scene:[]},
     {id:'boss',when:{map:'g2c3shore',x:[2,38]},boss:{mob:'g_towereat',c:30,r:72},scene:[],
       after:[],finish:true}],

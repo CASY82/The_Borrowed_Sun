@@ -17,7 +17,7 @@ function g2BeatKeyNear(){const ch=chOf(M.id);if(!ch||!ch.g2||!ch.beatKeys||chDon
     g.strokeStyle=on?'#ffe08a':'rgba(255,224,138,0.35)';g.lineWidth=on?2:1;g.beginPath();g.arc(X,Y,on?11:8,0,7);g.stroke();
     for(let i=0;i<k.n;i++){g.fillStyle=i<n?'#ffe08a':'rgba(255,255,255,0.25)';g.fillRect(X-k.n*3+i*6,Y+14,4,3);}
     if(k.label){g.font='bold 8px '+F;g.textAlign='center';g.fillStyle='#000';g.fillText(k.label,X+1,Y-14);g.fillStyle='#ffe08a';g.fillText(k.label,X,Y-15);}}};}
-function g2BeatGuide(st){const ch=chOf(M.id);if(!ch||!ch.beatKeys)return null;const f=st.flags;const k=(ch.beatKeys(st)||[]).find(k=>!(f.bk&&f.bk[k.id]>=k.n));return k?{c:k.c,r:k.r,beatPress:true,label:k.label||'박자에 R'}:null;}
+function g2BeatGuide(st){const ch=chOf(M.id);if(!ch||!ch.beatKeys)return null;const f=st.flags;const k=(ch.beatKeys(st)||[]).find(k=>!(f.bk&&f.bk[k.id]>=k.n));return k?{c:k.c,r:k.r,beatPress:true,label:k.label||'박자에 '+KT.repay}:null;}
 
 /* ---------- 9장 · 꽃담의 선택 (꽃담 시점) ---------- */
 const G29_NOTES=['도','레','미','파','솔','라'];
@@ -39,7 +39,7 @@ g2Chapter({id:'g2c9',num:'2부 「바깥」 · 9장',title:'꽃담의 선택',sh
     {id:'start',when:{map:'g2c9lens'},card:true,scene:[
       ['kkotdam','꽃담','(어머니를 안아 드린 뒤 렌즈 탑 꼭대기에 올라) 브란 씨가 나한테 \'꽃담\'이란 이름을 주셨지. 해를 혼자 가두면 결국 다 썩어 무너져. 하제, 미안하지만 조금만이라도 열어야 해!']],
       fn:()=>{S.g2.dayN=Math.max(S.g2.dayN,30);},hint:'꽃담 시점 — 렌즈 꼭대기로. 렌즈 넘침 조각은 박자에 맞춰 치면 잘 깨진다'},
-    {id:'top',when:{map:'g2c9lens',y:8},scene:[],hint:'박자 밸브 — 박자(빛나는 원)에 맞춰 R을 눌러 여섯 음'},
+    {id:'top',when:{map:'g2c9lens',y:8},scene:[],hint:'박자 밸브 — 박자(빛나는 원)에 맞춰 '+KT.repay+'을 눌러 여섯 음'},
     {id:'valve',when:{map:'g2c9lens',cond:()=>{const f=chs('g2c9').flags;return ((f.bk||{}).valve||0)>=6;}},flash:0.8,scene:[
       ['kkotdam','꽃담','(꽃담이 렌즈 덮개를 반쯤 열자, 처음의 기둥 쪽으로 하얀 빛줄기가 뻗어 나갔다. 그러나 달려온 하제와 충돌하는 순간, 그동안 렌즈 안에 갇혀 썩고 있던 막대한 빛이 터져 나오며 항구 전체로 쏟아져 내렸다!)']],go:{map:'g2c9fall',c:4,r:17}},
     {id:'flee',when:{map:'g2c9fall'},scene:[],
@@ -75,12 +75,12 @@ g2Chapter({id:'g2c10',num:'2부 「바깥」 · 10장',title:'묵은해',short:'
       ['tesa','테사','저건 단순한 고임이 아니야… 해 자체가 썩어 뭉친 \'묵은해\'야!']],hint:'미루에게 — 매듭'},
     {id:'knot',when:{map:'g2c10harbor',talk:'miru'},scene:[
       ['miru','미루','고람, 내 매듭을 잡아! 빛을 건네지 않으면 저 안으로 다 빨려 들어가!']],
-      fn:()=>{g210Knot();g210Knot();},toast:'매듭 둘 — 매듭 있는 동료를 앞에, 없는 동료는 뒤로(G 모여)',hint:'B05 묵은해 — 2초마다 매듭 없는 동료의 빛을 당긴다 · 부두 사람 앞에서 R 길게 = 이름 부르기(막 −10%)'},
+      fn:()=>{g210Knot();g210Knot();},toast:'매듭 둘 — 매듭 있는 동료를 앞에, 없는 동료는 뒤로('+KT.cmdRally+' 모여)',hint:'B05 묵은해 — 2초마다 매듭 없는 동료의 빛을 당긴다 · 부두 사람 앞에서 '+KT.repay+' 길게 = 이름 부르기(막 −10%)'},
     {id:'boss',when:{map:'g2c10harbor',x:[2,100]},boss:{mob:'g_oldsun',c:52,r:12},
       after:[
       ['dawn','새벽','(모두가 빛을 쏟아부어 묵은해를 줄였지만, 버티던 하제가 끝내 묵은해 한가운데로 삼켜졌다.)'],
       ['dawn','새벽','(미루에게 줄을 맡기고 묵은해로 걸어 들어가며) 미루, 내가 돌아올 수 있게 계속 내 이름 불러 줘! 하제를 꺼내 올게!']],finish:true}],
-  finish:{coin:9000,items:[['hp4',8],['mp3',12]],sub:'"계속 불러 줘. 그럼 돌아올게."',info:'B05 묵은해 · 매듭 칸 5 · 겹건넴 (W 길게)'},
+  finish:{coin:9000,items:[['hp4',8],['mp3',12]],sub:'"계속 불러 줘. 그럼 돌아올게."',info:'B05 묵은해 · 매듭 칸 5 · 겹건넴 ('+KT.cmdOrder+' 길게)'},
   g2after(){for(const id of S.g2.rost||[])if(MATES[id]&&!MATES[id].guest){S.g2.mknot=S.g2.mknot||{};S.g2.mknot[id]=1;}S.g2.knotMax=Math.max(S.g2.knotMax,5);S.g2.dbl=1;},
   spots(st){if(!g210On())return [];return G210_NAMES.map(([n,c],i)=>({id:'nm'+i,c,sec:1,label:n,col:'#ffe2a6',say:i===6?'(대답이 없다. 그래도 씨앗이 따뜻해진다)':'"'+n+'에게 건넨다"',
     done:()=>{const e=g210Boss();if(e&&e.makMax){e.mak=Math.max(0,e.mak-e.makMax*0.1);e.makT=S.time;}const m=g210Knot();g2Banner('실이 끊겼다 · 막 −10%'+(m?' · '+m.d.name+' 매듭':''));}}));},
@@ -130,14 +130,14 @@ g2Chapter({id:'g2c11',num:'2부 「바깥」 · 11장',title:'넓어지는 원',
   beats:[
     {id:'start',when:{map:'g2c11inside'},card:true,scene:[
       ['dawn','새벽','(묵은해 속 기억을 보며) 하제… 당신도 요람섬의 빈 요람에 자기 아이를 볼모로 걸었었구나. 그래서 그렇게 필사적으로 란 사람들을 깨우려 했던 거야…']],
-      hint:'방마다 하제의 기억 거품을 줍고(R 길게) — 웅덩이는 무겁다, 동료를 앞세워 건너자'},
+      hint:'방마다 하제의 기억 거품을 줍고('+KT.repay+' 길게) — 웅덩이는 무겁다, 동료를 앞세워 건너자'},
     {id:'rooms',when:{map:'g2c11inside',cond:()=>(chs('g2c11').flags.hdN||0)>=4},flash:0.4,scene:[],hint:'하제에게 (오른쪽 끝)'},
     {id:'ritual',when:{map:'g2c11inside',talk:'haze'},fn:()=>g211Ritual()},
     {id:'widen',when:{map:'g2c11inside',cond:()=>!!chs('g2c11').flags.ritual},flash:1,scene:[
       ['dawn','새벽','이제 볼모법은 끝났어. 원을 닫지 말고 넓히자. 란도 처음의 기둥에 매달린 우리 원 안으로 들어와! 처음에게 받은 해를, 이제 란이 처음으로 건네주는 거야!'],
       ['haze','하제','(눈물을 흘리며 렌즈 꼭대기에서 덮개를 완전히 연다) …그래. 네 말이 맞다. 이제 해를 건네주마.']],go:{map:'g2c11lens',c:6,r:17}},
     {id:'song',when:{map:'g2c11lens'},scene:[],
-      hint:'열두 음 — 꽃담·하제·렌즈지기와 함께, 박자에 맞춰 R (일곱째 음부터)'},
+      hint:'열두 음 — 꽃담·하제·렌즈지기와 함께, 박자에 맞춰 '+KT.repay+' (일곱째 음부터)'},
     {id:'open',when:{map:'g2c11lens',cond:()=>((chs('g2c11').flags.bk||{}).song||0)>=6},flash:1.2,scene:[
       ['dawn','새벽','(새벽이 마지막 열두 번째 음을 내자 거대한 렌즈가 활짝 열렸다. 묵은해가 흩어지고, 마침내 해가 [처음 → 란 → 녹스 → 아르타] 네 세계의 넓은 원을 그리며 다시 움직이기 시작했다!)']],
       fn:()=>{S.g2.unravel=0;S.g2.tilt=0;calc(C.seon);},finish:true}],
@@ -168,7 +168,7 @@ g2Chapter({id:'g2c12',num:'2부 「바깥」 · 12장',title:'바깥의 바깥',
   beats:[
     {id:'start',when:{map:'g2c12ran'},card:true,scene:[],hint:'꽃담에게'},
     {id:'kkot',when:{map:'g2c12ran',talk:'kkotdam'},scene:[
-      ['kkotdam','꽃담','전 여기 란에 남을게요. 33층에 잠든 아빠도 곧 깨어나시거든요. 이제 란은 원 안의 첫 번째 사자가 될게요.']],toast:'꽃담은 란에 남는다 — 동료로는 계속 부를 수 있다 (H 편성)',hint:'하제에게'},
+      ['kkotdam','꽃담','전 여기 란에 남을게요. 33층에 잠든 아빠도 곧 깨어나시거든요. 이제 란은 원 안의 첫 번째 사자가 될게요.']],toast:'꽃담은 란에 남는다 — 동료로는 계속 부를 수 있다 ('+KT.g2Mates+' 편성)',hint:'하제에게'},
     {id:'haze',when:{map:'g2c12ran',talk:'haze'},scene:[],hint:'뼈배로 (오른쪽 끝) — 귀로'},
     {id:'void',when:{map:'g2c12void',x:[40,70]},scene:[]},
     {id:'land',when:{map:'g2c12void',x:[100,108]},go:{map:'g2c12home',c:6,r:17},scene:[]},

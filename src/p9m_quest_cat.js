@@ -6,7 +6,7 @@ const QCAT={main:{n:'메인',bg:'#ffe9b8',bd:'#c8962a',tag:'#b8701a'},sub:{n:'�
 const OLD_CH=[['c4','1부 「만기」 · 4장','긁힌 손의 언덕'],['c5','1부 「만기」 · 5장','들개왕'],['c6','1부 「만기」 · 6장','살구등'],['c7','1부 「만기」 · 7장','하란'],['c8','1부 「만기」 · 8장','잉크골']];
 /* 지금 이야기의 목표 */
 function mainStory(){
-  if(!S.lampLit)return {t:'서장 · 루센',lines:['현재 목표: 넬을 돕고 첫 등대를 다시 켜자','루센 마을 사람들에게 ↑로 말을 걸어 퀘스트를 받자 (넬의 부탁 → 꺼진 등대).']};
+  if(!S.lampLit)return {t:'서장 · 루센',lines:['현재 목표: 넬을 돕고 첫 등대를 다시 켜자','루센 마을 사람들에게 '+KT.up+'로 말을 걸어 퀘스트를 받자 (넬의 부탁 → 꺼진 등대).']};
   for(const [k,num,title] of OLD_CH){const st=S[k];if(!st||!st.done)return {t:num+' · '+title,lines:[st&&st.started?'이야기 진행 중':'다음 장','화면 아래쪽 안내와 대화를 따라가자.',k==='c4'&&!(st&&st.started)?'루센 마을 왼쪽 끝 · 오르마로 가는 길':'']};}
   for(const ch of CHAPTERS){const st=chs(ch.id);if(st.done)continue;
     if(!st.started)return {t:ch.num+' · '+ch.title,lines:['다음 장','앞 장이 끝난 자리에서 이어진다.',ch.short?'('+ch.short+')':'']};

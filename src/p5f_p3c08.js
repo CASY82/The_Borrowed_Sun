@@ -11,7 +11,7 @@ chapter({id:'p3c8',num:'3부 「공허」 · 8장',title:'뼈배를 띄우다',s
     {id:'p3c8void',name:'공허 · 뼈배 위',cols:60,rows:18,theme:'void',bright:0.25,safe:true,ground:14,start:{c:30,r:13},noWalls:false}],
   beats:[
     {id:'start',when:{map:'p3c8bay'},card:true,fn:()=>{P.cur='bran';},scene:[],hint:'추분 열흘 전 · 고람의 배'},
-    {id:'float',when:{map:'p3c8bay',talk:'goram'},fn:()=>{chs('p3c8').flags.float=1;},scene:[],hint:'마지막 밤 · 불 옆 (↑)'},
+    {id:'float',when:{map:'p3c8bay',talk:'goram'},fn:()=>{chs('p3c8').flags.float=1;},scene:[],hint:'마지막 밤 · 불 옆 ('+KT.up+')'},
     {id:'memory',when:{map:'p3c8bay',at:{c:24,r:16,label:'마지막 밤의 불'}},scene:[
       ['bran','브란','(란의 여자에게 꽃 무늬를 보고) 번호 말고 이름으로 부르자. \'꽃담\' 어때? (새 장부에 적으며) 내가 일행의 보증인이 되어 돌아올 때까지 여기 등을 지키겠다.'],
       ['lena','레나','공허는 기억을 먹어. 출발하기 전에 다들 첫 기억을 이 가죽 책에 적어 둬. 잊으면 서로 읽어 주는 거야.']],go:{map:'p3c8edge',c:4,r:16}},
