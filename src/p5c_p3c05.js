@@ -2,7 +2,7 @@
 RAMPS.ribwind={base:'moth',ramp:['#1a1e24','#9aa0a8','#f4f0e8']};
 defMob('ribwind',{name:'갈비뼈 사이의 바람',lv:44,hp:6400,atk:214,xp:1750,coin:[340,500],vk:'ribwind',bw:22,bh:16,spd:104,fly:true,drops:[['inkvial',0.1],[G13.ring,0.012],[G13.hook,0.01],[G13.boots,0.012]]});
 const SHIPS=[[16,1.0],[34,0.8],[52,1.2],[70,0.9],[90,1.1],[112,0.85],[132,1.0],[150,2.0],[172,0.6]];
-addEntry('p3c4fire',{c:40,r:14,to:'p3c5tunnel',label:'먼저 온 사람들의 길 · 서쪽',hidden:()=>!chDone('p3c4')});
+addEntry('p3c4fire',{c:40,r:14,to:'p3c5tunnel',label:'먼저 온 사람들의 길 · 서쪽',hidden:()=>!durmaPassed()});
 chapter({id:'p3c5',num:'3부 「공허」 · 5장',title:'뼈배 만',short:'3부 5장',prev:'p3c4',home:'p3c5bay',
   party:st=>[{id:'miru',sc:0.82,glow:'255,190,140'},{id:'ina',sc:0.88},{id:'lena'},{id:'goram',sc:1.25,stone:true}],
   maps:[

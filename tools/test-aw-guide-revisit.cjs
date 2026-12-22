@@ -6,12 +6,17 @@ run("newGame();S.state='play';chs('p3c4').done=true;loadMap('p3c5tunnel','p3c4fi
 assert.equal(run("visPortals().length"),0);
 run("chs('p3c5').b.guide=true");
 assert(run("visPortals().some(p=>p.to==='p3c5bay')"));
-run("chs('p3c5').done=true;chs('p3c5').b={};loadMap('p3c4fire')");
-for(const dest of ['p3c5tunnel','p3c4fire','p3c5tunnel','p3c5bay']){
-  run(`{const portal=visPortals().find(p=>p.to==='${dest}');P.x=portal.c*TS+3;P.y=(portal.r+1)*TS-P.h;useThing(nearThings());}`);
+run("chs('p3c5').done=true;chs('p3c5').b={};chs('p3c4').b.door=true;loadMap('p3c4fire')");
+for(const dest of ['p3c5tunnel','p3c4fire','p3c4stair','p3c4north','p3c3cave',
+                    'p3c4north','p3c4stair','p3c4fire','p3c5tunnel','p3c5bay']){
+  run(`{const portal=visPortals().find(p=>p.to==='${dest}');P.x=portal.c*TS+3;P.y=(portal.r+1)*TS-P.h;S.fadeTo=null;useThing(nearThings());}`);
   assert.equal(run('S.fadeTo'),dest);
   run('loadMap(S.fadeTo,S.map);S.fade=0');
 }
+run("chs('p3c4').done=false;loadMap('p3c4fire')");
+assert.equal(run("visPortals().length"),2);
+run("chs('p3c5').done=false;chs('p3c5').b={}");
+assert.equal(run("visPortals().map(p=>p.to).join()"),'p3c4stair');
 run("loadMap('town');S.lv=100;S.tagUnlocked=true;chs('c10').done=true;chs('p3c12').done=true");
 assert(run("questRows('on','sub').includes('aw1s') && questRows('on','all').includes('aw1b')"));
 assert(!run("questRows('can','all').includes('aw2s')"));
