@@ -63,7 +63,7 @@ function g2ProtoNew(){reset();g2InitState();S.lv=1;S.xp=0;S.coins=120;S.inv.use=
     '새벽은 약하다(기본 공격 35%). 미루와 테사는 알아서 사냥한다. R로 고른 동료에게 빛을 건네면(광 20%) 빛 단계가 오르고, 2단부터 고유 기술을 스스로 쓴다. 쥔 빛은 12초마다 한 단씩 썩는다.',
     'D 받기(매듭을 풀어 광 +30%) · Q 또는 3·4 동료 고르기 · F 집중 · G 모여(길게: 곁에 있어) · T 대기 · W 지금 써. 쓰러진 동료 앞에서 R을 길게 누르면 일으킨다.']);save();}
 /* ---------- 파티 HUD (10-4 · 시안 4·5) ---------- */
-function drawPartyHUD(){if(!g2On()||S.state==='title'||S.state==='credits'||S.win)return;/* 창이 열리면 창이 위 */const n=mates.length,x=10,w=190,h=40;let y=UH-78-n*(h+4);
+function drawPartyHUD(){if(!g2On()||S.state==='title'||S.state==='credits'||S.state==='talk'||S.win)return;/* 창·대화가 열리면 그쪽이 위 (이름표를 가리지 않게) */const n=mates.length,x=10,w=190,h=40;let y=UH-78-n*(h+4);
   /* 매듭 · 엷음 */
   rr(x,y-50,w,44,6,'rgba(10,14,24,0.78)','#4a5468');txt('매듭',x+8,y-32,11,'#d8c8a0','left','700');
   for(let i=0;i<S.g2.knotMax;i++){const cx=x+45+i*18,cy=y-44;if(!G2Art.icon(u,0,cx,cy,16,i<S.g2.knots?1:.28)){u.fillStyle=i<S.g2.knots?'#ffd27a':'#3a4050';u.beginPath();u.arc(cx+8,cy+8,5,0,Math.PI*2);u.fill();}}

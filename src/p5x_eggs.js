@@ -58,7 +58,7 @@ MAPS.egg_desk.picks=[{c:20,r:12,id:'ms',fn:()=>talk('','',['(책상 위 원고 �
 const _npcTalk_eg3=npcTalk;npcTalk=function(id){if(id==='scribe'&&M.id==='egg_desk'){deskQuiz(0,0);return;}_npcTalk_eg3(id);};
 function deskQuiz(i,ok){const done=CHAPTERS.filter(c=>chDone(c.id));if(i>=3){if(ok===3&&!(S.titles||[]).includes('끝까지 읽은 사람')){talk('scribe','필경사',['다 맞혔군. 끝까지 읽었어.']);addItem('egg_ring1',1);giveTitle('끝까지 읽은 사람');}else talk('scribe','필경사',[ok===3?'또 왔군.':'다시 읽고 오게. ('+ok+'/3)']);return;}
   const c=done[Math.floor(Math.random()*done.length)];const wrong=done.filter(x=>x!==c).sort(()=>Math.random()-0.5).slice(0,2);const opts=[c].concat(wrong).sort(()=>Math.random()-0.5);
-  talk('scribe','필경사',['('+(i+1)+'/3) '+c.num+'의 제목은?'],opts.map(o=>({label:o.title,fn:()=>later(0.05,()=>deskQuiz(i+1,ok+(o===c?1:0)))})));}
+  talk('scribe','필경사',[c.num+'의 제목은? ('+(i+1)+'/3)'],opts.map(o=>({label:o.title,fn:()=>later(0.05,()=>deskQuiz(i+1,ok+(o===c?1:0)))})));}
 /* E08 일곱 기둥 · E10 새벽 · E13 네 번째 보증인 */
 const SEVEN=['하람','소리','다온','누리','가람','별이','온새'];
 MAPS.p3c12first.picks=(MAPS.p3c12first.picks||[]).concat(SEVEN.map((n,i)=>({c:16+i*8+(i>2?8:0),r:16,id:'pil'+i,gone:()=>!cleared()||!!eg().e08,fn:()=>{const E=eg();if((E.pil||0)===i){E.pil=i+1;toast(n,1.6);if(E.pil===7){E.e08=1;addItem('egg_ring3',1);toast('일곱 이름',3);save();}}else{E.pil=0;toast('(처음부터)',1.2);}}})));
