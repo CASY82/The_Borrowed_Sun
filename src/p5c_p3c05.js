@@ -15,7 +15,7 @@ chapter({id:'p3c5',num:'3부 「공허」 · 5장',title:'뼈배 만',short:'3�
   beats:[
     {id:'start',when:{map:'p3c5tunnel'},card:true,fn:()=>{P.cur='bran';},scene:[]},
     {id:'guide',when:{map:'p3c5tunnel',talk:'ukron'},scene:[],go:{map:'p3c5bay',c:4,r:18}},
-    {id:'bay',when:{map:'p3c5bay'},scene:[],hint:'가장 가까운 배의 갈비뼈 · ↑'},
+    {id:'bay',when:{map:'p3c5bay'},scene:[],hint:'가장 가까운 배의 갈비뼈 · '+KT.up},
     {id:'ledger',when:{map:'p3c5bay',at:{c:16,r:18,label:'기울어진 배의 갈비뼈'}},scene:[
       ['lena','레나','이 뼈배들, 갈비뼈 안쪽에 적힌 건 전부 장부야! 언어는 다 다른데 맨 아래 채권자 도장만은 전부 똑같아.']],hint:'만의 동쪽 · 이나가 부른다'},
     {id:'nox',when:{map:'p3c5bay',at:{c:132,r:18,label:'갈비뼈가 반쯤 부러진 배'}},scene:[

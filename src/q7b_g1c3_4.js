@@ -23,7 +23,7 @@ g2Chapter({id:'g1c3',num:'1부 「늦은 해」 · 3장',title:'되셈회',short
       toast:'잉크골 창고로 · 회의장 오른쪽 끝',hint:'잉크골 아래 창고에서 이상한 냄새가 난다'},
     {id:'store',when:{map:'g1c3store',x:[4,14]},scene:[
       ['dawn','새벽','(창고 문틈에서 끈적한 호박빛 덩어리가 부풀어 오르는 걸 보고) 미루, 저거예요! 루센 골목에서 맡았던 썩은 살구 냄새! 남한테 안 건네고 쌓아 둔 빛이 썩어서 움직이고 있어요!']],
-      hint:'고임 방울: 호박빛 막이 있는 동안 맨 공격은 튕긴다 — 새벽의 빛 스킬, 빛 1단 이상 동료의 공격, 또는 가까이에서 R 길게(길게 건네기)로 막을 깎자'},
+      hint:'고임 방울: 호박빛 막이 있는 동안 맨 공격은 튕긴다 — 새벽의 빛 스킬, 빛 1단 이상 동료의 공격, 또는 가까이에서 '+KT.repay+' 길게(길게 건네기)로 막을 깎자'},
     {id:'clear',when:{map:'g1c3store',cond:()=>(G2_KILLS().g_drop||0)>=4},scene:[],
       hint:'회의장의 테사에게 다시'},
     {id:'night',when:{map:'g1c3hall',talk:'tesa'},scene:[
@@ -52,7 +52,7 @@ g2Chapter({id:'g1c4',num:'1부 「늦은 해」 · 4장',title:'환광대의 등
       ['serafin','세라핀','(되셈회 비밀 장부를 펼치며) 테사, 이게 뭐지? \'흘림꾼\' 명단? 받기만 하고 안 건네는 사람 이름을 몰래 적어 두고 있었군. 옛 장부원도 처음엔 공정하게 센다며 시작했어. 그러다 결국 힘없는 사람들을 희생 계좌로 몰아넣었지!'],
       ['tesa','테사','전 할아버지처럼 사람을 짜내려는 게 아니에요! 정말로 누가 쌓아 두는지 확인하려던 것뿐인데…']],hint:'대서고로 · 되셈회의 방은 정오에 비어 있다'},
     {id:'stackgo',when:{map:'g1c4stack',x:[3,10]},fn:()=>g4InitGuards(),scene:[],
-      hint:'서기의 등불 시야에 들키지 말 것 — 들키면 입구에서 다시 · ↓ 웅크리면 시야에 덜 걸린다 · 맨 끝 열두 번째 책상'},
+      hint:'서기의 등불 시야에 들키지 말 것 — 들키면 입구에서 다시 · '+KT.down+' 웅크리면 시야에 덜 걸린다 · 맨 끝 열두 번째 책상'},
     {id:'desk',when:{map:'g1c4stack',at:{c:104,r:17,label:'열두 번째 책상'}},scene:[],
       toast:'흘림 명부를 품에 넣었다',hint:'환광대로 돌아가자'},
     {id:'burst',when:{map:'g1c4lamp',cond:()=>bDone('g1c4','desk')},scene:[
@@ -66,7 +66,7 @@ g2Chapter({id:'g1c4',num:'1부 「늦은 해」 · 4장',title:'환광대의 등
       for(const gd of g4g){if(gd.wait>0){gd.wait-=dt;if(gd.wait<=0)gd.f*=-1;}else{gd.x+=gd.f*30*dt;if(gd.x>gd.c2||gd.x<gd.c1){gd.x=clamp(gd.x,gd.c1,gd.c2);gd.wait=1.8;}}
         const dx=(P.x+P.w/2-gd.x)*gd.f,dy=Math.abs(P.y+P.h-gd.y);if(dx>0&&dx<(crouch?44:92)&&dy<20){toast('서기의 등불에 들켰다 · 입구에서 다시',2);P.x=4*TS;P.y=18*TS-P.h;P.inv=1;S.shake=3;}}}
     if(M.id==='g1c4stair'&&f.chase){if(S.time-f.t0>2.2)f.lv-=TS*0.7*dt;if(P.y+P.h>f.lv+4){toast('호박빛에 닿았다 · 아래에서 다시',1.6);P.x=18*TS;P.y=77*TS-P.h;f.lv=79*TS;f.t0=S.time;P.inv=1;}}},
-  hud(){const f=chs('g1c4').flags;if(M.id==='g1c4stair'&&f.chase)otxt('↑ 위로! 호박빛이 차오른다',480,64,15,'#ffffff','#000000','center','800');},
+  hud(){const f=chs('g1c4').flags;if(M.id==='g1c4stair'&&f.chase)otxt(KT.up+' 위로! 호박빛이 차오른다',480,64,15,'#ffffff','#000000','center','800');},
   things(cam){if(M.id==='g1c4stack'&&g4g&&!bDone('g1c4','desk')){for(const gd of g4g){const X=gd.x-cam.x,Y=gd.y-cam.y;const gr=g.createLinearGradient(X,0,X+gd.f*92,0);gr.addColorStop(0,'rgba(255,220,140,0.35)');gr.addColorStop(1,'rgba(255,220,140,0)');
       g.fillStyle=gr;g.beginPath();g.moveTo(X,Y-14);g.lineTo(X+gd.f*92,Y-30);g.lineTo(X+gd.f*92,Y);g.closePath();g.fill();const F=frames('g2scribe');draw(g,F['idle'+(Math.floor(S.time*3)%4)],X-CGX,Y-CGY+1,gd.f<0);}}
     if(M.id==='g1c4stair'){const f=chs('g1c4').flags;const y=(f.chase?f.lv:79*TS)-cam.y;if(y<270){g.fillStyle='rgba(255,160,50,0.55)';g.fillRect(0,Math.round(y),480,270);g.fillStyle='rgba(255,230,150,0.8)';for(let x=0;x<480;x+=6)g.fillRect(x,Math.round(y+Math.sin(S.time*3+x*0.1)*2),4,2);}}

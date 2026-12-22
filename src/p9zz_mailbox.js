@@ -102,7 +102,7 @@ function mailNear(){const b=mailSpotFor(M);return !!b&&Math.hypot(P.x+P.w/2-(b.c
   const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=true;g.drawImage(img,X,Y,SW,SH);g.imageSmoothingEnabled=sm;};}
 {const _l=drawWorldLabels;drawWorldLabels=function(cam){_l(cam);const b=mailSpotFor(M);if(!b)return;const X=(b.c*TS+8-cam.x)*2,Y=((b.r+1)*TS-cam.y)*2,n=mailCount();
   const nm='편지함'+(n?' · '+n:'');u.font='700 12px '+F;const w=u.measureText(nm).width+12;rr(X-w/2,Y+4,w,18,4,'rgba(20,24,40,0.8)');txt(nm,X,Y+17,12,n?'#ffd9a0':'#d8e4f0','center','700');
-  if(mailNear())otxt('↑ 편지함 열기',X,Y-70,12,'#c8f0ff','#0a1420','center','700');};}
+  if(mailNear())otxt(KT.up+' 편지함 열기',X,Y-70,12,'#c8f0ff','#0a1420','center','700');};}
 
 /* ---------- 창 ---------- */
 function drawMailWindow(){const x=170,y=40,w=620,h=450,L=mailBox(),v=mailG2()?'g2':'g1';panel(x,y,w,h,'편지함 · 맡겨 둔 물건');
@@ -132,6 +132,6 @@ function drawMailWindow(){const x=170,y=40,w=620,h=450,L=mailBox(),v=mailG2()?'g
 /* ---------- 키 · 버튼 ---------- */
 KEY_ACTIONS.forEach(gp=>{if(gp[0]==='창'&&!gp[1].some(a=>a[0]==='winMail'))gp[1].splice(6,0,['winMail','편지함']);});
 KEY_DEFAULT.KeyY='winMail';if(!codesFor('winMail').length&&!KEYMAP.KeyY)KEYMAP.KeyY='winMail';
-(function(){try{const pet=document.getElementById('b-pet');if(!pet||!pet.parentNode||document.getElementById('b-mail'))return;const b=document.createElement('button');b.id='b-mail';b.type='button';b.textContent='편지함 (Y)';
+(function(){try{const pet=document.getElementById('b-pet');if(!pet||!pet.parentNode||document.getElementById('b-mail'))return;const b=document.createElement('button');b.id='b-mail';b.type='button';b.textContent='편지함 ('+keyOf('winMail')+')';
   b.addEventListener('click',e=>{if(e&&e.currentTarget&&e.currentTarget.blur)e.currentTarget.blur();openMail();});pet.parentNode.insertBefore(b,pet.nextSibling);
   setInterval(()=>{try{const n=mailCount();b.textContent='편지함 ('+keyOf('winMail')+')'+(n?' · '+n:'');}catch(_){}},500);}catch(_){}})();

@@ -66,13 +66,13 @@ defMob('g_goldheart',{name:'금테 창고의 고임',lv:23,hp:25740,atk:118,xp:2
   if(T.L<=0&&T.R<=0){e.mak=0;T.broken=S.time;burst(cx,e.y+e.h/2,'#ffe0a0',30,110);floats.push({x:cx,y:e.y-28,t:'두 면이 함께 풀렸다',life:1.6,col:'#fff2c8'});if(e.onTwo)e.onTwo(e);}else e.mak=T.L+T.R;};}
 function g2TwoReset(e,amt){const h=Math.round(amt/2);e.two={L:h,R:h,max:h};e.mak=amt;e.makMax=amt;}
 {const _um=updateMob;updateMob=function(e,dt){_um(e,dt);if(!e.two||e.gone||!(e.mak>0))return;const T=e.two;
-  for(const s of ['L','R'])if(T[s]<=0&&S.time-T['t'+s]>2){T[s]=T.max;floats.push({x:e.x+e.w/2,y:e.y-20,t:(s==='L'?'왼쪽':'오른쪽')+' 면이 다시 찼다 — 반대쪽에 한 사람을 세워 두라 (T 대기)',life:1.8,col:'#e0a050'});}
+  for(const s of ['L','R'])if(T[s]<=0&&S.time-T['t'+s]>2){T[s]=T.max;floats.push({x:e.x+e.w/2,y:e.y-20,t:(s==='L'?'왼쪽':'오른쪽')+' 면이 다시 찼다 — 반대쪽에 한 사람을 세워 두라 ('+KT.cmdHold+' 대기)',life:1.8,col:'#e0a050'});}
   e.mak=T.L+T.R;};}
 /* ---------- 추위 장판 (1부 8장) ---------- */
 function g2Warm(){if(S.g2.warmT>S.time)return true;const md=MAPS[M.id];for(const [c,k] of md.props||[])if(k==='fire'&&Math.abs(c*TS+8-(P.x+P.w/2))<70)return true;return false;}
 {const _pt=g2PartyTick;g2PartyTick=function(dt){_pt(dt);const md=MAPS[M.id];if(!md||!md.cold||S.state!=='play')return;S.g2.coldOn=!g2Warm();if(!S.g2.coldOn)return;
   const ch=C.seon;ch.hp=Math.max(1,ch.hp-ch.st.hpMax*0.012*dt);for(const m of mates)if(!m.down&&!m.d.guest)m.hp=Math.max(1,m.hp-m.hpMax*0.01*dt);
-  if(!S.g2.coldHint){S.g2.coldHint=1;hint('g2cold','추위 — 미루에게 빛 2단 → 「몸빛 덮개」(W)가 6초 동안 막는다 · 화롯불 곁도 따뜻하다');}};}
+  if(!S.g2.coldHint){S.g2.coldHint=1;hint('g2cold','추위 — 미루에게 빛 2단 → 「몸빛 덮개」('+KT.cmdOrder+')가 6초 동안 막는다 · 화롯불 곁도 따뜻하다');}};}
 /* ---------- 렌즈 박자 미리보기 (꽃담 시점 · 하제 동행) ---------- */
 const G2_BEAT=0.8;function g2BeatOn(){return g2On()&&(S.g2.pov==='kkotdam'||mates.some(m=>m.id==='haze'));}
 function g2BeatPh(){return (S.time%G2_BEAT)/G2_BEAT;}

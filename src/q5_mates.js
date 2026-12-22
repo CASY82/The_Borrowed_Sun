@@ -44,7 +44,7 @@ function g2mOff(mid,slot){const eq=g2Meq(mid);if(!eq[slot])return;if(S.inv.mate.
 function g2mGive(mid,id){/* 합류 지급: 칸이 비면 바로 입힌다 */const it=ITEMS[id];if(!it)return;const eq=g2Meq(mid);if(!eq[it.mslot]&&!g2mOk(mid,id)){eq[it.mslot]=id;}else addItem(id,1);}
 {const _ai=addItem;addItem=function(id,n){const it=ITEMS[id];if(!it||it.type!=='mgear')return _ai(id,n);S.inv.mate=S.inv.mate||[];n=n||1;
   for(let i=0;i<n;i++){if(S.inv.mate.length>=48){toast('동료 가방이 가득 찼다 (48칸)',1.6);return false;}S.inv.mate.push(id);}
-  if(!S.g2.mgHint){S.g2.mgHint=1;hint('g2mgear','동료 장비를 얻었다 — H 동료 관리 창 「장비」 탭에서 입힌다 (동료 가방)');}return true;};}
+  if(!S.g2.mgHint){S.g2.mgHint=1;hint('g2mgear','동료 장비를 얻었다 — '+KT.g2Mates+' 동료 관리 창 「장비」 탭에서 입힌다 (동료 가방)');}return true;};}
 {const _mc=mateCalc;mateCalc=function(m){const f=m.d.guest?{hp:0}:g2mStats(m.id);m.hpMul=(m.hpMul0||1)*(1+(f.hp||0)/100);_mc(m);};}
 {const _md=mateDmg;mateDmg=function(m,mult,e){const f=m.d.guest?{atk:0}:g2mStats(m.id);let v=_md(m,mult,e)*(1+(f.atk||0)/100);if(S.g2.beatT>S.time)v*=1.15;if(e&&e.g2mark2>S.time)v*=1.2;return Math.max(1,Math.round(v));};}
 {const _hm=hurtMate;hurtMate=function(m,d,fx){const f=m.d.guest?{def:0}:g2mStats(m.id);let dd=d*(1-(f.def||0)/100);const arm=m.armorT>S.time;if(arm)dd*=g2TV('goram','armor',0.6);if(G2_ATK&&G2_ATK.g2weak>S.time)dd*=0.8;
@@ -65,7 +65,7 @@ function g2mGive(mid,id){/* 합류 지급: 칸이 비면 바로 입힌다 */cons
 /* 상점 (8-6 「상점」: 그 단계 일반 무기·옷, 굴림 없음) — 말 걸면 고르는 말로 산다 */
 function g2MateShop(tier,who){const L=[];for(const k of ['orb','ledger','tidebow','hammer'])L.push('g2m_'+k+'_0'+tier);L.push('g2m_lcoat_0'+tier,'g2m_hcoat_0'+tier,'g2m_kp_0'+tier);
   const ch=L.map(id=>({label:ITEMS[id].name+' · '+ITEMS[id].price+' 광닢',fn:()=>{if(S.coins<ITEMS[id].price){toast('광닢이 모자라다',1.4);}else if(addItem(id,1)){S.coins-=ITEMS[id].price;toast(ITEMS[id].name+' · 동료 가방',1.6);save();}g2MateShop(tier,who);}}));
-  ch.push({label:'그만두기',fn:()=>{}});talk(who||'','동료 장비',['(가진 광닢 '+S.coins+') 동료 장비는 H 동료 관리 창 「장비」 탭에서 입힌다.'],ch);}
+  ch.push({label:'그만두기',fn:()=>{}});talk(who||'','동료 장비',['(가진 광닢 '+S.coins+') 동료 장비는 '+KT.g2Mates+' 동료 관리 창 「장비」 탭에서 입힌다.'],ch);}
 
 /* ---------- 고유 기술 (3-2): 미루 몸빛 덮개 · 테사 막 −30% · 이나·에코 따라 하기 · 고람 불을 나누자 · 손님 ---------- */
 function g2SkSpend(m){m.stage--;m.decayT=G2C.decay;const f=m.d.guest?{}:g2mStats(m.id);m.skillCd=m.d.skill.cd*(1-(f.skcd||0)/100);mateSay(m,m.d.say.skill);S.g2.stats.skills++;}
@@ -129,11 +129,11 @@ G2_KEYS.KeyH='g2Mates';g2BindKeys();(KEY_ACTIONS.find(g=>g[0]==='지휘 (건넨 
     const b=document.createElement('button');b.dataset.k=k;b.textContent=n;b.type='button';act.appendChild(b);
     b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(_){}b.classList.add('on');press(k);});
     for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{b.classList.remove('on');release(k);});}
-  const kb=document.getElementById('b-keys');if(kb&&kb.parentNode&&!document.getElementById('b-g2mates')){const b=document.createElement('button');b.id='b-g2mates';b.type='button';b.textContent='동료 (H)';
+  const kb=document.getElementById('b-keys');if(kb&&kb.parentNode&&!document.getElementById('b-g2mates')){const b=document.createElement('button');b.id='b-g2mates';b.type='button';b.innerHTML='동료 (<span data-key="g2Mates">H</span>)';
     b.addEventListener('click',e=>{if(e&&e.currentTarget&&e.currentTarget.blur)e.currentTarget.blur();if(g2On())toggleWin('g2mates');});kb.parentNode.insertBefore(b,kb);}}catch(_){}})();
 {const _rh=renderHUD;renderHUD=function(){_rh();if(g2On()&&S.win==='g2mates'&&(S.state==='play'||S.state==='pause'))try{drawG2Mates();}catch(e){console.error(e);}};}
 function g2Rost(){return (S.g2.rost||['miru']).filter(id=>MATES[id]&&!MATES[id].guest);}
-function drawG2Mates(){const x=90,y=34,w=600,h=460,G=S.g2;panel(x,y,w,h,'동료 관리 (H)');const tabs=['편성','장비','기술','행동 설정'];
+function drawG2Mates(){const x=90,y=34,w=600,h=460,G=S.g2;panel(x,y,w,h,'동료 관리 ('+KT.g2Mates+')');const tabs=['편성','장비','기술','행동 설정'];
   tabs.forEach((t,i)=>btn(x+14+i*96,y+38,90,24,t,()=>{G.mwTab=i;},G.mwTab===i));
   const R=g2Rost(),fixed=g2Fixed(),fight=G.combatT>0;
   if(G.mwTab===0){/* 편성 칸 */for(let i=0;i<3;i++){const sx=x+14+i*192,sy=y+72,open=i<(G.cap||1),id=(G.party||[])[i];

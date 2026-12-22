@@ -5,7 +5,7 @@ chapter({id:'p3c11',num:'3부 「공허」 · 11장',title:'첫 세계',short:'3
   party:st=>[{id:'miru',sc:0.82,glow:'255,170,120'},{id:'ina',sc:0.88},{id:'goram',sc:1.25,stone:true}],
   maps:[{id:'p3c11first',name:'처음 · 해가 멈춘 섬',cols:92,rows:20,theme:'firstisle',bright:0.6,safe:true,ground:17,props:[[4,'ruin'],[86,'ruin']],start:{c:3,r:16}}],
   beats:[
-    {id:'start',when:{map:'p3c11first'},card:true,fn:()=>{P.cur='seon';},scene:[],hint:'돌길에 새겨진 것 · ↑'},
+    {id:'start',when:{map:'p3c11first'},card:true,fn:()=>{P.cur='seon';},scene:[],hint:'돌길에 새겨진 것 · '+KT.up},
     {id:'path',when:{map:'p3c11first',at:{c:8,r:16,label:'돌길의 무늬'}},scene:[
       ['miru','미루','바닥에 새겨진 이 무늬… 끝없이 이어지는 원이야! \'처음\'은 빚을 받으려고 해를 빌려준 게 아니었어. 그냥 돌며 건네주던 건데, 후대 세계들이 그걸 \'빌림\'과 \'빚\'으로 바꿔 버린 거야!']],hint:'빈 자리의 가장자리 · 에코가 멈춘다'},
     {id:'voice',when:{map:'p3c11first',at:{c:40,r:16,label:'빈 자리'}},scene:[

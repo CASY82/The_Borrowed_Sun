@@ -1,9 +1,9 @@
 /* ====================== 빛과 빚 ====================== */
 const CLAIM_DEBT=5;/* 브란: 청구 한 번에 빚 +5 (광은 최대 20) */
 function trySpend(ch,cost){const b=Math.max(0,cost-ch.L);
-  if(b>0&&ch.debtless){toast('광이 모자랍니다 · D로 청구하거나 2로 빛병');return false;}
+  if(b>0&&ch.debtless){toast('광이 모자랍니다 · '+KT.claim+'로 청구하거나 '+KT.pot2+'로 빛병');return false;}
   /* 빚은 청구할 때만 는다: 광이 모자라면 스킬이 나가지 않는다 */
-  if(b>0){toast('광이 모자라다 · D 청구로 광을 빌리자');return false;}
+  if(b>0){toast('광이 모자라다 · '+KT.claim+' 청구로 광을 빌리자');return false;}
   ch.L=Math.max(0,ch.L-cost);return true;}
 function blackout(ch,act){ch.L=0;ch.D=0;ch.stack=0;ch.stackT=0;ch.out=2.5;
   if(act){S.shake=5;toast('소등! 2.5초 동안 스킬·청구 봉인',2.6);
@@ -25,7 +25,7 @@ function updateChars(dt){for(const id of ['seon','bran']){const ch=C[id],act=id=
 function gainXP(n,wx,wy){if(n<=0)return;S.xp+=n;floats.push({x:wx==null?P.x+P.w/2:wx,y:wy==null?P.y-8:wy,t:'+'+n+' EXP',life:1.1,col:'#c8f0ff'});
   while(S.xp>=needXP(S.lv)&&S.lv<LV_MAX){S.xp-=needXP(S.lv);S.lv++;const spUp=3;
     for(const id in C){const ch=C[id];ch.apFree+=5;ch.spFree+=spUp;calc(ch);ch.hp=ch.st.hpMax;ch.L=Math.max(ch.L,40);ch.down=false;}
-    S.lvFx=2;burst(P.x+5,P.y+8,'#ffe9a8',40,130);toast('레벨 업! Lv '+S.lv+' · AP +5 · SP +'+spUp+' (O 능력치, K 스킬)',3.4);}
+    S.lvFx=2;burst(P.x+5,P.y+8,'#ffe9a8',40,130);toast('레벨 업! Lv '+S.lv+' · AP +5 · SP +'+spUp+' ('+KT.winStat+' 능력치, '+KT.winSkill+' 스킬)',3.4);}
   if(S.lv>=LV_MAX)S.xp=Math.min(S.xp,needXP(S.lv)-1);}
 function lvMul(dl){return dl<=-6?1.2:dl<=5?1:dl<=10?0.7:dl<=20?0.3:0.1;}
 const Lmx=ch=>(ch.st&&ch.st.Lmax)||60;
@@ -34,7 +34,7 @@ function addItem(id,n){const it=ITEMS[id];n=n||1;
   else{const b=S.inv[it.type];b[id]=(b[id]||0)+n;}return true;}
 function qActive(id){return S.quests[id]&&S.quests[id].st==='on';}
 function qProgress(id){const q=QUESTS[id],s=S.quests[id];if(!q||!s)return 0;if(q.need.type==='torch'){const ids=new Set(Object.values(MAPS).flatMap(m=>(m.torches||[]).map(t=>t.id)));return Math.min(q.need.n,[...ids].filter(id=>S.torches?.[id]).length);}if(q.need.type==='lamp')return S.lampLit?q.need.n:0;if(q.need.type==='item')return Math.min(q.need.n,S.inv.etc[q.need.item]||0);return Math.min(q.need.n,s.n||0);}
-function qGoMsg(q){return q.kind==='awaken'?'마을에서 K 스킬 창 → 각성 페이지에서 각성하자':(NPCNAME[q.npc]||'의뢰인')+'에게 가자';}
+function qGoMsg(q){return q.kind==='awaken'?'마을에서 '+KT.winSkill+' 스킬 창 → 각성 페이지에서 각성하자':(NPCNAME[q.npc]||'의뢰인')+'에게 가자';}
 function qBump(type,n){for(const id in QUESTS){const q=QUESTS[id];if(qActive(id)&&q.need.type===type){S.quests[id].n=(S.quests[id].n||0)+(n||1);if(qProgress(id)>=q.need.n)toast('퀘스트 「'+q.name+'」 완료 조건 달성 · '+qGoMsg(q),3);}}}
 
 /* ====================== 플레이어 ====================== */
@@ -218,7 +218,7 @@ function respawnTick(dt){for(const sp of M.spawns){if(sp.timer>0){sp.timer-=dt;i
 function updateDrops(dt){for(const d of drops){d.t+=dt;d.life-=dt;d.pick=Math.max(0,d.pick-dt);if(!d.onGround){d.vy=Math.min(d.vy+800*dt,400);moveX(d,d.vx*dt);moveY(d,d.vy*dt);if(d.onGround){d.vx=0;}}
   if(d.pick<=0&&Math.abs(d.x+5-(P.x+P.w/2))<16&&Math.abs(d.y+5-(P.y+P.h/2))<20){
     if(d.id==='coin'){S.coins+=d.amt;logMsg('광닢을 '+d.amt+'개 얻었다','#ffe08a');d.life=0;}
-    else if((S._rq=d.rq||0,addItem(d.id,1))){logMsg((ITEMS[d.id].type==='equip'&&S._lastRoll?enName(S._lastRoll):ITEMS[d.id].name)+'을(를) 얻었다',ITEMS[d.id].type==='equip'?'#a8e0ff':'#f4efe2');d.life=0;if(ITEMS[d.id].type==='equip')hint('equip','장비를 얻었다! I 인벤토리에서 눌러 장착');}
+    else if((S._rq=d.rq||0,addItem(d.id,1))){logMsg((ITEMS[d.id].type==='equip'&&S._lastRoll?enName(S._lastRoll):ITEMS[d.id].name)+'을(를) 얻었다',ITEMS[d.id].type==='equip'?'#a8e0ff':'#f4efe2');d.life=0;if(ITEMS[d.id].type==='equip')hint('equip','장비를 얻었다! '+KT.winInv+' 인벤토리에서 눌러 장착');}
     if(d.life<=0)burst(d.x+5,d.y+5,'#fff2c8',6,50);}}
   drops=drops.filter(d=>d.life>0);}
 
@@ -232,12 +232,12 @@ function npcQuestState(id){for(const qid in QUESTS){const q=QUESTS[qid];if(q.npc
 function npcTalk(id){const n=NPCNAME[id];
   if(id==='bart'){talk('bart',n,['어서 와. 배급소 문은 닫혔어도 잡화는 남았지. 광닢만 있으면 돼.'],[{label:'물건 사고팔기',fn:()=>{S.win='shop';}},{label:'그만두기',fn:()=>{}}]);return;}
   if(id==='bran'&&!S.tagUnlocked){scene([['','녹틸','녹틸: 얼마… 얼마… 갚아야 해…']],()=>talk('bran',n,['비켜라, 꼬마. 장부원 3급 추심관 브란이다. 등대가 꺼졌다는 보고를 받고 카논에서 왔다. 녹틸은 갚지 못한 빚이 괴물이 된 거지. 내가 사슬로 묶어 거둘 테니 뒤로 물러서.'],
-    [{label:'같이 가요',fn:()=>{S.tagUnlocked=true;calc(C.bran);C.bran.hp=C.bran.st.hpMax;toast('브란이 동료가 됐다 · Q로 교대',3);
+    [{label:'같이 가요',fn:()=>{S.tagUnlocked=true;calc(C.bran);C.bran.hp=C.bran.st.hpMax;toast('브란이 동료가 됐다 · '+KT.tag+'로 교대',3);
       scene([['seon','세온','저도 도울게요! 저 문 안으로 들어가서 등대를 켜야 해요. 어선단이 돌아오고 있단 말이에요!'],
       ['bran','브란','고집이 세군. 좋다, 같이 가자. 대신 명심해. 나는 빛을 빌려 쓸수록 빚이 쌓이고, 한도를 넘겨 오래 두면 이자(덧빛)가 붙어. 거둔 빛은 바로바로 갚아야 한다.']]);}},{label:'나중에',fn:()=>{}}]));return;}
   const qs=npcQuestState(id);
   if(qs&&qs.mark==='?'){const q=QUESTS[qs.q];talk(id,n,[q.done],[{label:'보상 받기',fn:()=>completeQuest(qs.q)}]);return;}
-  if(qs&&qs.mark==='!'){const q=QUESTS[qs.q];talk(id,n,[q.start],[{label:'수락',fn:()=>{S.quests[qs.q]={st:'on',n:0};acceptHook(qs.q);S.quests[qs.q].n=qProgress(qs.q);save();toast('퀘스트 「'+q.name+'」 시작 · J 퀘스트',2.6);}},{label:'거절',fn:()=>{}}]);return;}
+  if(qs&&qs.mark==='!'){const q=QUESTS[qs.q];talk(id,n,[q.start],[{label:'수락',fn:()=>{S.quests[qs.q]={st:'on',n:0};acceptHook(qs.q);S.quests[qs.q].n=qProgress(qs.q);save();toast('퀘스트 「'+q.name+'」 시작 · '+KT.winQuest+' 퀘스트',2.6);}},{label:'거절',fn:()=>{}}]);return;}
   if(id==='nel'){talk(id,n,[qs&&qs.mark==='…'?QUESTS[qs.q].prog:S.lampLit?'새벽이야. 이제 등잔표 없이도 창이 밝아.':'몸조심해. 언덕길은 밤이 길어.'],[{label:'스킬 초기화 (무료)',fn:()=>talk('nel',n,[A().name+'의 스킬을 모두 되돌릴까? 배운 만큼 SP로 돌려줄게.'],[{label:'되돌리기',fn:resetSkills},{label:'그만두기',fn:()=>{}}])},{label:'그냥 인사',fn:()=>{}}]);return;}
   if(qs&&qs.mark==='…'){talk(id,n,[QUESTS[qs.q].prog]);return;}
   talk(id,n,['셈은 끝났다. 녹틸은 아직 많다.']);}
@@ -277,6 +277,6 @@ function refreshLoad(){const b=document.getElementById('b-load');if(b)b.hidden=!
 function continueGame(){const d=loadData();if(!d){newGame();return;}reset();
   Object.assign(S,{visitedVillages:d.visitedVillages||{town:true},bright:d.bright,brightT:d.bright,H:d.H,lv:d.lv,xp:d.xp,coins:d.coins,inv:d.inv,torches:d.torches,bossDone:d.boss,lampLit:d.lamp,c4:Object.assign(newC4(),d.c4||{},{carry:false,inShade:false}),c5:Object.assign(newC5(),d.c5||{}),c6:Object.assign(newC6(),d.c6||{},{serafin:false,branBridge:false}),c7:Object.assign(newC7(),d.c7||{}),c8:Object.assign(newC8(),d.c8||{},{sus:0}),ch:d.chs||recoverChs(d),gameClear:!!d.clear,tagUnlocked:d.tag,quests:d.quests,hints:d.hints||{}});
   let statsMigrated=false;for(const id of ['seon','bran']){Object.assign(C[id],d.ch[id]);C[id].spVersion=d.ch[id].spVersion||1;migrateSkillPoints(C[id]);repairSkillTree(C[id]);C[id].statVersion=d.ch[id].statVersion||1;statsMigrated=migrateStats(C[id])||statsMigrated;C[id].buf={};if(!C[id].keys)C[id].keys={A:id==='seon'?'lamp':'chain',S:null,X:null,C:null};}for(const id in C){const hp=C[id].hp;calc(C[id]);C[id].hp=Math.max(1,Math.min(hp,C[id].st.hpMax));}
-  if(S.c5.started&&!S.c5.done){S.c5=newC5();d.map='hilltop';}if(S.c6.stage==='night'&&!S.c6.done)S.c6.sceneDone=false;P.cur=d.cur;loadMap(d.map==='shade'||d.map==='kingin'?'hilltop':d.map,null);if(S.c4.stage==='mia'&&d.map==='shade')P.x=12*TS;S.state='play';if(statsMigrated){toast('능력치 개편: INT·LUK AP 반환 · O에서 체력·광에 재투자하세요',6);S.statsMigrated=true;}else toast('이어서 합니다');}
+  if(S.c5.started&&!S.c5.done){S.c5=newC5();d.map='hilltop';}if(S.c6.stage==='night'&&!S.c6.done)S.c6.sceneDone=false;P.cur=d.cur;loadMap(d.map==='shade'||d.map==='kingin'?'hilltop':d.map,null);if(S.c4.stage==='mia'&&d.map==='shade')P.x=12*TS;S.state='play';if(statsMigrated){toast('능력치 개편: INT·LUK AP 반환 · '+KT.winStat+'에서 체력·광에 재투자하세요',6);S.statsMigrated=true;}else toast('이어서 합니다');}
 
 function hpPick(){const u=S.inv.use;return u.hp1?'hp1':u.hp2?'hp2':u.reedtea?'reedtea':'hp1';}

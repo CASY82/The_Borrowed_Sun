@@ -23,7 +23,7 @@ g2Chapter({id:'g1c1',num:'1부 「늦은 해」 · 1장',title:'사흘 늦은 �
       portals:[{c:3,r:17,to:'g1c1pier',label:'방파제로'}]}],
   beats:[
     {id:'start',when:{map:'g1c1tower'},card:true,scene:[],
-      hint:'←→ 이동 · Space 점프 · ↑↓ 사다리 · 백열두 단을 내려가 오른쪽 문으로'},
+      hint:KT.left+KT.right+' 이동 · '+KT.jump+' 점프 · '+KT.up+KT.down+' 사다리 · 백열두 단을 내려가 오른쪽 문으로'},
     {id:'down',when:{map:'g1c1pier',x:[50,84]},scene:[
       ['dawn','새벽','(돌아가는 장부가 열린 지 15년. 해는 각 세계에 넉 달씩 머물고, 나머지 여덟 달의 긴 밤은 저광목과 열석, 등대 빛을 서로 나누며 버틴다. 미루의 손에 열다섯 살로 자란 빛의 아이 \'새벽\'은 긴 밤 동안 점점 엷어지기 때문에, 미루가 매일 밤 이름을 불러 주어야 흩어지지 않는다.)']],
       fn:()=>{S.g2.fade=78;S.g2.called=1;g2Banner('새벽이 엷어진다');}},
@@ -32,7 +32,7 @@ g2Chapter({id:'g1c1',num:'1부 「늦은 해」 · 1장',title:'사흘 늦은 �
     {id:'line',when:{map:'g1c1pier',at:{c:30,r:17,label:'넬의 배급 줄 · 등잔대'}},scene:[
       ['nel','넬','(루센 등대 배급장, 34세) 이상해요, 언니. 오늘이 춘분인데 해가 안 떠요. 등대 기름도 이제 사흘치뿐이에요.']],
       fn:()=>{const c=C.seon;c.L=Math.min(c.L,Lmx(c)*0.2);S.g2.knotMax=Math.max(S.g2.knotMax,1);S.g2.knots=Math.max(S.g2.knots,1);},
-      hint:'D: 받기 — 매듭 하나를 풀어 광을 채운다. 매듭은 싸움을 쉬면 다시 묶인다'},
+      hint:KT.claim+': 받기 — 매듭 하나를 풀어 광을 채운다. 매듭은 싸움을 쉬면 다시 묶인다'},
     {id:'recv',when:{map:'g1c1pier',cond:()=>(S.g2.recvN||0)>0},scene:[],
       toast:'둘째 날 · 덧창이 닫힌다',hint:'오른쪽 끝 → 덧창 골목'},
     {id:'shut',when:{map:'g1c1alley',x:[4,16]},scene:[],
@@ -73,7 +73,7 @@ g2Chapter({id:'g1c2',num:'1부 「늦은 해」 · 2장',title:'이름 거는 �
       hint:'오른쪽 끝 → G01 · 루센 갯바위'},
     {id:'hunt',when:{map:'g1c2rocks',x:[4,16]},scene:[
       ['miru','미루','넌 어느 장부에도 묶이지 않은 아이니까. 대신 싸울 때도 혼자 애쓰지 말고 네 빛을 나한테 건네. 이름 부르듯이 건네면 금방이야!']],
-      hint:'R: 고른 동료에게 건네기 — 광 20% · 빛 1단 오를 때마다 공격 +25% · 2단부터 고유 기술 · W 지금 써 · 빛은 12초마다 한 단씩 썩는다'},
+      hint:KT.repay+': 고른 동료에게 건네기 — 광 20% · 빛 1단 오를 때마다 공격 +25% · 2단부터 고유 기술 · '+KT.cmdOrder+' 지금 써 · 빛은 12초마다 한 단씩 썩는다'},
     {id:'hunted',when:{map:'g1c2rocks',cond:()=>S.g2.stats.gives>=3&&g2KillsIn('g1c2rocks')>=8},scene:[],
       hint:'갯바위는 언제든 다시 와서 사냥할 수 있다(G01) · 광장 왼쪽 서기에게'},
     {id:'letter',when:{map:'g1c2square',talk:'g2scribe'},scene:[

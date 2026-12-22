@@ -69,7 +69,7 @@ const HQ=(o)=>Object.assign({region:'hr'},o);
 Object.assign(QUESTS,{
   hr01:HQ({kind:'chain',name:'첫 축제',npc:'hr_ara',preClear:true,blurb:'큰 등 시계',steps:[{need:{type:'visit',map:'hr_town'},prog:'홍로섬에 오자'},{need:{type:'talk',npc:'hr_noeul'},prog:'등잔 장인 노을에게 축제 등잔을 물어보자',say:['축제 등잔? 가마부터 데워야 해. 아라에게 그렇게 전해.']}],
     start:['홍로섬은 해를 빌려 쓰던 섬이라 축제가 없었어요.','올해 처음 열어요. 노을 아저씨에게 등잔 이야기를 물어봐 줄래요?'],prog:'',done:['그럼 첫날은 골목에 불부터 켜요. 빌리지 않은 불로.'],reward:{xp:{k:0.15},coin:3000,items:[]}}),
-  hr02:HQ({kind:'chain',name:'골목의 연등',npc:'hr_ara',pre:'hr01',blurb:'연등 골목 연등 6개',need:{type:'light',map:'hr_lane',n:6},start:['연등 골목의 연등 여섯 개를 켜 줘요. ↑로 켜요.'],prog:'연등 골목 연등 6개 켜기',done:['골목이 밝아요!'],reward:{xp:{k:0.2},coin:0,items:[['mp2',10]]}}),
+  hr02:HQ({kind:'chain',name:'골목의 연등',npc:'hr_ara',pre:'hr01',blurb:'연등 골목 연등 6개',need:{type:'light',map:'hr_lane',n:6},start:['연등 골목의 연등 여섯 개를 켜 줘요. '+KT.up+'로 켜요.'],prog:'연등 골목 연등 6개 켜기',done:['골목이 밝아요!'],reward:{xp:{k:0.2},coin:0,items:[['mp2',10]]}}),
   hr03:HQ({kind:'chain',name:'갈대불 엮기',npc:'hr_yeoul',pre:'hr02',blurb:'붉은 갈대 30',need:{type:'item',item:'hr_reed',n:30},start:['갈대불로 등을 엮을 거야. 붉은 갈대 서른 단만.'],prog:'붉은 갈대 30',done:['고맙구나. 이 외투는 갈대로 엮었지.'],reward:{xp:{k:0.2},coin:0,items:[['coatt17',1]]}}),
   hr04:HQ({kind:'chain',name:'식은 가마',npc:'hr_noeul',pre:'hr03',blurb:'등잔 가마 4층',need:{type:'floor',dungeon:'hr',n:4},start:['가마를 다시 데우려면 안쪽까지 들어가야 해. 4층까지.'],prog:'등잔 가마 4층',done:['온기가 돌기 시작했어.'],reward:{xp:{k:0.25},coin:0,items:[['whet',5]]}}),
   hr05:HQ({kind:'chain',name:'물등 길',npc:'hr_geo',pre:'hr04',blurb:'물등 포구 녹틸 80',need:{type:'harvest',map:'hr_port',n:80},start:['물등을 띄울 길에 꽃불 박쥐가 몰려. 팔십 마리만.'],prog:'물등 포구 녹틸 80',done:['이제 띄울 수 있겠다.'],reward:{xp:{k:0.25},coin:8000,items:[]}}),

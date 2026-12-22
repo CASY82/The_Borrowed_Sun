@@ -47,7 +47,7 @@ npcQuestState=function(id){let best=null;
   for(const qid in QUESTS){const q=QUESTS[qid];if(q.npc===id&&qActive(qid))return {q:qid,mark:'…'};}return null;};
 function qAvailList(id){return Object.keys(QUESTS).filter(qid=>QUESTS[qid].npc===id&&qNew(qid)&&qAvail(qid)).sort((a,b)=>QK_PRI[QUESTS[a].kind]-QK_PRI[QUESTS[b].kind]);}
 function qAccept(qid){const q=QUESTS[qid],old=qSt(qid)||{};S.quests[qid]={st:'on',n:0,step:0,got:[],t:old.t||0,cnt:old.cnt||0,day:old.day};
-  if(q.onAccept)q.onAccept();if(typeof acceptHook==='function')acceptHook(qid);S.quests[qid].n=0;qAdvance(qid);toast('퀘스트 「'+q.name+'」 시작 · J 퀘스트',2.6);save();}
+  if(q.onAccept)q.onAccept();if(typeof acceptHook==='function')acceptHook(qid);S.quests[qid].n=0;qAdvance(qid);toast('퀘스트 「'+q.name+'」 시작 · '+KT.winQuest+' 퀘스트',2.6);save();}
 function qXP(r){return typeof r==='number'?r:r&&r.k?Math.round(r.k*needXP(S.lv)):0;}
 const _completeQuest0=completeQuest;
 completeQuest=function(qid){const q=QUESTS[qid];if(!qNew(qid)&&!q.steps)return _completeQuest0(qid);if(!qReady(qid))return;

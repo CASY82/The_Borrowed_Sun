@@ -44,3 +44,8 @@ function drawKeysWin(){const x=70,y=34,w=820,h=450;panel(x,y,w,h,'키 설정');
       hit(cx,cy,colW,25,()=>{S.keyCap=cap?null:a;},[nm,lab]);cy+=28;}
     cy+=8;}
   btn(x+w-170,y+h-40,150,28,'처음 설정으로',resetKeys);btn(x+w-330,y+h-40,150,28,'닫기',()=>{S.win=null;S.keyCap=null;});}
+/* 캔버스 밖(위쪽 버튼 · 조작법 안내)의 키 이름: <span data-key="동작">. 키 지도가 바뀌었을 때만 다시 쓴다 (불러오기·가져오기·되돌리기 모두) */
+let _keyDomSig='';
+function syncKeyDom(force){if(typeof document==='undefined'||!document.querySelectorAll)return;const sig=JSON.stringify(KEYMAP);if(!force&&sig===_keyDomSig)return;_keyDomSig=sig;
+  for(const el of document.querySelectorAll('[data-key]')){const a=el.getAttribute('data-key'),L=codesFor(a).map(keyName),t=!L.length?'미지정':el.hasAttribute('data-key-all')?L.join(' / '):L[0];if(el.textContent!==t)el.textContent=t;}}
+if(typeof setInterval==='function')setInterval(syncKeyDom,300);

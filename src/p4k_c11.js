@@ -38,7 +38,7 @@ chapter({id:'c11',num:'1부 「만기」 · 11장',title:'자매',short:'11장',
     {id:'night',when:{map:'c11ern',at:{c:96,r:17,label:'소금 굴 입구'}},scene:[],hint:'부둣가 반딧 상회 창고에서 배를 구하자'},
     {id:'ship',when:{map:'c11ern',at:{c:110,r:17,label:'반딧 상회 창고'}},scene:[
       ['miru','미루','우리 살구등 상회 배를 빌렸어요! 저 북쪽 하늘에 떠 있는 검은 고리—일식궁에서 내려온 쇠사슬까지 몰래 붙을게요.']],
-      go:{map:'c11chain',c:20,r:108},hint:'사슬(↑)을 타고 링 판을 하나씩 넘어 오르자'},
+      go:{map:'c11chain',c:20,r:108},hint:'사슬('+KT.up+')을 타고 링 판을 하나씩 넘어 오르자'},
     {id:'link',when:{map:'c11chain',y:92},scene:[
       ['lena','레나','(사슬 고리를 읽으며) 고리가 딱 천 개야. 해를 빌린 해마다 하나씩 감아 놓은 거야. 만기까지 남은 날은 이제 며칠 안 돼.']]},
     {id:'sixth',when:{map:'c11chain',y:58},scene:[

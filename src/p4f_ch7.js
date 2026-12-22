@@ -131,7 +131,7 @@ function goramScene(){S.c7.goram=true;
     ['miru','미루','(속삭이며) 크론족이에요! 해를 안 빌리고 땅속 \'열석\' 불로 살아서 장부에도 안 적히는 사람들이에요.']],()=>{toast('노역자의 계단이 열렸다',2.6);save();});}
 function stairScene(){S.c7.stairSeen=true;
   scene([
-    ['goram','고람','여기선 빌린 빛 켜지 마. 이 계단 벽에 새긴 건 우리 조상 이름이야. 장부원이 우리를 \'계약 밖\'이라며 권리를 뺏어서, 여기 삼천 칸에 직접 이름을 새겼지. 우린 해를 \'손님\'이라 불러. 만기가 되어 손님이 떠나면 같이 슬퍼해 주는 게 고르딘 예의야.']],()=>hint('stair','벽의 자국 앞에서 ↑ · 손을 대 보자 · 이 계단에서는 스킬과 청구를 쓸 수 없다'));}
+    ['goram','고람','여기선 빌린 빛 켜지 마. 이 계단 벽에 새긴 건 우리 조상 이름이야. 장부원이 우리를 \'계약 밖\'이라며 권리를 뺏어서, 여기 삼천 칸에 직접 이름을 새겼지. 우린 해를 \'손님\'이라 불러. 만기가 되어 손님이 떠나면 같이 슬퍼해 주는 게 고르딘 예의야.']],()=>hint('stair','벽의 자국 앞에서 '+KT.up+' · 손을 대 보자 · 이 계단에서는 스킬과 청구를 쓸 수 없다'));}
 function readMark(mk){const c7=S.c7;if(mk.rest){if(c7.restDone){talk('goram','고람',['할아버지는 쉬는 걸 좋아하셨다더군.']);return;}c7.restDone=true;c7.read[mk.id]=1;
     scene([],()=>{for(const id in C){C[id].hp=C[id].st.hpMax;}toast('쉬었다 · HP 회복',2);});return;}
   if(!c7.read[mk.id]){c7.read[mk.id]=1;if(qActive('q13')&&qProgress('q13')>=5)toast('퀘스트 「계단의 이름」 완료 조건 달성 · 고람에게 가자',3);}

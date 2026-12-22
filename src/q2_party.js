@@ -46,7 +46,7 @@ function hurtMate(m,d,fx){if(m.down||m.inv>0)return;let dmg=Math.max(1,Math.roun
   if(m.shield&&m.shield.t>0&&m.shield.amt>0){const a=Math.min(m.shield.amt,dmg);m.shield.amt-=a;dmg-=a;floats.push({x:m.x+5,y:m.y-10,t:'막음 '+a,life:0.7,col:'#ffe7a8'});if(dmg<=0){m.inv=0.3;return;}}
   dmg=Elements.incoming(m,dmg);m.hp-=dmg;m.inv=0.9;m.vx=(m.x+m.w/2<fx?-1:1)*120;m.vy=-150;m.onGround=false;S.g2.combatT=5;
   dmgs.push({x:m.x+m.w/2,y:m.y-4,v:dmg,life:1,vy:-30,kind:'hurt'});
-  if(m.hp<=0){m.hp=0;m.down=true;m.stage=0;m.tgt=null;m.hold=null;m.revive=0;m.downT=0;burst(m.x+m.w/2,m.y+m.h/2,'#8a8f9a',18,60);g2Banner(m.d.name+' 꺼짐 · 앞에서 R 길게');}}
+  if(m.hp<=0){m.hp=0;m.down=true;m.stage=0;m.tgt=null;m.hold=null;m.revive=0;m.downT=0;burst(m.x+m.w/2,m.y+m.h/2,'#8a8f9a',18,60);g2Banner(m.d.name+' 꺼짐 · 앞에서 '+KT.repay+' 길게');}}
 /* 새벽이 때린 몹: 손짓 표시 + 새벽 피해 기록 (피해 배율은 q3_dawn) */
 {const _hm=hitMob;hitMob=function(e,mult,kb,tag){if(!g2On())return _hm(e,mult,kb,tag);const h0=e.hp;_hm(e,mult,kb,tag);
   if(!e.gone||e.hp<h0){e.g2mark=S.time+2;e.g2dmg=e.g2dmg||{};e.g2dmg.dawn=(e.g2dmg.dawn||0)+Math.max(0,h0-e.hp);S.g2.combatT=5;}};}
@@ -113,7 +113,7 @@ function updateMate(m,dt){m.inv=Math.max(0,m.inv-dt);m.bubT-=dt;m.skillCd-=dt;m.
   m.atkAnim=Math.max(0,(m.atkAnim||0)-dt);}
 function mateRise(m,pct){m.down=false;m.hp=Math.max(1,Math.round(m.hpMax*pct));m.revive=0;m.inv=1.2;m.stage=0;burst(m.x+m.w/2,m.y+m.h/2,'#fff2c8',22,90);mateSay(m,'…돌아왔어.');}
 /* ---------- 새벽의 지휘: 건넴(R) · 받기(D) · 고르기(Q, 3~5) · 명령(W F G T) ---------- */
-function g2GiveShort(o){o=o||{};const m=o.target||selMate();if(!m)return false;if(m.down){toast(m.d.name+'이(가) 꺼져 있다 · 앞에서 R 길게',2);return;}
+function g2GiveShort(o){o=o||{};const m=o.target||selMate();if(!m)return false;if(m.down){toast(m.d.name+'이(가) 꺼져 있다 · 앞에서 '+KT.repay+' 길게',2);return;}
   if(S.g2.giveCd>0&&!o.free)return false;if(S.g2.fade>=100){toast('엷어져서 건넬 수 없다',1.6);return false;}
   if(Math.abs(m.x-P.x)+Math.abs(m.y-P.y)*0.6>(o.range||G2C.giveRange)){if(!o.quiet)toast(m.d.name+'이(가) 너무 멀다',1.4);return false;}
   if(m.stage>=3){if(!o.quiet)toast(m.d.name+' 빛 3단 · 가득',1.2);else m.decayT=G2C.decay;return false;}

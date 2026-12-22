@@ -43,11 +43,11 @@ REG_TICKS.push(dt=>{if(S.state!=='play')return;const cx=P.x+P.w/2;
     if(D.wave<=0&&ks.length){D.wave=D.n.every||3;for(const s of [-1,1]){const k=ks[Math.floor(Math.random()*Math.min(3,ks.length))];const e=mkMob(k,Math.floor((D.x+s*170)/TS),Math.floor(D.y/TS)-1,null);e.temp=true;e.face=-s;e.hpShow=3;e.qtDef=true;enemies.push(e);}}
     for(const e of enemies){if(e.gone||!e.qtDef)continue;const dx=D.x-(e.x+e.w/2);if(Math.abs(dx)>14)e.x+=Math.sign(dx)*(e.d.spd||40)*.5*dt;else{D.hp-=(e.d.atk||10)*.5*dt;D.hurt=.15;}}
     if(D.hurt>0)D.hurt-=dt;
-    if(D.hp<=0){D.on=false;D.hp=D.hpMax;for(const e of enemies)if(e.qtDef&&!e.gone){e.gone=true;e.dis=.5;}toast('등불이 꺼졌다 · 다시 켜서 지켜 보자 (F)',2.6);}
+    if(D.hp<=0){D.on=false;D.hp=D.hpMax;for(const e of enemies)if(e.qtDef&&!e.gone){e.gone=true;e.dis=.5;}toast('등불이 꺼졌다 · 다시 켜서 지켜 보자 ('+KT.use+')',2.6);}
     else if(D.t<=0){D.on=false;for(const e of enemies)if(e.qtDef&&!e.gone){e.gone=true;e.dis=.5;}qtSet(D.id,1);toast('「'+QUESTS[D.id].name+'」 끝까지 지켜냈다',2.6);S.flash=.15;}}
   /* 제한 시간 */
   const T=QT.tim;if(T&&T.on&&qActive(T.id)){T.t-=dt;if(T.k>=T.n.n){T.on=false;qtSet(T.id,T.n.n);toast('「'+QUESTS[T.id].name+'」 시간 안에 해냈다',2.4);}
-    else if(T.t<=0){T.on=false;toast('시간이 다 됐다 · '+T.k+'/'+T.n.n+' · 표식에서 다시 (F)',2.6);}}
+    else if(T.t<=0){T.on=false;toast('시간이 다 됐다 · '+T.k+'/'+T.n.n+' · 표식에서 다시 ('+KT.use+')',2.6);}}
   /* 관찰: 대상 몹 곁에 머문다 */
   for(const [id,n] of qtList('observe')){if(n.map!==M.id)continue;for(const e of enemies)if(!e.gone&&qtObsMatch(e,n))e.g2noTarget=true;/* 2탄 동료가 관찰 대상을 치지 않게 */const near=enemies.some(e=>!e.gone&&qtObsMatch(e,n)&&Math.hypot(e.x+e.w/2-cx,e.y-P.y)<80);
     if(near){const s=qSt(id);s.obs=(s.obs||0)+dt;const v=Math.min(n.n,Math.floor(s.obs));if(v!==(s.n||0))qtSet(id,v);}}
@@ -120,14 +120,14 @@ function qtBoard(id,page){const L=qAvailList(id),per=3,pages=Math.ceil(L.length/
   for(const t of qtThings()){const X=Math.round(t.x-cam.x),Y=Math.round(t.y-cam.y);
     if(t.k==='qtGat'){const c=(qNeed(t.id).col)||'#c8f08a';g.fillStyle='#2a4a1a';g.fillRect(X-1,Y,2,8);g.fillStyle=c;g.fillRect(X-4,Y-3,3,3);g.fillRect(X+1,Y-5,3,3);g.fillRect(X-1,Y-7,2,3);if(Math.sin(S.time*5+X)>.6){g.fillStyle='#ffffff';g.fillRect(X+3,Y-8,1,1);}}
     if(t.k==='qtInv'){const a=.5+.4*Math.sin(S.time*4+X);g.fillStyle=`rgba(255,236,170,${a})`;g.fillRect(X-3,Y+2,6,2);g.fillRect(X-1,Y-2,2,6);g.fillStyle='#ffffff';g.fillRect(X,Y,1,1);}
-    if(t.k==='qtCap'){g.strokeStyle=`rgba(255,231,168,${.5+.4*Math.sin(S.time*8)})`;g.beginPath();g.arc(X,Y,Math.max(t.e.w,t.e.h)*.7,0,7);g.stroke();g.fillStyle='#ffe7a8';g.font='bold 7px '+F;g.textAlign='center';g.fillText('F 생포',X,Y-t.e.h*.7-3);g.textAlign='left';}}};}
+    if(t.k==='qtCap'){g.strokeStyle=`rgba(255,231,168,${.5+.4*Math.sin(S.time*8)})`;g.beginPath();g.arc(X,Y,Math.max(t.e.w,t.e.h)*.7,0,7);g.stroke();g.fillStyle='#ffe7a8';g.font='bold 7px '+F;g.textAlign='center';g.fillText(KT.use+' 생포',X,Y-t.e.h*.7-3);g.textAlign='left';}}};}
 {const _hud=drawCh4HUD;drawCh4HUD=function(){_hud();const L=[];const E=QT.esc;if(E&&qActive(E.id))L.push('호위 · '+QUESTS[E.id].name+' · 의뢰인 '+Math.max(0,Math.round(E.hp/E.hpMax*100))+'%'+(E.walk?'':' · 가까이 가면 따라온다'));
-  const D=QT.def;if(D&&qActive(D.id)&&!qStepDone(D.id))L.push(D.on?'방어 · 남은 시간 '+Math.ceil(D.t)+'초 · 등불 '+Math.max(0,Math.round(D.hp/D.hpMax*100))+'%':'방어 · 등불 앞에서 F로 시작');
-  const T=QT.tim;if(T&&qActive(T.id)&&!qStepDone(T.id))L.push(T.on?'제한 시간 · '+Math.ceil(T.t)+'초 · '+T.k+'/'+T.n.n:'제한 시간 · 깃발에서 F로 시작 ('+T.n.sec+'초 '+T.n.n+'마리)');
+  const D=QT.def;if(D&&qActive(D.id)&&!qStepDone(D.id))L.push(D.on?'방어 · 남은 시간 '+Math.ceil(D.t)+'초 · 등불 '+Math.max(0,Math.round(D.hp/D.hpMax*100))+'%':'방어 · 등불 앞에서 '+KT.use+'로 시작');
+  const T=QT.tim;if(T&&qActive(T.id)&&!qStepDone(T.id))L.push(T.on?'제한 시간 · '+Math.ceil(T.t)+'초 · '+T.k+'/'+T.n.n:'제한 시간 · 깃발에서 '+KT.use+'로 시작 ('+T.n.sec+'초 '+T.n.n+'마리)');
   const O=QT.ord;if(O&&qActive(O.id))L.push('불 잇기 · '+O.n.hint+' ('+O.lit.length+'/'+O.n.seq.length+')');
   for(const [id,n] of qtList('observe'))if(n.map===M.id)L.push('관찰 · '+n.what+' 곁에 머물기 '+(qSt(id).n||0)+'/'+n.n+'초 (잡지 말 것)');
   for(const [id,n] of qtList('fragile')){const s=qSt(id);L.push('배달 · '+n.what+(s.jar?' 금 '+(s.hits||0)+'/'+n.hits:' 깨짐 → '+NPCNAME[QUESTS[id].npc]));}
-  for(const [id,n] of qtList('capture'))if(n.map===M.id)L.push('생포 · 체력 30% 아래에서 F '+(qSt(id).n||0)+'/'+qN(n));
+  for(const [id,n] of qtList('capture'))if(n.map===M.id)L.push('생포 · 체력 30% 아래에서 '+KT.use+' '+(qSt(id).n||0)+'/'+qN(n));
   if(typeof qxHudLines==='function')L.push(...qxHudLines());/* p9zy3 새 유형 */
   L.slice(0,3).forEach((t,i)=>{const w=Math.min(440,t.length*10+26);const y=40+i*20;rr(UW/2-w/2,y,w,18,7,'rgba(26,18,8,0.78)');txt(t,UW/2,y+13,11,'#fff0c8','center','800');});};}
 /* 퀘스트 창 진행 문구 */

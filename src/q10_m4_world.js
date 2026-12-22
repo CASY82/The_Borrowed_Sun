@@ -45,7 +45,7 @@ ITEMS.g2m_ex_tesa3={name:'테사의 「건넬 빛」 칸',type:'mgear',who:'mate
 /* 꽃담이 로스터에 있으면 렌즈 날도 판다 (q5 g2MateShop과 같은 말 고르기 가게) */
 function g2MateShop(tier,who){const ks=['orb','ledger','tidebow','hammer'];if((S.g2.rost||[]).includes('kkotdam'))ks.push('lensblade');const L=ks.map(k=>'g2m_'+k+'_0'+tier);L.push('g2m_lcoat_0'+tier,'g2m_hcoat_0'+tier,'g2m_kp_0'+tier);
   const ch=L.filter(id=>ITEMS[id]).map(id=>({label:ITEMS[id].name+' · '+ITEMS[id].price+' 광닢',fn:()=>{if(S.coins<ITEMS[id].price){toast('광닢이 모자라다',1.4);}else if(addItem(id,1)){S.coins-=ITEMS[id].price;toast(ITEMS[id].name+' · 동료 가방',1.6);save();}g2MateShop(tier,who);}}));
-  ch.push({label:'그만두기',fn:()=>{}});talk(who||'','동료 장비',['(가진 광닢 '+S.coins+') 동료 장비는 H 동료 관리 창 「장비」 탭에서 입힌다.'],ch);}
+  ch.push({label:'그만두기',fn:()=>{}});talk(who||'','동료 장비',['(가진 광닢 '+S.coins+') 동료 장비는 '+KT.g2Mates+' 동료 관리 창 「장비」 탭에서 입힌다.'],ch);}
 /* ---------- 몹 색 · 배경 ---------- */
 Object.assign(RAMPS,{g_deckdrop:{base:'norm',ramp:['#0a0a1a','#6a5aa0','#e8dcff']},g_portdrop:{base:'norm',ramp:['#3a1a02','#e08a20','#fff0a0']},
   g_towerworm:{base:'moth',ramp:['#2a1404','#c07028','#ffd890']},g_bound:{base:'wisp',ramp:['#0a0a10','#4a4a5a','#a8a8b8']},
@@ -127,7 +127,7 @@ function g2PoolF(){const ch=chOf(M.id);if(ch&&ch.g2)return chs(ch.id).flags;S.g2
 function g2PoolAt(x){const md=MAPS[M.id];if(!md||!md.pools)return null;const dry=g2PoolF().dry||{};
   return md.pools.find((p,i)=>!dry[i]&&x>=p[0]*TS&&x<=(p[1]+1)*TS)||null;}
 {const _pt=g2PartyTick;g2PartyTick=function(dt){_pt(dt);if(!g2On()||S.state!=='play')return;const md=MAPS[M.id];if(!md||!md.pools)return;
-  if(g2PoolAt(P.x+P.w/2)&&P.onGround){const ch=C.seon;ch.L=Math.max(0,ch.L-Lmx(ch)*0.03*dt);if(!S.g2.poolHint){S.g2.poolHint=1;hint('g2pool','호박 웅덩이 — 광이 샌다. 위에서 R 길게 = 건네서 말린다');}}
+  if(g2PoolAt(P.x+P.w/2)&&P.onGround){const ch=C.seon;ch.L=Math.max(0,ch.L-Lmx(ch)*0.03*dt);if(!S.g2.poolHint){S.g2.poolHint=1;hint('g2pool','호박 웅덩이 — 광이 샌다. 위에서 '+KT.repay+' 길게 = 건네서 말린다');}}
   for(const m of mates)if(!m.down&&m.stage>0&&g2PoolAt(m.x+m.w/2))m.decayT-=dt;};}
 G2_HOLD.unshift({near:()=>!!(MAPS[M.id]&&MAPS[M.id].pools&&g2PoolAt(P.x+P.w/2)),tick:()=>{const md=MAPS[M.id],i=md.pools.indexOf(g2PoolAt(P.x+P.w/2)),f=g2PoolF();
   f.dryP=f.dryP||{};f.dryP[i]=(f.dryP[i]||0)+G2C.holdTick;const c=Lmx(C.seon)*G2C.holdCost;if(C.seon.L>=c)C.seon.L-=c;else S.g2.fade=Math.min(100,S.g2.fade+G2C.fadeHold);burst(P.x+P.w/2,P.y+P.h,'#ffd890',6,40);
@@ -175,7 +175,7 @@ G2_HOLD.unshift({near:()=>!!g2SpotNear(),tick:()=>{const s=g2SpotNear(),ch=chOf(
     if(p>0){g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.arc(X,Y,9,-Math.PI/2,-Math.PI/2+p*Math.PI*2);g.stroke();}
     if(s.beat){const ph=g2BeatPh();g.fillStyle=ph<0.2||ph>0.85?'#ffe08a':'rgba(255,224,138,0.3)';g.fillRect(X-1,Y-1,3,3);}
     if(s.label&&Math.abs(X-(P.x+P.w/2-cam.x))<120){g.font='bold 8px '+F;g.textAlign='center';g.fillStyle='#000000';g.fillText(s.label,X+1,Y-13);g.fillStyle=col;g.fillText(s.label,X,Y-14);}}};}
-function g2SpotGuide(st){const s=g2Spots()[0];return s?{c:s.c,r:s.r,hold:true,label:s.label||'R 길게'}:null;}
+function g2SpotGuide(st){const s=g2Spots()[0];return s?{c:s.c,r:s.r,hold:true,label:s.label||KT.repay+' 길게'}:null;}
 /* 거품 길잡이: 아직 안 주운 거품 (seon 우선) */
 function g2BubGuide(seonFirst){const L=g2BubList().filter(([c,r,id])=>!(S.g2.bubbles||{})[id]);if(!L.length)return null;const pick=(seonFirst&&L.find(b=>(G2_BUB.find(o=>o.id===b[2])||{}).seon))||L[0];return {c:pick[0],r:pick[1]+2,bub:true,label:'거품'};}
 function g2BubN(seon){return G2_BUB.filter(b=>!!b.seon===!!seon&&(S.g2.bubbles||{})[b.id]).length;}

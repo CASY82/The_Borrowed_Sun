@@ -36,7 +36,7 @@ const DAWN_SKILLS=[
   SK({id:'noon',tab:'pas',row:0,col:2,ic:'flame',name:'손바닥의 정오',max:20,
     desc:l=>'장부문 없는 손바닥. 엷음이 줄어드는 속도 +'+pcD(l*1.5)+' · 받기 광 +'+l+'%'}),
   SK({id:'warmhand',tab:'pas',row:1,col:1,ic:'spark',name:'따뜻한 손',max:20,pre:['noon'],
-    desc:l=>'받기(D) 재사용 −'+pcD(l*1.5)+' · 받을 때 새벽 HP +'+pcD(l*0.5)}),
+    desc:l=>'받기('+KT.claim+') 재사용 −'+pcD(l*1.5)+' · 받을 때 새벽 HP +'+pcD(l*0.5)}),
   SK({id:'keen',tab:'pas',row:2,col:0,ic:'starfall',name:'새벽별',max:20,pre:['hookm'],
     desc:l=>'치명타 확률 +'+pcD(l*1.5)}),
   SK({id:'knot',tab:'pas',row:3,col:2,ic:'knotx',name:'매듭 묶기',max:20,pre:['warmhand'],
@@ -57,9 +57,9 @@ const DAWN_SKILLS=[
   SK({id:'lend',tab:'sum',row:2,col:0,ic:'tflame',sh:'맞대기',name:'손등 맞대기',active:true,cost:18,cd:14,max:20,pre:['chaing'],syn:[['chaing',4],['give1',2]],synEffect:'동료 피해',
     desc:l=>'고른 동료와 손등을 맞대 6초 — 그 동료가 주는 피해 +'+(20+l*1.5).toFixed(1)+'% · 공격 빈도 +'+(10+l)+'%'}),
   SK({id:'remain',tab:'sum',row:2,col:1,ic:'lantern',name:'남은 불',max:20,pre:['carry'],
-    desc:l=>'꺼진 동료를 R로 일으키는 시간 −'+(l*3)+'% · 일으키면 HP +'+(l*1.5).toFixed(1)+'% 더, 빛 1단으로 돌아온다'}),
+    desc:l=>'꺼진 동료를 '+KT.repay+'로 일으키는 시간 −'+(l*3)+'% · 일으키면 HP +'+(l*1.5).toFixed(1)+'% 더, 빛 1단으로 돌아온다'}),
   SK({id:'exec',tab:'sum',row:1,col:2,ic:'stamp',name:'집행 표식',max:20,pre:['lens'],g2side:'exec',
-    desc:l=>'F 집중으로 가리킨 적에 표식 6초 — 동료가 주는 피해 +'+(10+l*0.5).toFixed(1)+'%'}),
+    desc:l=>KT.cmdFocus+' 집중으로 가리킨 적에 표식 6초 — 동료가 주는 피해 +'+(10+l*0.5).toFixed(1)+'%'}),
   SK({id:'echo',tab:'sum',row:3,col:1,ic:'shout',name:'되울림',max:20,pre:['remain'],
     desc:l=>'동료 고유 기술의 '+Math.round(5+l)+'%가 0.6초 뒤 위력 50%로 한 번 더'}),
   SK({id:'again',tab:'sum',row:4,col:1,ic:'bell',sh:'또 와',name:'또 와',active:true,cost:50,cd:120,max:20,pre:['lend','echo'],syn:[['lend',2],['chaing',2]],synEffect:'지속시간',
@@ -81,7 +81,7 @@ function g2RefundSkills(ch){const n=Object.values(ch.sk||{}).reduce((a,b)=>a+b,0
 const G2_SKV=2;
 {const _sz=g2Serialize;g2Serialize=function(){const o=_sz();o.skv=G2_SKV;return o;};}
 {const _ct=g2Continue;g2Continue=function(o){let n=0;if(o&&o.dawn&&!(o.skv>=G2_SKV)){o=Object.assign({},o,{dawn:Object.assign({},o.dawn),skv:G2_SKV});n=g2RefundSkills(o.dawn);}
-  _ct(o);if(n>0){S.skSel='palm';S.skPage='base';S.skTab='atk';const t='새벽 스킬이 새로 바뀌었다 · 쓴 SP '+n+' 전부 반환 — 스킬 창(K)에서 다시 찍자';toast(t,6);logMsg(t,'#ffe08a');}};}
+  _ct(o);if(n>0){S.skSel='palm';S.skPage='base';S.skTab='atk';const t='새벽 스킬이 새로 바뀌었다 · 쓴 SP '+n+' 전부 반환 — 스킬 창('+KT.winSkill+')에서 다시 찍자';toast(t,6);logMsg(t,'#ffe08a');}};}
 /* ---------- 사용 ---------- */
 const g2BigFoe=e=>!!(e.boss||e.gb||e.g2boss||e.fboss||e.elite);
 function g2SkFx(x,y,col,r1){vfx.push({k:'ring',col:col||'255,230,150',r0:6,r1:r1||40,t:0.4,T:0.4});burst(x,y,'#ffe7a8',12,70);}

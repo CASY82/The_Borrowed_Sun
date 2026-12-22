@@ -19,7 +19,7 @@ chapter({id:'p3c9',num:'3부 「공허」 · 9장',title:'이름을 먹는 바�
     {id:'tick',when:{map:'p3c9sea',x:[46,56]},scene:[
       ['echo','에코','(공허에서 사라지지 않는 소리를 들으며) 딸깍… 딸깍… 저 섬은 쇠로 만든 거대한 장부야. 누군가 해를 세려고 만든 기계가 주인 없이 아직도 돌고 있어.']],go:{map:'p3c9shore',c:4,r:18},hint:'톱니 사이로 난 길 · 산의 한가운데로'},
     {id:'shore',when:{map:'p3c9shore',x:[14,24]},scene:[]},
-    {id:'hollow',when:{map:'p3c9tower'},scene:[],hint:'톱니를 밟고 꼭대기까지 오르자 (가운데 사슬 ↑)'},
+    {id:'hollow',when:{map:'p3c9tower'},scene:[],hint:'톱니를 밟고 꼭대기까지 오르자 (가운데 사슬 '+KT.up+')'},
     {id:'top',when:{map:'p3c9tower',at:{c:20,r:5,label:'돌지 않는 바퀴'}},fn:()=>{chs('p3c9').flags.needle=1;},scene:[
       ['seon','세온','제일 위에 돌지 않는 톱니바퀴 하나가 있어요! 저 톱니랑 뼈 나침반, 그리고 멀어지는 해가 전부 똑같은 곳을 가리키고 있어요. 해를 처음 빌려준 곳이 저기예요!']],finish:true}],
   finish:{xp:95000,coin:26000,items:[['hp3',6],['inkvial',10]],sub:'뼈 바늘, 셈틀의 톱니, 멀어지는 해. 셋이 빌려준 자의 쪽을 가리켰다.',info:'다음: 죽은 섬들'},

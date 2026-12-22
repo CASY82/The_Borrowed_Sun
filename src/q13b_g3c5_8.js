@@ -16,7 +16,7 @@ g2Chapter({id:'g3c5',num:'3부 「메아리」 · 5장',title:'에코의 이름'
       spawns:[[30,17,'g_grayhand'],[58,17,'g_grayhand'],[82,17,'g_grayhand']]}],
   beats:[
     {id:'start',when:{map:'g3c5sea'},card:true,scene:[],hint:'이나 시점 — 검은 띠를 따라 회색 가장자리까지 (오른쪽)'},
-    {id:'edge',when:{map:'g3c5sea',x:[94,104]},scene:[],hint:'에코를 지나 건너오는 소리 — 다섯 (R 길게로 듣는다)'},
+    {id:'edge',when:{map:'g3c5sea',x:[94,104]},scene:[],hint:'에코를 지나 건너오는 소리 — 다섯 ('+KT.repay+' 길게로 듣는다)'},
     {id:'sounds',when:{map:'g3c5sea',cond:()=>(chs('g3c5').flags.hdN||0)>=5},scene:[],fn:()=>g35Song()},
     {id:'song',when:{map:'g3c5sea',cond:()=>!!chs('g3c5').flags.song},flash:0.6,scene:[
       ['ina','이나','(에코가 소리를 되돌려 보내는 걸 보고 깨닫는다) 알았어, 미루 언니! 공허는 괴물이 아니야. 아무도 불러 주지 않아 잊힌 이름들이 쌓여 썩은 \'가장 오래된 고임\'이야!'],
@@ -98,7 +98,7 @@ g2Chapter({id:'g3c8',num:'3부 「메아리」 · 8장',title:'소리배',short:
     {id:'ringt',when:{map:'g3c8bell',talk:'tesa'},fn:()=>g38Ring()},
     {id:'ring',when:{map:'g3c8bell',cond:()=>!!chs('g3c8').flags.ring},scene:[
       ['tesa','테사','미루가 새벽에게, 새벽이 이나에게, 이나가 테사에게, 테사가 고람에게, 고람이 미루에게… 그리고 가운데 점은 에코예요.']],go:{map:'g3c8void',c:6,r:17}},
-    {id:'void',when:{map:'g3c8void',x:[20,40]},scene:[],hint:'뱃머리의 종 — R 길게로 울린다'},
+    {id:'void',when:{map:'g3c8void',x:[20,40]},scene:[],hint:'뱃머리의 종 — '+KT.repay+' 길게로 울린다'},
     {id:'echo',when:{map:'g3c8void',cond:()=>!!(chs('g3c8').flags.hd||{}).bell},flash:1,scene:[
       ['goram','고람','(소리배가 색채 없는 회색 공허로 들어가 이렌의 종을 울렸다. 뎅—! 먹혀 사라지던 소리가 에코를 거쳐 처음으로 맑은 메아리가 되어 배로 되돌아왔다!)']],finish:true}],
   finish:{coin:20000,items:[['hp4',14],['mp4',12]],sub:'공허 안에서 처음으로 메아리가 돌아왔다.',info:'소리배 · 메아리 항해 · 사냥터 G10'},

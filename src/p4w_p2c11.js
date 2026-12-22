@@ -15,7 +15,7 @@ chapter({id:'p2c11',num:'2부 「긴 밤」 · 11장',title:'연대보증',short
       ['serafin','세라핀','희년회는 이름을 지우고 장부를 태우면 빚이 끝날 줄 알았어. 아니었어. 주인을 잃은 빚이 바로 저 괴물, 겹빚이 된 거야.']],hint:'구멍을 나가자'},
     {id:'out',when:{map:'p2c11up',x:[84,88]},go:{map:'p2c11room',c:24,r:14},scene:[]},
     {id:'bors',when:{map:'p2c11room',talk:'bors'},scene:[
-      ['lena','레나','그렇다면 겹빚이 읽을 수 있는 장부를 우리가 직접 써 주면 돼! \'솔타르 모든 사람의 빚을 우리 모두가 서로 연대보증한다.\' 한 명이 버티면 모두가 버티는 장부야. 지붕 꼭대기 등불 아래서 겹빚에게 읽히자!']],hint:'방 구석의 오래된 책상 · ↑'},
+      ['lena','레나','그렇다면 겹빚이 읽을 수 있는 장부를 우리가 직접 써 주면 돼! \'솔타르 모든 사람의 빚을 우리 모두가 서로 연대보증한다.\' 한 명이 버티면 모두가 버티는 장부야. 지붕 꼭대기 등불 아래서 겹빚에게 읽히자!']],hint:'방 구석의 오래된 책상 · '+KT.up},
     {id:'sign',when:{map:'p2c11room',at:{c:6,r:14,label:'이라의 책상'}},scene:[],hint:'지붕으로 · 빈 등 고리에 등잔을 걸자'},
     {id:'hang',when:{map:'p2c11roof',at:{c:30,r:14,label:'빈 등 고리'}},fn:()=>{const f=chs('p2c11').flags;f.def=45;f.spT=1;},scene:[],hint:'등잔을 지켜라! 겹빚이 다 읽을 때까지'},
     {id:'weight',when:{map:'p2c11roof',cond:()=>chs('p2c11').flags.defDone},scene:[

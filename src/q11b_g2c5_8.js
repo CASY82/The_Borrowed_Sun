@@ -41,7 +41,7 @@ g2Chapter({id:'g2c6',num:'2부 「바깥」 · 6장',title:'두 글자',short:'2
       props:[[6,'ship'],[24,'pillar'],[46,'lamp'],[68,'pillar'],[94,'ship']],start:{c:5,r:19},
       spawns:[[24,19,'g_bound'],[44,19,'g_towerworm36'],[66,19,'g_bound'],[86,19,'g_towerworm36'],[56,16,'g_bound'],[78,12,'g_towerworm36']]}],
   beats:[
-    {id:'start',when:{map:'g2c6shadow'},card:true,scene:[],hint:'에코 시점 — 소리 실 셋을 따라가 R 길게로 듣는다'},
+    {id:'start',when:{map:'g2c6shadow'},card:true,scene:[],hint:'에코 시점 — 소리 실 셋을 따라가 '+KT.repay+' 길게로 듣는다'},
     {id:'threads',when:{map:'g2c6shadow',cond:()=>(chs('g2c6').flags.hdN||0)>=3},scene:[]},
     {id:'choose',when:{map:'g2c6shadow',at:{c:46,r:8,label:'실이 모이는 자리'}},fn:()=>g26Choose()},
     {id:'call',when:{map:'g2c6shadow',cond:()=>!!chs('g2c6').flags.call},flash:0.6,scene:[

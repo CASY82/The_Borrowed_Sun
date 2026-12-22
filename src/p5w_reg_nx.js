@@ -49,7 +49,7 @@ const _npcTalk_nx=npcTalk;npcTalk=function(id){if(qHasTalk(id))return _npcTalk_n
 const _qMatch_nx=qMatch;qMatch=function(need,ctx){if(need.type==='litkill')return need.map===(ctx||{}).map;return _qMatch_nx(need,ctx);};
 const NQ=o=>Object.assign({region:'nx'},o);
 Object.assign(QUESTS,{
-  nx01:NQ({kind:'chain',name:'불을 켜야 보이는 시장',npc:'nx_mask',preClear:true,open:()=>awLv2()>=3,blurb:'골목 조명대 8',need:{type:'light',map:'nx_lane',n:8},start:['밤시장은 불을 켜야 물건이 보여. 골목 조명대 여덟 개를 켜 줘. (↑)'],prog:'밤시장 골목 조명대 8개',done:['보이네. 우리는 그게 불편하지 않지만.'],reward:{xp:{k:0.15},coin:12000,items:[]}}),
+  nx01:NQ({kind:'chain',name:'불을 켜야 보이는 시장',npc:'nx_mask',preClear:true,open:()=>awLv2()>=3,blurb:'골목 조명대 8',need:{type:'light',map:'nx_lane',n:8},start:['밤시장은 불을 켜야 물건이 보여. 골목 조명대 여덟 개를 켜 줘. ('+KT.up+')'],prog:'밤시장 골목 조명대 8개',done:['보이네. 우리는 그게 불편하지 않지만.'],reward:{xp:{k:0.15},coin:12000,items:[]}}),
   nx02:NQ({kind:'chain',name:'끊긴 조명줄',npc:'nx_light',pre:'nx01',blurb:'조명 안에서 150',need:{type:'litkill',map:'nx_lane',n:150},start:['조명이 자꾸 꺼져. 조명 안에서 녹틸 백오십.'],prog:'밤시장 골목 조명 안에서 녹틸 150',done:['이 장화, 조명 아래서 잘 보여.'],reward:{xp:{k:0.2},coin:0,items:[['bootst27',1]]}}),
   nx03:NQ({kind:'chain',name:'빠진 대사',npc:'nx_prompt',pre:'nx02',blurb:'찢긴 대본 25',need:{type:'item',item:'nx_script',n:25},start:['「빌린 해」 대본이 찢겼어. 스물다섯 장.'],prog:'찢긴 대본 25',done:['대사가 돌아왔어.'],reward:{xp:{k:0.2},coin:0,items:[['whet',8]]}}),
   nx04:NQ({kind:'chain',name:'무대 아래',npc:'nx_prompt',pre:'nx03',blurb:'무대 아래 3막',need:{type:'floor',dungeon:'nx',n:3},start:['빠진 대사는 무대 아래에 떨어졌어. 3막까지.'],prog:'무대 아래 3막',done:['찾았구나.'],reward:{xp:{k:0.25},coin:0,items:[['bond',2]]}}),

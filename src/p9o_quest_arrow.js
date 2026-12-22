@@ -26,7 +26,7 @@ function oldGuide(){const c4=S.c4||{},c5=S.c5||{},c6=S.c6||{},c7=S.c7||{},c8=S.c
     if(ph==='approach')return here('hilltop','그림자가 다가온다 · 버티자');return here('hilltop','이야기를 이어 가자');}
   if(!c6.done){if(!c6.started)return here('bela1','6장 · 벨라 숲으로');if(!c6.mossMet)return atX('bela1',18,'숲 왼쪽 · 이끼족');
     if(c6.stage==='forest')return here('salgu','살구등');if(c6.stage==='room')return toNpcAt('miru','미루의 집 · 장터 앞 나무 문');
-    if(c6.stage==='momo')return {maps:['miru'],label:'쓰러진 모모 · ↑ 왼손',pt:npcPt('momo')};
+    if(c6.stage==='momo')return {maps:['miru'],label:'쓰러진 모모 · '+KT.up+' 왼손',pt:npcPt('momo')};
     if(c6.stage==='night'&&!c6.sceneDone)return atX('oldtree',14,'가장 밝은 쪽 · 오래된 나무');return here(S.map,'이야기를 이어 가자');}
   if(!c7.done){if(!c7.started)return here('haran','7장 · 하란으로');const H=MAPS.haran;
     if(!c7.lakeSeen&&H.lake)return atX('haran',(H.lake[0]+H.lake[1])/2,'하란 호수');if(!c7.goram)return atX('haran',112,'하란 동쪽 · 고람');
@@ -45,7 +45,7 @@ function mainTarget(){
   /* 12장 문은 두 사람 모두 1차 각성 뒤에 열린다 → 각성 시험으로 안내 */
   if(chDone('c11')&&!chDone('c12')&&typeof aw1Both==='function'&&!aw1Both()){
     for(const w of ['seon','bran']){if(awDone(w,1))continue;const q=AW_TRIAL[w][1],st=qSt(q);
-      if(!st||st.st!=='on'){const why=awCanStart(w,1);return here(S.map,C[w].name+' 1차 각성 · '+(why||'K 스킬 창 → 각성 트리에서 시험 시작'));}
+      if(!st||st.st!=='on'){const why=awCanStart(w,1);return here(S.map,C[w].name+' 1차 각성 · '+(why||KT.winSkill+' 스킬 창 → 각성 트리에서 시험 시작'));}
       const t=qTarget(q);if(t)return Object.assign({},t,{label:C[w].name+' 1차 각성 시험 · '+t.label});}}
   for(const ch of CHAPTERS){const st=chs(ch.id);if(st.done)continue;
     const b=ch.beats.find(b=>!st.b[b.id]&&beatReady(ch,b))||ch.beats.find(b=>!st.b[b.id]);const w=b&&b.when;
@@ -66,14 +66,14 @@ function qTarget(id){
   }
   if(!s)return toNpc(q.npc,'「'+q.name+'」 받기');
   if(s.st==='done')return null;
-  if(qReady(id))return q.kind==='awaken'?{maps:[S.map],label:'K 스킬 창에서 각성하자',pt:()=>null}:toNpc(q.npc,'「'+q.name+'」 완료 보고 (보상)');
+  if(qReady(id))return q.kind==='awaken'?{maps:[S.map],label:KT.winSkill+' 스킬 창에서 각성하자',pt:()=>null}:toNpc(q.npc,'「'+q.name+'」 완료 보고 (보상)');
   const n=qNeed(id)||{};
   switch(n.type){
     case 'harvest':case 'elite':case 'litkill':case 'light':{
       if(n.map&&MAPS[n.map])return {maps:[n.map],label:MAPS[n.map].name,pt:spawnPt(n.mob&&n.mob!=='any'?k=>k===n.mob:null)};
       if(n.mob&&n.mob!=='any'){const ms=mobMaps(k=>k===n.mob);if(ms.length)return {maps:ms,label:(MOBS[n.mob]?.name||'사냥터'),pt:spawnPt(k=>k===n.mob)};}
       return huntTarget();}
-    case 'awk':case 'cond':{if(n.key==='b_guard')return {maps:['aw_ledger'],label:'마지막 등 지키기',pt:()=>null};if(n.type==='cond')return {maps:[S.map],label:'R 키로 빚 갚기',pt:()=>null};return huntTarget();}
+    case 'awk':case 'cond':{if(n.key==='b_guard')return {maps:['aw_ledger'],label:'마지막 등 지키기',pt:()=>null};if(n.type==='cond')return {maps:[S.map],label:KT.repay+' 키로 빚 갚기',pt:()=>null};return huntTarget();}
     case 'c4':return oldGuide();
     case 'visit':return MAPS[n.map]?{maps:[n.map],label:MAPS[n.map].name,pt:()=>null}:null;
     case 'boss':{if(n.mob==='awshadow')return {maps:['aw_pillar'],label:'처음의 그림자',pt:spawnPt(null)};const ms=Object.keys(MAPS).filter(m=>MAPS[m].boss===n.mob||(MAPS[m].boss&&MAPS[m].boss.mob===n.mob)||(MAPS[m].spawns||[]).some(s=>s.mob===n.mob));return ms.length?{maps:ms,label:MOBS[n.mob]?.name||'보스',pt:spawnPt(k=>k===n.mob)}:toNpc(q.npc);}

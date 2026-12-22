@@ -21,9 +21,9 @@ g2Chapter({id:'g3c9',num:'3부 「메아리」 · 9장',title:'돌려드립니�
     {id:'g3c9void',name:'공허 · 소리배 (이름이 오른다)',cols:104,rows:22,theme:'void',bright:0.26,ground:18,props:[[6,'ship'],[50,'lamp'],[98,'bone']],start:{c:6,r:17},npcs:[{id:'ina',c:12,r:17,showIf:()=>false}]},
     {id:'g3c9semtl',name:'카논 · 셈틀 방 (세라핀)',cols:70,rows:20,theme:'semtl',bright:0.32,ground:16,safe:true,props:[[10,'pillar'],[35,'shelf'],[60,'pillar']],start:{c:5,r:15}}],
   beats:[
-    {id:'start',when:{map:'g3c9void'},card:true,scene:[],hint:'뱃머리 — 박자에 맞춰 R로 거꾸로 부르는 노래 네 줄'},
+    {id:'start',when:{map:'g3c9void'},card:true,scene:[],hint:'뱃머리 — 박자에 맞춰 '+KT.repay+'로 거꾸로 부르는 노래 네 줄'},
     {id:'song',when:{map:'g3c9void',cond:()=>((chs('g3c9').flags.bk||{}).song||0)>=4},scene:[
-      ['ina','이나','이렇게 부르면 돼! \'(이름)을 (고향)의 (사람)에게 돌려드립니다!\' 그러면 거품이 따뜻해져서 소리 자국을 따라 집으로 날아가!']],hint:'이름 거품 앞에서 R 길게 — 제 세계의 받는 사람에게 돌려보낸다'},
+      ['ina','이나','이렇게 부르면 돼! \'(이름)을 (고향)의 (사람)에게 돌려드립니다!\' 그러면 거품이 따뜻해져서 소리 자국을 따라 집으로 날아가!']],hint:'이름 거품 앞에서 '+KT.repay+' 길게 — 제 세계의 받는 사람에게 돌려보낸다'},
     {id:'names',when:{map:'g3c9void',cond:()=>(chs('g3c9').flags.hdN||0)>=G39_NM.length},flash:0.6,scene:[
       ['goram','고람','(울컥하며) …바르크. 내 아버지 이름이야. 여섯 살 때 노역자의 계단 삼천 단이 다 차서 못 새긴 이름… 여든 해 동안 잊고 살았는데 이제야 돌아왔구나.']],go:{map:'g3c9semtl',c:5,r:15}},
     {id:'semtl',when:{map:'g3c9semtl',x:[30,50]},scene:[
@@ -46,7 +46,7 @@ g2Chapter({id:'g3c10',num:'3부 「메아리」 · 10장',title:'공허의 바�
   maps:[
     {id:'g3c10floor',name:'공허의 바닥',cols:96,rows:22,theme:'g_voidfloor',bright:0.3,ground:18,safe:true,props:[[8,'ship'],[48,'bone'],[88,'rock']],start:{c:6,r:17}}],
   beats:[
-    {id:'start',when:{map:'g3c10floor'},card:true,scene:[],fn:()=>{S.g2.meet=9;},hint:'바닥 켜 셋 — R 길게로 읽는다'},
+    {id:'start',when:{map:'g3c10floor'},card:true,scene:[],fn:()=>{S.g2.meet=9;},hint:'바닥 켜 셋 — '+KT.repay+' 길게로 읽는다'},
     {id:'layers',when:{map:'g3c10floor',cond:()=>(chs('g3c10').flags.hdN||0)>=3},scene:[
       ['tesa','테사','고람 어르신, 바닥 맨 아래 켜 좀 보세요! \'빌린다\'도 \'갚는다\'도 아니고… 맨 아래에 \'건넨다\'가 적혀 있어요! 그리고 그 밑이 해처럼 뜨거워요!'],
       ['goram','고람','이 둥글고 움푹한 자리… 처음이라는 세계가 해를 건네준 뒤, 아무도 그 세계의 진짜 이름을 불러 주지 않아서 가장 먼저 잊힌 자리구나. 공허는 바로 이 이름 위에 쌓인 가장 오래된 고임이었어!']],hint:'바닥의 움푹한 곳 — 요람 자리'},
@@ -70,10 +70,10 @@ g2Chapter({id:'g3c11',num:'3부 「메아리」 · 11장',title:'메아리',shor
   beats:[
     {id:'start',when:{map:'g3c11floor'},card:true,scene:[
       ['ina','이나','바닥의 이름은 글자 획이 아니라, 소리가 지나가며 패어 놓은 자리야! 다 같이 처음의 진짜 이름을 부르자!']],
-      fn:()=>{S.g2.meet=7;},hint:'B08 2단계 — 다섯이 차례로 "온" (박자에 R, 다섯 번) · 틀려도 실패는 없다'},
+      fn:()=>{S.g2.meet=7;},hint:'B08 2단계 — 다섯이 차례로 "온" (박자에 '+KT.repay+', 다섯 번) · 틀려도 실패는 없다'},
     {id:'on',when:{map:'g3c11floor',cond:()=>((chs('g3c11').flags.bk||{}).on||0)>=5},flash:1.2,scene:[],fn:()=>g311Story()},
     {id:'story',when:{map:'g3c11floor',cond:()=>!!chs('g3c11').flags.story},scene:[
-      ['dawn','새벽','(공허가 세온의 이름을 당기자, 이름을 빼앗는 대신 이야기로 들려주며) 옛날 루센에 하멜이라는 할아버지가 살았어. 썰물 동굴에서 빛나는 아기를 주워 \'왔구나\' 하며 이름을 지어 주었지… 그 이름은 여기 기둥에 잘 있어. 나는 새벽으로 살게.']],hint:'받지 않는다 — R을 누르지 않고 기다린다 ('+G311W+'초)'},
+      ['dawn','새벽','(공허가 세온의 이름을 당기자, 이름을 빼앗는 대신 이야기로 들려주며) 옛날 루센에 하멜이라는 할아버지가 살았어. 썰물 동굴에서 빛나는 아기를 주워 \'왔구나\' 하며 이름을 지어 주었지… 그 이름은 여기 기둥에 잘 있어. 나는 새벽으로 살게.']],hint:'받지 않는다 — '+KT.repay+'을 누르지 않고 기다린다 ('+G311W+'초)'},
     {id:'wait',when:{map:'g3c11floor',cond:()=>(chs('g3c11').flags.waitT||0)>=G311W},flash:1.4,scene:[
       ['ina','이나','(세온의 두 글자가 하얀 실을 타고 처음의 기둥으로 평온히 올라갔다. 그리고 에코가 빛의 그릇 한가운데에 조용히 걸어 들어갔다.)'],
       ['ina','이나','(눈물을 참으며) 에코… 네가 여기 남으면 공허가 이제 이름을 안 먹고 되울리는 바다가 되는 거지? 나 이제 그림자 없는 사람이 되는구나.'],
