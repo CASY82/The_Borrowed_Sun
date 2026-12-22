@@ -4,7 +4,7 @@ const G2_DAWN={atkMult:0.5,hpMult:0.8};
 {const _cl=calc;calc=function(ch){const r=_cl(ch);if(g2On()&&ch===C.seon&&ch.st){ch.st.hpMax=Math.max(1,Math.round(ch.st.hpMax*G2_DAWN.hpMult),40+16*S.lv);/* 새벽 HP 바닥: AP를 안 찍어도 같은 레벨 몹 두세 대는 버틴다 */ch.hp=Math.min(ch.hp,ch.st.hpMax);}return r;};}
 {const _hm=hitMob;hitMob=function(e,mult,kb,tag){return _hm(e,g2On()?mult*G2_DAWN.atkMult:mult,kb,tag);};}
 /* 2탄 지휘 키 — 비어 있는 기본 키에만 묶는다(저장된 키 지도를 덮지 않음, 4-3) */
-const G2_KEYS={Digit3:'mate1',Digit4:'mate2',Digit5:'mate3',KeyW:'cmdOrder',KeyF:'cmdFocus',KeyG:'cmdRally',KeyT:'cmdHold'};
+const G2_KEYS={Digit3:'mate1',Digit4:'mate2',Digit5:'mate3',KeyW:'cmdOrder',KeyF:'cmdFocus',KeyG:'cmdRally',KeyT:'cmdHold',Tab:'slotPage'};
 function g2BindKeys(){for(const code in G2_KEYS){const a=G2_KEYS[code];if(!codesFor(a).length&&!KEYMAP[code])KEYMAP[code]=a;}}
 KEY_ACTIONS.push(['지휘 (건넨 해)',[['mate1','동료 칸 1 고르기'],['mate2','동료 칸 2 고르기'],['mate3','동료 칸 3 고르기'],['cmdOrder','지금 써'],['cmdFocus','집중'],['cmdRally','모여 (길게: 곁에 있어)'],['cmdHold','대기']]]);
 g2BindKeys();{const _lk=loadKeys;loadKeys=function(){_lk();g2BindKeys();};}

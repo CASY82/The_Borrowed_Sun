@@ -7,7 +7,7 @@
 const KT={},KT_ACT={};
 ['left','right','up','down','jump','dash','attack','sk1','sk2','sk3','sk4','claim','repay','tag','use','pot1','pot2',
  'winInv','winEq','winStat','winSkill','winQuest','winPet','winMap','winMail','winKeys','winRecall','winCatalog','travelWorld','pause',
- 'mate1','mate2','mate3','cmdOrder','cmdFocus','cmdRally','cmdHold','g2Mates'].forEach((a,i)=>{const c=String.fromCharCode(0xE100+i);KT[a]=c;KT_ACT[c]=a;});
+ 'mate1','mate2','mate3','cmdOrder','cmdFocus','cmdRally','cmdHold','g2Mates','slotPage'].forEach((a,i)=>{const c=String.fromCharCode(0xE100+i);KT[a]=c;KT_ACT[c]=a;});
 const KT_ANY=/[\uE100-\uE1FF]/,KT_ALL=/([\uE100-\uE1FF])(?:(으로|로|을|를|은|는|이|가)(?![가-힣]))?/g;
 /* 키 이름을 소리 내어 읽었을 때의 끝소리: 0 받침 없음 · 1 ㄹ · 2 다른 받침 → 조사 고르기 */
 function keyTail(nm){if(nm==='미지정')return 2;const w={Ctrl:1,'R-Ctrl':1,Tab:2,Home:2,PgUp:2,PgDn:2,F10:2}[nm];if(w!=null)return w;

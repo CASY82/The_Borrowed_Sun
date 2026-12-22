@@ -250,6 +250,7 @@ function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스�
     u.globalAlpha=lockHard&&!r?0.35:1;u.imageSmoothingEnabled=false;u.drawImage(skIcon(s),cx-19,cy-19,38,38);u.globalAlpha=1;
     if(!s.active){rr(cx-23,cy-23,15,11,3,'rgba(20,30,10,0.85)');txt('P',cx-15.5,cy-14,9,'#c8f0a0','center','900');}
     const kb=SLOT_KEYS.find(k=>ch.keys[k]===s.id);if(kb){const kl=slotKey(kb);u.font='900 10px '+F;const kw=Math.max(15,u.measureText(kl).width+6);rr(cx-23,cy-23,kw,13,3,'rgba(10,12,20,0.9)');txt(kl,cx-23+kw/2,cy-13,10,'#ffffff','center','900');}
+    else{const k2=slotPageOpen()&&SLOT_KEYS.find(k=>ch.keys[k+'2']===s.id);if(k2){/* 지금 안 쓰는 묶음에 있는 스킬 */const kl='묶음'+(S.slotPage?1:2)+' '+slotKey(k2);u.font='800 9px '+F;const kw=u.measureText(kl).width+6;rr(cx-23,cy-23,kw,13,3,'rgba(80,60,110,0.92)');txt(kl,cx-23+kw/2,cy-13,9,'#e8dcff','center','800');}}
     rr(cx+8,cy+10,20,16,4,r?'#1a1208':'rgba(26,18,8,0.6)','#c8a050');txt(String(r),cx+18,cy+23,11,r?'#ffe08a':'#8a7a62','center','900');
     hit(cx-23,cy-23,46,46,()=>{if(S.skSel===s.id&&avail)addSP(s.id);else S.skSel=s.id;},[s.name+' '+r+'/'+s.max,why?why:'한 번 더 누르면 +1']);}
   /* 상세 */
@@ -273,7 +274,7 @@ function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스�
   detail.slice(skillDetailPage*pageSize,(skillDetailPage+1)*pageSize).forEach(([t,col,b],i)=>txt(t,dx+14,y+170+i*18,12,col,'left',b));
   if(pages>1){btn(dx+14,y+306,46,20,'이전',()=>{skillDetailPage--;},false,!skillDetailPage);txt((skillDetailPage+1)+' / '+pages,dx+dw/2,y+321,11,'#7a6a50','center');btn(dx+dw-60,y+306,46,20,'다음',()=>{skillDetailPage++;},false,skillDetailPage===pages-1);}
   // Keep key binding and learning controls in their own fixed footer.
-  if(s.active&&r){txt('스킬 단축키',dx+14,y+h-92,11,'#7a6a50','left','800');btn(dx+dw-78,y+h-108,64,22,'키 설정',()=>toggleWin('keys'));
+  if(s.active&&r){txt('스킬 단축키',dx+14,y+h-92,11,'#7a6a50','left','800');if(slotPageOpen())btn(dx+dw-150,y+h-108,68,22,'묶음 '+(S.slotPage?2:1)+' ⇄',()=>swapSlotPage(),!!S.slotPage);btn(dx+dw-78,y+h-108,64,22,'키 설정',()=>toggleWin('keys'));
     const keyW=(dw-40)/4;SLOT_KEYS.forEach((k,i)=>{const bx=dx+14+i*(keyW+4);btn(bx,y+h-82,keyW,24,'',()=>bindKey(s.id,k),ch.keys[k]===s.id);txtFit(slotKey(k),bx+5,y+h-65,keyW-10,12,'#3a220a','700');});}
   const by=y+h-48;btn(dx+14,by,100,28,r?'+1 올리기':'배우기',()=>addSP(s.id),false,!!why);if(why){txtFit(why,dx+122,by+19,dw-136,11,'#a8432a','700');hit(dx+122,by,dw-136,28,null,why);}
 }
