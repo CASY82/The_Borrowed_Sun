@@ -1,7 +1,7 @@
 /* ===== 2탄 · 새벽 각성 나머지 액티브 고유 연출 51종 (q23 궁극기 · q24 기본 스킬과 같은 틀) =====
-   - 빌드 스킬 36종(9빌드 × 핵심·보조·연계·연계기): 빌드마다 「모양」(숯·반딧불·소금 물살·렌즈·먹·뼈배 바람·작은 해·매듭 실·에코)이 있고,
+   - 빌드 스킬 36종(9빌드 × 핵심·보조·연계·연계기): 빌드마다 「모양」(숯·반딧불·새벽 물때·렌즈·짙은 밤·새벽 바람·작은 해·매듭 실·긴 그림자)이 있고,
      스킬 판정 모양(투사·고리·기둥·튕김·소환·부채·바닥·비·한 점·여럿)에 맞춰 그 빌드의 모양으로 그린다. 연계기(파문)는 두 겹 고리 + 바닥 물결.
-   - 방어 6종(원 안으로·벌어진 원·뼈배에 오르기·렌즈 껍질·같이 건너자·꺼지지 않는 해): 새벽과 동료 전원을 감싸는 각자 다른 껍질, 실제 지속 시간 동안.
+   - 방어 6종(원 안으로·벌어진 원·빛 갑판·렌즈 껍질·새벽 바다 건너기·꺼지지 않는 해): 새벽을 감싸는 각자 다른 껍질, 실제 지속 시간 동안.
    - 「동료」 줄기 9종(모두 앞으로·한꺼번에·뒤로 물러서·렌즈 박자 맞추기·셈해 치기·뼈배에 태우기·같이 건너자·건넨 해 셋·남는 사람): 동료를 향한 각자 다른 그림.
    피해·판정·쿨타임은 그대로 두고 그림만 바꾼다(고유 연출이 뜬 시전에선 1탄 공용 스프라이트 연출을 뺀다). 시전 성공(쿨타임이 새로 걸림)·새벽 시점일 때만. 궁극기는 q23 이 맡는다. */
 (function(){
@@ -71,26 +71,25 @@ SHAPE.multi=(v,el,cam,th)=>{const d=dawnPos(cam),n=Math.min(v.tg.length,v.d.n||6
   const k=cl(el/0.3,0,1);th.mo(d.x,d.y-60,5,(1-k*.5)*fade,el,0);g.lineWidth=1;};
 const SDUR={proj:0.55,nova:0.6,pillar:0.75,chain:0.9,fan:0.5,nearest:0.65,multi:0.85};
 
-/* ---------- 방어 6종 · 새벽과 동료를 감싸는 껍질 (실제 지속 시간 d.dur) ---------- */
-function eachBody(cam,fn){fn(dawnPos(cam),-1);liveM().forEach((m,i)=>fn(mPos(m,cam),i));}
+/* ---------- 방어 6종 · 새벽을 감싸는 껍질 (실제 지속 시간 d.dur) ---------- */
+function eachBody(cam,fn){fn(dawnPos(cam),-1);}
 const AURA={
- d1d_in:(v,el,cam,a)=>{/* 원 안으로 · 숯 원이 발밑에 그려지고 모두 그 안으로 */eachBody(cam,(p,i)=>{const k=cl((el-0.1*(i+1))/0.3,0,1);g.strokeStyle=`rgba(255,150,60,${.75*a*k})`;g.lineWidth=2;g.beginPath();g.ellipse(p.x,p.gy,14,4,0,0,6.283*k);g.stroke();
+ d1d_in:(v,el,cam,a)=>{/* 원 안으로 · 숯 원이 발밑에 그려지고 새벽을 감싼다 */eachBody(cam,(p,i)=>{const k=cl((el-0.1*(i+1))/0.3,0,1);g.strokeStyle=`rgba(255,150,60,${.75*a*k})`;g.lineWidth=2;g.beginPath();g.ellipse(p.x,p.gy,14,4,0,0,6.283*k);g.stroke();
    for(let j=0;j<4;j++){const an=el*2+j*1.57;g.fillStyle=`rgba(255,${140+j*20},60,${a*k})`;g.fillRect(R(p.x+Math.cos(an)*14)-1,R(p.gy+Math.sin(an)*4)-2,2,2);}});
    const d=dawnPos(cam),q=cl(el/0.4,0,1);g.strokeStyle=`rgba(255,170,80,${(1-q)*a})`;g.lineWidth=3;g.beginPath();g.ellipse(d.x,d.gy,20+q*120,4+q*8,0,0,7);g.stroke();},
  d1d_open:(v,el,cam,a)=>{/* 벌어진 원 · 끝이 벌어진 불 원이 둘레를 돌며 1초마다 불꽃 */const d=dawnPos(cam),r=v.d.r||120,tick=1-(el%1);g.strokeStyle=`rgba(255,120,40,${.65*a})`;g.lineWidth=4;g.beginPath();g.arc(d.x,d.y,r*.55,el*1.2,el*1.2+5.6);g.stroke();
    g.strokeStyle=`rgba(255,220,130,${.8*a})`;g.lineWidth=1.5;g.beginPath();g.arc(d.x,d.y,r*.55,el*1.2,el*1.2+5.6);g.stroke();g.globalCompositeOperation='lighter';glow(d.x,d.y,r*.6,'255,120,40',.2*a*tick);g.globalCompositeOperation='source-over';
-   if(tick>0.75){const k=(1-tick)*4;g.strokeStyle=`rgba(255,180,90,${(1-k)*a})`;g.lineWidth=2;g.beginPath();g.arc(d.x,d.y,r*.55+k*r*.45,0,7);g.stroke();}
-   eachBody(cam,(p,i)=>{if(i<0)return;g.strokeStyle=`rgba(255,160,70,${.5*a})`;g.lineWidth=1.5;g.beginPath();g.arc(p.x,p.y,13,el*2,el*2+5.2);g.stroke();});},
- d2d_board:(v,el,cam,a)=>{/* 뼈배에 오르기 · 발밑에 뼈배 갑판, 둘레를 늑재가 감싼다 */eachBody(cam,(p,i)=>{const k=cl((el-0.08*(i+1))/0.25,0,1),bob=Math.sin(el*3+i)*1.5;g.globalAlpha=.85*a*k;g.fillStyle='#e8e0cc';g.beginPath();g.moveTo(p.x-16,p.gy+bob);g.quadraticCurveTo(p.x,p.gy+8+bob,p.x+16,p.gy+bob);g.lineTo(p.x+13,p.gy+3+bob);g.lineTo(p.x-13,p.gy+3+bob);g.closePath();g.fill();
-   g.strokeStyle='#e8e0cc';g.lineWidth=1.5;for(const s of [-1,1])for(let j=0;j<3;j++){g.beginPath();g.moveTo(p.x+s*(12-j*3),p.gy+bob);g.quadraticCurveTo(p.x+s*(16-j*3),p.gy-12,p.x+s*(10-j*3),p.gy-22+j*2);g.stroke();}g.globalAlpha=1;});},
+   if(tick>0.75){const k=(1-tick)*4;g.strokeStyle=`rgba(255,180,90,${(1-k)*a})`;g.lineWidth=2;g.beginPath();g.arc(d.x,d.y,r*.55+k*r*.45,0,7);g.stroke();}},
+ d2d_board:(v,el,cam,a)=>{/* 빛 갑판 · 발밑에 빛 갑판, 둘레를 난간이 감싼다 */eachBody(cam,(p,i)=>{const k=cl((el-0.08*(i+1))/0.25,0,1),bob=Math.sin(el*3+i)*1.5;g.globalAlpha=.85*a*k;g.fillStyle='#ffe2a0';g.beginPath();g.moveTo(p.x-16,p.gy+bob);g.quadraticCurveTo(p.x,p.gy+8+bob,p.x+16,p.gy+bob);g.lineTo(p.x+13,p.gy+3+bob);g.lineTo(p.x-13,p.gy+3+bob);g.closePath();g.fill();
+   g.strokeStyle='#ffe2a0';g.lineWidth=1.5;for(const s of [-1,1])for(let j=0;j<3;j++){g.beginPath();g.moveTo(p.x+s*(12-j*3),p.gy+bob);g.quadraticCurveTo(p.x+s*(16-j*3),p.gy-12,p.x+s*(10-j*3),p.gy-22+j*2);g.stroke();}g.globalAlpha=1;});},
  d2d_lens:(v,el,cam,a)=>{/* 렌즈 껍질 · 둥근 유리 껍질에 빛이 돌고 1초마다 번쩍 */const tick=1-(el%1);eachBody(cam,(p,i)=>{const r=i<0?20:15;g.fillStyle=`rgba(210,240,255,${.12*a})`;g.beginPath();g.arc(p.x,p.y,r,0,7);g.fill();g.strokeStyle=`rgba(232,192,112,${.8*a})`;g.lineWidth=2;g.beginPath();g.arc(p.x,p.y,r,0,7);g.stroke();
    g.fillStyle=`rgba(255,255,255,${.7*a})`;const an=el*2.5+i;g.fillRect(R(p.x+Math.cos(an)*r*.6)-1,R(p.y+Math.sin(an)*r*.6)-1,3,3);if(tick>0.8){g.globalCompositeOperation='lighter';glow(p.x,p.y,r*2,'255,226,140',(tick-.8)*4*a);g.globalCompositeOperation='source-over';}});
    if(tick>0.75){const d=dawnPos(cam),k=(1-tick)*4,r=v.d.r||130;g.strokeStyle=`rgba(255,226,140,${(1-k)*a})`;g.lineWidth=2;g.beginPath();g.arc(d.x,d.y,20+k*(r-20),0,7);g.stroke();}},
- d3d_cross:(v,el,cam,a)=>{/* 같이 건너자 · 모두의 손이 물결 띠로 이어진다 */const pts=[];eachBody(cam,p=>pts.push(p));pts.sort((p,q)=>p.x-q.x);g.strokeStyle=`rgba(140,210,255,${.6*a})`;g.lineWidth=3;g.beginPath();pts.forEach((p,i)=>{const y=p.y+2+Math.sin(el*4+i)*2;i?g.lineTo(p.x,y):g.moveTo(p.x,y);});g.stroke();
-   g.strokeStyle=`rgba(235,250,255,${.8*a})`;g.lineWidth=1;g.stroke();pts.forEach((p,i)=>{for(let j=0;j<3;j++){const yy=p.gy-2+Math.sin(el*5+j+i)*1.5;g.fillStyle=`rgba(120,200,250,${.6*a})`;g.fillRect(R(p.x-10+j*7),R(yy),5,2);}});},
- d3d_never:(v,el,cam,a)=>{/* 꺼지지 않는 해 · 새벽 머리 위의 해가 모두에게 빛을 내려 준다 */const d=dawnPos(cam),sx=d.x,sy=d.y-48+Math.sin(el*2)*2,tick=1-(el%1);g.globalCompositeOperation='lighter';glow(sx,sy,26+6*tick,'255,200,100',.75*a);g.fillStyle=`rgba(255,246,210,${a})`;g.beginPath();g.arc(sx,sy,7,0,7);g.fill();
+ d3d_cross:(v,el,cam,a)=>{/* 새벽 바다 건너기 · 물결 띠가 새벽을 감싼다 */const p=dawnPos(cam),q=cl(el/0.3,0,1);for(let b=0;b<3;b++){const y=p.y+10-b*9,r=17-b*2;
+   for(const [c,w] of [['140,210,255',3],['235,250,255',1]]){g.strokeStyle=`rgba(${c},${.65*a*q})`;g.lineWidth=w;g.beginPath();for(let i=0;i<=20;i++){const an=i/20*6.283+el*(b%2?-2:2),x=p.x+Math.cos(an)*r*q,yy=y+Math.sin(an)*4+Math.sin(an*3+el*5)*1.5;i?g.lineTo(x,yy):g.moveTo(x,yy);}g.stroke();}}
+   for(let j=0;j<8;j++){const k=(el*.7+j/8)%1,an=j*2.4+el;g.fillStyle=`rgba(200,236,255,${.8*a*(1-k)})`;g.fillRect(R(p.x+Math.cos(an)*16),R(p.gy-k*34),2,2);}},
+ d3d_never:(v,el,cam,a)=>{/* 꺼지지 않는 해 · 새벽 머리 위의 해가 1초마다 둘레를 태운다 */const d=dawnPos(cam),sx=d.x,sy=d.y-48+Math.sin(el*2)*2,tick=1-(el%1);g.globalCompositeOperation='lighter';glow(sx,sy,26+6*tick,'255,200,100',.75*a);g.fillStyle=`rgba(255,246,210,${a})`;g.beginPath();g.arc(sx,sy,7,0,7);g.fill();
    for(let k=0;k<10;k++){const an=k/10*6.283+el;g.fillStyle=`rgba(255,220,130,${.8*a})`;g.fillRect(R(sx+Math.cos(an)*12)-1,R(sy+Math.sin(an)*12)-1,2,2);}
-   eachBody(cam,(p,i)=>{if(i<0)return;g.fillStyle=`rgba(255,220,130,${.16*a})`;g.beginPath();g.moveTo(sx-3,sy);g.lineTo(p.x-10,p.gy);g.lineTo(p.x+10,p.gy);g.lineTo(sx+3,sy);g.closePath();g.fill();});
    if(tick>0.75){const k=(1-tick)*4,r=v.d.r||120;g.strokeStyle=`rgba(255,210,120,${(1-k)*a})`;g.lineWidth=2;g.beginPath();g.arc(d.x,d.y,20+k*(r-20),0,7);g.stroke();}g.globalCompositeOperation='source-over';}};
 
 /* ---------- 「동료」 줄기 9종 ---------- */

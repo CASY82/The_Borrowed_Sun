@@ -140,7 +140,7 @@ function g2SerafinMark(m,e){const L=[e].concat(live().filter(o=>o!==e&&Math.abs(
   m.stage++;m.decayT=G2C.decay;S.g2.stats.gives++;g2fx.push({k:'lensB',to:m,t:0.7,T:0.7});floats.push({x:m.x+5,y:m.y-20,t:'렌즈 한 줌 · 빛 '+m.stage+'단',life:1,col:'#ffe08a'});return true;};}
 {const _cf=g2CmdFocus;g2CmdFocus=function(){_cf();const F=S.g2.focus;if(F&&F.e&&g2Rank('exec')){F.e.g2exec=S.time+6;g2fx.push({k:'seal',x0:P.x+P.w/2,y0:P.y+6,e:F.e,t:0.6,T:0.6,col:'#ffb070'});}};}
 function g2SideLearn(k){S.g2.side=S.g2.side||{};if(S.g2.side[k])return;S.g2.side[k]=1;C.seon.spFree+=1;const nm=k==='lens'?'렌즈 한 줌':'집행 표식';
-  g2Banner('새 기술 「'+nm+'」 · SP +1');hint('g2side'+k,'새벽 스킬 창(K) 「매듭」 탭에서 「'+nm+'」을 배울 수 있다');save();}
+  g2Banner('새 기술 「'+nm+'」 · SP +1');hint('g2side'+k,'새벽 스킬 창(K) 「동료 버프」 탭에서 「'+nm+'」을 배울 수 있다');save();}
 MAPS.g1c6irene.npcs.push({id:'noxlens',c:30,r:19});MAPS.g1c8hall.npcs.push({id:'bran2',c:24,r:15,show:()=>bDone('g1c8','ledger')&&!bDone('g1c8','fall')});
 MAPS.g1c11eira.npcs.push({id:'lena2',c:28,r:15,show:()=>!(S.g2.side||{}).exec});
 defLook('noxlens',{hs:'bob',hair:['#c8ccd8','#9aa0b0','#5a6070'],coat:['#2a3448','#1e2638','#121826'],scarf:['#8ae0ff','#5ab0d0','#2a7090']});

@@ -28,7 +28,7 @@ run("const pid=Object.keys(AWP).find(id=>AWP[id].f==='pulse'),aid=Object.keys(AW
 ok(run("(()=>{const sw=P.cur;const out=[];for(const w of ['seon','bran']){P.cur=w;out.push(...buffList());}P.cur=sw;return out.length>=4&&out.every(o=>o.item||o.s);})()"),'버프 줄: 파동·연대 장부·탕감 모두 기술 아이콘');
 ok(run("(()=>{const ch=C.bran;ch.buf={pulse_x:{t:5},settle:{t:5}};const sw=P.cur;P.cur='bran';const L=buffList();P.cur=sw;return L.find(o=>o.k==='settle').s&&L.find(o=>o.k==='settle').s.id==='settle';})()"),'청산 버프도 기술 아이콘');
 /* 2탄 */
-const g2=load('geonnen/index.html');g2('g2ProtoNew()');g2("S.talk=null;S.state='play';toast=()=>{};const ch=C.seon;ch.sk={give1:1,pull:1,chaing:1,twolamp:1,lend:20,again:20};ch.keys={A:'lend',S:'again',X:null,C:null,A2:null,S2:null,X2:null,C2:null};ch.L=999;ch.cd={};S.g2.sel=0;mates[0].x=P.x+20;useSkill('A');useSkill('S')");
+const g2=load('geonnen/index.html');g2('g2ProtoNew()');g2("S.talk=null;S.state='play';toast=()=>{};const ch=C.seon;ch.sk={give1:1,pull:1,chaing:1,echo:1,lend:20,again:20};ch.keys={A:'lend',S:'again',X:null,C:null,A2:null,S2:null,X2:null,C2:null};ch.L=999;ch.cd={};S.g2.sel=0;mates[0].x=P.x+20;useSkill('A');useSkill('S')");
 ok(g2('mates[0].lendT===120&&S.g2.againT>=90'),'2탄 손등 맞대기 2분 · 또 와 1분 30초 이상');
 ok(g2("buffList().some(o=>o.k==='g2again')&&buffList().some(o=>o.k.startsWith('g2lend'))"),'2탄 버프 줄');
 console.log('test-buffs OK');

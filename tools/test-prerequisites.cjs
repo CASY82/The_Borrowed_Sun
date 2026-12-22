@@ -58,6 +58,6 @@ for(const sequel of [false,true]){
  const f=sequel?'geonnen/index.html':'index.html';
  eval(harness.replace("'index.html'",JSON.stringify(f))+`
  const res=vm.runInContext((sequel?'g2NewGame();':'reset();')+'('+audit.toString()+')()',c);
- assert0.equal(res.total,sequel?168:341);assert0.equal(res.ults,sequel?9:18);console.log(f,res);
+ assert0.equal(res.total,sequel?190:341);assert0.equal(res.ults,sequel?9:18);console.log(f,res);
  `);
 }

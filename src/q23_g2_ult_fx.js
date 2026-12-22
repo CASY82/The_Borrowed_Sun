@@ -1,8 +1,8 @@
 /* ===== 2탄 · 새벽 각성 궁극기 고유 연출 12종 (1탄 p9zzzz_ult_fx 와 같은 틀) =====
    피해·판정·쿨타임은 그대로 두고, 그림만 더한다. 시전에 성공했을 때(쿨타임이 새로 걸렸을 때)만 연출을 띄운다.
    빌드 궁극기 9종(각성마다 3)과 「동료」 줄기 궁극기 3종. 시간은 스킬 설명과 맞춘다
-   (타오르는 원 5초, 밤바다 반딧불 2초에 12개, 해를 멈추는 렌즈 6초 박자, 셋이 켜는 등·건넴 줄 셋·봄이 오면은 실제 지속 시간).
-   새벽 궁극기는 모두 동료 전원 빛 +1단이라, 연출마다 새벽 → 동료로 빛이 건너가는 그림을 함께 넣는다. */
+   (타오르는 원 5초, 밤바다 반딧불 2초에 12개, 해를 멈추는 렌즈 6초, 셋이 켜는 등·건넴 줄 셋·봄이 오면은 실제 지속 시간).
+   새벽 궁극기는 모두 「타오름」(새벽 피해 +%)을 켜므로, 연출마다 새벽 몸이 타오르는 그림을 함께 넣는다. */
 (function(){
 const ULT2={d1b0_ult:'ring',d1b1_ult:'firefly',d1b2_ult:'iceSea',d2b0_ult:'lens',d2b1_ult:'ledger',d2b2_ult:'boatWind',d3b0_ult:'spring',d3b1_ult:'knot',d3b2_ult:'syllable',
   dm1_ult:'lamps',dm2_ult:'ropes',dm3_ult:'bloom'};
@@ -33,12 +33,11 @@ function shake(v,key,n){if(!v.flags[key]){v.flags[key]=1;S.shake=Math.max(S.shak
 const dawnPos=cam=>({x:P.x+P.w/2-cam.x,y:P.y+P.h/2-cam.y});
 const liveMates=()=>(typeof mates!=='undefined'?mates:[]).filter(m=>!m.down);
 const matePos=(m,cam)=>({x:m.x+m.w/2-cam.x,y:m.y+m.h/2-cam.y,gy:m.y+m.h-cam.y});
-/* 새벽 → 동료: 빛 한 줄기가 건너가 동료 머리 위에서 터진다 (궁극기 = 동료 전원 빛 +1단) */
-function giveArc(v,el,cam,t0,col){const d=dawnPos(cam);liveMates().forEach((m,i)=>{const q=cl((el-t0-i*0.08)/0.35,0,1);if(q<=0||q>=1.6)return;const p=matePos(m,cam),k=Math.min(q,1);
-  const mx=(d.x+p.x)/2,my=Math.min(d.y,p.y)-40,hx=(1-k)*(1-k)*d.x+2*(1-k)*k*mx+k*k*p.x,hy=(1-k)*(1-k)*d.y+2*(1-k)*k*my+k*k*(p.y-14);
-  g.globalCompositeOperation='lighter';if(q<1){glow(hx,hy,10,col,.9);g.fillStyle='#fff8dc';g.fillRect(R(hx)-1,R(hy)-1,3,3);}
-  else{const f=1-(q-1)/0.6;glow(p.x,p.y-14,20,col,.8*f);g.strokeStyle=`rgba(${col},${f})`;g.lineWidth=2;g.beginPath();g.arc(p.x,p.y-14,6+(1-f)*14,0,7);g.stroke();}
-  g.globalCompositeOperation='source-over';});g.lineWidth=1;}
+/* 타오름 · 궁극기가 켜는 「새벽 피해 +%」. 발밑에서 빛 혀가 솟아 새벽 몸을 감싸고 고리로 퍼진다 */
+function flareUp(v,el,cam,t0,col){const q=(el-t0)/0.9;if(q<=0||q>=1)return;const x=P.x+P.w/2-cam.x,gy=P.y+P.h-cam.y,f=1-q,up=cl(q*3,0,1);
+  g.globalCompositeOperation='lighter';glow(x,gy-12,34,col,.6*f);for(let i=0;i<9;i++){const an=i/9*6.283+q*4,px=x+Math.cos(an)*13,h=(16+(i%3)*8)*up*(.6+.4*f);
+    g.fillStyle=`rgba(${col},${.6*f})`;g.beginPath();g.moveTo(px-2.5,gy);g.lineTo(px+Math.sin(el*14+i)*2,gy-h);g.lineTo(px+2.5,gy);g.closePath();g.fill();}
+  g.strokeStyle=`rgba(255,248,220,${f})`;g.lineWidth=2;g.beginPath();g.ellipse(x,gy,10+q*34,3+q*7,0,0,7);g.stroke();g.globalCompositeOperation='source-over';g.lineWidth=1;}
 
 const FX={};
 /* ---- 1차 「벌어진 원」 ---- */
@@ -55,7 +54,7 @@ FX.ring=(v,el,p,cam)=>{const rnd=rng(v.seed),cx=frontX(v,cam,120),gy=v.y-cam.y,a
   const tick=(el%0.5)/0.5,flare=1-tick;for(let i=0;i<22;i++){const an=i/22*6.283+el*.6;if(an%6.283>6.283*draw&&el<0.5)continue;const x=cx+Math.cos(an)*110,y=gy+Math.sin(an)*14,h=(8+rnd()*10)*(1+flare*.8);
     g.fillStyle=`rgba(255,${120+R(rnd()*80)},40,${.75*a})`;g.beginPath();g.moveTo(x-3,y);g.lineTo(x+Math.sin(el*12+i)*2,y-h);g.lineTo(x+3,y);g.closePath();g.fill();}
   for(let i=0;i<30;i++){const life=(el*.8+rnd())%1,x=cx+(rnd()-.5)*200;g.fillStyle=`rgba(255,${170+R(rnd()*70)},90,${a*(1-life)})`;g.fillRect(R(x),R(gy-4-life*70),2,2);}
-  g.globalCompositeOperation='source-over';g.lineWidth=1;giveArc(v,el,cam,0.3,'255,170,80');};
+  g.globalCompositeOperation='source-over';g.lineWidth=1;flareUp(v,el,cam,0.3,'255,170,80');};
 /* 밤바다 반딧불 · 2초 동안 반딧불 12개가 떨어진다 */
 FX.firefly=(v,el,p,cam)=>{const rnd=rng(v.seed),W=VW(),H=VH(),gy=v.y-cam.y,fade=cl((v.T-el)/0.4,0,1)*cl(el/0.25,0,1);tint('8,18,40',.5*fade);
   g.globalCompositeOperation='lighter';for(let x=0;x<W;x+=4){const y=H-22+Math.sin(x*.05+el*3)*3;g.fillStyle=`rgba(60,120,190,${.25*fade})`;g.fillRect(x,R(y),4,2);}
@@ -64,8 +63,8 @@ FX.firefly=(v,el,p,cam)=>{const rnd=rng(v.seed),W=VW(),H=VH(),gy=v.y-cam.y,fade=
     if(d>0&&d<0.35){const q=d/0.35,ease=q*q,hx=sx+(tx-sx)*ease+Math.sin(q*12+i)*8,hy=sy+(ty-sy)*ease;for(let k=1;k<6;k++){const qq=Math.max(0,q-k*0.04),e2=qq*qq;g.fillStyle=`rgba(190,255,120,${.5*(1-k/6)})`;g.fillRect(R(sx+(tx-sx)*e2+Math.sin(qq*12+i)*8),R(sy+(ty-sy)*e2),2,2);}
       glow(hx,hy,12,'200,255,120',.9);g.fillStyle='#f6ffd0';g.fillRect(R(hx)-1,R(hy)-1,3,3);}
     else if(d>=0.35&&d<0.75){const q=(d-.35)/.4;glow(tx,ty,26*(1-q)+4,'180,255,120',.9*(1-q));const r2=rng(v.seed+i*7);for(let k=0;k<3;k++)bolt(tx,ty,tx+(r2()-.5)*44,ty+(r2()-.5)*30,4,r2,`rgba(230,255,170,${1-q})`,1,6);if(d<0.38)S.shake=Math.max(S.shake||0,2);}}
-  g.globalCompositeOperation='source-over';g.lineWidth=1;giveArc(v,el,cam,0.15,'200,255,130');};
-/* 에이라 얼음 바다 · 넓게(반경 200) · 2초 빙결 */
+  g.globalCompositeOperation='source-over';g.lineWidth=1;flareUp(v,el,cam,0.15,'200,255,130');};
+/* 얼어붙은 새벽 바다 · 넓게(반경 200) · 2초 빙결 */
 FX.iceSea=(v,el,p,cam)=>{const rnd=rng(v.seed),px=v.x-cam.x,gy=v.y-cam.y,fade=cl((v.T-el)/0.45,0,1);const sp=cl(el/0.35,0,1),r=200*sp;tint('150,210,255',.25*fade*cl(el/0.15,0,1));
   if(el<0.1)shake(v,'a',5);
   g.fillStyle=`rgba(190,230,250,${.45*fade})`;g.beginPath();g.ellipse(px,gy,r,10*sp+2,0,0,7);g.fill();g.strokeStyle=`rgba(240,252,255,${.9*fade})`;g.lineWidth=2;g.beginPath();g.ellipse(px,gy,r,10*sp+2,0,0,7);g.stroke();
@@ -75,7 +74,7 @@ FX.iceSea=(v,el,p,cam)=>{const rnd=rng(v.seed),px=v.x-cam.x,gy=v.y-cam.y,fade=cl
   /* 얼어붙은 적 · 2초 동안 얼음 덩이에 갇힌다 */
   for(let i=0;i<v.tg.length;i++){const tp=tgPos(v,i,cam);if(!tp)continue;const q=cl((el-0.3)/0.15,0,1),f=cl((2.3-el)/0.3,0,1)*fade;if(q<=0||f<=0)continue;g.globalAlpha=.55*f;g.fillStyle='#bfe7fb';g.fillRect(R(tp.x-12),R(tp.gy-26*q),24,R(26*q));g.globalAlpha=.9*f;g.strokeStyle='#ffffff';g.strokeRect(R(tp.x-12)+.5,R(tp.gy-26*q)+.5,24,R(26*q));g.fillStyle='#ffffff';g.fillRect(R(tp.x-8),R(tp.gy-22*q),3,8);g.globalAlpha=1;}
   for(let i=0;i<30;i++){const sx=(rnd()*VW()+el*20)%VW(),sy=(rnd()*VH()+el*35)%VH();g.fillStyle=`rgba(255,255,255,${.7*fade})`;g.fillRect(R(sx),R(sy),2,2);}
-  g.lineWidth=1;giveArc(v,el,cam,0.2,'190,235,255');};
+  g.lineWidth=1;flareUp(v,el,cam,0.2,'190,235,255');};
 /* ---- 2차 「매듭지기」 ---- */
 /* 해를 멈추는 렌즈 · 화면 전체 + 6초 렌즈 박자 */
 FX.lens=(v,el,p,cam)=>{const W=VW(),H=VH(),cx=W/2,cy=46,fade=cl((v.T-el)/0.5,0,1);const drop=cl(el/0.4,0,1),ly=-40+(cy+40)*drop;
@@ -86,11 +85,11 @@ FX.lens=(v,el,p,cam)=>{const W=VW(),H=VH(),cx=W/2,cy=46,fade=cl((v.T-el)/0.5,0,1
   /* 렌즈 · 놋쇠 테 + 유리 */
   g.globalAlpha=fade;g.fillStyle='#8a6a2a';g.beginPath();g.arc(cx,ly,30,0,7);g.fill();g.fillStyle='rgba(210,240,255,.75)';g.beginPath();g.arc(cx,ly,25,0,7);g.fill();g.fillStyle='rgba(255,255,255,.8)';g.beginPath();g.arc(cx-8,ly-8,6,0,7);g.fill();
   g.strokeStyle='#e8c070';g.lineWidth=2;g.beginPath();g.arc(cx,ly,30,0,7);g.stroke();for(let i=0;i<8;i++){const an=i/8*6.283+el*.4;g.fillStyle='#e8c070';g.fillRect(R(cx+Math.cos(an)*30)-2,R(ly+Math.sin(an)*30)-2,4,4);}g.globalAlpha=1;
-  /* 박자 · 6초 동안 렌즈가 박마다 빛을 떨군다(동료 아래 고리는 q8 이 그린다) */
+  /* 박자 · 6초 동안 렌즈가 박마다 빛을 떨군다 */
   if(el>0.6){const ph=typeof g2BeatPh==='function'?g2BeatPh():(el*2)%1,b=1-ph;g.globalCompositeOperation='lighter';g.strokeStyle=`rgba(255,216,120,${(.25+.6*b)*fade})`;g.lineWidth=2;g.beginPath();g.arc(cx,ly,34+ph*30,0,7);g.stroke();
     for(const m of liveMates()){const mp=matePos(m,cam);g.strokeStyle=`rgba(255,226,140,${.35*b*fade})`;g.beginPath();g.moveTo(cx,ly+30);g.lineTo(mp.x,mp.y-12);g.stroke();}
     g.fillStyle=`rgba(255,240,190,${fade})`;const n=Math.min(6,Math.floor(el-0.6)+1);for(let i=0;i<6;i++){g.globalAlpha=(i<n?1:.25)*fade;g.fillRect(R(cx-26+i*10),R(ly+38),6,3);}g.globalAlpha=1;g.globalCompositeOperation='source-over';}
-  g.lineWidth=1;giveArc(v,el,cam,0.5,'255,220,120');};
+  g.lineWidth=1;flareUp(v,el,cam,0.5,'255,220,120');};
 /* 검은 장부 · 화면 전체에 먹물 */
 FX.ledger=(v,el,p,cam)=>{const rnd=rng(v.seed),W=VW(),H=VH(),gy=v.y-cam.y,fade=cl((v.T-el)/0.5,0,1);const cx=W/2,cy=60,open=cl((el-0.1)/0.3,0,1);
   tint('10,8,24',.4*fade*cl(el/0.2,0,1));
@@ -104,7 +103,7 @@ FX.ledger=(v,el,p,cam)=>{const rnd=rng(v.seed),W=VW(),H=VH(),gy=v.y-cam.y,fade=c
       g.fillRect(R(tx-1),R(ty),2,R(r+(d-.18)*24));g.fillStyle='#3a3470';g.beginPath();g.arc(tx-r*.3,ty-r*.3,r*.25,0,7);g.fill();g.globalAlpha=1;}}
   /* 흩날리는 장부 쪽 */
   for(let i=0;i<16;i++){const life=(el*.7+rnd())%1,x=cx+(rnd()-.5)*W*life*1.2,y=cy+life*H*.7;g.save();g.translate(x,y);g.rotate(el*5+i);g.globalAlpha=fade*(1-life);g.fillStyle='#efe5c8';g.fillRect(-4,-3,8,6);g.fillStyle='#2a2240';g.fillRect(-3,-1,6,1);g.restore();}
-  g.globalAlpha=1;g.lineWidth=1;giveArc(v,el,cam,0.6,'190,170,255');};
+  g.globalAlpha=1;g.lineWidth=1;flareUp(v,el,cam,0.6,'190,170,255');};
 /* 바다를 건너는 바람 · 화면 전체에 폭풍 · 뼈배가 화면을 가로지른다 */
 FX.boatWind=(v,el,p,cam)=>{const rnd=rng(v.seed),W=VW(),H=VH(),gy=v.y-cam.y,fade=cl((v.T-el)/0.4,0,1)*cl(el/0.2,0,1);tint('40,70,80',.3*fade);
   for(let i=0;i<80;i++){const sp=500+rnd()*360,y=rnd()*H,len=20+rnd()*34;let x=(rnd()*W+el*sp)%(W+60)-30;if(v.face<0)x=W-x;g.strokeStyle=`rgba(220,250,240,${(.3+rnd()*.45)*fade})`;g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(x-v.face*len,y+Math.sin(el*4+i)*3);g.stroke();}
@@ -116,7 +115,7 @@ FX.boatWind=(v,el,p,cam)=>{const rnd=rng(v.seed),W=VW(),H=VH(),gy=v.y-cam.y,fade
   if(q>0&&q<1){g.strokeStyle=`rgba(230,255,250,${.6*fade})`;g.lineWidth=2;for(let k=0;k<3;k++){g.beginPath();g.moveTo(bx-v.face*80,by+10+k*6);g.lineTo(bx-v.face*(160+k*40),by+12+k*8);g.stroke();}}
   /* 적마다 회오리 */
   for(let i=0;i<v.tg.length;i++){const tp=tgPos(v,i,cam);if(!tp)continue;const a=cl((el-0.3-Math.abs((tp.x-bx)/W))*3,0,1)*fade;if(a<=0)continue;for(let j=0;j<16;j++){const an=j/16*6.283+el*14+i,r=4+j*1.4;g.fillStyle=`rgba(210,255,240,${.7*a})`;g.fillRect(R(tp.x+Math.cos(an)*r),R(tp.y+Math.sin(an)*r*.45-j),2,2);}}
-  if(el>0.2&&el<0.3)shake(v,'a',5);g.lineWidth=1;giveArc(v,el,cam,0.4,'200,255,235');};
+  if(el>0.2&&el<0.3)shake(v,'a',5);g.lineWidth=1;flareUp(v,el,cam,0.4,'200,255,235');};
 /* ---- 3차 「건넨 해」 ---- */
 /* 봄 · 화면 전체 해 · 화상. 작은 해가 떠올라 터지고 꽃잎이 번진다 */
 FX.spring=(v,el,p,cam)=>{const rnd=rng(v.seed),W=VW(),H=VH(),d=dawnPos(cam),fade=cl((v.T-el)/0.5,0,1);const rise=cl(el/0.6,0,1),sx=d.x,sy=d.y-20-80*rise;
@@ -129,7 +128,7 @@ FX.spring=(v,el,p,cam)=>{const rnd=rng(v.seed),W=VW(),H=VH(),d=dawnPos(cam),fade
   g.globalCompositeOperation='source-over';
   /* 꽃잎 바람 */
   for(let i=0;i<44;i++){const life=(el*.5+rnd())%1,x=(rnd()*W+el*(40+rnd()*40)*v.face+W)%W,y=(rnd()*H*.3+life*H)%H;g.save();g.translate(x,y);g.rotate(el*3+i);g.globalAlpha=fade*cl((el-0.6)/0.3,0,1);g.fillStyle=i%3?'#ffc6d6':'#fff0b8';g.beginPath();g.ellipse(0,0,3,1.6,0,0,7);g.fill();g.restore();}
-  g.globalAlpha=1;g.lineWidth=1;giveArc(v,el,cam,0.7,'255,210,140');};
+  g.globalAlpha=1;g.lineWidth=1;flareUp(v,el,cam,0.7,'255,210,140');};
 /* 놓아두는 매듭 · 화면 전체 · 2초 기절. 빛 실이 모든 적을 묶고 매듭을 지었다가 놓는다 */
 FX.knot=(v,el,p,cam)=>{const rnd=rng(v.seed),d=dawnPos(cam),fade=cl((v.T-el)/0.4,0,1);tint('30,20,50',.25*fade*cl(el/0.2,0,1));const n=Math.max(4,v.tg.length);
   g.globalCompositeOperation='lighter';glow(d.x,d.y,26,'255,230,170',.6*fade);
@@ -142,10 +141,10 @@ FX.knot=(v,el,p,cam)=>{const rnd=rng(v.seed),d=dawnPos(cam),fade=cl((v.T-el)/0.4
   g.globalCompositeOperation='source-over';
   /* 다 놓은 뒤 · 매듭 하나가 새벽 손에 남는다 */
   if(el>1.9){const a=cl((el-1.9)/0.2,0,1)*fade;g.globalAlpha=a;g.strokeStyle='#ffe8a8';g.lineWidth=2;g.beginPath();g.arc(d.x+v.face*8-3,d.y-2,4,0,7);g.stroke();g.beginPath();g.arc(d.x+v.face*8+3,d.y-2,4,0,7);g.stroke();g.globalAlpha=1;}
-  g.lineWidth=1;giveArc(v,el,cam,0.6,'255,230,170');};
-/* 두 음절 · 화면 안 적을 끌어와 8초 표식. 에코가 두 번 부르고, 두 번째 소리에 적이 끌려온다 */
+  g.lineWidth=1;flareUp(v,el,cam,0.6,'255,230,170');};
+/* 해거름 · 화면 안 적을 끌어와 8초 표식. 그림자가 두 번 늘어나고, 두 번째에 적이 끌려온다 */
 FX.syllable=(v,el,p,cam)=>{const d=dawnPos(cam),W=VW(),fade=cl((v.T-el)/0.4,0,1);tint('30,10,50',.32*fade*cl(el/0.2,0,1));
-  /* 새벽 뒤의 에코 그림자 */
+  /* 새벽 뒤의 긴 그림자 */
   const ex=d.x-v.face*26,ey=d.y-4;g.globalAlpha=.7*fade;g.fillStyle='#2a1440';g.fillRect(R(ex-6),R(ey-14),12,26);g.fillRect(R(ex-5),R(ey-22),10,9);g.fillStyle='#c79cff';g.fillRect(R(ex-3+v.face*2),R(ey-19),2,2);g.fillRect(R(ex+1+v.face*2),R(ey-19),2,2);g.globalAlpha=1;
   g.globalCompositeOperation='lighter';
   for(let k=0;k<2;k++){const t0=k*0.55,q=cl((el-t0)/0.6,0,1);if(q<=0||q>=1)continue;const r=k?W*(1-q):20+q*W;/* 첫 음절은 퍼지고, 둘째 음절은 안으로 당긴다 */
@@ -154,7 +153,7 @@ FX.syllable=(v,el,p,cam)=>{const d=dawnPos(cam),W=VW(),fade=cl((v.T-el)/0.4,0,1)
   /* 끌려오는 잔상 → 표식 */
   for(let i=0;i<v.tg.length;i++){const tp=tgPos(v,i,cam);if(!tp)continue;const q=cl((el-0.6)/0.4,0,1);if(q>0&&q<1){g.strokeStyle=`rgba(170,110,255,${.6*(1-q)*fade})`;g.lineWidth=2;g.beginPath();g.moveTo(tp.x,tp.y);g.lineTo(tp.x+(tp.x>d.x?1:-1)*40*(1-q),tp.y);g.stroke();}
     if(el>0.7){const a=cl((el-0.7)/0.15,0,1)*fade;g.strokeStyle=`rgba(210,160,255,${a})`;g.lineWidth=1.5;g.beginPath();g.arc(tp.x,tp.y-18,5,0,7);g.stroke();g.fillStyle=`rgba(240,210,255,${a})`;g.fillRect(R(tp.x)-1,R(tp.y-18)-1,3,3);glow(tp.x,tp.y-18,10,'190,130,255',.5*a);}}
-  g.globalCompositeOperation='source-over';g.lineWidth=1;giveArc(v,el,cam,0.6,'210,170,255');};
+  g.globalCompositeOperation='source-over';g.lineWidth=1;flareUp(v,el,cam,0.6,'210,170,255');};
 /* ---- 「동료」 줄기 ---- */
 /* 셋이 켜는 등 · 동료 빛 3단 · 지속 시간 동안 동료 머리 위에 등이 켜져 있다 */
 FX.lamps=(v,el,p,cam)=>{const d=dawnPos(cam),a=cl(el/0.3,0,1)*cl((v.T-el)/0.4,0,1);const L=liveMates();if(el<0.5)tint('255,236,190',.18*(1-el/0.5));

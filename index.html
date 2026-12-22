@@ -10229,17 +10229,20 @@ const SkillElements=(()=>{
  const normal={
   lamp:['fire','basic'],slash:['wind','multi'],arc:['sun','area'],pull:['bind','heavy'],beam:['sun','area'],dawn:['shock','field'],flare:['sun','area'],
   chain:['sun','basic'],strike:['bind','heavy'],bind:['bind','heavy'],whirl:['wind','multi'],collect:['shock','area'],fore:['sun','sniper'],
-  twolamp:['sun','area'],s2_watch:['sun','area'],b1_tag:['ink','area'],dm3_strike:['sun','area'],dm3_ult:['sun','ult'],s1_tower:['sun','field'],s3_pillar:['sun','ult'],s3_three:['sun','field'],b3_names:['ink','field'],b1_all:['bind','multi'],b3_sign:['bind','sniper']
+  palm:['sun','basic'],push:['sun','multi'],dayray:['sun','area'],circle:['sun','area'],sunrise:['sun','field'],fadeout:['sun','area'],thread:['bind','area'],
+  s2_watch:['sun','area'],b1_tag:['ink','area'],dm3_strike:['sun','area'],dm3_ult:['sun','ult'],s1_tower:['sun','field'],s3_pillar:['sun','ult'],s3_three:['sun','field'],b3_names:['ink','field'],b1_all:['bind','multi'],b3_sign:['bind','sniper']
  };
  const forms={field:'field',pulse:'field',rain:'field',aura:'field',summon:'summon',fan:'multi',nearest:'heavy',chain:'area',multi:'area',nova:'area',screen:'area',pillar:'area',proj:'area'};
  const affinities={miru:'shock',tesa:'ink',ina:'water',goram:'bind',kkotdam:'sun'};
- const talent={seon:['wick','keen'],bran:['ledger','heavy'],dawn:['noon','echo']};
- const mateOrders=new Set(['twolamp','dm1_strike','dm2_strike']);
+ const talent={seon:['wick','keen'],bran:['ledger','heavy'],dawn:['noon','dayself']};
+ const mateOrders=new Set(['dm1_strike','dm2_strike']);
+ /* 새벽 기본 기술 중 스스로 피해를 주는 것 */
+ const dawnHits=new Set(['palm','push','dayray','pull','circle','sunrise','fadeout','thread']);
  const hero=ch=>ch.id==='seon'&&S.g2?.proto?'dawn':ch.id;
  function spec(ch,s){
   if(!s?.active)return null;
   const d=AWP[s.id]||{},id=s.id;
-  if(hero(ch)==='dawn'&&!ROWS[s.tab]&&id!=='twolamp')return null;
+  if(hero(ch)==='dawn'&&!ROWS[s.tab]&&!dawnHits.has(id))return null;
   if(/^dm[123]_call$|^dm[12]_ult$/.test(id)||id==='b2_joint'||id.endsWith('_guard')||d.f==='aura'&&!d.tick)return null;
   const base=normal[id];
   if(!base&&!ROWS[s.tab])return null;
@@ -10265,7 +10268,7 @@ const SkillElements=(()=>{
   const [pct,chance]=rates[ctx?.type||'basic'],scale=ctx?.scale??1;
   const el=normalize(tag||ctx?.el||(mate?affinities[ch.id]:null));
   const dawn=who==='dawn'&&!mate&&typeof G2_DAWN!=='undefined';
-  const role=dawn?G2_DAWN.atkMult*(ctx?.aw?G2_AWDMG:1):1;
+  const role=dawn?G2_DAWN.atkMult:1;
   return {el,flat:pct/100*scale*role,prob:chance/100*scale};
  }
  function bonus(ch,el,k){
