@@ -33,7 +33,7 @@ function ferryList(){const L=[];for(const F of FIELDS){const lo=F.lv[0];let ok=F
 function awLv2(){return Math.max(awLvOf('seon'),awLvOf('bran'));}
 function ferryOpen(page){const L=ferryList(),per=5,pages=Math.ceil(L.length/per);page=Math.min(page,pages-1);const ch=L.slice(page*per,page*per+per).map(o=>({label:o.label,fn:()=>{if(S.coins<o.fare){toast('광닢이 모자라다');return;}S.coins-=o.fare;goMap(o.to);}}));
   if(pages>1)ch.push({label:'다음 ▶',fn:()=>later(0.05,()=>ferryOpen((page+1)%pages))});ch.push({label:'그만두기',fn:()=>{}});
-  talk('ina','이나',[page?'('+(page+1)+'/'+pages+') 어디로 갈까?':'배는 아직 남아. 어디로 데려다줄까?'],ch);}
+  talk('ina','이나',[page?'어디로 갈까? ('+(page+1)+'/'+pages+')':'배는 아직 남아. 어디로 데려다줄까?'],ch);}
 /* 각성 시험 장소 */
 regTheme('aw_pillar_t','firstisle',{});
 buildMap({id:'aw_pillar',name:'처음 · 기둥 앞',cols:80,rows:20,theme:'firstisle',bright:0.7,ground:17,props:[[10,'ruin'],[40,'pillar'],[70,'ruin']],portals:[{c:2,r:16,to:'town',label:'뱃길 · 루센 마을로'}],start:{c:4,r:16}});
