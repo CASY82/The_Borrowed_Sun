@@ -18,6 +18,8 @@ function g2ExitDest0(mid){
     if(info){to=info.field.id;label='다음 장 준비 · '+info.field.name;}
     else{const bf=g2BestField();if(!bf)return null;to=bf;label='레벨 올리기 · '+MAPS[bf].name+' (다음 장 Lv '+g2GateLv(cur)+')';}
     go=()=>{S.win=null;g2FieldGo(to);};}
+  /* 장 도중 지금 맵이 바로 하던 자리면, 매듭섬 마을로 나갔다 올 문이 된다 (사용자 요청 2026-12-23: 길 없는 맵) */
+  if(to===mid&&cur&&here&&here.id===cur&&chDone('g1c2')){to='g1c2rocks';label='마을로 나가기 · '+MAPS[to].name.split(' · ').pop();go=()=>g2AtGo('g1c2rocks');}
   if(!to||!MAPS[to]||to===mid)return null;
   const m=MAPS[mid];for(const p of m.portals||[])if(!p.g2exit&&p.to===to&&!(p.hidden&&p.hidden()))return null;
   return {to,label,go};}

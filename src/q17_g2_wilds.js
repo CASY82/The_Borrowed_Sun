@@ -10,7 +10,7 @@ const G2_WILDS=[
   ['g2f_w21','G21 · 매듭섬 화산재 언덕','g_ashisle','knot',14,-12,145,['fire',[1,0]],['fire',[0,1]],'g2f_dead','죽은 섬으로'],
   ['g2f_w22','G22 · 카논 지붕길','g_plaza','kanon',-14,-12,160,['mech',[0,3]],['mech',[0,1]],'g2f_canal','먹물 수로로'],
   ['g2f_w23','G23 · 처음 · 하얀 땅 언저리','g_origin','first',14,12,175,['desert',[3,2]],['desert',[2,0]],'g1c2rocks','루센으로 돌아가기'],
-  ['g2f_w24','G24 · 공허 가장자리','g_voidedge','void',-14,14,190,['shadow',[2,0]],['shadow',[0,1]],'g2f_echo','먹힌 소리의 물가로']];
+  ['g2f_w24','G24 · 공허 가장자리','g_voidedge','void',-14,24,190,['shadow',[2,0]],['shadow',[0,1]],'g2f_echo','먹힌 소리의 물가로']];
 const G2_WILD_IDS=new Set(G2_WILDS.map(w=>w[0]));
 for(const [id,name,theme,pl,dx,dy,lv,[as,ai],[ss,si],back,label] of G2_WILDS){
   const A=ai.map(i=>BZ_SETS[as].a[i]),Sp=si.map(i=>BZ_SETS[ss].s[i]);

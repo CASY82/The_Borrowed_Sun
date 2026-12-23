@@ -243,7 +243,7 @@ function drawCh4HUD(){const c4=S.c4;if(!c4)return;
   if(S.state==='chcard'){const a=Math.min(1,c4.cardT*1.5,Math.max(0,(3.2-c4.cardT)*2));u.fillStyle=`rgba(6,6,12,${0.85*a})`;u.fillRect(0,0,UW,UH);u.globalAlpha=a;
     txt(c4.card.t1,UW/2,UH/2-30,18,'#c8b48a','center','700');otxt(c4.card.t2,UW/2,UH/2+20,44,'#fff0d0','#3a1a10','center','900');u.globalAlpha=1;}
   if(c4.found>0&&!c4.done&&S.state!=='chend'){const a=Math.min(1,c4.found);u.globalAlpha=a;otxt('찾았다.',UW/2,UH/2-40,54,'#f4f0e8','#0a0a10','center','900');u.globalAlpha=1;}
-  drawCh5HUD();drawCh8HUD();engHUD();
+  if(!S.win){drawCh5HUD();drawCh8HUD();engHUD();}/* 창이 열리면 창이 위 */
   if(S.state==='chend'){const E=S.chEnd||{t1:'1부 「만기」 · 4장',t2:'긁힌 손의 언덕',sub:'',info:'',btn:'계속 (Enter)'};const a=Math.min(1,c4.cardT);u.fillStyle=`rgba(6,6,12,${0.8*a})`;u.fillRect(0,0,UW,UH);u.globalAlpha=a;
     rr(UW/2-280,140,560,240,14,'rgba(251,245,230,0.96)','#a8743a');txt(E.t1,UW/2,186,15,'#8a6a3a','center','700');
     otxt(E.t2,UW/2,230,36,'#c8341a','#3a1a00','center','900');txt(E.sub,UW/2,266,15,'#3a2a10','center','700');txt(E.info,UW/2,292,13,'#7a6a50','center','600');
