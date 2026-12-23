@@ -8,7 +8,7 @@ function audit(){
  const check=(ok,why)=>{if(!ok)throw Error(why)};
  for(const ch of heroes){
   P.cur=ch.id;ch.spFree=500;S.aw[ch.id]={1:'done',2:'done',3:'done'};
-  const list=SKILLS[ch.id];
+  const list=SKILLS[ch.id].filter(s=>!/^aw[45]$/.test(s.tab));/* 4·5차는 책으로만 열려 선행이 없다 (test-awaken45) */
   for(const s of list){
    total++;ch.sk={};
    const parents=new Set();
