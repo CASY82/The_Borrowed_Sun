@@ -77,7 +77,7 @@ function drawPartyHUD(){if(!g2On()||S.state==='title'||S.state==='credits'||S.st
     const sk=Math.max(0,m.skillCd);u.fillStyle='#262c38';u.beginPath();u.arc(x+w-16,yy+20,9,0,Math.PI*2);u.fill();if(sk>0){u.fillStyle='rgba(120,130,150,0.9)';u.beginPath();u.moveTo(x+w-16,yy+20);u.arc(x+w-16,yy+20,9,-Math.PI/2,-Math.PI/2+Math.PI*2*sk/m.d.skill.cd);u.closePath();u.fill();}
     txt(m.stage>=2&&sk<=0?'기':'',x+w-16,yy+24,10,'#ffe08a','center','800');
     rr(x+36,yy+25,w-66,8,3,'#262c38');if(!m.down)rr(x+36,yy+25,(w-66)*m.hp/m.hpMax,8,3,m.hp<m.hpMax*0.35?'#e05a4a':'#5ac86a');
-    txt(m.down?'꺼짐 · '+KT.repay+' 길게':(m.hold?'대기':m.tgt?'사냥':'따라감'),x+136,yy+16,10,m.down?'#e0a070':'#9aa2b8','left','600');});
+    txt(m.down?(Math.abs(m.x-P.x)<72&&Math.abs(m.y-P.y)<40?'꺼짐 · '+KT.repay+' 길게':'꺼짐 · '+KT.g2Mates+' 창'):(m.hold?'대기':m.tgt?'사냥':'따라감'),x+136,yy+16,10,m.down?'#e0a070':'#9aa2b8','left','600');});
   /* 건넴·받기·집중·모여·대기·지금 써·일으키기: 스킬 아이콘과 분리된 시스템 명령 */
   const commandKeys=[KT.repay,KT.claim,KT.cmdFocus,KT.cmdRally,KT.cmdHold,KT.cmdOrder,KT.repay+'+'];[2,3,4,5,6,7,8].forEach((cell,i)=>{const xx=x+5+i*26,yy=y+n*(h+4)+5;G2Art.icon(u,cell,xx,yy,20);let fs=10;for(;fs>6;fs--){u.font='700 '+fs+'px '+F;if(u.measureText(commandKeys[i]).width<=25)break;}txt(commandKeys[i],xx+10,yy+31,fs,'#d8d8e8','center','700');});
   /* 말풍선 · 명령 띠 */

@@ -1,7 +1,9 @@
 /* 1탄 서브 퀘스트 더하기 — 의뢰 게시판 서기(qclerk)에 새 유형 의뢰 12건 + 루센 「등지기 조합장」(qrepeat) 반복 의뢰 11종.
    엔진은 p9zy3_quest_more. 2026-12-11 사용자 요청. */
 LOOK.qrepeat=LOOK.resident_town_new1||LOOK.lscribe||LOOK.scribe;NPCNAME.qrepeat='등지기 조합장';
-if(MAPS.town&&!MAPS.town.npcs.some(n=>n.id==='qrepeat')){const row=MAPS.town.grid[18]||'',busy=MAPS.town.npcs.map(o=>o.c).concat(MAPS.town.waypoint?[MAPS.town.waypoint.c]:[],(MAPS.town.portals||[]).map(p=>p.c));let c=[52,33,8,44].find(c=>busy.every(b=>Math.abs(b-c)>=4)&&'#='.includes(row[c]))||52;MAPS.town.npcs.push({id:'qrepeat',c,r:17});}
+if(MAPS.town&&!MAPS.town.npcs.some(n=>n.id==='qrepeat')){const g0=MAPS.town.grid,row=g0[18]||'',busy=MAPS.town.npcs.map(o=>o.c).concat(MAPS.town.waypoint?[MAPS.town.waypoint.c]:[],(MAPS.town.portals||[]).map(p=>p.c));let c=[52,33,8,44].find(c=>busy.every(b=>Math.abs(b-c)>=4)&&'#='.includes(row[c])&&g0[17][c]!=='#'&&g0[16][c]!=='#');
+  /* 바닥에 빈자리가 없으면 등대 언덕 위(전에는 언덕 벽 속에 묻혀 서 있었다) */
+  MAPS.town.npcs.push(c!=null?{id:'qrepeat',c,r:17}:{id:'qrepeat',c:51,r:15});}
 const QX1_V={kd_town:'kd_orten',hr_town:'hr_noeul',as_town:'as_mora',nx_town:'nx_light'};
 const QX1=[
   /* 표식 사냥 */

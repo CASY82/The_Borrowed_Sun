@@ -1,6 +1,6 @@
 /* ===== 2부 11장 「연대보증」 (브란으로 진행) ===== */
 defTheme('soltar_dark',{sky:['#020204','#0a0a10'],far:['#08080c','#0e0e14'],shape:'city',tiles:{top:'#4a3a2e',topLt:'#6a5440',body:'#241c16',bodyLt:'#2e241c',bodyDk:'#120e0a'},accent:'#ffcf8a',part:{kind:'fall',col:'#c8c8d0',sp:0.05,size:1},lightCol:'rgba(255,200,130,A)',stars:true});
-addEntry('p2c10nox',{c:118,r:18,to:'p2c11up',label:'에코를 따라 · 위로',hidden:()=>!chDone('p2c10')});
+addEntry('p2c10nox',{c:118,r:17,to:'p2c11up',label:'에코를 따라 · 위로',hidden:()=>!chDone('p2c10')});
 chapter({id:'p2c11',num:'2부 「긴 밤」 · 11장',title:'연대보증',short:'2부 11장',prev:'p2c10',home:'p2c11room',
   party:st=>[{id:'miru',sc:0.82,glow:'255,190,140'},{id:'lena'},{id:'serafin'}].concat(st.b.gone?[]:[{id:'echo',sc:1.05}]),
   maps:[
