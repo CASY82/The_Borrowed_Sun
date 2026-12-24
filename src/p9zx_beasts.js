@@ -49,8 +49,10 @@ function bzSetFor(id,theme,name){const s=(id+' '+theme+' '+name).toLowerCase();
   if(/forest|bela|moss|reed|tiel|garden|soltar|mush|숲|갈대|이끼|버섯|정원|온실/.test(s))return 'forest';
   return 'field';}
 function bzHash(s){let h=7;for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;return h;}
+/* 이름·레벨이 같은 무리가 다른 사냥터에도 있으면 먼저 들어간 곳의 재료를 떨어뜨리던 문제 → 드롭이 다르면 따로 정의한다 */
+function mobIdFor(id,ref){const key=d=>(d.drops||[]).map(r=>r[0]).sort().join();while(MOBS[id]&&ref&&key(MOBS[id])!==key(ref))id+='_b';return id;}
 /* 몹 정의: 레벨 기준 몹(ref)의 수치를 따르고 갈래 크기·속도·체력 배율을 입힌다 */
-function bzDef(fam,name,pal,lv,ref,tag){const F=BZ_FAM[fam],id='bz_'+fam+'_'+bzHash(name)%997+'_'+lv;if(MOBS[id])return id;
+function bzDef(fam,name,pal,lv,ref,tag){const F=BZ_FAM[fam],id=mobIdFor('bz_'+fam+'_'+bzHash(name)%997+'_'+lv,ref);if(MOBS[id])return id;
   const r=ref||{hp:40+3.4*lv*lv,atk:5+4.75*lv,xp:10+.85*lv*lv,coin:[7*lv,10.5*lv],drops:[]};
   defMob(id,{name,lv,hp:Math.round(r.hp*F.hp),atk:Math.round(r.atk*(F.k==='s'?1.05:1)),xp:Math.round(r.xp*F.hp),coin:(r.coin||[0,0]).slice(),vk:'norm',s:1,bw:F.bw,bh:F.bh,spd:F.spd,fly:!!F.fly,charge:F.charge,drops:(r.drops||[]).slice(),
     mak:r.mak?Math.round(r.mak*.6):undefined});

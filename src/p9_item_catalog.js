@@ -28,9 +28,29 @@ const ItemCatalog=(()=>{
     picture(detail,id);
     node('small',detail,[labels.get(it.slot)||labels.get(it.type)||'기타',it.tide?'세트':it.relic?'유니크':it.myth?'신화':it.legend?'전설':''].filter(Boolean).join(' · '));
     node('h2',detail,it.name);
+    showSources(id);
     for(const line of [...card.stats,card.description,...card.requirements,...card.extra])
       if(line&&!line.startsWith('착용 불가'))node('p',detail,line);
     detail.scrollTop=0;
+  }
+  /* 어디서 어떤 몬스터가 떨어뜨리는지 (p9zzzzzn_drop_sources) */
+  function showSources(id){
+    const {rows,notes}=DropSources.mobs(id),others=DropSources.others(id),wrap=node('div',detail);
+    wrap.className='src';
+    node('h3',wrap,rows.length?'떨어뜨리는 몬스터 '+rows.length+'종':'얻는 곳');
+    for(const n of notes)node('small',wrap,n);
+    const ul=node('ul',wrap);
+    const line=(e,all)=>{const li=node('li',ul);node('b',li,e.name);
+      node('i',li,'Lv.'+e.lo+(e.hi>e.lo?'~'+e.hi:'')+(e.boss?' · '+e.boss:''));
+      node('span',li,all?e.maps.join(', '):DropSources.some(e.maps,3));};
+    rows.slice(0,3).forEach(e=>line(e));
+    if(rows.length>3||rows.some(e=>e.maps.length>3)){
+      const more=node('button',wrap,rows.length>3?'나머지 '+(rows.length-3)+'종 더 보기':'지역 모두 보기');
+      more.onclick=()=>{ul.replaceChildren();rows.forEach(e=>line(e,true));more.remove();};
+    }
+    if(!rows.length)node('p',wrap,others.length?'몬스터는 떨어뜨리지 않는다.':DropSources.none(id));
+    if(rows.length&&others.length)node('h3',wrap,'그 밖에 얻는 곳');
+    for(const o of others)node('p',wrap,o);
   }
   function refresh(){
     const term=search.value.trim().toLowerCase(),filter=category.value;
@@ -78,6 +98,15 @@ const ItemCatalog=(()=>{
     #catalog aside canvas{float:left;width:48px;height:48px;margin-right:10px}
     #catalog h2{font-size:18px;margin:0 0 14px}
     #catalog p{margin:5px 0;clear:both}
+    #catalog .src{clear:both;margin-bottom:12px;padding:9px 0 5px;border:solid #dccfa9;border-width:1px 0}
+    #catalog h3{font-size:14px;margin:0 0 5px;color:#8a4f12}
+    #catalog .src p{color:#5d5036}
+    #catalog .src small{display:block;letter-spacing:0;color:#75643f;margin-bottom:5px}
+    #catalog .src ul{list-style:none;margin:0 0 8px;padding:0}
+    #catalog .src li{padding:5px 0;border-bottom:1px dotted #dccfa9}
+    #catalog .src li i{font-style:normal;color:#8a4f12;font-size:12px;margin-left:6px}
+    #catalog .src li span{display:block;color:#5d5036;font-size:13px}
+    #catalog .src button{width:100%;margin-bottom:10px;cursor:pointer}
     @media(max-width:540px){#catalog section{grid-template-columns:44% 56%}#catalog article,#catalog aside{padding:5px;font-size:13px}#catalog article button{flex-direction:column;text-align:center}#catalog nav{gap:3px}}
     </style><header><strong>아이템 도감</strong><output></output><button>닫기</button></header>
     <nav><input type="search" placeholder="이름 검색" aria-label="아이템 검색"><select aria-label="분류"><option value="">전체</option></select>

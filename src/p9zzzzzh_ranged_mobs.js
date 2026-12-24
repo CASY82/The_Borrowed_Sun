@@ -20,7 +20,7 @@ const RG_REG={field:['들','풀빛','#ffe08a'],forest:['숲','이끼','#8ae06a']
 const RG_STYLE_NAME={arrow:'화살',orb:'마력 구체',volley:'3연사',wave:'땅울림',boom:'되돌아오는 칼날',beam:'광선',rune:'지연 마법진',spark:'번개'};
 let rgShots=[];
 function rgIsG2(){try{return typeof G2_FIELDS15!=='undefined';}catch(_){return false;}}
-function rgDef(fam,reg,lv,ref,g2){const F=RG_FAM[fam],R=RG_REG[reg],id='rg_'+fam+'_'+reg+'_'+lv+(g2?'_2':'');if(MOBS[id])return id;
+function rgDef(fam,reg,lv,ref,g2){const F=RG_FAM[fam],R=RG_REG[reg],id=mobIdFor('rg_'+fam+'_'+reg+'_'+lv+(g2?'_2':''),ref);if(MOBS[id])return id;
   const r=ref||{hp:40+3.4*lv*lv,atk:5+4.75*lv,xp:10+.85*lv*lv,coin:[7*lv,10.5*lv],drops:[]};
   defMob(id,{name:(g2?R[1]:R[0])+' '+(g2?F.n2:F.n1),lv,hp:Math.max(10,Math.round(r.hp*F.hp*.8)),atk:Math.max(3,Math.round(r.atk)),xp:Math.round(r.xp*1.15),coin:(r.coin||[0,0]).slice(),
     vk:'norm',s:1,bw:F.bw,bh:F.bh,spd:F.spd,drops:(r.drops||[]).slice(),mak:r.mak?Math.round(r.mak*.5):undefined});
