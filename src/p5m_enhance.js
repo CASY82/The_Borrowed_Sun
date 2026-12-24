@@ -28,14 +28,22 @@ function enhanceTry(t){const x=enGet(t);if(!x)return;const n=ien(x);if(n>=enCap(
   else{o.en=n-1;o.fc++;toast('새김이 흐려졌다 (+'+o.en+')'+(o.fc>=2?' · 다음 새김 확정':''),2.6);}
   enSet(t,o.en||o.fc?o:o.id);save();}
 function openEnhance(){S.enOpt=S.enOpt||{bond:false,glow:false};S.enSel=0;S.win='enhance';}
+/* 긴 장비 이름: 글자를 줄여 보고, 그래도 길면 이름만 줄이고 새김 수치(+N)·주문서 수는 남긴다 */
+function enNameFit(e,x,y,mw,size,min,weight){const nm=enName(e);u.font=weight+' '+size+'px '+F;while(size>min&&u.measureText(nm).width>mw){size--;u.font=weight+' '+size+'px '+F;}
+  if(!(u.measureText(nm).width>mw)){txt(nm,x,y,size,'#3a2a10','left',weight);return;}
+  const m=nm.match(/^(.*?)((?: \+\d+)?(?: \[[^\]]*\])?)$/),tail=m[2];let h=m[1];while(h&&u.measureText(h+'…'+tail).width>mw)h=h.slice(0,-1);txt(h+'…'+tail,x,y,size,'#3a2a10','left',weight);}
+/* 오른쪽 제목은 두 줄까지 */
+function enTitle(e,x,y,mw){const nm=enName(e);u.font='900 15px '+F;if(!(u.measureText(nm).width>mw)){txt(nm,x,y,15,'#3a2a10','left','900');return;}
+  const ws=nm.split(' ');let a='',i=0;u.font='900 14px '+F;for(;i<ws.length;i++){const t=a?a+' '+ws[i]:ws[i];if(a&&u.measureText(t).width>mw)break;a=t;}
+  txtFit(a,x,y-9,mw,14,'#3a2a10','900');if(i<ws.length)txtFit(ws.slice(i).join(' '),x,y+7,mw,14,'#3a2a10','900');}
 function drawEnhanceWin(){const x=100,y=36,w=560,h=448;panel(x,y,w,h,'빛 새김');const T=enTargets();if(S.enSel>=T.length)S.enSel=0;
   txt('장비',x+16,y+52,13,'#3a2a10','left','900');
   const per=9,top=Math.max(0,Math.min((S.enSel||0)-4,T.length-per));
   for(let i=0;i<per&&top+i<T.length;i++){const t=T[top+i],e=enGet(t),cy=y+60+i*38,on=top+i===S.enSel;rr(x+12,cy,262,34,5,on?'#fff0b8':'#fff8ea',on?'#ffd23a':'#c8b48a');drawIcon(iid(e),x+16,cy+1,2);
-    txt(enName(e),x+54,cy+15,12,'#3a2a10','left','800');txt(t.bag!=null?'가방':'착용 · '+C[t.who].name,x+54,cy+29,10,'#8a6a2a','left','600');hit(x+12,cy,262,34,()=>{S.enSel=top+i;});}
+    enNameFit(e,x+54,cy+15,214,12,10,'800');txt(t.bag!=null?'가방':'착용 · '+C[t.who].name,x+54,cy+29,10,'#8a6a2a','left','600');hit(x+12,cy,262,34,()=>{S.enSel=top+i;});}
   if(T.length>per){btn(x+16,y+h-40,60,22,'▲',()=>{S.enSel=Math.max(0,S.enSel-1);});btn(x+82,y+h-40,60,22,'▼',()=>{S.enSel=Math.min(T.length-1,S.enSel+1);});}
   const dx=x+290,t=T[S.enSel];if(!t){txt('새길 장비가 없다',dx+10,y+80,12,'#a89a80','left','500');return;}
-  const e=enGet(t),it=ITEMS[iid(e)],n=ien(e),cap=enCap(e);drawIcon(iid(e),dx+6,y+48,3);txt(enName(e),dx+64,y+66,15,'#3a2a10','left','900');txt('최대 +'+cap+(it.reqLv?' · 착용 Lv'+it.reqLv:''),dx+64,y+84,11,'#7a6a50','left','700');
+  const e=enGet(t),it=ITEMS[iid(e)],n=ien(e),cap=enCap(e);drawIcon(iid(e),dx+6,y+48,3);enTitle(e,dx+64,y+66,196);txt('최대 +'+cap+(it.reqLv?' · 착용 Lv'+it.reqLv:''),dx+64,y+88,11,'#7a6a50','left','700');
   let ly=y+114;const L=(t2,col,b)=>{txt(t2,dx+8,ly,12,col||'#3a2a10','left',b||'700');ly+=19;};
   const cur=enStats(e),nx=n<cap?enStats(typeof e==='object'?Object.assign({},e,{en:n+1}):{id:iid(e),en:n+1}):null,NM={atk:'공격력',def:'방어',hp:'최대 HP',str:'힘',dex:'민첩',light:'광',health:'체력',speed:'이동 속도'};
   const PCT={cdr:1,amp:1,critx:1,skdmg:1,dropP:1,coinP:1},fv=(k,v)=>(v==null?0:Math.round(v*100)/100)+(PCT[k]?'%':'');

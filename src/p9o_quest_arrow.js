@@ -22,7 +22,7 @@ function oldGuide(){const c4=S.c4||{},c5=S.c5||{},c6=S.c6||{},c7=S.c7||{},c8=S.c
   if(!c4.done){if(!c4.started)return here('orma1','4장 · 오르마 들판으로');if(!c4.met)return atX('orma1',58,'들판 동쪽 끝 · 갈대 구멍');if(!c4.burrowSeen)return here('burrow','굴마을');
     if(c4.inShade)return atX('shade',(MAPS.shade.cols||80)-3,'오른쪽 하얀 구멍까지 걸어서');
     if(c4.stage==='mia')return atX('hilltop',4,'왼쪽 비탈 아래 · 미아를 따라');if(c4.stage==='climb'&&!c4.fire)return toNpcAt('sar','언덕 꼭대기 · 사르');
-    if(c4.stage==='after'||c4.fire)return here('hilltop','언덕을 지켜라');const q=qSt('q8');if(!q)return qTarget('q8');return toNpcAt('sar','사르');}
+    if(c4.stage==='after'||c4.fire)return here('hilltop','언덕을 지켜라');const q=qSt('q8');if(!q)return qTarget(qAvail('q8')?'q8':'q6');/* 횃대는 갈대(q6)를 끝내야 받는다 */return toNpcAt('sar','사르');}
   if(!c5.done){if(!c5.started)return toNpcAt('sar','사르 · 5장 「들개왕」');const ph=c5.phase;
     if(ph==='inside'||ph==='inside0')return here('kingin','손바닥 빛을 모으자');if(ph==='pour')return {maps:['hilltop'],label:'바위 턱에 올라 횃대에 갈대를',pt:()=>({x:22.5*TS,y:10*TS})};
     if(ph==='approach')return here('hilltop','그림자가 다가온다 · 버티자');return here('hilltop','이야기를 이어 가자');}
