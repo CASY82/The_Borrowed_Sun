@@ -19,7 +19,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     if(pixels.has(expected)||actual!==expected)throw Error(id+' wrong image');
     refs.add(n);pixels.add(expected);
    }
-   for(const s of SKILLS.seon)verify(skillIndex[s.id],skIcon(s).toDataURL(),s.id);
+   /* 4·5차 칸은 시트가 아니라 p9zzzzzp가 직접 그린다 → tools/mawaken45.js 가 겹침을 본다 */
+   const sheet=SKILLS.seon.filter(s=>!/^aw[45]$/.test(s.tab));
+   for(const s of sheet)verify(skillIndex[s.id],skIcon(s).toDataURL(),s.id);
    const old=u.drawImage;
    try{
     for(const [id,tree] of Object.entries(G2_TREE))for(let k=-1;k<tree.flat().length;k++){
@@ -29,7 +31,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     }
    }finally{u.drawImage=old}
    renderHUD();
-   return [SKILLS.seon.length,refs.size];
+   return [sheet.length,refs.size];
   });
   console.log(counts);assert.deepEqual(counts,[190,235]);assert.deepEqual(errors,[]);
   if(process.env.PREVIEW)await page.locator('#hud').screenshot({path:process.env.PREVIEW});
