@@ -3967,14 +3967,22 @@ function enhanceTry(t){const x=enGet(t);if(!x)return;const n=ien(x);if(n>=enCap(
   else{o.en=n-1;o.fc++;toast('새김이 흐려졌다 (+'+o.en+')'+(o.fc>=2?' · 다음 새김 확정':''),2.6);}
   enSet(t,o.en||o.fc?o:o.id);save();}
 function openEnhance(){S.enOpt=S.enOpt||{bond:false,glow:false};S.enSel=0;S.win='enhance';}
+/* 긴 장비 이름: 글자를 줄여 보고, 그래도 길면 이름만 줄이고 새김 수치(+N)·주문서 수는 남긴다 */
+function enNameFit(e,x,y,mw,size,min,weight){const nm=enName(e);u.font=weight+' '+size+'px '+F;while(size>min&&u.measureText(nm).width>mw){size--;u.font=weight+' '+size+'px '+F;}
+  if(!(u.measureText(nm).width>mw)){txt(nm,x,y,size,'#3a2a10','left',weight);return;}
+  const m=nm.match(/^(.*?)((?: \+\d+)?(?: \[[^\]]*\])?)$/),tail=m[2];let h=m[1];while(h&&u.measureText(h+'…'+tail).width>mw)h=h.slice(0,-1);txt(h+'…'+tail,x,y,size,'#3a2a10','left',weight);}
+/* 오른쪽 제목은 두 줄까지 */
+function enTitle(e,x,y,mw){const nm=enName(e);u.font='900 15px '+F;if(!(u.measureText(nm).width>mw)){txt(nm,x,y,15,'#3a2a10','left','900');return;}
+  const ws=nm.split(' ');let a='',i=0;u.font='900 14px '+F;for(;i<ws.length;i++){const t=a?a+' '+ws[i]:ws[i];if(a&&u.measureText(t).width>mw)break;a=t;}
+  txtFit(a,x,y-9,mw,14,'#3a2a10','900');if(i<ws.length)txtFit(ws.slice(i).join(' '),x,y+7,mw,14,'#3a2a10','900');}
 function drawEnhanceWin(){const x=100,y=36,w=560,h=448;panel(x,y,w,h,'빛 새김');const T=enTargets();if(S.enSel>=T.length)S.enSel=0;
   txt('장비',x+16,y+52,13,'#3a2a10','left','900');
   const per=9,top=Math.max(0,Math.min((S.enSel||0)-4,T.length-per));
   for(let i=0;i<per&&top+i<T.length;i++){const t=T[top+i],e=enGet(t),cy=y+60+i*38,on=top+i===S.enSel;rr(x+12,cy,262,34,5,on?'#fff0b8':'#fff8ea',on?'#ffd23a':'#c8b48a');drawIcon(iid(e),x+16,cy+1,2);
-    txt(enName(e),x+54,cy+15,12,'#3a2a10','left','800');txt(t.bag!=null?'가방':'착용 · '+C[t.who].name,x+54,cy+29,10,'#8a6a2a','left','600');hit(x+12,cy,262,34,()=>{S.enSel=top+i;});}
+    enNameFit(e,x+54,cy+15,214,12,10,'800');txt(t.bag!=null?'가방':'착용 · '+C[t.who].name,x+54,cy+29,10,'#8a6a2a','left','600');hit(x+12,cy,262,34,()=>{S.enSel=top+i;});}
   if(T.length>per){btn(x+16,y+h-40,60,22,'▲',()=>{S.enSel=Math.max(0,S.enSel-1);});btn(x+82,y+h-40,60,22,'▼',()=>{S.enSel=Math.min(T.length-1,S.enSel+1);});}
   const dx=x+290,t=T[S.enSel];if(!t){txt('새길 장비가 없다',dx+10,y+80,12,'#a89a80','left','500');return;}
-  const e=enGet(t),it=ITEMS[iid(e)],n=ien(e),cap=enCap(e);drawIcon(iid(e),dx+6,y+48,3);txt(enName(e),dx+64,y+66,15,'#3a2a10','left','900');txt('최대 +'+cap+(it.reqLv?' · 착용 Lv'+it.reqLv:''),dx+64,y+84,11,'#7a6a50','left','700');
+  const e=enGet(t),it=ITEMS[iid(e)],n=ien(e),cap=enCap(e);drawIcon(iid(e),dx+6,y+48,3);enTitle(e,dx+64,y+66,196);txt('최대 +'+cap+(it.reqLv?' · 착용 Lv'+it.reqLv:''),dx+64,y+88,11,'#7a6a50','left','700');
   let ly=y+114;const L=(t2,col,b)=>{txt(t2,dx+8,ly,12,col||'#3a2a10','left',b||'700');ly+=19;};
   const cur=enStats(e),nx=n<cap?enStats(typeof e==='object'?Object.assign({},e,{en:n+1}):{id:iid(e),en:n+1}):null,NM={atk:'공격력',def:'방어',hp:'최대 HP',str:'힘',dex:'민첩',light:'광',health:'체력',speed:'이동 속도'};
   const PCT={cdr:1,amp:1,critx:1,skdmg:1,dropP:1,coinP:1},fv=(k,v)=>(v==null?0:Math.round(v*100)/100)+(PCT[k]?'%':'');
@@ -5166,7 +5174,12 @@ function txt(t,x,y,size,col,align,weight,font){u.font=(weight||'500')+' '+size+'
 function txtFit(t,x,y,maxWidth,size,col,weight){t=String(t);u.font=(weight||'500')+' '+size+'px '+F;let label=t;while(label.length&&u.measureText(label).width>maxWidth)label=label.slice(0,-1);if(label!==t){while(label.length&&u.measureText(label+'…').width>maxWidth)label=label.slice(0,-1);label+='…';}txt(label,x,y,size,col,'left',weight);}
 /* 맵 위 이름표: 가리키는 것이 화면 안에 있으면 글자도 화면 안에 다 보이게 민다 */
 let LABEL_IN=false;
-function labelX(x,w){return x<0||x>UW||w>UW-8?x:clamp(x,w/2+4,UW-w/2-4);}
+/* 화면 끝에 반쯤 걸친 것(EDGE 안)도 이름은 다 보이게, 아예 나간 것은 이름도 그리지 않는다 */
+const LABEL_EDGE=24;
+function labelX(x,w){return w>UW-8?x:x<-LABEL_EDGE?-w:x>UW+LABEL_EDGE?UW+w:clamp(x,w/2+4,UW-w/2-4);}
+/* 떠오르는 글자(회복·효과): 같은 자리에 겹쳐 뜨면 새 글자를 위로 한 칸씩 올린다 */
+function placeFloats(){for(const f of floats){if(f.placed)continue;f.placed=true;u.font='800 14px '+F;f.w=u.measureText(f.t).width/2;
+  for(let i=0;i<6;i++){const o=floats.find(o=>o!==f&&o.placed&&o.life>0&&Math.abs(o.y-f.y)<7.9&&Math.abs(o.x-f.x)<(o.w+f.w)/2+2);if(!o)break;f.y=o.y-8;}}}
 function otxt(t,x,y,size,col,oc,align,weight){u.font=(weight||'800')+' '+size+'px '+F;if(LABEL_IN&&align==='center')x=labelX(x,u.measureText(t).width);u.textAlign=align||'left';u.lineWidth=3;u.strokeStyle=oc||'#1a1208';u.lineJoin='round';u.strokeText(t,x,y);u.fillStyle=col;u.fillText(t,x,y);u.textAlign='left';}
 function bar(x,y,w,h,v,max,c1,c2,label){rr(x,y,w,h,h/2,'#1a1d26');const f=clamp(v/max,0,1);if(f>0){const gr=u.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,c1);gr.addColorStop(1,c2);rr(x+1,y+1,Math.max(h-2,(w-2)*f),h-2,(h-2)/2,gr);}
   u.fillStyle='rgba(255,255,255,0.22)';u.fillRect(x+h/2,y+2,w-h,1);if(label)otxt(label,x+w/2,y+h-3,h-4,'#ffffff','#20140a','center','700');}
@@ -5180,7 +5193,7 @@ function drawDmgs(cam){for(const d of dmgs){const X=(d.x-cam.x)*2,Y=(d.y-cam.y)*
   const str=String(d.v);u.font='900 '+s+'px '+F;const sc=d.life>0.95?1.25:1;u.save();u.translate(X,Y);u.scale(sc,sc);u.textAlign='center';u.lineJoin='round';u.lineWidth=5;u.strokeStyle=oc;u.strokeText(str,0,0);
   const gr=u.createLinearGradient(0,-s,0,0);gr.addColorStop(0,d.kind==='hurt'?'#f4e6ff':d.crit?'#ffe0e8':'#fff2a0');gr.addColorStop(1,col);u.fillStyle=gr;u.fillText(str,0,0);
   if(d.crit){u.font='800 12px '+F;u.lineWidth=3;u.strokeText('CRITICAL',0,-s+4);u.fillStyle='#ffd0dc';u.fillText('CRITICAL',0,-s+4);}u.restore();u.globalAlpha=1;}
-  for(const f of floats){const a=Math.min(1,f.life*2);u.globalAlpha=a;otxt(f.t,(f.x-cam.x)*2,(f.y-cam.y)*2,14,f.col,'#141008','center','800');u.globalAlpha=1;}}
+  placeFloats();for(const f of floats){const a=Math.min(1,f.life*2);u.globalAlpha=a;otxt(f.t,(f.x-cam.x)*2,(f.y-cam.y)*2,14,f.col,'#141008','center','800');u.globalAlpha=1;}}
 function drawWorldLabels(cam){/* 이름표·HP바·NPC 표식 */
   for(const n of visNPCs()){const X=(n.c*TS+8-cam.x)*2,Y=((n.r+1)*TS-cam.y)*2;const nm=NPCNAME[n.id];
     u.font='700 12px '+F;const w=u.measureText(nm).width+12,LX=labelX(X,w);rr(LX-w/2,Y+4,w,18,4,'rgba(20,24,40,0.8)');txt(nm,LX,Y+17,12,'#ffe08a','center','700');
@@ -5192,7 +5205,7 @@ function drawWorldLabels(cam){/* 이름표·HP바·NPC 표식 */
   if(M.lamp&&!S.lampLit&&Math.hypot(M.lamp.c*TS-P.x,M.lamp.r*TS-P.y)<70)otxt(KT.up+' 등대에 빛 빌리기',(M.lamp.c*TS+8-cam.x)*2,(M.lamp.r*TS-cam.y)*2-66,14,'#fff0b8','#201008','center','800');
   for(const e of enemies){if(e.gone)continue;const X=(e.x+e.w/2-cam.x)*2,Y=(e.y-cam.y)*2;
     if(e.hpShow>0&&e.state!=='bound'&&!e.boss){const w=Math.max(40,e.w*2);rr(X-w/2,Y-12,w,7,3,'#141018');rr(X-w/2+1,Y-11,(w-2)*e.hp/e.hpMax,5,2,'#ff5a4a');}
-    if(!e.d.noLabel&&(e.hpShow>0||Math.abs(e.x-P.x)<60&&!e.boss)){const nm='Lv.'+e.d.lv+' '+e.d.name+Elements.label(e);u.font='600 11px '+F;const w=u.measureText(nm).width+10,LX=labelX(X,w);rr(LX-w/2,(e.y+e.h-cam.y)*2+6,w,16,3,'rgba(10,12,24,0.7)');txt(nm,LX,(e.y+e.h-cam.y)*2+18,11,e.kind==='red'?'#ff9a8a':'#e8f0ff','center','600');}}}
+    if(!e.d.noLabel&&(e.hpShow>0||Math.abs(e.x-P.x)<60&&!e.boss)){const nm='Lv.'+e.d.lv+' '+e.d.name+Elements.label(e);u.font='600 11px '+F;const w=u.measureText(nm).width+10,LX=labelX(X,w),FY=(e.y+e.h-cam.y)*2+6,LY=Y<UH-50?Math.min(FY,UH-68):FY;/* 아래 상태 줄과 겹치지 않게 */rr(LX-w/2,LY,w,16,3,'rgba(10,12,24,0.7)');txt(nm,LX,LY+12,11,e.kind==='red'?'#ff9a8a':'#e8f0ff','center','600');}}}
 function drawBossBar(){const e=enemies.find(o=>o.boss&&!o.gone);if(!e||!S.bossActive)return;const x=196,y=8,w=520;rr(x-4,y-2,w+8,44,6,'rgba(10,10,24,0.85)','#a6bcff');
   txt('Lv.'+e.d.lv+' '+e.d.name+Elements.label(e),x+w/2,y+14,12,'#e8ffff','center','700');bar(x+4,y+22,w-8,14,e.state==='bound'?0:e.hp,e.hpMax,'#ff7a8a','#b0203a');
 }
@@ -6438,7 +6451,7 @@ function oldGuide(){const c4=S.c4||{},c5=S.c5||{},c6=S.c6||{},c7=S.c7||{},c8=S.c
   if(!c4.done){if(!c4.started)return here('orma1','4장 · 오르마 들판으로');if(!c4.met)return atX('orma1',58,'들판 동쪽 끝 · 갈대 구멍');if(!c4.burrowSeen)return here('burrow','굴마을');
     if(c4.inShade)return atX('shade',(MAPS.shade.cols||80)-3,'오른쪽 하얀 구멍까지 걸어서');
     if(c4.stage==='mia')return atX('hilltop',4,'왼쪽 비탈 아래 · 미아를 따라');if(c4.stage==='climb'&&!c4.fire)return toNpcAt('sar','언덕 꼭대기 · 사르');
-    if(c4.stage==='after'||c4.fire)return here('hilltop','언덕을 지켜라');const q=qSt('q8');if(!q)return qTarget('q8');return toNpcAt('sar','사르');}
+    if(c4.stage==='after'||c4.fire)return here('hilltop','언덕을 지켜라');const q=qSt('q8');if(!q)return qTarget(qAvail('q8')?'q8':'q6');/* 횃대는 갈대(q6)를 끝내야 받는다 */return toNpcAt('sar','사르');}
   if(!c5.done){if(!c5.started)return toNpcAt('sar','사르 · 5장 「들개왕」');const ph=c5.phase;
     if(ph==='inside'||ph==='inside0')return here('kingin','손바닥 빛을 모으자');if(ph==='pour')return {maps:['hilltop'],label:'바위 턱에 올라 횃대에 갈대를',pt:()=>({x:22.5*TS,y:10*TS})};
     if(ph==='approach')return here('hilltop','그림자가 다가온다 · 버티자');return here('hilltop','이야기를 이어 가자');}
@@ -9649,7 +9662,7 @@ function qtBoard(id,page){const L=qAvailList(id),per=3,pages=Math.ceil(L.length/
     if(t.k==='qtGat'){const c=(qNeed(t.id).col)||'#c8f08a';g.fillStyle='#2a4a1a';g.fillRect(X-1,Y,2,8);g.fillStyle=c;g.fillRect(X-4,Y-3,3,3);g.fillRect(X+1,Y-5,3,3);g.fillRect(X-1,Y-7,2,3);if(Math.sin(S.time*5+X)>.6){g.fillStyle='#ffffff';g.fillRect(X+3,Y-8,1,1);}}
     if(t.k==='qtInv'){const a=.5+.4*Math.sin(S.time*4+X);g.fillStyle=`rgba(255,236,170,${a})`;g.fillRect(X-3,Y+2,6,2);g.fillRect(X-1,Y-2,2,6);g.fillStyle='#ffffff';g.fillRect(X,Y,1,1);}
     if(t.k==='qtCap'){g.strokeStyle=`rgba(255,231,168,${.5+.4*Math.sin(S.time*8)})`;g.beginPath();g.arc(X,Y,Math.max(t.e.w,t.e.h)*.7,0,7);g.stroke();g.fillStyle='#ffe7a8';g.font='bold 7px '+F;g.textAlign='center';g.fillText(KT.use+' 생포',X,Y-t.e.h*.7-3);g.textAlign='left';}}};}
-{const _hud=drawCh4HUD;drawCh4HUD=function(){_hud();const L=[];const E=QT.esc;if(E&&qActive(E.id))L.push('호위 · '+QUESTS[E.id].name+' · 의뢰인 '+Math.max(0,Math.round(E.hp/E.hpMax*100))+'%'+(E.walk?'':' · 가까이 가면 따라온다'));
+{const _hud=drawCh4HUD;drawCh4HUD=function(){_hud();if(S.win)return;/* 창이 열리면 제목 줄을 덮지 않는다 */const L=[];const E=QT.esc;if(E&&qActive(E.id))L.push('호위 · '+QUESTS[E.id].name+' · 의뢰인 '+Math.max(0,Math.round(E.hp/E.hpMax*100))+'%'+(E.walk?'':' · 가까이 가면 따라온다'));
   const D=QT.def;if(D&&qActive(D.id)&&!qStepDone(D.id))L.push(D.on?'방어 · 남은 시간 '+Math.ceil(D.t)+'초 · 등불 '+Math.max(0,Math.round(D.hp/D.hpMax*100))+'%':'방어 · 등불 앞에서 '+KT.use+'로 시작');
   const T=QT.tim;if(T&&qActive(T.id)&&!qStepDone(T.id))L.push(T.on?'제한 시간 · '+Math.ceil(T.t)+'초 · '+T.k+'/'+T.n.n:'제한 시간 · 깃발에서 '+KT.use+'로 시작 ('+T.n.sec+'초 '+T.n.n+'마리)');
   const O=QT.ord;if(O&&qActive(O.id))L.push('불 잇기 · '+O.n.hint+' ('+O.lit.length+'/'+O.n.seq.length+')');

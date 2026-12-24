@@ -7,7 +7,12 @@ function txt(t,x,y,size,col,align,weight,font){u.font=(weight||'500')+' '+size+'
 function txtFit(t,x,y,maxWidth,size,col,weight){t=String(t);u.font=(weight||'500')+' '+size+'px '+F;let label=t;while(label.length&&u.measureText(label).width>maxWidth)label=label.slice(0,-1);if(label!==t){while(label.length&&u.measureText(label+'…').width>maxWidth)label=label.slice(0,-1);label+='…';}txt(label,x,y,size,col,'left',weight);}
 /* 맵 위 이름표: 가리키는 것이 화면 안에 있으면 글자도 화면 안에 다 보이게 민다 */
 let LABEL_IN=false;
-function labelX(x,w){return x<0||x>UW||w>UW-8?x:clamp(x,w/2+4,UW-w/2-4);}
+/* 화면 끝에 반쯤 걸친 것(EDGE 안)도 이름은 다 보이게, 아예 나간 것은 이름도 그리지 않는다 */
+const LABEL_EDGE=24;
+function labelX(x,w){return w>UW-8?x:x<-LABEL_EDGE?-w:x>UW+LABEL_EDGE?UW+w:clamp(x,w/2+4,UW-w/2-4);}
+/* 떠오르는 글자(회복·효과): 같은 자리에 겹쳐 뜨면 새 글자를 위로 한 칸씩 올린다 */
+function placeFloats(){for(const f of floats){if(f.placed)continue;f.placed=true;u.font='800 14px '+F;f.w=u.measureText(f.t).width/2;
+  for(let i=0;i<6;i++){const o=floats.find(o=>o!==f&&o.placed&&o.life>0&&Math.abs(o.y-f.y)<7.9&&Math.abs(o.x-f.x)<(o.w+f.w)/2+2);if(!o)break;f.y=o.y-8;}}}
 function otxt(t,x,y,size,col,oc,align,weight){u.font=(weight||'800')+' '+size+'px '+F;if(LABEL_IN&&align==='center')x=labelX(x,u.measureText(t).width);u.textAlign=align||'left';u.lineWidth=3;u.strokeStyle=oc||'#1a1208';u.lineJoin='round';u.strokeText(t,x,y);u.fillStyle=col;u.fillText(t,x,y);u.textAlign='left';}
 function bar(x,y,w,h,v,max,c1,c2,label){rr(x,y,w,h,h/2,'#1a1d26');const f=clamp(v/max,0,1);if(f>0){const gr=u.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,c1);gr.addColorStop(1,c2);rr(x+1,y+1,Math.max(h-2,(w-2)*f),h-2,(h-2)/2,gr);}
   u.fillStyle='rgba(255,255,255,0.22)';u.fillRect(x+h/2,y+2,w-h,1);if(label)otxt(label,x+w/2,y+h-3,h-4,'#ffffff','#20140a','center','700');}
@@ -21,7 +26,7 @@ function drawDmgs(cam){for(const d of dmgs){const X=(d.x-cam.x)*2,Y=(d.y-cam.y)*
   const str=String(d.v);u.font='900 '+s+'px '+F;const sc=d.life>0.95?1.25:1;u.save();u.translate(X,Y);u.scale(sc,sc);u.textAlign='center';u.lineJoin='round';u.lineWidth=5;u.strokeStyle=oc;u.strokeText(str,0,0);
   const gr=u.createLinearGradient(0,-s,0,0);gr.addColorStop(0,d.kind==='hurt'?'#f4e6ff':d.crit?'#ffe0e8':'#fff2a0');gr.addColorStop(1,col);u.fillStyle=gr;u.fillText(str,0,0);
   if(d.crit){u.font='800 12px '+F;u.lineWidth=3;u.strokeText('CRITICAL',0,-s+4);u.fillStyle='#ffd0dc';u.fillText('CRITICAL',0,-s+4);}u.restore();u.globalAlpha=1;}
-  for(const f of floats){const a=Math.min(1,f.life*2);u.globalAlpha=a;otxt(f.t,(f.x-cam.x)*2,(f.y-cam.y)*2,14,f.col,'#141008','center','800');u.globalAlpha=1;}}
+  placeFloats();for(const f of floats){const a=Math.min(1,f.life*2);u.globalAlpha=a;otxt(f.t,(f.x-cam.x)*2,(f.y-cam.y)*2,14,f.col,'#141008','center','800');u.globalAlpha=1;}}
 function drawWorldLabels(cam){/* 이름표·HP바·NPC 표식 */
   for(const n of visNPCs()){const X=(n.c*TS+8-cam.x)*2,Y=((n.r+1)*TS-cam.y)*2;const nm=NPCNAME[n.id];
     u.font='700 12px '+F;const w=u.measureText(nm).width+12,LX=labelX(X,w);rr(LX-w/2,Y+4,w,18,4,'rgba(20,24,40,0.8)');txt(nm,LX,Y+17,12,'#ffe08a','center','700');
@@ -33,7 +38,7 @@ function drawWorldLabels(cam){/* 이름표·HP바·NPC 표식 */
   if(M.lamp&&!S.lampLit&&Math.hypot(M.lamp.c*TS-P.x,M.lamp.r*TS-P.y)<70)otxt(KT.up+' 등대에 빛 빌리기',(M.lamp.c*TS+8-cam.x)*2,(M.lamp.r*TS-cam.y)*2-66,14,'#fff0b8','#201008','center','800');
   for(const e of enemies){if(e.gone)continue;const X=(e.x+e.w/2-cam.x)*2,Y=(e.y-cam.y)*2;
     if(e.hpShow>0&&e.state!=='bound'&&!e.boss){const w=Math.max(40,e.w*2);rr(X-w/2,Y-12,w,7,3,'#141018');rr(X-w/2+1,Y-11,(w-2)*e.hp/e.hpMax,5,2,'#ff5a4a');}
-    if(!e.d.noLabel&&(e.hpShow>0||Math.abs(e.x-P.x)<60&&!e.boss)){const nm='Lv.'+e.d.lv+' '+e.d.name+Elements.label(e);u.font='600 11px '+F;const w=u.measureText(nm).width+10,LX=labelX(X,w);rr(LX-w/2,(e.y+e.h-cam.y)*2+6,w,16,3,'rgba(10,12,24,0.7)');txt(nm,LX,(e.y+e.h-cam.y)*2+18,11,e.kind==='red'?'#ff9a8a':'#e8f0ff','center','600');}}}
+    if(!e.d.noLabel&&(e.hpShow>0||Math.abs(e.x-P.x)<60&&!e.boss)){const nm='Lv.'+e.d.lv+' '+e.d.name+Elements.label(e);u.font='600 11px '+F;const w=u.measureText(nm).width+10,LX=labelX(X,w),FY=(e.y+e.h-cam.y)*2+6,LY=Y<UH-50?Math.min(FY,UH-68):FY;/* 아래 상태 줄과 겹치지 않게 */rr(LX-w/2,LY,w,16,3,'rgba(10,12,24,0.7)');txt(nm,LX,LY+12,11,e.kind==='red'?'#ff9a8a':'#e8f0ff','center','600');}}}
 function drawBossBar(){const e=enemies.find(o=>o.boss&&!o.gone);if(!e||!S.bossActive)return;const x=196,y=8,w=520;rr(x-4,y-2,w+8,44,6,'rgba(10,10,24,0.85)','#a6bcff');
   txt('Lv.'+e.d.lv+' '+e.d.name+Elements.label(e),x+w/2,y+14,12,'#e8ffff','center','700');bar(x+4,y+22,w-8,14,e.state==='bound'?0:e.hp,e.hpMax,'#ff7a8a','#b0203a');
 }

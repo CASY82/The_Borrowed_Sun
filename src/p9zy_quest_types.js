@@ -121,7 +121,7 @@ function qtBoard(id,page){const L=qAvailList(id),per=3,pages=Math.ceil(L.length/
     if(t.k==='qtGat'){const c=(qNeed(t.id).col)||'#c8f08a';g.fillStyle='#2a4a1a';g.fillRect(X-1,Y,2,8);g.fillStyle=c;g.fillRect(X-4,Y-3,3,3);g.fillRect(X+1,Y-5,3,3);g.fillRect(X-1,Y-7,2,3);if(Math.sin(S.time*5+X)>.6){g.fillStyle='#ffffff';g.fillRect(X+3,Y-8,1,1);}}
     if(t.k==='qtInv'){const a=.5+.4*Math.sin(S.time*4+X);g.fillStyle=`rgba(255,236,170,${a})`;g.fillRect(X-3,Y+2,6,2);g.fillRect(X-1,Y-2,2,6);g.fillStyle='#ffffff';g.fillRect(X,Y,1,1);}
     if(t.k==='qtCap'){g.strokeStyle=`rgba(255,231,168,${.5+.4*Math.sin(S.time*8)})`;g.beginPath();g.arc(X,Y,Math.max(t.e.w,t.e.h)*.7,0,7);g.stroke();g.fillStyle='#ffe7a8';g.font='bold 7px '+F;g.textAlign='center';g.fillText(KT.use+' 생포',X,Y-t.e.h*.7-3);g.textAlign='left';}}};}
-{const _hud=drawCh4HUD;drawCh4HUD=function(){_hud();const L=[];const E=QT.esc;if(E&&qActive(E.id))L.push('호위 · '+QUESTS[E.id].name+' · 의뢰인 '+Math.max(0,Math.round(E.hp/E.hpMax*100))+'%'+(E.walk?'':' · 가까이 가면 따라온다'));
+{const _hud=drawCh4HUD;drawCh4HUD=function(){_hud();if(S.win)return;/* 창이 열리면 제목 줄을 덮지 않는다 */const L=[];const E=QT.esc;if(E&&qActive(E.id))L.push('호위 · '+QUESTS[E.id].name+' · 의뢰인 '+Math.max(0,Math.round(E.hp/E.hpMax*100))+'%'+(E.walk?'':' · 가까이 가면 따라온다'));
   const D=QT.def;if(D&&qActive(D.id)&&!qStepDone(D.id))L.push(D.on?'방어 · 남은 시간 '+Math.ceil(D.t)+'초 · 등불 '+Math.max(0,Math.round(D.hp/D.hpMax*100))+'%':'방어 · 등불 앞에서 '+KT.use+'로 시작');
   const T=QT.tim;if(T&&qActive(T.id)&&!qStepDone(T.id))L.push(T.on?'제한 시간 · '+Math.ceil(T.t)+'초 · '+T.k+'/'+T.n.n:'제한 시간 · 깃발에서 '+KT.use+'로 시작 ('+T.n.sec+'초 '+T.n.n+'마리)');
   const O=QT.ord;if(O&&qActive(O.id))L.push('불 잇기 · '+O.n.hint+' ('+O.lit.length+'/'+O.n.seq.length+')');
