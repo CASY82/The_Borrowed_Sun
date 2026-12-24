@@ -12080,7 +12080,62 @@ function drawCell(x,c,els){const [L,M1,D]=TABCOL[c.tab],S0=40,px=(col,a,b,w,h)=>
       else if(k==='v1'){x.fillStyle='#ffb48a';x.beginPath();x.arc(20,27,10,3.14,0);x.fill();for(let i=0;i<5;i++){const a=3.5+i*.6;line([[20+Math.cos(a)*13,27+Math.sin(a)*13],[20+Math.cos(a)*17,27+Math.sin(a)*17]],2,'#ffe0c0');}line([[6,29],[34,29]],2,'#fff');}
       else{disc(20,14,6,'#ffe7a8');for(let i=0;i<3;i++){disc(9+i*11,30,3.6,L);line([[20,19],[9+i*11,27]],1.6,'#ffe7a8');}}}}}
 const elsNow=()=>[1,2,3].map(n=>K.elOf(A(),n));
-{const _ic=skIcon;skIcon=function(s){const c=s&&K.byId[s.id];if(!c)return _ic(s);const ch=C[c.char],els=[1,2,3].map(n=>K.elOf(ch,n)),key=c.id+els.join();if(CACHE[key])return CACHE[key];const cv=mkC(40,40);drawCell(cv.getContext('2d'),c,els);return CACHE[key]=cv;};}
+/* 6열 시트. 영웅별 4차 12칸, 5차 8칸, 공유 원소 조합 36칸. */
+const atlas=new Image(),tiles=new Map();
+const fourth=['e1','e2','e3','t1','t2','t3','f1','f2','f3','cap','u1','g1'];
+const fifth=['mix','m12','m23','m13','deep','all','v1','v2'];
+const pairs=[
+  'bind+bind','bind+fire','bind+frost','bind+ink','bind+shock','bind+sun',
+  'bind+water','bind+wind','fire+fire','fire+frost','fire+ink','fire+shock',
+  'fire+sun','fire+water','fire+wind','frost+frost','frost+ink','frost+shock',
+  'frost+sun','frost+water','frost+wind','ink+ink','ink+shock','ink+sun',
+  'ink+water','ink+wind','shock+shock','shock+sun','shock+water','shock+wind',
+  'sun+sun','sun+water','sun+wind','water+water','water+wind','wind+wind'
+];
+function tileFor(c,els){
+  if(c.a&&els[c.a-1]&&els[c.b-1]){
+    const pair=pairs.indexOf(K.pairKey(els[c.a-1],els[c.b-1]));
+    if(pair>=0)return 60+pair;
+  }
+  const hero=['seon','bran','dawn'].indexOf(c.who),five=c.tab==='aw5';
+  const keys=five?fifth:fourth,i=keys.indexOf(c.key);
+  return i<0||hero<0?-1:(five?36:0)+hero*keys.length+i;
+}
+const src='../assets/awakening-45-v1.png';
+K.iconReady=new Promise(resolve=>{
+  atlas.onload=()=>resolve(atlas.naturalWidth===384&&atlas.naturalHeight===1024);
+  atlas.onerror=()=>resolve(false);
+  atlas.src=src;
+});
+const previousSkillIcon=skIcon;
+skIcon=function(s){
+  const c=s&&K.byId[s.id];
+  if(!c)return previousSkillIcon(s);
+  const els=[1,2,3].map(n=>K.elOf(C[c.char],n)),tile=tileFor(c,els);
+  if(tile<0||atlas.naturalWidth!==384||atlas.naturalHeight!==1024){
+    const key=c.id+els.join();
+    if(!CACHE[key]){
+      const cv=mkC(40,40);
+      drawCell(cv.getContext('2d'),c,els);
+      CACHE[key]=cv;
+    }
+    return CACHE[key];
+  }
+  const slots=c.src?[c.src,c.to]:c.a?[c.a,c.b]:['all','cap'].includes(c.key)?[1,2,3]:[];
+  const colors=slots.map(n=>els[n-1]).filter(Boolean);
+  const key=tile+':'+colors.join();
+  if(!tiles.has(key)){
+    const cv=mkC(64,64),ctx=cv.getContext('2d');
+    ctx.drawImage(atlas,tile%6*64,Math.floor(tile/6)*64,64,64,0,0,64,64);
+    colors.forEach((el,i)=>{
+      const x=32-8*colors.length+i*16;
+      ctx.fillStyle='#09091a';ctx.fillRect(x,56,16,8);
+      ctx.fillStyle=ELS(el).c[1];ctx.fillRect(x+2,58,12,4);
+    });
+    tiles.set(key,cv);
+  }
+  return tiles.get(key);
+};
 /* 책 · 쪽지 그림: 겉장 색 = 차수, 겉장 무늬 = 줄 */
 {const _ic=icon;icon=function(id){const it=ITEMS[id];if(!it||!it.aw45)return _ic(id);const key='aw45_'+id;if(IC[key])return IC[key];const cv=mkC(32,32),x=cv.getContext('2d'),px=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a,b,w,h);},[L,M1,D]=it.color;
   if(id===K.PAGE){x.translate(16,16);x.rotate(-.14);x.translate(-16,-16);px('#3a2a14',6,4,20,25);px('#f6e8c8',7,5,18,22);for(let i=0;i<6;i++)px('#f6e8c8',7+i*3,27,i%2?2:1,i%2?2:1);for(let i=0;i<5;i++)px('#a88a5a',10,9+i*3,i%2?9:12,1);px('#c8503a',19,20,4,4);return IC[key]=cv;}
