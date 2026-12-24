@@ -86,9 +86,12 @@ const _harvest_my=harvest;harvest=function(e,full){const was=e.gone,gbCh=e.gb&&e
   if(gbCh||e.boss||e.fboss||e.rboss||gbField)save();};
 /* ---------- 보스 드랍 ---------- */
 function rollDrop(id,why){if(!ITEMS[id])return;S._rq=0;if(addItem(id,1)){const it=ITEMS[id];if(it.legend){logMsg('(전설 · '+why+'에게서)','#ff6a5a');return;}toast((it.mythic?'【신화】 ':'【전설】 ')+it.name+' · '+why,4);logMsg((it.mythic?'【신화】 ':'【전설】 ')+it.name+'을(를) 얻었다 ('+why+')',it.mythic?'#d08aff':'#ff6a5a');S.flash=Math.max(S.flash||0,0.35);}}
+/* 전설은 아직 없는 부위부터: 가방과 두 사람이 낀 것을 본다. 네 부위가 다 있으면 다시 무작위 */
+function ownsItem(id){return S.inv.equip.some(x=>iid(x)===id)||Object.values(C).some(ch=>Object.values(ch.eq||{}).some(x=>x&&iid(x)===id));}
+function legendPick(T,parts){const ids=parts.map(p=>'lg'+T+'_'+p),lack=ids.filter(id=>!ownsItem(id)),pool=lack.length?lack:ids;return pool[Math.floor(Math.random()*pool.length)];}
 function bossDrop(e,k){if(!(k.field||k.region||k.chapter))return;const lv=e.d.lv||S.lv,mul=A().st.dropMul||1;
   const T=Math.max(1,Math.min(8,Math.floor(lv/30))),parts=['coat','boots','ring',P.cur==='seon'?'hook':'chain'];
-  const lp=k.region?0.12:k.field?0.08:0.06;if(Math.random()<lp*mul)rollDrop('lg'+T+'_'+parts[Math.floor(Math.random()*parts.length)],k.region?'지역 보스':k.field?'필드 보스':'보스');
+  const lp=k.region?0.12:k.field?0.08:0.06;if(Math.random()<lp*mul)rollDrop(legendPick(T,parts),k.region?'지역 보스':k.field?'필드 보스':'보스');
   if(k.region||k.chapter){const mp=k.region?0.03:0.05;if(Math.random()<mp*mul){const pool=MYTH.filter(m=>m[2]<=lv+10);const pick=pool.length?pool[pool.length-1-Math.floor(Math.random()*Math.min(2,pool.length))]:MYTH[0];
     const mine=MYTH.filter(m=>m[2]===pick[2]);rollDrop(mine[Math.floor(Math.random()*mine.length)][0],k.region?'지역 보스':'보스');}}}
 

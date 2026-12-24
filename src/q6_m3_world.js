@@ -77,7 +77,7 @@ function g2Warm(){if(S.g2.warmT>S.time)return true;const md=MAPS[M.id];for(const
 const G2_BEAT=0.8;function g2BeatOn(){return g2On()&&(S.g2.pov==='kkotdam'||mates.some(m=>m.id==='haze'));}
 function g2BeatPh(){return (S.time%G2_BEAT)/G2_BEAT;}
 {const _hm=hitMob;hitMob=function(e,mult,kb,tag){if(g2BeatOn()&&S.g2.pov==='kkotdam'&&!(e&&e.mak>0)){const p=g2BeatPh();if(p<0.16||p>0.9){mult*=2.5;if(S.time-(S.g2.beatFt||0)>0.3){S.g2.beatFt=S.time;floats.push({x:e.x+e.w/2,y:e.y-16,t:'박자!',life:0.7,col:'#ffe08a'});}}}return _hm(e,mult,kb,tag);};}
-{const _rh=renderHUD;renderHUD=function(){_rh();if(!g2On()||S.state==='title')return;
+{const _rh=renderHUD;renderHUD=function(){_rh();if(!g2On()||S.state!=='play'||S.win)return;
   if(g2BeatOn()){const p=g2BeatPh(),r=10+(1-p)*8;u.strokeStyle='rgba(255,216,120,'+(0.35+0.6*(1-p))+')';u.lineWidth=2;u.beginPath();u.arc(UW/2,128,r,0,Math.PI*2);u.stroke();u.fillStyle='#ffd878';u.beginPath();u.arc(UW/2,128,4,0,Math.PI*2);u.fill();
     txt('렌즈 박자',UW/2,156,11,'#ffe2a6','center','700');}
   const md=MAPS[M.id];if(md&&md.cold){rr(UW-150,104,140,22,5,'rgba(12,18,30,0.8)',S.g2.coldOn?'#9ac8ff':'#ffd27a');txt(S.g2.coldOn?'추위 · HP가 언다':'따뜻함',UW-80,119,11,S.g2.coldOn?'#cfe6ff':'#ffe2a6','center','800');}};}

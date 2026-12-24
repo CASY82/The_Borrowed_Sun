@@ -1552,7 +1552,7 @@ function drawCh4HUD(){const c4=S.c4;if(!c4)return;
   if(S.state==='chcard'){const a=Math.min(1,c4.cardT*1.5,Math.max(0,(3.2-c4.cardT)*2));u.fillStyle=`rgba(6,6,12,${0.85*a})`;u.fillRect(0,0,UW,UH);u.globalAlpha=a;
     txt(c4.card.t1,UW/2,UH/2-30,18,'#c8b48a','center','700');otxt(c4.card.t2,UW/2,UH/2+20,44,'#fff0d0','#3a1a10','center','900');u.globalAlpha=1;}
   if(c4.found>0&&!c4.done&&S.state!=='chend'){const a=Math.min(1,c4.found);u.globalAlpha=a;otxt('찾았다.',UW/2,UH/2-40,54,'#f4f0e8','#0a0a10','center','900');u.globalAlpha=1;}
-  drawCh5HUD();drawCh8HUD();engHUD();
+  if(!S.win){drawCh5HUD();drawCh8HUD();engHUD();}/* 창이 열리면 창이 위 */
   if(S.state==='chend'){const E=S.chEnd||{t1:'1부 「만기」 · 4장',t2:'긁힌 손의 언덕',sub:'',info:'',btn:'계속 (Enter)'};const a=Math.min(1,c4.cardT);u.fillStyle=`rgba(6,6,12,${0.8*a})`;u.fillRect(0,0,UW,UH);u.globalAlpha=a;
     rr(UW/2-280,140,560,240,14,'rgba(251,245,230,0.96)','#a8743a');txt(E.t1,UW/2,186,15,'#8a6a3a','center','700');
     otxt(E.t2,UW/2,230,36,'#c8341a','#3a1a00','center','900');txt(E.sub,UW/2,266,15,'#3a2a10','center','700');txt(E.info,UW/2,292,13,'#7a6a50','center','600');
@@ -4223,7 +4223,7 @@ Object.assign(QUESTS,{
     steps:[{need:{type:'awk',key:'b_debt',n:20},prog:'빚을 진 채로 브란이 녹틸 20마리를 처치하자 (빚 10 이상 · 빚이 줄어든 뒤 4초까지 인정) · '+KT.claim+' 청구로 빚을 진다'},{need:{type:'cond',n:1,fn:()=>(awSt().prog.aw1b_r||0)>=100},prog:KT.repay+' 갚기로 빚을 합계 100 갚자 (거둔 빛 → 모자라면 광으로 갚는다)'}],
     start:'추심관의 셈은 정확해야 한다.',prog:'',done:['추심관의 셈은 정확해야 한다. 빌린 만큼, 갚은 만큼. 덧빛 하나까지.','(장부에 붉은 인장이 찍힌다.)'],reward:{xp:0,coin:0,items:[]}},
   aw2s:{kind:'awaken',name:'돌려주는 빛',npc:'@seon',who:'seon',lvl:2,preLv:70,preClear:true,blurb:'세온 2차 각성',
-    steps:[{need:{type:'item',item:'ember',n:3},prog:'아래불·고래뼈 해안·씨앗 들판의 필드 보스나 짙은 녹틸에게서 「빌린 불씨」 3개'}],
+    steps:[{need:{type:'item',item:'ember',n:3},prog:'「빌린 불씨」 3개 · 고래뼈 해안의 필드 보스는 반드시, 아래불·고래뼈 해안·씨앗 들판의 짙은 녹틸은 가끔 준다'}],
     start:'해는 이제 돌아와. 그런데 넌 아직 빌리는 법만 알지.',prog:'',done:['(세온이 불씨를 하나씩 등에 돌려준다.)','해는 이제 돌아와. 그런데 넌 아직 빌리는 법만 알지. — 이제는 아니야.'],reward:{xp:0,coin:0,items:[]}},
   aw2b:{kind:'awaken',name:'덧빛 없는 장부',npc:'@bran',who:'bran',lvl:2,preLv:70,preClear:true,blurb:'브란 2차 각성',
     steps:[{need:{type:'awk',key:'b_nostack',n:150},prog:'덧빛이 한 번도 붙지 않은 채 브란이 녹틸 150마리 (붙으면 처음부터)'}],
@@ -5115,7 +5115,10 @@ function rr(x,y,w,h,r,fill,stroke){u.beginPath();u.roundRect(x,y,w,h,r);if(fill)
 function txt(t,x,y,size,col,align,weight,font){u.font=(weight||'500')+' '+size+'px '+(font||F);u.fillStyle=col;u.textAlign=align||'left';u.fillText(t,x,y);u.textAlign='left';}
 // Bound labels to their allotted column; full action names remain in tooltips.
 function txtFit(t,x,y,maxWidth,size,col,weight){t=String(t);u.font=(weight||'500')+' '+size+'px '+F;let label=t;while(label.length&&u.measureText(label).width>maxWidth)label=label.slice(0,-1);if(label!==t){while(label.length&&u.measureText(label+'…').width>maxWidth)label=label.slice(0,-1);label+='…';}txt(label,x,y,size,col,'left',weight);}
-function otxt(t,x,y,size,col,oc,align,weight){u.font=(weight||'800')+' '+size+'px '+F;u.textAlign=align||'left';u.lineWidth=3;u.strokeStyle=oc||'#1a1208';u.lineJoin='round';u.strokeText(t,x,y);u.fillStyle=col;u.fillText(t,x,y);u.textAlign='left';}
+/* 맵 위 이름표: 가리키는 것이 화면 안에 있으면 글자도 화면 안에 다 보이게 민다 */
+let LABEL_IN=false;
+function labelX(x,w){return x<0||x>UW||w>UW-8?x:clamp(x,w/2+4,UW-w/2-4);}
+function otxt(t,x,y,size,col,oc,align,weight){u.font=(weight||'800')+' '+size+'px '+F;if(LABEL_IN&&align==='center')x=labelX(x,u.measureText(t).width);u.textAlign=align||'left';u.lineWidth=3;u.strokeStyle=oc||'#1a1208';u.lineJoin='round';u.strokeText(t,x,y);u.fillStyle=col;u.fillText(t,x,y);u.textAlign='left';}
 function bar(x,y,w,h,v,max,c1,c2,label){rr(x,y,w,h,h/2,'#1a1d26');const f=clamp(v/max,0,1);if(f>0){const gr=u.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,c1);gr.addColorStop(1,c2);rr(x+1,y+1,Math.max(h-2,(w-2)*f),h-2,(h-2)/2,gr);}
   u.fillStyle='rgba(255,255,255,0.22)';u.fillRect(x+h/2,y+2,w-h,1);if(label)otxt(label,x+w/2,y+h-3,h-4,'#ffffff','#20140a','center','700');}
 function btn(x,y,w,h,label,fn,on,dis){const hov=mouse.x>=x&&mouse.x<x+w&&mouse.y>=y&&mouse.y<y+h;rr(x,y,w,h,5,dis?'#4a4a52':on?'#f2a63a':hov?'#ffd27a':'#f6c25a',dis?'#2a2a30':'#8a5a1a');
@@ -5131,20 +5134,22 @@ function drawDmgs(cam){for(const d of dmgs){const X=(d.x-cam.x)*2,Y=(d.y-cam.y)*
   for(const f of floats){const a=Math.min(1,f.life*2);u.globalAlpha=a;otxt(f.t,(f.x-cam.x)*2,(f.y-cam.y)*2,14,f.col,'#141008','center','800');u.globalAlpha=1;}}
 function drawWorldLabels(cam){/* 이름표·HP바·NPC 표식 */
   for(const n of visNPCs()){const X=(n.c*TS+8-cam.x)*2,Y=((n.r+1)*TS-cam.y)*2;const nm=NPCNAME[n.id];
-    u.font='700 12px '+F;const w=u.measureText(nm).width+12;rr(X-w/2,Y+4,w,18,4,'rgba(20,24,40,0.8)');txt(nm,X,Y+17,12,'#ffe08a','center','700');
+    u.font='700 12px '+F;const w=u.measureText(nm).width+12,LX=labelX(X,w);rr(LX-w/2,Y+4,w,18,4,'rgba(20,24,40,0.8)');txt(nm,LX,Y+17,12,'#ffe08a','center','700');
     const q=typeof npcQuestMarker==='function'?npcQuestMarker(n):npcQuestState(n.id);const mk=n.id==='bart'?'$':q?q.mark:null;if(mk){const yy=Y-96+Math.sin(S.time*4)*3;rr(X-12,yy,24,26,8,mk==='?'?'#7ad0ff':mk==='!'?'#ffd23a':mk==='$'?'#9adf7a':'#c8c8d0','#3a2a10');otxt(mk,X,yy+20,18,'#ffffff','#3a2a10','center','900');}}
-  for(const pt of visPortals()){const X=(pt.c*TS+8-cam.x)*2,Y=((pt.r+1)*TS-cam.y)*2;const nm=pt.label||MAPS[pt.to].name;if(Math.abs(pt.c*TS-P.x)<60)otxt(KT.up+' '+nm,X,Y-74,12,pt.needBoss&&!S.bossDone?'#c8a0b0':'#c8f0ff','#0a1420','center','700');}
+  /* 문 이름은 가장 가까운 문 하나만 — 문이 나란히 서면 글자가 겹친다 */
+  const doorD=pt=>Math.hypot(pt.c*TS+8-P.x-P.w/2,((pt.r+1)*TS-14-P.y-P.h/2)*2),door=visPortals().filter(pt=>Math.abs(pt.c*TS-P.x)<60).sort((a,b)=>doorD(a)-doorD(b))[0];
+  if(door){const pt=door,X=(pt.c*TS+8-cam.x)*2,Y=((pt.r+1)*TS-cam.y)*2;const nm=pt.label||MAPS[pt.to].name;otxt(KT.up+' '+nm,X,Y-74,12,pt.needBoss&&!S.bossDone?'#c8a0b0':'#c8f0ff','#0a1420','center','700');}
   for(const t of M.torches)if(!S.torches[t.id]&&Math.hypot(t.c*TS+8-P.x,t.r*TS-P.y)<60)otxt(KT.up+' 횃대에 불 붙이기 (H 10 또는 광 10)',(t.c*TS+8-cam.x)*2,(t.r*TS-cam.y)*2-30,12,'#ffd27a','#201008','center','700');
   if(M.lamp&&!S.lampLit&&Math.hypot(M.lamp.c*TS-P.x,M.lamp.r*TS-P.y)<70)otxt(KT.up+' 등대에 빛 빌리기',(M.lamp.c*TS+8-cam.x)*2,(M.lamp.r*TS-cam.y)*2-66,14,'#fff0b8','#201008','center','800');
   for(const e of enemies){if(e.gone)continue;const X=(e.x+e.w/2-cam.x)*2,Y=(e.y-cam.y)*2;
     if(e.hpShow>0&&e.state!=='bound'&&!e.boss){const w=Math.max(40,e.w*2);rr(X-w/2,Y-12,w,7,3,'#141018');rr(X-w/2+1,Y-11,(w-2)*e.hp/e.hpMax,5,2,'#ff5a4a');}
-    if(!e.d.noLabel&&(e.hpShow>0||Math.abs(e.x-P.x)<60&&!e.boss)){const nm='Lv.'+e.d.lv+' '+e.d.name+Elements.label(e);u.font='600 11px '+F;const w=u.measureText(nm).width+10;rr(X-w/2,(e.y+e.h-cam.y)*2+6,w,16,3,'rgba(10,12,24,0.7)');txt(nm,X,(e.y+e.h-cam.y)*2+18,11,e.kind==='red'?'#ff9a8a':'#e8f0ff','center','600');}}}
+    if(!e.d.noLabel&&(e.hpShow>0||Math.abs(e.x-P.x)<60&&!e.boss)){const nm='Lv.'+e.d.lv+' '+e.d.name+Elements.label(e);u.font='600 11px '+F;const w=u.measureText(nm).width+10,LX=labelX(X,w);rr(LX-w/2,(e.y+e.h-cam.y)*2+6,w,16,3,'rgba(10,12,24,0.7)');txt(nm,LX,(e.y+e.h-cam.y)*2+18,11,e.kind==='red'?'#ff9a8a':'#e8f0ff','center','600');}}}
 function drawBossBar(){const e=enemies.find(o=>o.boss&&!o.gone);if(!e||!S.bossActive)return;const x=196,y=8,w=520;rr(x-4,y-2,w+8,44,6,'rgba(10,10,24,0.85)','#a6bcff');
   txt('Lv.'+e.d.lv+' '+e.d.name+Elements.label(e),x+w/2,y+14,12,'#e8ffff','center','700');bar(x+4,y+22,w-8,14,e.state==='bound'?0:e.hp,e.hpMax,'#ff7a8a','#b0203a');
 }
 
 function drawMinimap(){const sc=Math.min(150/M.cols,70/M.rows),w=M.cols*sc,h=M.rows*sc,x=8,y=8;rr(x-2,y-2,Math.max(w,150)+4,h+28,6,'rgba(12,16,30,0.78)','#5a6a8a');
-  txt(M.name,x+4,y+13,12,'#ffe08a','left','700');const oy=y+20;
+  {const tw=Math.max(w,150)-6;u.font='700 12px '+F;const fs=Math.max(9.5,Math.min(12,12*tw/u.measureText(M.name).width));txtFit(M.name,x+4,y+13,tw,fs,'#ffe08a','700');}const oy=y+20;
   for(let r=0;r<M.rows;r++)for(let c=0;c<M.cols;c++){const t=M.grid[r][c];if(t==='.')continue;u.fillStyle=t==='#'?'#6a7a8e':t==='='?'#a0b4c4':'#8a7a5a';u.fillRect(x+c*sc,oy+r*sc,Math.ceil(sc),t==='='?1:Math.ceil(sc));}
   for(const pt of visPortals()){u.fillStyle='#6ad0ff';u.fillRect(x+pt.c*sc-1,oy+pt.r*sc-2,3,4);}
   for(const n of visNPCs()){u.fillStyle='#7adf7a';u.fillRect(x+n.c*sc-1,oy+n.r*sc-1,3,3);}
@@ -5193,7 +5198,11 @@ function drawTopRight(ty){/* 동료·H·밝기 */
 function drawQuestTracker(){const on=Object.keys(QUESTS).filter(q=>qActive(q));if(!on.length)return;let y=46;const x=UW-230;rr(x,y-4,222,18+on.length*34,6,'rgba(12,16,30,0.7)','#5a6a8a');txt('퀘스트 ('+KT.winQuest+')',x+8,y+10,11,'#ffd23a','left','800');y+=16;
   for(const q of on){const Q=QUESTS[q],n=qProgress(q),ok=n>=Q.need.n;txt(Q.name,x+8,y+12,12,ok?'#9adf7a':'#ffffff','left','700');
     const what=Q.need.type==='harvest'?'녹틸 처치':Q.need.type==='torch'?'횃대 밝히기':Q.need.type==='item'?ITEMS[Q.need.item].name:Q.need.type==='c4'?'언덕 꼭대기 횃대':'등대 켜기';txt((ok?'완료! '+NPCNAME[Q.npc]+'에게 · ':'')+what+' '+n+'/'+Q.need.n,x+8,y+27,10,ok?'#c8f0a0':'#c8d4ec','left','500');y+=34;}}
-function drawToasts(){let y=96;for(const t of toasts){const a=Math.min(1,t.life*2);u.globalAlpha=a;u.font='700 14px '+F;const w=u.measureText(t.t).width+28;rr(UW/2-w/2,y,w,26,13,'rgba(20,16,36,0.85)','#ffd27a');txt(t.t,UW/2,y+18,14,'#fff4d8','center','700');y+=30;u.globalAlpha=1;}
+/* 긴 알림은 두 줄로 — 오른쪽 퀘스트 목록을 덮지 않게. 되도록 「 · 」에서 끊는다 */
+function toastLines(t){const wid=s=>{u.font='700 14px '+F;return u.measureText(s).width;};t=String(t);if(wid(t)<=400)return [t];
+  const cuts=[];for(let i=t.indexOf(' · ');i>0;i=t.indexOf(' · ',i+1))cuts.push([i,i+3]);const pick=L=>L.filter(([a,b])=>wid(t.slice(0,a))<=400&&wid(t.slice(b))<=400).sort((p,q)=>Math.abs(p[0]-t.length/2)-Math.abs(q[0]-t.length/2))[0];
+  let c=pick(cuts);if(!c){const sp=[];for(let i=t.indexOf(' ');i>0;i=t.indexOf(' ',i+1))sp.push([i,i+1]);c=pick(sp);}return c?[t.slice(0,c[0]),t.slice(c[1])]:wrap(t,380,14);}
+function drawToasts(){let y=96;for(const t of toasts){const a=Math.min(1,t.life*2),L=toastLines(t.t),h=8+L.length*18;u.globalAlpha=a;u.font='700 14px '+F;const w=Math.max(...L.map(s=>u.measureText(s).width))+28;rr(UW/2-w/2,y,w,h,13,'rgba(20,16,36,0.85)','#ffd27a');L.forEach((s,i)=>txt(s,UW/2,y+18+i*18,14,'#fff4d8','center','700'));y+=h+4;u.globalAlpha=1;}
   let ly=480;for(let i=logs.length-1;i>=0;i--){const l=logs[i];u.globalAlpha=Math.min(1,l.life);otxt(l.t,UW-10,ly,12,l.col,'#0a0a10','right','700');ly-=17;}u.globalAlpha=1;}
 
 /* ====================== 창 ====================== */
@@ -5266,7 +5275,7 @@ function drawWin(){if(!S.win)return;const ch=A();
     for(const [id,n] of Object.entries(S.inv.etc)){const cy=y+60+i*38;rr(x+286,cy,262,34,5,'#fff8ea','#c8b48a');drawIcon(id,x+290,cy+1,2);txt(ITEMS[id].name+' ×'+n,x+328,cy+15,12,'#3a2a10','left','800');txt(ITEMS[id].sell*n+' 광닢',x+328,cy+29,10,'#8a6a2a','left','600');btn(x+496,cy+7,46,20,'팔기',()=>sellEtc(id));i++;}
     S.inv.equip.forEach((id,idx)=>{if(i>8)return;const cy=y+60+i*38;rr(x+286,cy,262,34,5,'#fff8ea','#c8b48a');drawIcon(id,x+290,cy+1,2);txt(enName(id),x+328,cy+15,12,'#3a2a10','left','800');txt(Math.max(1,Math.round((ITEMS[iid(id)].price||100)*0.25*(1+0.1*ien(id))))+' 광닢',x+328,cy+29,10,'#8a6a2a','left','600');btn(x+496,cy+7,46,20,'팔기',()=>sellEquip(idx));hit(x+286,cy,200,34,null,itemTip(id));i++;});
     if(!i)txt('팔 물건이 없다',x+296,y+80,12,'#a89a80','left','500');drawIcon('coin',x+16,y+h-28,1);txt(S.coins.toLocaleString()+' 광닢',x+36,y+h-15,13,'#6a4a10','left','800');}}
-function drawTip(){if(!tip)return;if(tip.itemCard){const card=tip.itemCard,it=ITEMS[iid(card.id)],ch=it.who==='bran'?C.bran:it.who==='seon'?C.seon:A(),equipped=it.type==='equip'?ch.eq[it.slot]:null;if(equipped&&equipped!==card.id){const x=clamp(mouse.x-340,4,UW-692),y=mouse.y+14;drawItemTip(card,{x,y});const other=itemTip(equipped,['현재 착용 중 · '+ch.name]).itemCard;other.name='[착용 중] '+other.name;drawItemTip(other,{x:x+348,y});}else drawItemTip(card);return;}const lines=Array.isArray(tip)?tip:[tip];u.font='600 12px '+F;const w=Math.max(...lines.map(l=>u.measureText(l).width))+20,h=lines.length*18+10;
+function drawTip(){if(!tip)return;if(tip.itemCard){const card=tip.itemCard,it=ITEMS[iid(card.id)],ch=it.who==='bran'?C.bran:it.who==='seon'?C.seon:A(),equipped=it.type==='equip'?ch.eq[it.slot]:null;if(equipped&&equipped!==card.id){const x=clamp(mouse.x-340,4,UW-692),y=mouse.y+14;drawItemTip(card,{x,y});const other=itemTip(equipped,['현재 착용 중 · '+ch.name]).itemCard;other.name='[착용 중] '+other.name;drawItemTip(other,{x:x+348,y});}else drawItemTip(card);return;}const lines=Array.isArray(tip)?tip:[tip];const w=Math.max(...lines.map((l,i)=>{u.font=(i?'500 11px ':'800 13px ')+F;return u.measureText(l).width;}))+20,h=lines.length*18+10;
   const x=clamp(mouse.x+14,4,UW-w-4),y=clamp(mouse.y+14,4,UH-h-4);rr(x,y,w,h,6,'rgba(16,20,36,0.94)','#ffd27a');lines.forEach((l,i)=>txt(l,x+10,y+20+i*18,i?11:13,i?'#d8e0f0':'#ffd27a','left',i?'500':'800'));}
 
 /* ====================== 대화 ====================== */
@@ -5315,7 +5324,7 @@ function drawDawn(){const a=Math.min(1,S.dawnT/2);u.fillStyle=`rgba(255,236,200,
 
 function renderHUD(){u.setTransform(1,0,0,1,0,0);u.clearRect(0,0,UW,UH);S.hits=[];tip=null;const cam={x:Math.round(S.cam.x),y:Math.round(S.cam.y)};
   if(S.state==='title'){drawTitle();return;}
-  drawWorldLabels(cam);engLabels(cam);drawDmgs(cam);const ty=drawMinimap();drawTopRight(ty);drawQuestTracker();drawBossBar();drawBottom();drawToasts();
+  LABEL_IN=true;try{drawWorldLabels(cam);engLabels(cam);}finally{LABEL_IN=false;}drawDmgs(cam);const ty=drawMinimap();drawTopRight(ty);drawQuestTracker();drawBossBar();drawBottom();drawToasts();
   if(S.lvFx>0){u.globalAlpha=Math.min(1,S.lvFx);otxt('LEVEL UP!',UW/2,200-(2-S.lvFx)*20,44,'#ffe23a','#6a2a00','center','900');u.globalAlpha=1;}
   drawWin();drawCh4HUD();if(S.state==='talk')drawTalk();if(S.state==='dead')drawDead();if(S.state==='dawn')drawDawn();
   if(S.state==='pause')drawPauseMenu();
@@ -6360,8 +6369,10 @@ const _drawPagedShop_b=drawPagedShop;drawPagedShop=function(){_drawPagedShop_b()
    퀘스트 창에서 「가이던스 켜기」를 누른 퀘스트 하나의 목적지를 캐릭터 머리 위 큰 화살표로 가리킨다.
    다른 맵이면 가는 길의 다음 출구(포털)를, 같은 맵이면 NPC·사냥 자리·목표 지점을 가리킨다. */
 const tileP=(c,r)=>({x:c*TS+8,y:(r+1)*TS-12});
-function npcMaps(npc){return Object.keys(MAPS).filter(m=>(MAPS[m].npcs||[]).some(n=>n.id===npc));}
-function npcPt(npc){return m=>{const n=(MAPS[m].npcs||[]).find(n=>n.id===npc);return n?tileP(n.c,n.r):null;};}
+/* 같은 사람이 이야기 단계마다 다른 맵에 서 있다 → 지금 보이는 자리만 가리킨다. 아무 데도 안 보이면 원래 자리 */
+const npcShown=n=>{try{return !n.show||!!n.show();}catch(_){return true;}};
+function npcMaps(npc){const all=Object.keys(MAPS).filter(m=>(MAPS[m].npcs||[]).some(n=>n.id===npc)),now=all.filter(m=>MAPS[m].npcs.some(n=>n.id===npc&&npcShown(n)));return now.length?now:all;}
+function npcPt(npc){return m=>{const L=(MAPS[m].npcs||[]).filter(n=>n.id===npc),n=L.find(npcShown)||L[0];return n?tileP(n.c,n.r):null;};}
 function spawnPt(test){return m=>{if(m===S.map){const e=live().filter(e=>!test||test(e.kind||e.d&&e.d.id)).sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x))[0];if(e)return {x:e.x+e.w/2,y:e.y+e.h/2};}
   const sp=(MAPS[m].spawns||[]).filter(s=>!test||test(s.mob)).sort((a,b)=>Math.abs(a.c*TS-P.x)-Math.abs(b.c*TS-P.x))[0];return sp?tileP(sp.c,sp.r):null;};}
 function mobMaps(test){return Object.keys(MAPS).filter(m=>(MAPS[m].spawns||[]).some(s=>test(s.mob)));}
@@ -6435,7 +6446,7 @@ function qTarget(id){
     case 'c4':return oldGuide();
     case 'visit':return MAPS[n.map]?{maps:[n.map],label:MAPS[n.map].name,pt:()=>null}:null;
     case 'boss':{if(n.mob==='awshadow')return {maps:['aw_pillar'],label:'처음의 그림자',pt:spawnPt(null)};const ms=Object.keys(MAPS).filter(m=>MAPS[m].boss===n.mob||(MAPS[m].boss&&MAPS[m].boss.mob===n.mob)||(MAPS[m].spawns||[]).some(s=>s.mob===n.mob));return ms.length?{maps:ms,label:MOBS[n.mob]?.name||'보스',pt:spawnPt(k=>k===n.mob)}:toNpc(q.npc);}
-    case 'item':{if(n.item==='ember')return {maps:['hf_lavastair','hf_whalebone','hf_seedfield'].filter(m=>MAPS[m]),label:'빌린 불씨 · 필드 보스·짙은 녹틸',pt:spawnPt(null)};const drop=k=>MOBS[k]&&(MOBS[k].drops||[]).some(r=>r[0]===n.item);const ms=mobMaps(drop);
+    case 'item':{if(n.item==='ember')return {maps:['hf_lavastair','hf_whalebone','hf_seedfield'].filter(m=>MAPS[m]),label:'빌린 불씨 · 짙은 녹틸·고래뼈 해안 보스',pt:spawnPt(null)};const drop=k=>MOBS[k]&&(MOBS[k].drops||[]).some(r=>r[0]===n.item);const ms=mobMaps(drop);
       return ms.length?{maps:ms,label:(ITEMS[n.item]?.name||'재료')+' 모으기',pt:spawnPt(drop)}:toNpc(q.npc);}
     case 'talk':return toNpc(n.npc,'대화');
     case 'deliver':return toNpc(n.to,'전하기');
@@ -6848,9 +6859,12 @@ const _harvest_my=harvest;harvest=function(e,full){const was=e.gone,gbCh=e.gb&&e
   if(gbCh||e.boss||e.fboss||e.rboss||gbField)save();};
 /* ---------- 보스 드랍 ---------- */
 function rollDrop(id,why){if(!ITEMS[id])return;S._rq=0;if(addItem(id,1)){const it=ITEMS[id];if(it.legend){logMsg('(전설 · '+why+'에게서)','#ff6a5a');return;}toast((it.mythic?'【신화】 ':'【전설】 ')+it.name+' · '+why,4);logMsg((it.mythic?'【신화】 ':'【전설】 ')+it.name+'을(를) 얻었다 ('+why+')',it.mythic?'#d08aff':'#ff6a5a');S.flash=Math.max(S.flash||0,0.35);}}
+/* 전설은 아직 없는 부위부터: 가방과 두 사람이 낀 것을 본다. 네 부위가 다 있으면 다시 무작위 */
+function ownsItem(id){return S.inv.equip.some(x=>iid(x)===id)||Object.values(C).some(ch=>Object.values(ch.eq||{}).some(x=>x&&iid(x)===id));}
+function legendPick(T,parts){const ids=parts.map(p=>'lg'+T+'_'+p),lack=ids.filter(id=>!ownsItem(id)),pool=lack.length?lack:ids;return pool[Math.floor(Math.random()*pool.length)];}
 function bossDrop(e,k){if(!(k.field||k.region||k.chapter))return;const lv=e.d.lv||S.lv,mul=A().st.dropMul||1;
   const T=Math.max(1,Math.min(8,Math.floor(lv/30))),parts=['coat','boots','ring',P.cur==='seon'?'hook':'chain'];
-  const lp=k.region?0.12:k.field?0.08:0.06;if(Math.random()<lp*mul)rollDrop('lg'+T+'_'+parts[Math.floor(Math.random()*parts.length)],k.region?'지역 보스':k.field?'필드 보스':'보스');
+  const lp=k.region?0.12:k.field?0.08:0.06;if(Math.random()<lp*mul)rollDrop(legendPick(T,parts),k.region?'지역 보스':k.field?'필드 보스':'보스');
   if(k.region||k.chapter){const mp=k.region?0.03:0.05;if(Math.random()<mp*mul){const pool=MYTH.filter(m=>m[2]<=lv+10);const pick=pool.length?pool[pool.length-1-Math.floor(Math.random()*Math.min(2,pool.length))]:MYTH[0];
     const mine=MYTH.filter(m=>m[2]===pick[2]);rollDrop(mine[Math.floor(Math.random()*mine.length)][0],k.region?'지역 보스':'보스');}}}
 
@@ -11515,7 +11529,7 @@ function rvPath(list){const path=[];
   for(const ch of list){visit(ch,ch.maps[0].id,null);let prev=null;
     for(const b of ch.beats){const w=b.when||{};if(w.map)visit(ch,w.map,prev);if(b.go)visit(ch,b.go.map,b);prev=b;}}
   return path;}
-function rvBusy(m){const L=[...m.portals,...m.npcs];for(const k of ['waypoint','mailbox','lamp','shop'])if(m[k]&&m[k].c!=null)L.push({c:m[k].c,r:m[k].r!=null?m[k].r:m.start.r});
+function rvBusy(m){const L=[...m.portals,...m.npcs];for(const k of ['waypoint','mailbox','lamp','shop'])if(m[k]&&m[k].c!=null)L.push({c:m[k].c,r:m[k].r!=null?m[k].r:(m.start||m.portals[0]||{r:0}).r});
   for(const ch of CHAPTERS)for(const b of ch.beats){const w=b.when||{};if(w.map===m.id&&w.at)L.push(w.at);}
   return L;}
 /* 서 있을 수 있는 칸 가운데 (c,r)에 가장 가깝고 다른 문 · 사람과 겹치지 않는 칸 */
@@ -12831,7 +12845,7 @@ function g2ProtoNew(){reset();g2InitState();S.lv=1;S.xp=0;S.coins=120;S.inv.use=
     '새벽은 손바닥의 빛으로 싸운다('+KT.winSkill+'에서 공격·방어·패시브·동료 버프를 찍는다). 미루와 테사는 알아서 사냥한다. '+KT.repay+'로 고른 동료에게 빛을 건네면(광 20%) 빛 단계가 오르고, 2단부터 고유 기술을 스스로 쓴다. 쥔 빛은 12초마다 한 단씩 썩는다.',
     KT.claim+' 받기(매듭을 풀어 광 +30%) · '+KT.tag+' 또는 '+KT.mate1+'·'+KT.mate2+' 동료 고르기 · '+KT.cmdFocus+' 집중 · '+KT.cmdRally+' 모여(길게: 곁에 있어) · '+KT.cmdHold+' 대기 · '+KT.cmdOrder+' 지금 써. 쓰러진 동료 앞에서 '+KT.repay+'을 길게 누르면 일으킨다.']);save();}
 /* ---------- 파티 HUD (10-4 · 시안 4·5) ---------- */
-function drawPartyHUD(){if(!g2On()||S.state==='title'||S.state==='credits'||S.state==='talk'||S.win)return;/* 창·대화가 열리면 그쪽이 위 (이름표를 가리지 않게) */const n=mates.length,x=10,w=190,h=40;let y=UH-78-n*(h+4);
+function drawPartyHUD(){if(!g2On()||S.state==='title'||S.state==='credits'||S.state==='talk'||S.state==='chend'||S.state==='chcard'||S.win)return;/* 창·대화가 열리면 그쪽이 위 (이름표를 가리지 않게) */const n=mates.length,x=10,w=190,h=40;let y=UH-78-n*(h+4);
   /* 매듭 · 엷음 */
   rr(x,y-50,w,44,6,'rgba(10,14,24,0.78)','#4a5468');txt('매듭',x+8,y-32,11,'#d8c8a0','left','700');
   for(let i=0;i<S.g2.knotMax;i++){const cx=x+45+i*18,cy=y-44;if(!G2Art.icon(u,0,cx,cy,16,i<S.g2.knots?1:.28)){u.fillStyle=i<S.g2.knots?'#ffd27a':'#3a4050';u.beginPath();u.arc(cx+8,cy+8,5,0,Math.PI*2);u.fill();}}
@@ -13464,7 +13478,7 @@ function g2Warm(){if(S.g2.warmT>S.time)return true;const md=MAPS[M.id];for(const
 const G2_BEAT=0.8;function g2BeatOn(){return g2On()&&(S.g2.pov==='kkotdam'||mates.some(m=>m.id==='haze'));}
 function g2BeatPh(){return (S.time%G2_BEAT)/G2_BEAT;}
 {const _hm=hitMob;hitMob=function(e,mult,kb,tag){if(g2BeatOn()&&S.g2.pov==='kkotdam'&&!(e&&e.mak>0)){const p=g2BeatPh();if(p<0.16||p>0.9){mult*=2.5;if(S.time-(S.g2.beatFt||0)>0.3){S.g2.beatFt=S.time;floats.push({x:e.x+e.w/2,y:e.y-16,t:'박자!',life:0.7,col:'#ffe08a'});}}}return _hm(e,mult,kb,tag);};}
-{const _rh=renderHUD;renderHUD=function(){_rh();if(!g2On()||S.state==='title')return;
+{const _rh=renderHUD;renderHUD=function(){_rh();if(!g2On()||S.state!=='play'||S.win)return;
   if(g2BeatOn()){const p=g2BeatPh(),r=10+(1-p)*8;u.strokeStyle='rgba(255,216,120,'+(0.35+0.6*(1-p))+')';u.lineWidth=2;u.beginPath();u.arc(UW/2,128,r,0,Math.PI*2);u.stroke();u.fillStyle='#ffd878';u.beginPath();u.arc(UW/2,128,4,0,Math.PI*2);u.fill();
     txt('렌즈 박자',UW/2,156,11,'#ffe2a6','center','700');}
   const md=MAPS[M.id];if(md&&md.cold){rr(UW-150,104,140,22,5,'rgba(12,18,30,0.8)',S.g2.coldOn?'#9ac8ff':'#ffd27a');txt(S.g2.coldOn?'추위 · HP가 언다':'따뜻함',UW-80,119,11,S.g2.coldOn?'#cfe6ff':'#ffe2a6','center','800');}};}
@@ -14232,7 +14246,7 @@ Object.assign(QUESTS,{
   start:'(손바닥의 숯 원은 끝이 벌어져 있다. 닫히면 안 돌아올 것 같아서.)',prog:'',
   done:['(끝이 벌어진 원 안으로 빛이 한 줌 들어왔다가, 벌어진 틈으로 동료들에게 나간다.)','받은 만큼이 아니라, 건넨 만큼. 원은 닫지 않는다.'],reward:{xp:0,coin:0,items:[]}},
  g2aw2:{kind:'awaken',name:'매듭지기의 시험',npc:'@seon',who:'seon',lvl:2,preLv:70,preCh:'g3c12',blurb:'새벽 2차 각성',
-  steps:[{need:{type:'awk',key:'g2a_safe',n:15},prog:'동료가 한 명도 쓰러지지 않은 채 정예·보스 고임 15마리 (쓰러지면 처음부터)'}],
+  steps:[{need:{type:'awk',key:'g2a_safe',n:15},prog:'정예·보스 고임 15마리 (사냥터 주인은 3마리로 셈 · 동료가 쓰러질 때마다 1마리 줄어듦)'}],
   start:'매듭은 당기는 게 아니고 놓아두는 거다.',prog:'',done:['매듭은 당기는 게 아니고 놓아두는 거다.','(풀린 손가락 끝의 실이 동료 셋에게 하나씩 매어진다. 당기지 않아도 거기 있다.)'],reward:{xp:0,coin:0,items:[]}},
  g2aw3:{kind:'awaken',name:'건넨 해의 시험',npc:'@seon',who:'seon',lvl:3,preLv:100,blurb:'새벽 3차 각성',
   steps:[{need:{type:'awk',key:'g2a_again',n:100},prog:'「또 와」가 켜져 있는 동안 고임 100마리를 쓰러뜨리자'}],
@@ -14241,14 +14255,17 @@ Object.assign(QUESTS,{
   if(awDone(who,n))return '이미 각성했다';if(!awPre(who,n))return (n-1)+'차 각성 먼저';if(S.lv<q.preLv)return 'Lv '+q.preLv+' 필요';
   if(q.preCh&&!chDone(q.preCh))return q.preCh==='g1c12'?'1부 12장을 마친 뒤':'이야기를 끝까지 본 뒤';return null;};}
 let g2AwGiveN=0;
+let g2AwDown=false;/* 쓰러진 동료가 있는 중인가: 잇따라 쓰러져도 한 번으로 센다 */
 {const _hv=harvest;harvest=function(e,full){const was=e.gone;_hv(e,full);if(was||e.noReward||!g2On())return;
   if(qActive('g2aw1')&&qSt('g2aw1').step===0&&mates.length>=3&&mates.every(m=>!m.down&&m.stage>=2))qBump('awk',1,{key:'g2a_full'});
-  if(qActive('g2aw2')&&(e.elite||e.gb||e.boss))qBump('awk',1,{key:'g2a_safe'});
+  /* 사냥터 주인(fboss)은 boss 표시가 없다. 60마리를 잡아야 나오므로 3마리로 센다 */
+  if(qActive('g2aw2')&&(e.fboss||e.elite||e.gb||e.boss))qBump('awk',e.fboss?3:1,{key:'g2a_safe'});
   if(qActive('g2aw3')&&S.g2.againT>0)qBump('awk',1,{key:'g2a_again'});};}
 {const _gs=g2GiveShort;g2GiveShort=function(o){const n0=S.g2.stats.gives,r=_gs(o);if(g2On()&&qActive('g2aw1')&&qSt('g2aw1').step===1&&S.g2.stats.gives>n0)qBump('awk',1,{key:'g2a_give'});return r;};}
 {const _pt=g2PartyTick;g2PartyTick=function(dt){_pt(dt);const G=S.g2;if(!G)return;
   if(qActive('g2aw1')&&qSt('g2aw1').step===1&&G.fade>=100&&qSt('g2aw1').n){qSt('g2aw1').n=0;toast('엷어졌다 · 건넴 60번이 처음부터',2.4);}
-  if(qActive('g2aw2')&&mates.some(m=>m.down)&&qSt('g2aw2').n){qSt('g2aw2').n=0;toast('동료가 쓰러졌다 · 시험이 처음부터',2.4);}};}
+  const dn=mates.some(m=>m.down),fell=dn&&!g2AwDown;g2AwDown=dn;
+  if(fell&&qActive('g2aw2')&&!qReady('g2aw2')&&qSt('g2aw2').n){const s=qSt('g2aw2');s.n--;toast('동료가 쓰러졌다 · 매듭지기의 시험 −1 ('+s.n+' / 15)',2.4);}};}
 /* 저장: 각성 단계·시험 진행 (2탄 저장칸) */
 {const _sz=g2Serialize;g2Serialize=function(){const o=_sz();o.aw=S.aw||null;o.awq={};for(const n of [1,2,3]){const id='g2aw'+n;if(S.quests[id])o.awq[id]=S.quests[id];}o.slotPage=S.slotPage||0;return o;};}
 {const _ct=g2Continue;g2Continue=function(o){_ct(o);if(o&&o.aw)S.aw=o.aw;if(o&&o.awq)Object.assign(S.quests,o.awq);if(o&&o.slotPage)S.slotPage=o.slotPage;calc(C.seon);};}
@@ -15969,7 +15986,7 @@ const G2_WILDS=[
   ['g2f_w21','G21 · 매듭섬 화산재 언덕','g_ashisle','knot',14,-12,145,['fire',[1,0]],['fire',[0,1]],'g2f_dead','죽은 섬으로'],
   ['g2f_w22','G22 · 카논 지붕길','g_plaza','kanon',-14,-12,160,['mech',[0,3]],['mech',[0,1]],'g2f_canal','먹물 수로로'],
   ['g2f_w23','G23 · 처음 · 하얀 땅 언저리','g_origin','first',14,12,175,['desert',[3,2]],['desert',[2,0]],'g1c2rocks','루센으로 돌아가기'],
-  ['g2f_w24','G24 · 공허 가장자리','g_voidedge','void',-14,14,190,['shadow',[2,0]],['shadow',[0,1]],'g2f_echo','먹힌 소리의 물가로']];
+  ['g2f_w24','G24 · 공허 가장자리','g_voidedge','void',-14,24,190,['shadow',[2,0]],['shadow',[0,1]],'g2f_echo','먹힌 소리의 물가로']];
 const G2_WILD_IDS=new Set(G2_WILDS.map(w=>w[0]));
 for(const [id,name,theme,pl,dx,dy,lv,[as,ai],[ss,si],back,label] of G2_WILDS){
   const A=ai.map(i=>BZ_SETS[as].a[i]),Sp=si.map(i=>BZ_SETS[ss].s[i]);
@@ -16535,6 +16552,8 @@ function g2ExitDest0(mid){
     if(info){to=info.field.id;label='다음 장 준비 · '+info.field.name;}
     else{const bf=g2BestField();if(!bf)return null;to=bf;label='레벨 올리기 · '+MAPS[bf].name+' (다음 장 Lv '+g2GateLv(cur)+')';}
     go=()=>{S.win=null;g2FieldGo(to);};}
+  /* 장 도중 지금 맵이 바로 하던 자리면, 매듭섬 마을로 나갔다 올 문이 된다 (사용자 요청 2026-12-23: 길 없는 맵) */
+  if(to===mid&&cur&&here&&here.id===cur&&chDone('g1c2')){to='g1c2rocks';label='마을로 나가기 · '+MAPS[to].name.split(' · ').pop();go=()=>g2AtGo('g1c2rocks');}
   if(!to||!MAPS[to]||to===mid)return null;
   const m=MAPS[mid];for(const p of m.portals||[])if(!p.g2exit&&p.to===to&&!(p.hidden&&p.hidden()))return null;
   return {to,label,go};}
