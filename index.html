@@ -4267,7 +4267,7 @@ Object.assign(QUESTS,{
     steps:[{need:{type:'awk',key:'b_debt',n:20},prog:'빚을 진 채로 브란이 녹틸 20마리를 처치하자 (빚 10 이상 · 빚이 줄어든 뒤 4초까지 인정) · '+KT.claim+' 청구로 빚을 진다'},{need:{type:'cond',n:1,fn:()=>(awSt().prog.aw1b_r||0)>=100},prog:KT.repay+' 갚기로 빚을 합계 100 갚자 (거둔 빛 → 모자라면 광으로 갚는다)'}],
     start:'추심관의 셈은 정확해야 한다.',prog:'',done:['추심관의 셈은 정확해야 한다. 빌린 만큼, 갚은 만큼. 덧빛 하나까지.','(장부에 붉은 인장이 찍힌다.)'],reward:{xp:0,coin:0,items:[]}},
   aw2s:{kind:'awaken',name:'돌려주는 빛',npc:'@seon',who:'seon',lvl:2,preLv:70,preClear:true,blurb:'세온 2차 각성',
-    steps:[{need:{type:'item',item:'ember',n:3},prog:'아래불·고래뼈 해안·씨앗 들판의 필드 보스나 짙은 녹틸에게서 「빌린 불씨」 3개'}],
+    steps:[{need:{type:'item',item:'ember',n:3},prog:'「빌린 불씨」 3개 · 고래뼈 해안의 필드 보스는 반드시, 아래불·고래뼈 해안·씨앗 들판의 짙은 녹틸은 가끔 준다'}],
     start:'해는 이제 돌아와. 그런데 넌 아직 빌리는 법만 알지.',prog:'',done:['(세온이 불씨를 하나씩 등에 돌려준다.)','해는 이제 돌아와. 그런데 넌 아직 빌리는 법만 알지. — 이제는 아니야.'],reward:{xp:0,coin:0,items:[]}},
   aw2b:{kind:'awaken',name:'덧빛 없는 장부',npc:'@bran',who:'bran',lvl:2,preLv:70,preClear:true,blurb:'브란 2차 각성',
     steps:[{need:{type:'awk',key:'b_nostack',n:150},prog:'덧빛이 한 번도 붙지 않은 채 브란이 녹틸 150마리 (붙으면 처음부터)'}],
@@ -6489,7 +6489,7 @@ function qTarget(id){
     case 'c4':return oldGuide();
     case 'visit':return MAPS[n.map]?{maps:[n.map],label:MAPS[n.map].name,pt:()=>null}:null;
     case 'boss':{if(n.mob==='awshadow')return {maps:['aw_pillar'],label:'처음의 그림자',pt:spawnPt(null)};const ms=Object.keys(MAPS).filter(m=>MAPS[m].boss===n.mob||(MAPS[m].boss&&MAPS[m].boss.mob===n.mob)||(MAPS[m].spawns||[]).some(s=>s.mob===n.mob));return ms.length?{maps:ms,label:MOBS[n.mob]?.name||'보스',pt:spawnPt(k=>k===n.mob)}:toNpc(q.npc);}
-    case 'item':{if(n.item==='ember')return {maps:['hf_lavastair','hf_whalebone','hf_seedfield'].filter(m=>MAPS[m]),label:'빌린 불씨 · 필드 보스·짙은 녹틸',pt:spawnPt(null)};const drop=k=>MOBS[k]&&(MOBS[k].drops||[]).some(r=>r[0]===n.item);const ms=mobMaps(drop);
+    case 'item':{if(n.item==='ember')return {maps:['hf_lavastair','hf_whalebone','hf_seedfield'].filter(m=>MAPS[m]),label:'빌린 불씨 · 짙은 녹틸·고래뼈 해안 보스',pt:spawnPt(null)};const drop=k=>MOBS[k]&&(MOBS[k].drops||[]).some(r=>r[0]===n.item);const ms=mobMaps(drop);
       return ms.length?{maps:ms,label:(ITEMS[n.item]?.name||'재료')+' 모으기',pt:spawnPt(drop)}:toNpc(q.npc);}
     case 'talk':return toNpc(n.npc,'대화');
     case 'deliver':return toNpc(n.to,'전하기');
@@ -6902,9 +6902,12 @@ const _harvest_my=harvest;harvest=function(e,full){const was=e.gone,gbCh=e.gb&&e
   if(gbCh||e.boss||e.fboss||e.rboss||gbField)save();};
 /* ---------- 보스 드랍 ---------- */
 function rollDrop(id,why){if(!ITEMS[id])return;S._rq=0;if(addItem(id,1)){const it=ITEMS[id];if(it.legend){logMsg('(전설 · '+why+'에게서)','#ff6a5a');return;}toast((it.mythic?'【신화】 ':'【전설】 ')+it.name+' · '+why,4);logMsg((it.mythic?'【신화】 ':'【전설】 ')+it.name+'을(를) 얻었다 ('+why+')',it.mythic?'#d08aff':'#ff6a5a');S.flash=Math.max(S.flash||0,0.35);}}
+/* 전설은 아직 없는 부위부터: 가방과 두 사람이 낀 것을 본다. 네 부위가 다 있으면 다시 무작위 */
+function ownsItem(id){return S.inv.equip.some(x=>iid(x)===id)||Object.values(C).some(ch=>Object.values(ch.eq||{}).some(x=>x&&iid(x)===id));}
+function legendPick(T,parts){const ids=parts.map(p=>'lg'+T+'_'+p),lack=ids.filter(id=>!ownsItem(id)),pool=lack.length?lack:ids;return pool[Math.floor(Math.random()*pool.length)];}
 function bossDrop(e,k){if(!(k.field||k.region||k.chapter))return;const lv=e.d.lv||S.lv,mul=A().st.dropMul||1;
   const T=Math.max(1,Math.min(8,Math.floor(lv/30))),parts=['coat','boots','ring',P.cur==='seon'?'hook':'chain'];
-  const lp=k.region?0.12:k.field?0.08:0.06;if(Math.random()<lp*mul)rollDrop('lg'+T+'_'+parts[Math.floor(Math.random()*parts.length)],k.region?'지역 보스':k.field?'필드 보스':'보스');
+  const lp=k.region?0.12:k.field?0.08:0.06;if(Math.random()<lp*mul)rollDrop(legendPick(T,parts),k.region?'지역 보스':k.field?'필드 보스':'보스');
   if(k.region||k.chapter){const mp=k.region?0.03:0.05;if(Math.random()<mp*mul){const pool=MYTH.filter(m=>m[2]<=lv+10);const pick=pool.length?pool[pool.length-1-Math.floor(Math.random()*Math.min(2,pool.length))]:MYTH[0];
     const mine=MYTH.filter(m=>m[2]===pick[2]);rollDrop(mine[Math.floor(Math.random()*mine.length)][0],k.region?'지역 보스':'보스');}}}
 

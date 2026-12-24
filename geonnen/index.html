@@ -4218,7 +4218,7 @@ Object.assign(QUESTS,{
     steps:[{need:{type:'awk',key:'b_debt',n:20},prog:'빚을 진 채로 브란이 녹틸 20마리를 처치하자 (빚 10 이상 · 빚이 줄어든 뒤 4초까지 인정) · '+KT.claim+' 청구로 빚을 진다'},{need:{type:'cond',n:1,fn:()=>(awSt().prog.aw1b_r||0)>=100},prog:KT.repay+' 갚기로 빚을 합계 100 갚자 (거둔 빛 → 모자라면 광으로 갚는다)'}],
     start:'추심관의 셈은 정확해야 한다.',prog:'',done:['추심관의 셈은 정확해야 한다. 빌린 만큼, 갚은 만큼. 덧빛 하나까지.','(장부에 붉은 인장이 찍힌다.)'],reward:{xp:0,coin:0,items:[]}},
   aw2s:{kind:'awaken',name:'돌려주는 빛',npc:'@seon',who:'seon',lvl:2,preLv:70,preClear:true,blurb:'세온 2차 각성',
-    steps:[{need:{type:'item',item:'ember',n:3},prog:'아래불·고래뼈 해안·씨앗 들판의 필드 보스나 짙은 녹틸에게서 「빌린 불씨」 3개'}],
+    steps:[{need:{type:'item',item:'ember',n:3},prog:'「빌린 불씨」 3개 · 고래뼈 해안의 필드 보스는 반드시, 아래불·고래뼈 해안·씨앗 들판의 짙은 녹틸은 가끔 준다'}],
     start:'해는 이제 돌아와. 그런데 넌 아직 빌리는 법만 알지.',prog:'',done:['(세온이 불씨를 하나씩 등에 돌려준다.)','해는 이제 돌아와. 그런데 넌 아직 빌리는 법만 알지. — 이제는 아니야.'],reward:{xp:0,coin:0,items:[]}},
   aw2b:{kind:'awaken',name:'덧빛 없는 장부',npc:'@bran',who:'bran',lvl:2,preLv:70,preClear:true,blurb:'브란 2차 각성',
     steps:[{need:{type:'awk',key:'b_nostack',n:150},prog:'덧빛이 한 번도 붙지 않은 채 브란이 녹틸 150마리 (붙으면 처음부터)'}],
@@ -6440,7 +6440,7 @@ function qTarget(id){
     case 'c4':return oldGuide();
     case 'visit':return MAPS[n.map]?{maps:[n.map],label:MAPS[n.map].name,pt:()=>null}:null;
     case 'boss':{if(n.mob==='awshadow')return {maps:['aw_pillar'],label:'처음의 그림자',pt:spawnPt(null)};const ms=Object.keys(MAPS).filter(m=>MAPS[m].boss===n.mob||(MAPS[m].boss&&MAPS[m].boss.mob===n.mob)||(MAPS[m].spawns||[]).some(s=>s.mob===n.mob));return ms.length?{maps:ms,label:MOBS[n.mob]?.name||'보스',pt:spawnPt(k=>k===n.mob)}:toNpc(q.npc);}
-    case 'item':{if(n.item==='ember')return {maps:['hf_lavastair','hf_whalebone','hf_seedfield'].filter(m=>MAPS[m]),label:'빌린 불씨 · 필드 보스·짙은 녹틸',pt:spawnPt(null)};const drop=k=>MOBS[k]&&(MOBS[k].drops||[]).some(r=>r[0]===n.item);const ms=mobMaps(drop);
+    case 'item':{if(n.item==='ember')return {maps:['hf_lavastair','hf_whalebone','hf_seedfield'].filter(m=>MAPS[m]),label:'빌린 불씨 · 짙은 녹틸·고래뼈 해안 보스',pt:spawnPt(null)};const drop=k=>MOBS[k]&&(MOBS[k].drops||[]).some(r=>r[0]===n.item);const ms=mobMaps(drop);
       return ms.length?{maps:ms,label:(ITEMS[n.item]?.name||'재료')+' 모으기',pt:spawnPt(drop)}:toNpc(q.npc);}
     case 'talk':return toNpc(n.npc,'대화');
     case 'deliver':return toNpc(n.to,'전하기');
@@ -6853,9 +6853,12 @@ const _harvest_my=harvest;harvest=function(e,full){const was=e.gone,gbCh=e.gb&&e
   if(gbCh||e.boss||e.fboss||e.rboss||gbField)save();};
 /* ---------- 보스 드랍 ---------- */
 function rollDrop(id,why){if(!ITEMS[id])return;S._rq=0;if(addItem(id,1)){const it=ITEMS[id];if(it.legend){logMsg('(전설 · '+why+'에게서)','#ff6a5a');return;}toast((it.mythic?'【신화】 ':'【전설】 ')+it.name+' · '+why,4);logMsg((it.mythic?'【신화】 ':'【전설】 ')+it.name+'을(를) 얻었다 ('+why+')',it.mythic?'#d08aff':'#ff6a5a');S.flash=Math.max(S.flash||0,0.35);}}
+/* 전설은 아직 없는 부위부터: 가방과 두 사람이 낀 것을 본다. 네 부위가 다 있으면 다시 무작위 */
+function ownsItem(id){return S.inv.equip.some(x=>iid(x)===id)||Object.values(C).some(ch=>Object.values(ch.eq||{}).some(x=>x&&iid(x)===id));}
+function legendPick(T,parts){const ids=parts.map(p=>'lg'+T+'_'+p),lack=ids.filter(id=>!ownsItem(id)),pool=lack.length?lack:ids;return pool[Math.floor(Math.random()*pool.length)];}
 function bossDrop(e,k){if(!(k.field||k.region||k.chapter))return;const lv=e.d.lv||S.lv,mul=A().st.dropMul||1;
   const T=Math.max(1,Math.min(8,Math.floor(lv/30))),parts=['coat','boots','ring',P.cur==='seon'?'hook':'chain'];
-  const lp=k.region?0.12:k.field?0.08:0.06;if(Math.random()<lp*mul)rollDrop('lg'+T+'_'+parts[Math.floor(Math.random()*parts.length)],k.region?'지역 보스':k.field?'필드 보스':'보스');
+  const lp=k.region?0.12:k.field?0.08:0.06;if(Math.random()<lp*mul)rollDrop(legendPick(T,parts),k.region?'지역 보스':k.field?'필드 보스':'보스');
   if(k.region||k.chapter){const mp=k.region?0.03:0.05;if(Math.random()<mp*mul){const pool=MYTH.filter(m=>m[2]<=lv+10);const pick=pool.length?pool[pool.length-1-Math.floor(Math.random()*Math.min(2,pool.length))]:MYTH[0];
     const mine=MYTH.filter(m=>m[2]===pick[2]);rollDrop(mine[Math.floor(Math.random()*mine.length)][0],k.region?'지역 보스':'보스');}}}
 
@@ -13503,7 +13506,7 @@ Object.assign(QUESTS,{
   start:'(손바닥의 숯 원은 끝이 벌어져 있다. 닫히면 안 돌아올 것 같아서.)',prog:'',
   done:['(끝이 벌어진 원 안으로 빛이 한 줌 들어왔다가, 벌어진 틈으로 동료들에게 나간다.)','받은 만큼이 아니라, 건넨 만큼. 원은 닫지 않는다.'],reward:{xp:0,coin:0,items:[]}},
  g2aw2:{kind:'awaken',name:'매듭지기의 시험',npc:'@seon',who:'seon',lvl:2,preLv:70,preCh:'g3c12',blurb:'새벽 2차 각성',
-  steps:[{need:{type:'awk',key:'g2a_safe',n:15},prog:'동료가 한 명도 쓰러지지 않은 채 정예·보스 고임 15마리 (쓰러지면 처음부터)'}],
+  steps:[{need:{type:'awk',key:'g2a_safe',n:15},prog:'정예·보스 고임 15마리 (사냥터 주인은 3마리로 셈 · 동료가 쓰러질 때마다 1마리 줄어듦)'}],
   start:'매듭은 당기는 게 아니고 놓아두는 거다.',prog:'',done:['매듭은 당기는 게 아니고 놓아두는 거다.','(풀린 손가락 끝의 실이 동료 셋에게 하나씩 매어진다. 당기지 않아도 거기 있다.)'],reward:{xp:0,coin:0,items:[]}},
  g2aw3:{kind:'awaken',name:'건넨 해의 시험',npc:'@seon',who:'seon',lvl:3,preLv:100,blurb:'새벽 3차 각성',
   steps:[{need:{type:'awk',key:'g2a_again',n:100},prog:'「또 와」가 켜져 있는 동안 고임 100마리를 쓰러뜨리자'}],
@@ -13512,14 +13515,17 @@ Object.assign(QUESTS,{
   if(awDone(who,n))return '이미 각성했다';if(!awPre(who,n))return (n-1)+'차 각성 먼저';if(S.lv<q.preLv)return 'Lv '+q.preLv+' 필요';
   if(q.preCh&&!chDone(q.preCh))return q.preCh==='g1c12'?'1부 12장을 마친 뒤':'이야기를 끝까지 본 뒤';return null;};}
 let g2AwGiveN=0;
+let g2AwDown=false;/* 쓰러진 동료가 있는 중인가: 잇따라 쓰러져도 한 번으로 센다 */
 {const _hv=harvest;harvest=function(e,full){const was=e.gone;_hv(e,full);if(was||e.noReward||!g2On())return;
   if(qActive('g2aw1')&&qSt('g2aw1').step===0&&mates.length>=3&&mates.every(m=>!m.down&&m.stage>=2))qBump('awk',1,{key:'g2a_full'});
-  if(qActive('g2aw2')&&(e.elite||e.gb||e.boss))qBump('awk',1,{key:'g2a_safe'});
+  /* 사냥터 주인(fboss)은 boss 표시가 없다. 60마리를 잡아야 나오므로 3마리로 센다 */
+  if(qActive('g2aw2')&&(e.fboss||e.elite||e.gb||e.boss))qBump('awk',e.fboss?3:1,{key:'g2a_safe'});
   if(qActive('g2aw3')&&S.g2.againT>0)qBump('awk',1,{key:'g2a_again'});};}
 {const _gs=g2GiveShort;g2GiveShort=function(o){const n0=S.g2.stats.gives,r=_gs(o);if(g2On()&&qActive('g2aw1')&&qSt('g2aw1').step===1&&S.g2.stats.gives>n0)qBump('awk',1,{key:'g2a_give'});return r;};}
 {const _pt=g2PartyTick;g2PartyTick=function(dt){_pt(dt);const G=S.g2;if(!G)return;
   if(qActive('g2aw1')&&qSt('g2aw1').step===1&&G.fade>=100&&qSt('g2aw1').n){qSt('g2aw1').n=0;toast('엷어졌다 · 건넴 60번이 처음부터',2.4);}
-  if(qActive('g2aw2')&&mates.some(m=>m.down)&&qSt('g2aw2').n){qSt('g2aw2').n=0;toast('동료가 쓰러졌다 · 시험이 처음부터',2.4);}};}
+  const dn=mates.some(m=>m.down),fell=dn&&!g2AwDown;g2AwDown=dn;
+  if(fell&&qActive('g2aw2')&&!qReady('g2aw2')&&qSt('g2aw2').n){const s=qSt('g2aw2');s.n--;toast('동료가 쓰러졌다 · 매듭지기의 시험 −1 ('+s.n+' / 15)',2.4);}};}
 /* 저장: 각성 단계·시험 진행 (2탄 저장칸) */
 {const _sz=g2Serialize;g2Serialize=function(){const o=_sz();o.aw=S.aw||null;o.awq={};for(const n of [1,2,3]){const id='g2aw'+n;if(S.quests[id])o.awq[id]=S.quests[id];}o.slotPage=S.slotPage||0;return o;};}
 {const _ct=g2Continue;g2Continue=function(o){_ct(o);if(o&&o.aw)S.aw=o.aw;if(o&&o.awq)Object.assign(S.quests,o.awq);if(o&&o.slotPage)S.slotPage=o.slotPage;calc(C.seon);};}
