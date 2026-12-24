@@ -2,8 +2,10 @@
    퀘스트 창에서 「가이던스 켜기」를 누른 퀘스트 하나의 목적지를 캐릭터 머리 위 큰 화살표로 가리킨다.
    다른 맵이면 가는 길의 다음 출구(포털)를, 같은 맵이면 NPC·사냥 자리·목표 지점을 가리킨다. */
 const tileP=(c,r)=>({x:c*TS+8,y:(r+1)*TS-12});
-function npcMaps(npc){return Object.keys(MAPS).filter(m=>(MAPS[m].npcs||[]).some(n=>n.id===npc));}
-function npcPt(npc){return m=>{const n=(MAPS[m].npcs||[]).find(n=>n.id===npc);return n?tileP(n.c,n.r):null;};}
+/* 같은 사람이 이야기 단계마다 다른 맵에 서 있다 → 지금 보이는 자리만 가리킨다. 아무 데도 안 보이면 원래 자리 */
+const npcShown=n=>{try{return !n.show||!!n.show();}catch(_){return true;}};
+function npcMaps(npc){const all=Object.keys(MAPS).filter(m=>(MAPS[m].npcs||[]).some(n=>n.id===npc)),now=all.filter(m=>MAPS[m].npcs.some(n=>n.id===npc&&npcShown(n)));return now.length?now:all;}
+function npcPt(npc){return m=>{const L=(MAPS[m].npcs||[]).filter(n=>n.id===npc),n=L.find(npcShown)||L[0];return n?tileP(n.c,n.r):null;};}
 function spawnPt(test){return m=>{if(m===S.map){const e=live().filter(e=>!test||test(e.kind||e.d&&e.d.id)).sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x))[0];if(e)return {x:e.x+e.w/2,y:e.y+e.h/2};}
   const sp=(MAPS[m].spawns||[]).filter(s=>!test||test(s.mob)).sort((a,b)=>Math.abs(a.c*TS-P.x)-Math.abs(b.c*TS-P.x))[0];return sp?tileP(sp.c,sp.r):null;};}
 function mobMaps(test){return Object.keys(MAPS).filter(m=>(MAPS[m].spawns||[]).some(s=>test(s.mob)));}
@@ -77,7 +79,7 @@ function qTarget(id){
     case 'c4':return oldGuide();
     case 'visit':return MAPS[n.map]?{maps:[n.map],label:MAPS[n.map].name,pt:()=>null}:null;
     case 'boss':{if(n.mob==='awshadow')return {maps:['aw_pillar'],label:'처음의 그림자',pt:spawnPt(null)};const ms=Object.keys(MAPS).filter(m=>MAPS[m].boss===n.mob||(MAPS[m].boss&&MAPS[m].boss.mob===n.mob)||(MAPS[m].spawns||[]).some(s=>s.mob===n.mob));return ms.length?{maps:ms,label:MOBS[n.mob]?.name||'보스',pt:spawnPt(k=>k===n.mob)}:toNpc(q.npc);}
-    case 'item':{if(n.item==='ember')return {maps:['hf_lavastair','hf_whalebone','hf_seedfield'].filter(m=>MAPS[m]),label:'빌린 불씨 · 필드 보스·짙은 녹틸',pt:spawnPt(null)};const drop=k=>MOBS[k]&&(MOBS[k].drops||[]).some(r=>r[0]===n.item);const ms=mobMaps(drop);
+    case 'item':{if(n.item==='ember')return {maps:['hf_lavastair','hf_whalebone','hf_seedfield'].filter(m=>MAPS[m]),label:'빌린 불씨 · 짙은 녹틸·고래뼈 해안 보스',pt:spawnPt(null)};const drop=k=>MOBS[k]&&(MOBS[k].drops||[]).some(r=>r[0]===n.item);const ms=mobMaps(drop);
       return ms.length?{maps:ms,label:(ITEMS[n.item]?.name||'재료')+' 모으기',pt:spawnPt(drop)}:toNpc(q.npc);}
     case 'talk':return toNpc(n.npc,'대화');
     case 'deliver':return toNpc(n.to,'전하기');

@@ -17,7 +17,7 @@ T('g2NewGame()');
 T(`for(const id of G2_CH){const st=chs(id);st.done=true;for(const b of g2ChDef(id).beats)st.b[b.id]=1;}g2Join('tesa',{cap:3});g2Join('ina');g2Join('goram');S.g2.party=['miru','tesa','ina'];
   S.state='play';S.talk=null;S.lv=250;awSt().seon={1:'done',2:'done',3:'done'};calc(C.seon);loadMap('g2f_dock',null);P.x=60*TS;P.y=23*TS-P.h;P.face=1;S.g2.pov='dawn';S.g2.combatT=0;`);
 const ids=JSON.parse(T('JSON.stringify(G2_AW_FX_IDS)'));
-const want=JSON.parse(T(`JSON.stringify(SKILLS.seon.filter(s=>ROWS[s.tab]&&s.active&&!/_ult$/.test(s.id)).map(s=>s.id))`));
+const want=JSON.parse(T(`JSON.stringify(SKILLS.seon.filter(s=>/^aw[123]$/.test(s.tab)&&s.active&&!/_ult$/.test(s.id)).map(s=>s.id))`));
 ok('각성 액티브(궁극기 빼고) 전부에 연출',want.length===51&&want.every(id=>ids.includes(id)),want.length+'종');
 ok('궁극기는 이 파일이 맡지 않음 (q23)',!ids.some(id=>/_ult$/.test(id)));
 /* 빌드 안에서 같은 그림이 겹치지 않음: 모양(빌드) × 판정 모양 × 연계기/창/실 구분 */

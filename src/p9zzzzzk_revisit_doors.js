@@ -14,7 +14,7 @@ function rvPath(list){const path=[];
   for(const ch of list){visit(ch,ch.maps[0].id,null);let prev=null;
     for(const b of ch.beats){const w=b.when||{};if(w.map)visit(ch,w.map,prev);if(b.go)visit(ch,b.go.map,b);prev=b;}}
   return path;}
-function rvBusy(m){const L=[...m.portals,...m.npcs];for(const k of ['waypoint','mailbox','lamp','shop'])if(m[k]&&m[k].c!=null)L.push({c:m[k].c,r:m[k].r!=null?m[k].r:m.start.r});
+function rvBusy(m){const L=[...m.portals,...m.npcs];for(const k of ['waypoint','mailbox','lamp','shop'])if(m[k]&&m[k].c!=null)L.push({c:m[k].c,r:m[k].r!=null?m[k].r:(m.start||m.portals[0]||{r:0}).r});
   for(const ch of CHAPTERS)for(const b of ch.beats){const w=b.when||{};if(w.map===m.id&&w.at)L.push(w.at);}
   return L;}
 /* 서 있을 수 있는 칸 가운데 (c,r)에 가장 가깝고 다른 문 · 사람과 겹치지 않는 칸 */

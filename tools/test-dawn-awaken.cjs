@@ -39,11 +39,11 @@ const T=(x)=>run(x);const results=[];const ok=(name,cond,info)=>{assert.ok(cond,
 /* 1. 칸 수와 틀 */
 const cnt=JSON.parse(T(`JSON.stringify((()=>{const o={};for(const s of SKILLS.seon){if(!ROWS[s.tab])continue;const k=s.tab+'/'+s.branch;o[k]=(o[k]||0)+1;}return o;})())`));
 ok('각성마다 54칸 (빌드 3×10 · 방어 7 · 패시브 7 · 동료 버프 10)',['aw1','aw2','aw3'].every(t=>cnt[t+'/atk0']===10&&cnt[t+'/atk1']===10&&cnt[t+'/atk2']===10&&cnt[t+'/def']===7&&cnt[t+'/pas']===7&&cnt[t+'/sum']===10),JSON.stringify(cnt));
-ok('1탄과 같은 줄 레벨',T('JSON.stringify(ROWS)')==='{"aw1":[30,33,36,39,42],"aw2":[70,74,78,82,86],"aw3":[100,110,120,135,150]}');
+ok('1탄과 같은 줄 레벨',T('JSON.stringify({aw1:ROWS.aw1,aw2:ROWS.aw2,aw3:ROWS.aw3})')==='{"aw1":[30,33,36,39,42],"aw2":[70,74,78,82,86],"aw3":[100,110,120,135,150]}');
 ok('칸 자리 겹치지 않음 · 선행은 같은 줄기 안, 위 줄',T(`(()=>{for(const t of ['aw1','aw2','aw3'])for(const b of ['atk0','atk1','atk2','def','pas','sum']){const L=SKILLS.seon.filter(s=>s.tab===t&&s.branch===b),pos=new Set();
   for(const s of L){const k=s.row+'.'+s.col;if(pos.has(k))return t+b+k;pos.add(k);for(const p of s.pre){const q=L.find(o=>o.id===p);if(!q||q.row>=s.row)return s.id+'<'+p;}}
   const root=L.filter(s=>!s.pre.length);if(root.length!==1)return t+b+' roots '+root.length;}return 'ok';})()`)==='ok');
-ok('동료를 돕는 칸은 「동료 버프」 탭에만 · 공격·방어·패시브는 새벽 고유',T(`SKILLS.seon.filter(s=>ROWS[s.tab]&&s.branch!=='sum').every(s=>!(AWX[s.id]&&AWX[s.id].pk==='mate')&&!/동료/.test(s.desc(10)))`),T(`SKILLS.seon.filter(s=>ROWS[s.tab]&&s.branch!=='sum'&&/동료/.test(s.desc(10))).map(s=>s.id).join()`));
+ok('동료를 돕는 칸은 「동료 버프」 탭에만 · 공격·방어·패시브는 새벽 고유',T(`SKILLS.seon.filter(s=>/^aw[123]$/.test(s.tab)&&s.branch!=='sum').every(s=>!(AWX[s.id]&&AWX[s.id].pk==='mate')&&!/동료/.test(s.desc(10)))`),T(`SKILLS.seon.filter(s=>ROWS[s.tab]&&s.branch!=='sum'&&/동료/.test(s.desc(10))).map(s=>s.id).join()`));
 ok('모든 칸에 설명·아이콘',T(`SKILLS.seon.filter(s=>ROWS[s.tab]).every(s=>s.name&&typeof s.desc(1)==='string'&&s.desc(1).length>4&&skIcon(s))`));
 ok('각성 이름',T("AW_NAME.seon.join('/')")==='/벌어진 원/매듭지기/건넨 해');
 /* 2. 잠금 · 시험 */
@@ -66,7 +66,7 @@ T("C.seon.spFree=200;S.lv=60;addSP('d1b0_core')");ok('빌드 하나 배우면 �
 ok('선행 줄',/선행/.test(T("canLearn(C.seon,skDef(C.seon,'d1b0_ult'))")));
 /* 4. 모든 액티브 시전 (각성 단계 강제로 열고) */
 T("S.lv=250;awSt().seon={1:'done',2:'done',3:'done'};loadMap('g2f_dock',null);P.x=60*TS;P.y=23*TS-P.h;for(const e of enemies)e.gone=true;");
-const acts=JSON.parse(T(`JSON.stringify(SKILLS.seon.filter(s=>ROWS[s.tab]&&s.active).map(s=>s.id))`));
+const acts=JSON.parse(T(`JSON.stringify(SKILLS.seon.filter(s=>/^aw[123]$/.test(s.tab)&&s.active).map(s=>s.id))`));
 ok('액티브 수 (각성마다 빌드 15 · 방어 2 · 동료 4)',acts.length===63,''+acts.length);
 const fails=[];let dealt=0;
 for(const id of acts){const r=T(`(()=>{for(const e of enemies)e.gone=true;enemies.length=0;for(let i=0;i<4;i++){const e=mkMob('g_icedrop',Math.round(P.x/TS)+2+i,22,null);e.hpMax=e.hp=1e7;e.mak=0;enemies.push(e);}

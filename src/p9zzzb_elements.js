@@ -155,7 +155,7 @@ const SkillElements=(()=>{
   if(id==='s3_three')count=15;
   const scale=type==='field'?Math.min(1,12/count):1;
   const mastery=s.bk&&SKILLS[ch.id].find(x=>x.id.endsWith('_mas')&&x.bk===s.bk&&x.tab===s.tab);
-  return {type,el,scale,mastery,aw:!!ROWS[s.tab],owner:ch};
+  return {type,el,scale,mastery,aw:!!ROWS[s.tab],tier:ROWS[s.tab]&&s.bk?+s.tab[2]:0,owner:ch};
  }
  let current=null;
  function scope(ctx,fn){const prev=current;current=ctx;try{return fn();}finally{current=prev;}}

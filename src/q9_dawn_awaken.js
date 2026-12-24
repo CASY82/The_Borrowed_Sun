@@ -256,7 +256,7 @@ Object.assign(QUESTS,{
   start:'(손바닥의 숯 원은 끝이 벌어져 있다. 닫히면 안 돌아올 것 같아서.)',prog:'',
   done:['(끝이 벌어진 원 안으로 빛이 한 줌 들어왔다가, 벌어진 틈으로 동료들에게 나간다.)','받은 만큼이 아니라, 건넨 만큼. 원은 닫지 않는다.'],reward:{xp:0,coin:0,items:[]}},
  g2aw2:{kind:'awaken',name:'매듭지기의 시험',npc:'@seon',who:'seon',lvl:2,preLv:70,preCh:'g3c12',blurb:'새벽 2차 각성',
-  steps:[{need:{type:'awk',key:'g2a_safe',n:15},prog:'동료가 한 명도 쓰러지지 않은 채 정예·보스 고임 15마리 (쓰러지면 처음부터)'}],
+  steps:[{need:{type:'awk',key:'g2a_safe',n:15},prog:'정예·보스 고임 15마리 (사냥터 주인은 3마리로 셈 · 동료가 쓰러질 때마다 1마리 줄어듦)'}],
   start:'매듭은 당기는 게 아니고 놓아두는 거다.',prog:'',done:['매듭은 당기는 게 아니고 놓아두는 거다.','(풀린 손가락 끝의 실이 동료 셋에게 하나씩 매어진다. 당기지 않아도 거기 있다.)'],reward:{xp:0,coin:0,items:[]}},
  g2aw3:{kind:'awaken',name:'건넨 해의 시험',npc:'@seon',who:'seon',lvl:3,preLv:100,blurb:'새벽 3차 각성',
   steps:[{need:{type:'awk',key:'g2a_again',n:100},prog:'「또 와」가 켜져 있는 동안 고임 100마리를 쓰러뜨리자'}],
@@ -265,14 +265,17 @@ Object.assign(QUESTS,{
   if(awDone(who,n))return '이미 각성했다';if(!awPre(who,n))return (n-1)+'차 각성 먼저';if(S.lv<q.preLv)return 'Lv '+q.preLv+' 필요';
   if(q.preCh&&!chDone(q.preCh))return q.preCh==='g1c12'?'1부 12장을 마친 뒤':'이야기를 끝까지 본 뒤';return null;};}
 let g2AwGiveN=0;
+let g2AwDown=false;/* 쓰러진 동료가 있는 중인가: 잇따라 쓰러져도 한 번으로 센다 */
 {const _hv=harvest;harvest=function(e,full){const was=e.gone;_hv(e,full);if(was||e.noReward||!g2On())return;
   if(qActive('g2aw1')&&qSt('g2aw1').step===0&&mates.length>=3&&mates.every(m=>!m.down&&m.stage>=2))qBump('awk',1,{key:'g2a_full'});
-  if(qActive('g2aw2')&&(e.elite||e.gb||e.boss))qBump('awk',1,{key:'g2a_safe'});
+  /* 사냥터 주인(fboss)은 boss 표시가 없다. 60마리를 잡아야 나오므로 3마리로 센다 */
+  if(qActive('g2aw2')&&(e.fboss||e.elite||e.gb||e.boss))qBump('awk',e.fboss?3:1,{key:'g2a_safe'});
   if(qActive('g2aw3')&&S.g2.againT>0)qBump('awk',1,{key:'g2a_again'});};}
 {const _gs=g2GiveShort;g2GiveShort=function(o){const n0=S.g2.stats.gives,r=_gs(o);if(g2On()&&qActive('g2aw1')&&qSt('g2aw1').step===1&&S.g2.stats.gives>n0)qBump('awk',1,{key:'g2a_give'});return r;};}
 {const _pt=g2PartyTick;g2PartyTick=function(dt){_pt(dt);const G=S.g2;if(!G)return;
   if(qActive('g2aw1')&&qSt('g2aw1').step===1&&G.fade>=100&&qSt('g2aw1').n){qSt('g2aw1').n=0;toast('엷어졌다 · 건넴 60번이 처음부터',2.4);}
-  if(qActive('g2aw2')&&mates.some(m=>m.down)&&qSt('g2aw2').n){qSt('g2aw2').n=0;toast('동료가 쓰러졌다 · 시험이 처음부터',2.4);}};}
+  const dn=mates.some(m=>m.down),fell=dn&&!g2AwDown;g2AwDown=dn;
+  if(fell&&qActive('g2aw2')&&!qReady('g2aw2')&&qSt('g2aw2').n){const s=qSt('g2aw2');s.n--;toast('동료가 쓰러졌다 · 매듭지기의 시험 −1 ('+s.n+' / 15)',2.4);}};}
 /* 저장: 각성 단계·시험 진행 (2탄 저장칸) */
 {const _sz=g2Serialize;g2Serialize=function(){const o=_sz();o.aw=S.aw||null;o.awq={};for(const n of [1,2,3]){const id='g2aw'+n;if(S.quests[id])o.awq[id]=S.quests[id];}o.slotPage=S.slotPage||0;return o;};}
 {const _ct=g2Continue;g2Continue=function(o){_ct(o);if(o&&o.aw)S.aw=o.aw;if(o&&o.awq)Object.assign(S.quests,o.awq);if(o&&o.slotPage)S.slotPage=o.slotPage;calc(C.seon);};}

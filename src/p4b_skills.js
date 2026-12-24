@@ -229,10 +229,13 @@ function skIcon(s){const key=s.ic+s.tab;if(SKI[key])return SKI[key];const c=mkC(
 
 /* ====================== 스킬 창 ====================== */
 let skillDetailPage=0,skillDetailKey="";
+/* 일반 · 1차 · 2차 … 각성 갈아타기. 4·5차가 붙어도 제목 옆 한 줄에 들어간다 */
+function skillStageTabs(x,y){const stages=[['base','일반'],...AW_TABS],stage=S.skPage==='aw'?(S.skStage||'aw1'):'base',six=stages.length>4,step=six?80:104;
+  stages.forEach(([id,label],i)=>btn(x+(six?138:180)+i*step,y+3,step-6,26,label,()=>{S.skPage=id==='base'?'base':'aw';S.skStage=id;S.skTab=id==='base'?'atk':id;S.skBranch='atk';S.skSel=null;},stage===id));
+  return stage;}
 function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스킬 · '+ch.name);
   btn(x+526,y+38,120,26,'스킬 초기화',resetSkills);
-  const stages=[['base','일반'],...AW_TABS],stage=S.skPage==='aw'?(S.skStage||'aw1'):'base';
-  stages.forEach(([id,label],i)=>btn(x+180+i*104,y+3,98,26,label,()=>{S.skPage=id==='base'?'base':'aw';S.skStage=id;S.skTab=id==='base'?'atk':id;S.skBranch='atk';S.skSel=null;},stage===id));
+  const stage=skillStageTabs(x,y);
   if(S.skPage==='aw')S.skTab=stage;else if(!TABS.some(t=>t[0]===S.skTab))S.skTab='atk';
   const branch=S.skPage==='aw'?(S.skBranch||'atk'):S.skTab;
   TABS.forEach(([k,nm],i)=>{const bx=x+14+i*94,on=branch===k;rr(bx,y+38,90,26,6,on?skTabCol(k):'#d8ccb0','#7a5a2a');txt(skTabLabel(k),bx+45,y+56,13,on?'#ffffff':'#4a3a20','center','800');hit(bx,y+38,90,26,()=>{if(S.skPage==='aw')S.skBranch=k;else S.skTab=k;S.skSel=null;});});

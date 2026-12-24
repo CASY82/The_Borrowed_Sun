@@ -35,8 +35,9 @@ function common(R,label,P,npc){
   /* 날마다 사냥터 바뀜 */
   R(`qxRepeatRefresh('${P}')`);const m1=R(`QX_RSET['${P}'].ids.filter(i=>QUESTS[i].need.map).map(i=>QUESTS[i].need.map).join(',')`);
   ok(m1.split(',').filter(Boolean).length>=8&&new Set(m1.split(',')).size>=2,label+' 반복 의뢰 사냥터 배정 ('+m1+')');
-  R(`globalThis.__dk=dayKey;dayKey=()=>'2099-1-1';qxRepeatRefresh('${P}')`);const m2=R(`QX_RSET['${P}'].ids.filter(i=>QUESTS[i].need.map).map(i=>QUESTS[i].need.map).join(',')`);R(`dayKey=__dk;qxRepeatRefresh('${P}')`);
-  ok(m1!==m2,label+' 다른 날엔 다른 사냥터');}
+  /* 하루끼리는 우연히 같을 수 있어 여러 날을 본다 */
+  R(`globalThis.__dk=dayKey`);const days=[1,2,3,4,5,6].map(d=>{R(`dayKey=()=>'2099-1-${d}';qxRepeatRefresh('${P}')`);return R(`QX_RSET['${P}'].ids.filter(i=>QUESTS[i].need.map).map(i=>QUESTS[i].need.map).join(',')`);});R(`dayKey=__dk;qxRepeatRefresh('${P}')`);
+  ok(days.some(m=>m!==m1),label+' 다른 날엔 다른 사냥터');}
 function repeatSuite(R,label,P){const ids=JSON.parse(R(`JSON.stringify(QX_RSET['${P}'].ids.concat(['${P}_day','${P}_wk']))`));
   R(`S.qrw={};qxRepeatRefresh('${P}')`);const before=R(`qrwDay()`);suite(R,ids,label+' 반복 의뢰');ok(R(`qrwDay()`)>=before+9,label+' 묶음 의뢰를 끝낼 때마다 오늘·이번 주 장부가 센다');
   /* 다시 받기: 쿨이 끝나면 또 받고, 다시 받아도 아이템 보상 */
