@@ -35,8 +35,9 @@ regField({id:'hr_lane',name:'연등 골목',theme:'hr_lane',type:'A',region:'hr'
 regField({id:'hr_reed',name:'갈대불 둑',theme:'hr_reed',type:'C',region:'hr',lv:[68,76],mobs:['hr_c','hr_c','hr_b'],props:['rock','lamp'],portals:HRB,seed:42});
 regField({id:'hr_port',name:'물등 포구',theme:'hr_port',type:'C',region:'hr',lv:[74,86],mobs:['hr_d','hr_e','hr_d'],props:['lamp','ship'],portals:HRB,seed:43,bright:0.4});
 regField({id:'hr_hill',name:'불꽃놀이 언덕',theme:'hr_hill',type:'B',region:'hr',lv:[84,92],mobs:['hr_f','hr_f','hr_b'],props:['lamp'],portals:HRB,seed:44,bright:0.35});
-for(let f=1;f<=10;f++){const rest=f===5;const mobs=rest||f===10?[]:f<=4?['hr_g','hr_g','hr_g','hr_g','hr_h','hr_h','hr_h','hr_h']:['hr_h','hr_h','hr_h','hr_h','hr_h','hr_h','hr_h','hr_h'];
-  const m=regFloor({id:'hr_k'+f,name:'등잔 가마 '+f+'층',theme:'hr_kiln',region:'hr',tower:'hr',floor:f,lv:[94,105],mobs,safe:rest||f===10,elite:f>=6&&f<=9,
+/* 4층 마지막 자리는 짙은 가마 불씨: 등잔 조각 다섯(hr12)이 여기서만 나온다 */
+for(let f=1;f<=10;f++){const rest=f===5;const mobs=rest||f===10?[]:f===4?['hr_h','hr_h','hr_h','hr_h','hr_g','hr_g','hr_g','hr_g']:f<=4?['hr_g','hr_g','hr_g','hr_g','hr_h','hr_h','hr_h','hr_h']:['hr_h','hr_h','hr_h','hr_h','hr_h','hr_h','hr_h','hr_h'];
+  const m=regFloor({id:'hr_k'+f,name:'등잔 가마 '+f+'층',theme:'hr_kiln',region:'hr',tower:'hr',floor:f,lv:[94,105],mobs,safe:rest||f===10,elite:f===4||f>=6&&f<=9,
     down:f===1?'hr_town':'hr_k'+(f-1),downLabel:f===1?'연등 나루로':'아래층',up:f<10?'hr_k'+(f+1):null,upLabel:'위층 ('+(f+1)+'층)',npcs:[]});m.towerStart='hr_k1';m.heat=rest||f===10?0:f<=4?90:75;}
 const _loadMap_hr=loadMap;loadMap=function(id,from){_loadMap_hr(id,from);S.heatT=M.heat||0;if(M.id==='hr_k5'){for(const k in C)C[k].hp=C[k].st.hpMax;toast('노을이 가마 온도를 낮춰 준다',2);}
   if(id==='hr_k10'&&!enemies.some(e=>e.d.id==='hr_boss'&&!e.gone))later(1.5,()=>{if(M.id==='hr_k10')regBossSpawn('hr_k10','hr_boss',22,18);});};

@@ -20,6 +20,7 @@ for(const k in MOBS){if(!/^g_/.test(k))continue;const d=MOBS[k];const row=G2_DGE
   d.drops=(d.drops||[]).slice();const big=/store|heart|fb|mb|oldsun|semtl/.test(k);for(const id of G2_DGEAR_ID[row[0]])d.drops.push([id,big?0.03:0.006]);d.g2dt=row[0];}
 {const _hv=harvest;harvest=function(e,full){const was=e.gone;_hv(e,full);if(was||!g2On()||!e.fboss||!e.d.g2dt)return;
   const L=G2_DGEAR_ID[e.d.g2dt],id=L[Math.floor(Math.random()*L.length)];if(addItem(id,1))toast('사냥터 주인이 남긴 새벽 장비 · '+ITEMS[id].name,2.4);};}
+DropSources.rules.push(id=>/^g2_d\d_/.test(id)&&{hit:l=>l.kind==='field'&&(G2_DGEAR_ID[l.d.g2dt]||[]).includes(id),note:''});/* 도감: 사냥터 주인이 남기는 것 */
 /* 2탄 물약: 같은 회복 칸을 쓰되 이름과 빛깔은 「건넨 해」 세계 것으로 */
 const G2_POT={hp1:['등대 보리차',['#ffd8a0','#d08a4a','#6a3a10'],'미루가 끓여 둔 보리차. 따뜻하다'],hp2:['넬의 해초국',['#d8f0c0','#6aa04a','#2a4a1a'],'루센 부엌의 국 한 그릇'],
   hp3:['이렌 산호죽',['#ffd0d8','#e06a7a','#7a2a34'],'이렌 일곱째 집의 산호죽'],hp4:['첫 등대의 온기',['#fff2c8','#ffb84a','#8a4a10'],'건넨 것의 색 — 따뜻하다'],
