@@ -6,7 +6,7 @@ MAPS.town.portals.push({c:7,r:17,to:'p3c12lusen',label:'첫 등대',hidden:()=>!
 MAPS.p3c12lusen.npcs.push({id:'echo',c:54,r:8,show:cleared});
 const goramHome=MAPS.gordin.npcs.find(n=>n.id==='goram');
 const goramStoryShow=goramHome.show;goramHome.show=()=>goramStoryShow()||cleared();
-for(const m of ['p3c12eira','p3c12first','gordin'])addEntry(m,{c:3,r:MAPS[m].rows-4,to:'town',label:'뱃길 · 루센 마을로',hidden:()=>!cleared()});
+for(const m of ['p3c12eira','p3c12first','gordin'])addEntry(m,{c:m==='gordin'?20:3,r:MAPS[m].rows-4,to:'town',label:'뱃길 · 루센 마을로',hidden:()=>!cleared()});
 const _respawn_h=respawn;respawn=function(){_respawn_h();if(cleared()&&M.id!=='town'){loadMap('town',null);}};
 /* 바르트: 엔딩 후 고레벨 소모품 · 귀환 쪽지 */
 const HUB_SHOP=()=>['hp2','mp2','hp3','mp3'].concat(S.lv>=60?['hp4']:[],S.lv>=70?['mp4']:[],S.lv>=110?['hp5']:[],S.lv>=190?['hp6']:[],['ret1']);

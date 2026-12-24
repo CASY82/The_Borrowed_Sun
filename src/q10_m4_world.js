@@ -90,7 +90,7 @@ defMob('g_oldsun',{name:'묵은해',lv:47,hp:271820,atk:180,xp:38000,coin:[9000,
 /* 묶인 그림자: 닿은 동료를 4초 묶는다. 그 동료에게 건네면 풀린다 */
 {const _um=updateMob;updateMob=function(e,dt){_um(e,dt);if(!g2On()||e.gone||!MOBS[e.kind]||!MOBS[e.kind].bind)return;e.bindCd=(e.bindCd||0)-dt;
   if(e.bindCd>0)return;const m=mates.find(o=>!o.down&&!(o.bound>0)&&Math.abs(o.x-e.x)<20&&Math.abs(o.y-e.y)<30);if(m){m.bound=4;e.bindCd=6;floats.push({x:m.x+5,y:m.y-22,t:'묶였다 · 건네면 풀린다',life:1.4,col:'#a8a8b8'});}};}
-{const _mm=mateMove;mateMove=function(m,tx,ty,dt){if(m.bound>0){m.vx=0;return;}return _mm(m,tx,ty,dt);};}
+{const _mm=mateMove;mateMove=function(m,tx,ty,dt,sp){if(m.bound>0){m.vx=0;return;}return _mm(m,tx,ty,dt,sp);};}
 {const _gs=g2GiveShort;g2GiveShort=function(o){const m=(o&&o.target)||selMate(),b=m&&m.bound>0;const r=_gs(o);if(r&&b){m.bound=0;floats.push({x:m.x+5,y:m.y-26,t:'그림자가 풀려 사라진다',life:1.2,col:'#e8e0d0'});}return r;};}
 {const _pt=g2PartyTick;g2PartyTick=function(dt){_pt(dt);for(const m of mates)if(m.bound>0)m.bound-=dt;};}
 /* buildMap은 정해진 칸만 옮긴다 → 2부 장치 칸(pools · bubbles · ground)도 옮긴다 */

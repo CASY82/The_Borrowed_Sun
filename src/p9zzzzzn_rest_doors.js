@@ -20,3 +20,8 @@ function restDoor(m,label,dest){const st=m.start||m.waypoint||m.portals[0];if(!s
 for(const ch of CHAPTERS){if(ch.g2)continue;for(const md of ch.maps){const m=MAPS[md.id];if(m.waypoint)continue;
   restDoor(m,'마을로 나가기 · ',()=>{const st=chs(ch.id);return restChapter()===ch&&!st.running&&!st.bossOn&&!S.bossActive?restVillage():null;});}}
 for(const id of VILLAGE_IDS)restDoor(MAPS[id],'하던 이야기로 · ',()=>{const ch=restChapter();if(!ch||!chs(ch.id).started)return null;const st=chs(ch.id);return st.running||st.bossOn||S.bossActive?null:restResumeMap(ch);});
+/* 사냥 세계에서 「이야기로 돌아가기」: 장의 home이 아니라 다음 장면이 일어나는 맵으로 보낸다.
+   다음 장을 시작하기 전에 다녀오면 home이 시작 맵을 건너뛴 곳(예: 3부 5장 뼈배 만)이라 시작 장면에 갈 길이 없어 이야기가 멈췄다 */
+storyHome=function(){const ch=restChapter();if(!ch)return 'town';
+  if(ch.id==='c12'&&!chs('c12').started&&!aw1Both())return ch.home;/* 1차 각성 관문은 그대로 지난다 */
+  return restResumeMap(ch)||ch.home||'town';};

@@ -44,7 +44,7 @@ function g2TreeOpen(mid){const T=G2_TREE[mid];if(!T)return 0;let n=0;for(let i=0
  S.g2.side=o.side||{};S.g2.dshield=null;S.g2.guardT=0;};}
 {const _sz=g2Serialize;g2Serialize=function(){const o=_sz();o.mtree=S.g2.mtree;o.side=S.g2.side;return o;};}
 /* 단계가 새로 열리면 알려 준다 */
-{const _gx=gainXP;gainXP=function(n){const lv=S.lv;_gx(n);if(g2On()&&S.lv>lv&&G2MT_LV.some(l=>lv<l&&S.lv>=l))hint('g2tree'+S.lv,'동료 기술 단계가 열렸다 — '+KT.g2Mates+' 동료 관리 창 「기술」에서 둘 중 하나를 고른다');};}
+{const _gx=gainXP;gainXP=function(n,...a){const lv=S.lv;_gx(n,...a);if(g2On()&&S.lv>lv&&G2MT_LV.some(l=>lv<l&&S.lv>=l))hint('g2tree'+S.lv,'동료 기술 단계가 열렸다 — '+KT.g2Mates+' 동료 관리 창 「기술」에서 둘 중 하나를 고른다');};}
 
 /* ---------- 「기술」 탭 ---------- */
 function g2DrawTreeTab(x,y,w,h,R){const G=S.g2,ids=R.filter(id=>G2_TREE[id]);if(!ids.length)return;const id=ids[Math.min(G.mwSel,ids.length-1)]||ids[0],d=MATES[id],T=G2_TREE[id],p=g2TreeOf(id),fight=G.combatT>0;

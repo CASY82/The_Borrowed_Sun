@@ -65,7 +65,7 @@ Object.assign(QUESTS,{
   climb(m,12,12,17);climb(m,40,13,17);climb(m,66,12,17,'H');climb(m,94,13,17);
   m.ink=17;m.years=[[118,980],[96,979],[72,978],[48,977],[24,976],[6,975]];
   m.portals=[{c:126,r:18,to:'inkgol',label:'하수 덮개'},{c:4,r:18,to:'archive',label:'975 · 쇠사다리'}];m.start={c:124,r:18};
-  m.spawns=[[110,18,'inkn'],[100,15,'pbat'],[88,18,'inkn'],[70,11,'pbat'],[64,18,'inkn'],[52,15,'inkn'],[40,11,'pbat'],[30,18,'inkn'],[16,11,'pbat'],[14,18,'inkn'],[84,11,'inkn'],[104,11,'pbat']].map(([c,r,mob])=>({c,r,mob}));
+  m.spawns=[[110,15,'inkn'],[100,15,'pbat'],[88,18,'inkn'],[70,11,'pbat'],[64,18,'inkn'],[52,15,'inkn'],[40,11,'pbat'],[30,15,'inkn'],[16,11,'pbat'],[14,18,'inkn'],[84,11,'inkn'],[104,11,'pbat']].map(([c,r,mob])=>({c,r,mob}));
   MAPS.canal=m;
   /* 대서고 */
   m=mkMap('archive','대서고',96,22,'archive');m.bright=0.12;m.safe=true;solid(m,0,0,95,1);solid(m,0,0,0,21);solid(m,95,0,95,21);solid(m,1,19,94,21);

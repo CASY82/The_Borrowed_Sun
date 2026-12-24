@@ -41,7 +41,7 @@ function rgPopulate(id){const m=MAPS[id];if(!m||m.rgDone)return;m.rgDone=true;if
   const n=Math.max(2,Math.round(sp.length*.2)),base=sp.filter(s=>MOBS[s.mob]&&!MOBS[s.mob].boss&&!/boss|elite/.test(s.mob));if(!base.length)return;
   for(let i=0;i<n;i++){const src=base[(i*5+h)%base.length],fam=picks[i%picks.length],L=i%2?lv[1]:Math.max(lv[0],mid),r=refOf(L);
     const mob=rgDef(fam,reg,L,r?{hp:r.hp*(L/Math.max(1,r.lv))**2,atk:r.atk*(L/Math.max(1,r.lv)),xp:r.xp*(L/Math.max(1,r.lv))**2,coin:r.coin,drops:r.drops,mak:r.mak}:null,g2);
-    sp.push(Object.assign({},src,{mob,c:src.c+((i%3)-1)*3,timer:0}));}}
+    const c=src.c+((i%3)-1)*3,free=((m.grid||[])[src.r]||[])[c]!=='#';sp.push(Object.assign({},src,{mob,c:free?c:src.c,timer:0}));}}
 {const _lm=loadMap;loadMap=function(id,from){if(MAPS[id]&&!MAPS[id].rgDone)try{rgPopulate(id);}catch(err){console.error(err);}rgShots=[];return _lm(id,from);};}
 /* ── 몹 움직임 ── */
 function rgMuzzleY(e){return e.y+e.h-11;}

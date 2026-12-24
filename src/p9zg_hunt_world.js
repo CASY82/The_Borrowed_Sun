@@ -131,11 +131,11 @@ function travelWorldPrompt(){
   if(S.bossActive||S.fadeTo){toast('전투나 이동이 끝난 뒤에 이용할 수 있다');return;}
   if(!inHuntWorld()&&!S.modeAsked&&!chDone('c12')){toast('사냥 세계는 2부부터 열린다');return;}
   const returning=inHuntWorld(),dest=returning?storyHome():'hub1',name=returning?(chOf(dest)?.short||'이야기')+' · '+MAPS[dest].name:'사냥꾼 나루';
-  S.win=null;talk('','이동 안내',[returning?'현재 이야기로 돌아갈까요?':'사냥 세계로 이동할까요?',returning?'이동 위치: '+name+' (장의 시작 지점)':'이동 위치: '+name+' · 이야기 진행은 저장됩니다.'],
+  S.win=null;talk('','이동 안내',[returning?'현재 이야기로 돌아갈까요?':'사냥 세계로 이동할까요?',returning?'이동 위치: '+name+' (이어 할 자리)':'이동 위치: '+name+' · 이야기 진행은 저장됩니다.'],
     [{label:'이동하기',fn:()=>{if(returning)S.storyReturnStart=dest;else{S.visitedVillages=S.visitedVillages||{};S.visitedVillages.hub1=true;}goMap(dest);save();}},{label:'취소',fn:()=>{}}]);
 }
 const _loadMap_worldTravel=loadMap;loadMap=function(id,from){_loadMap_worldTravel(id,from);if(S.storyReturnStart!==id)return;delete S.storyReturnStart;
-  const at=M.start||{c:4,r:M.groundRow||M.rows-3};P.x=at.c*TS+3;P.y=(at.r+1)*TS-P.h;P.vx=P.vy=0;P.climb=false;S.lastSafe={x:P.x,y:P.y};
+  const at=M.start||M.portals[0];P.x=at.c*TS+3;P.y=(at.r+1)*TS-P.h;P.vx=P.vy=0;P.climb=false;S.lastSafe={x:P.x,y:P.y};
   S.cam.x=M.cols*TS<W?(M.cols*TS-W)/2:clamp(P.x-W/2,0,M.cols*TS-W);S.cam.y=clamp(P.y-H*0.6,0,Math.max(0,M.rows*TS-H));};
 const _step_worldTravel=step;step=function(dt){if(S.state==='play'&&pressed.travelWorld){travelWorldPrompt();return true;}return _step_worldTravel(dt);};
 const _useThing_hw=useThing;useThing=function(it){if(it.k==='portal'&&it.p.to==='@story'){goMap(storyHome());return;}return _useThing_hw(it);};

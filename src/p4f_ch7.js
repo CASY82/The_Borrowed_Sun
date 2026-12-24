@@ -100,7 +100,7 @@ const _qProg0=qProgress;qProgress=function(id){const q=QUESTS[id];if(q&&q.need.t
   m=mkMap('rail','열석길',150,30,'rail');m.bright=0.2;solid(m,0,0,149,2);solid(m,0,0,0,29);solid(m,149,0,149,29);solid(m,1,27,148,29);
   for(let c=1;c<149;c++){const rr=27-Math.floor(c/30);for(let k=rr;k<27;k++)m.grid[k][c]='#';}
   [[10,26,20],[36,52,19],[80,96,18],[104,124,17]].forEach(([a,b,rr])=>plat(m,a,b,rr));climb(m,14,20,25);climb(m,42,19,24);climb(m,86,18,22);climb(m,110,17,21,'H');
-  m.rest=[62,74];m.portals=[{c:2,r:26,to:'gordin',label:'고르딘'},{c:146,r:21,to:'rail',label:'카논 쪽 (8장)',hidden:()=>true}];
+  m.rest=[62,74];m.portals=[{c:2,r:26,to:'gordin',label:'고르딘'},{c:146,r:22,to:'rail',label:'카논 쪽 (8장)',hidden:()=>true}];
   m.npcs=[{id:'dolgwi',c:68,r:24,sc:1.2},{id:'kron',c:72,r:24,sc:1.1}];m.rails=true;
   m.spawns=[[20,25,'enoct'],[34,25,'bat'],[48,24,'enoct'],[54,20,'bat'],[84,24,'enoct'],[90,21,'bat'],[100,23,'enoct'],[112,23,'bat'],[124,22,'enoct'],[138,22,'bat'],
     [16,19,'bat'],[44,18,'enoct'],[90,17,'enoct'],[116,16,'bat']].map(([c,r,mob])=>({c,r,mob}));

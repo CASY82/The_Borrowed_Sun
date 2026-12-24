@@ -7,7 +7,7 @@ LOOK.kai2=LOOK.kai;defLook('lusenfolk',{hair:['#5a4a3a','#3e3228','#241c14'],coa
 Object.assign(NPCNAME,{dag:'다그',kai:'카이',kai2:'카이',child:'아이'});
 const G10=gearSet(10,33,['고래뼈 갈고리','닻줄 사슬','선원 모자','고래 기름 외투','갑판 장화','별빛 반지'],['#e8d8b0','#8a7a5a','#3a301e']);
 defMob('gyeopbit',{name:'겹빚 부스러기',lv:33,hp:3800,atk:150,xp:980,coin:[240,350],vk:'gyeopbit',s:1.2,spd:46,drops:[['inkvial',0.12],[G10.coat,0.012],[G10.hat,0.012],[G10.ring,0.01],[G10.boots,0.012],[G10.hook,0.008],[G10.chain,0.008]]});
-addEntry('p2c1tower',{c:47,r:11,to:'p2c2ship',label:'부두의 살구꽃 배',hidden:()=>!chDone('p2c1')});
+addEntry('p2c1tower',{c:45,r:11,to:'p2c2ship',label:'부두의 살구꽃 배',hidden:()=>!chDone('p2c1')});
 chapter({id:'p2c2',num:'2부 「긴 밤」 · 2장',title:'속바다 항로',short:'2부 2장',prev:'p2c1',home:'p2c2ship',
   party:st=>[{id:'miru',sc:0.82,glow:'255,170,120'}],
   maps:[
