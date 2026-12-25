@@ -20,16 +20,35 @@ g2Chapter({id:'g1c11',num:'1부 「늦은 해」 · 11장',title:'원 밖의 점
     {id:'g1c11ice',name:'에이라 · 얼음 끝',cols:80,rows:20,theme:'g_dock',bright:0.42,ground:16,
       props:[[10,'rock'],[30,'bone'],[52,'rock'],[74,'lamp']],start:{c:4,r:15},portals:[{c:2,r:15,to:'g1c11eira',label:'마지막 등으로'}]}],
   beats:[
-    {id:'start',when:{map:'g1c11eira'},card:true,scene:[],hint:'미루의 수첩 (왼쪽)'},
+    {id:'start',when:{map:'g1c11eira'},card:true,scene:[
+      ['dawn','새벽','(장례 다음 날, 해가 또 깜빡 꺼졌다. 손가락 끝까지 흐려졌다가 돌아왔다.)'],
+      ['miru','미루','또 그 소리가 들렸지? 뭐라고 불러?'],
+      ['dawn','새벽','대답해 달래요.']],hint:'미루의 수첩 (왼쪽)'},
     {id:'note',when:{map:'g1c11eira',at:{c:22,r:15,label:'미루의 수첩'}},scene:[
-      ['miru','미루','(장부 뒷면에 숯으로 큰 원을 그리며) 내가 잘못했어… 15년 전 처음에서 돌아가는 원을 그릴 때 [처음 → 녹스 → 아르타]만 넣고, \'란\'은 원 바깥에 작은 점으로 빼놓았거든. 원래 란이 처음에게 해를 제일 먼저 받았던 세계인데…']],fn:()=>g11Draw()},
-    {id:'drawn',when:{map:'g1c11eira',cond:()=>!!chs('g1c11').flags.drawn},scene:[],hint:'레나의 지도 상자'},
-    {id:'map',when:{map:'g1c11eira',at:{c:40,r:15,label:'등지기 1번의 지도 상자'}},scene:[],toast:'점 = 란 (처음과 녹스 사이)'},
+      ['miru','미루','처음에서도 이렇게 그렸었어. 해가 도는 길. 처음, 녹스, 아르타. 그리고 원 바깥에 하나를 더 찍었어. 세온이 저건 뭐냐고 묻기에, 모르는 곳이지만 어딘가에 있을 것 같다고 대답했지.'],
+      ['dawn','새벽','세온은 뭐라고 했어요?'],
+      ['miru','미루','그냥 웃더니, 원에서 그 점까지 짧은 줄을 하나 그어 주더군.']],fn:()=>g11Draw()},
+    {id:'drawn',when:{map:'g1c11eira',cond:()=>!!chs('g1c11').flags.drawn},scene:[
+      ['miru','미루','똑같이 긋네.'],
+      ['dawn','새벽','잘 모르겠어요. 그냥 손이 그렇게 움직여요.']],hint:'레나의 지도 상자'},
+    {id:'map',when:{map:'g1c11eira',at:{c:40,r:15,label:'등지기 1번의 지도 상자'}},scene:[
+      ['lena','레나','등을 처음 세운 등지기 1번이 남긴 지도야.'],
+      ['miru','미루','내가 찍은 점이랑 거의 똑같아.'],
+      ['echo','에코','(지도 위의 두 글자를 덮고, 낯선 소리로 읽었다. 하제가 꽃담을 부르던 그 이름이었다.)'],
+      ['dawn','새벽','란.']],toast:'점 = 란 (처음과 녹스 사이)'},
     {id:'letters',when:{map:'g1c11eira',talk:'goram'},scene:[
-      ['goram','고람','(83세의 노장이 되어 넬과 함께 도착하며) 썰물 동굴의 요람 자리 뼈로 새 뼈배를 깎아 왔다! 나도 간다.']],toast:'얼음 끝으로 (오른쪽)'},
+      ['goram','고람','동굴의 뼈가 아직도 누군가 숨을 내쉬는 것처럼 따뜻하더군. 그 뼈를 깎아 만들었지. 돛이 필요 없는 배야. 제가 갈 곳을 스스로 알고 있거든.'],
+      ['nel','넬','테사 편지예요. 그리고 이건 우리 셋이가 쓴 거고요.'],
+      ['dawn','새벽','\'새벽 오빠. 빈손 아니어도 돌아와. 셋.\''],
+      ['ina','이나','깜빡이는 시간이 길어지고 있어. 해가 끌려갈 때마다, 해의 빛으로 이루어진 새벽이도 함께 끌려가는 거야.'],
+      ['lena','레나','이걸 가져가. 나는 남는 사람이야. 꽃담이 돌아왔을 때 불이 켜져 있어야 집을 찾아오지.']],toast:'얼음 끝으로 (오른쪽)'},
     {id:'edge',when:{map:'g1c11ice',x:[66,78]},fn:()=>g11Answer()},
     {id:'answer',when:{map:'g1c11ice',cond:()=>!!chs('g1c11').flags.ans},flash:0.5,scene:[
-      ['dawn','새벽','(얼음 끝에 손을 대고 바다의 부름에 처음으로 대답하며) 기다려. 지금 가고 있어. 내 이름은 안 줘. 그래도 갈게.']],finish:true}],
+      ['dawn','새벽','기다려. 지금 가고 있어. 내 이름은 못 줘. 그래도 내가 갈게.'],
+      ['miru','미루','대답했어? …이름은?'],
+      ['dawn','새벽','안 줬어요.'],
+      ['echo','에코','들었어요.'],
+      ['dawn','새벽','(아득히 먼 바다 끝자락에서, 작지만 또렷한 등불 하나가 반짝 켜졌다.)']],finish:true}],
   finish:{coin:2000,items:[['hp3',4],['mp2',4]],sub:'"기다려. 지금 가고 있어."',info:'2부 항해 준비'},
   guide(st){if(M.id!=='g1c11eira')return M.id==='g1c11ice'&&!st.b.edge?{c:72,label:'얼음 끝'}:null;if(!st.b.note)return {c:22,label:'수첩'};if(st.b.drawn&&!st.b.map)return {c:40,label:'지도 상자'};if(st.b.map&&!st.b.letters)return {c:70,label:'고람'};if(st.b.letters)return {c:81,label:'얼음 끝'};return null;}});
 
@@ -52,17 +71,30 @@ g2Chapter({id:'g1c12',num:'1부 「늦은 해」 · 12장',title:'늦은 해',sh
       props:[[8,'bone'],[40,'lamp'],[72,'bone']],start:{c:20,r:15}}],
   beats:[
     {id:'start',when:{map:'g1c12dock'},card:true,scene:[
-      ['goram','고람','진수대 얼음 밑에서 큰 고임이 솟았다! 등잔을 지켜라! …좋아, 배가 떴다!']],
+      ['goram','고람','(고람이 용골을 두드렸다.) 중간에 들를 곳이 있다고 일러 뒀더니 제법 알아듣는군. …얼음 밑에서 고임이 올라온다! 등잔을 지켜라!']],
       fn:()=>{g2Join('goram',{cap:3,party:true});chs('g1c12').flags.lamp=100;chs('g1c12').flags.defT=0;g2Banner('고람 합류 · 편성 3칸');},
       toast:'고람 합류 — 편성 3칸',hint:'진수 90초 방어 — 고람을 등잔 앞에 대기(고르기 → '+KT.cmdHold+'), 딜러는 양옆. 실패는 없다'},
-    {id:'defend',when:{map:'g1c12dock',cond:()=>(chs('g1c12').flags.defT||0)>=G12D.dur},scene:[],flash:0.4},
-    {id:'lusen',when:{map:'g1c12dock'},scene:[]},
-    {id:'kanon',when:{map:'g1c12dock'},scene:[],go:{map:'g1c12sea',c:20,r:15}},
+    {id:'defend',when:{map:'g1c12dock',cond:()=>(chs('g1c12').flags.defT||0)>=G12D.dur},scene:[
+      ['goram','고람','좋아, 떴다!']],flash:0.4},
+    {id:'lusen',when:{map:'g1c12dock'},scene:[
+      ['nelkid','셋','오빠, 또 떠나는 거지? 어디로 가는데?'],
+      ['dawn','새벽','원 밖으로.'],
+      ['nelkid','셋','손 내밀어 봐. (숯으로 둥근 고리를 그린다) 됐다! 끝은 일부러 벌린 거야. 원이 닫혀 버리면 오빠가 안 돌아올 것 같아서.'],
+      ['goram','고람','넬, 너는 여기 남아야 할 다리야. 루센에 네가 버티고 있어야 우리가 돌아올 곳이 생기지.']]},
+    {id:'kanon',when:{map:'g1c12dock'},scene:[
+      ['kedal','케달','돛도 없는 배에 딸을 태워 보내는군. 창고의 등잔 1,359개는 하나도 남기지 않고 전부 내놓았다. …이 등잔은 내가 직접 만든 거다. 창고에서 꺼낸 게 아니니 장부에 세지 마라.'],
+      ['serafin','세라핀','카논은 내가 지킨다. 고임도, 등잔도, 사람도, 해가 늦어지는 날수도 모두 내가 셀 거야. 너는 저 벌어진 틈을 잘 기억해 둬라. 돌아올 때 그 틈으로 다시 들어오면 되니까.']],go:{map:'g1c12sea',c:20,r:15}},
     {id:'edge',when:{map:'g1c12sea',x:[30,50]},shake:0.5,scene:[
-      ['dawn','새벽','(레나는 에이라에, 세라핀은 카논에 남았다. 새벽·미루·이나·에코·고람·테사가 탄 뼈배가 원 바깥 공허로 들어선 아흐레째 날.)']]},
+      ['ina','이나','(아흐레째. 희미한 빛 세 개가 커다란 곡선 위에 나란히 놓여 있었다.) 처음, 녹스, 그리고 아르타. 이제 우리가 원 바깥에 나와 있는 거야.'],
+      ['dawn','새벽','(해가 깜빡일 때마다 오른손이 통째로 사라졌다. 사라진 자리에, 셋이 그려 준 숯 원만 허공에 떠 있었다.)'],
+      ['miru','미루','셋이 참 잘 그렸네. …무섭지?'],
+      ['dawn','새벽','진짜 무서운 건 그 소리가 아니에요. 내가 그 부름에 이름을 내주고 싶어질까 봐 그게 무서워요.'],
+      ['miru','미루','세온은 기둥 앞에서 내 이름을 가져가라고 대답했어. 하지만 너는 기다리라고 했잖아. 나는 네가 그렇게 달라서 좋아.']]},
     {id:'stop',when:{map:'g1c12sea',x:[50,72]},flash:1,scene:[
-      ['ina','이나','(먼 하늘을 가리키며 숨을 멈춘다) …안 움직여.'],
-      ['tesa','테사','해가 란 위에 완전히 멈춰 버렸어…! 이대로면 아르타엔 봄이 안 와!']],finish:true}],
+      ['ina','이나','움직이지 않아. 해가 하늘에 완전히 멈춰 버렸어.'],
+      ['goram','고람','저건… 렌즈군.'],
+      ['tesa','테사','오늘입니다. 아르타의 봄이 시작되는 날이에요. (장부의 빈 여백에) \'아르타, 봄. 오지 않음.\''],
+      ['dawn','새벽','(어제까지 해는 늦고 있었다. 하지만 오늘, 해는 늦은 것이 아니라 완전히 멈춰 버렸다.)']],finish:true}],
   finish:{coin:3000,items:[['hp3',6],['mp3',4],['g2m_ex_goram1',1]],sub:'1부 「늦은 해」 끝 — 란 — 해. 아르타, 봄. 오지 않음.',info:'고람 합류 · 편성 3칸 · 사냥터 G05'},
   g2after(){S.g2.party=['goram'].concat((S.g2.party||[]).filter(x=>x!=='goram')).slice(0,3);if(S.g2.party.length<3)for(const id of S.g2.rost)if(!S.g2.party.includes(id)&&S.g2.party.length<3)S.g2.party.push(id);},
   post(dt){if(!g12Def()||S.state!=='play')return;const f=chs('g1c12').flags;f.defT=(f.defT||0)+dt;f.spT=(f.spT||0)+dt;

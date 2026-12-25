@@ -1,10 +1,10 @@
 /* ====================== 진행 ====================== */
 function newGame(){reset();S.state='play';
-  scene([['seon','세온','(천 년 전, 아르타 사람들은 \'녹스\'라는 세계에서 태양을 빌려왔다. 그래서 이 세상의 모든 빛에는 값이 매겨져 있다. 사람들은 왼손바닥의 문양 \'장부문\'으로 빛을 빌리고, 자기 몸에 담긴 생명의 빛 \'몸빛\'으로 갚아야 한다.)'],
-   ['seon','세온','(빌린 기한은 딱 천 년. 올해 동지가 바로 빚을 다 갚아야 하는 만기일이다. 만기가 다가오자 해는 점점 짧아졌고, 수도 카논의 장부원은 바닷가 작은 마을 루센의 등대 배급마저 끊어 버렸다.)'],
-   ['seon','세온','(등대지기 하멜 할아버지는 배급이 끊긴 달마다 자기 몸빛을 짜내 등대를 켰다. 결국 빛이 바닥나 등실 바닥에 쓰러졌고, 루센 첫 등대는 꺼져 버렸다.)'],
-   ['seon','세온','할아버지가 쓰러지신 뒤로 밤이 무서울 정도로 길어졌어. 빚을 못 갚아 생기는 검은 괴물 \'녹틸\'까지 언덕 아래로 내려온대.'],
-   ['seon','세온','오늘 밤 넬 아버지가 탄 어선단 18척이 돌아오는데… 등대가 꺼져 있으면 암초에 부딪힐 거야. 할아버지는 절대 내 왼손을 쓰지 말라고 하셨지만, 일단 넬한테 가 보자.']],()=>hint('move',KT.left+KT.right+' 이동 · '+KT.jump+' 점프 · NPC 앞에서 '+KT.up+' 말 걸기'));save();}
+  scene([['seon','세온','(오늘도 해는 늦게 떴다. 차광력 999년 늦가을. 천 년 전 녹스에서 빌려 온 해를 갚아야 하는 천 번째 동지, 만기일까지 꼭 아흔다섯 날이 남아 있었다.)'],
+   ['seon','세온','(사람들은 왼손바닥의 장부문으로 빛을 빌리고, 몸빛으로 갚는다. 그런데 이번 달부터 등잔표는 두 장으로 줄었고, 첫 등대 몫은 아예 끊겼다.)'],
+   ['hamel','하멜','직접 청구하면 되지. …세온, 네 손은 절대 쓰지 마라. 나이 때문이 아니다. 그냥 그런 사정이 있다. 절대 안 쓴다고 약속해라.'],
+   ['seon','세온','(빛병은 턱없이 모자랐다. 하멜 할아버지는 "딱 한 번만이다" 하며 놋쇠판에 손을 얹었다가 그대로 쓰러졌다. 순식간에 등실이 칠흑 같은 어둠에 잠겼다.)'],
+   ['seon','세온','할아버지! …금방 돌아올게요. 오늘 밤 어선 열여덟 척이 돌아와요. 넬 아버지도 타고 계세요. 등대가 꺼져 있으면 암초에 부딪힐 거예요. 우선 넬한테 가 보자.']],()=>hint('move',KT.left+KT.right+' 이동 · '+KT.jump+' 점프 · NPC 앞에서 '+KT.up+' 말 걸기'));save();}
 function respawn(){const loss=Math.round(needXP(S.lv)*0.03);S.xp=Math.max(0,S.xp-loss);
   for(const id in C){const c=C[id];c.down=false;c.out=0;c.hp=Math.ceil(c.st.hpMax*0.5);c.D=Math.min(c.D,20);c.stack=0;}
   S.bossActive=false;S.state='play';loadMap(S.c4&&S.c4.met?'burrow':S.c4&&S.c4.started?'orma1':'town',null);P.inv=1.5;toast('마을에서 다시 일어났다 · EXP -'+loss);save();}
@@ -29,7 +29,7 @@ function step(dt){S.time+=dt;
   /* 보스 */
   if(M.boss&&!S.bossDone&&!enemies.some(e=>e.boss)){const b=mkMob('boss',M.boss.c,M.boss.r,null);enemies.push(b);}
   if(M.boss&&!S.bossDone&&!S.bossActive&&P.x>12*TS){S.bossActive=true;
-    if(!S.hints.boss){S.hints.boss=1;talk('','세온',['"얼마… 얼마…" 커다란 녹틸이 등대 문을 막고 있다.','쓰러뜨리면 빛과 보상을 바로 얻는다.']);return true;}}
+    if(!S.hints.boss){S.hints.boss=1;talk('','세온',['(커다란 녹틸이 등대 문을 막고 있었다. 목소리라기보다 거대한 한숨에 가까웠다.) 얼마. 얼마, 얼마.','(검은 앞다리가 세온의 왼손을 향해 뻗어 왔다. 쓰러뜨리면 빛과 보상을 바로 얻는다.)']);return true;}}
   ch4Pre(dt);if(S.state!=='play')return true;updatePlayer(dt);updateChars(dt);updateTQ(dt);
   for(const e of enemies){if(e.gone){e.dis-=dt;continue;}if(e.spawnFx>0){e.spawnFx-=dt;continue;}Elements.tick(e,dt);}respawnTick(dt);
   for(const p of proj){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=60*dt;if(isSolid(Math.floor(p.x/TS),Math.floor(p.y/TS)))p.life=0;

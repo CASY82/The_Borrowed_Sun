@@ -8,21 +8,36 @@ chapter({id:'p3c1',num:'3부 「공허」 · 1장',title:'짧아지는 낮',shor
   party:st=>st.b.back?[{id:'miru',sc:0.82,glow:'255,190,140'}].concat(st.b.ina?[{id:'ina',sc:0.88}]:[]):[],
   maps:[
     {id:'p3c1lamp',name:'루센 등대 · 렌즈 방',cols:40,rows:18,theme:'lusen_dawn',bright:0.35,safe:true,ceil:2,ground:15,props:[[6,'shelf'],[34,'pillar']],start:{c:8,r:14},
-      npcs:[{id:'miru',c:14,r:14,sc:0.82,glow:'255,190,140',before:'back'},{id:'hamel',c:24,r:14}]},
+      npcs:[{id:'miru',c:14,r:14,sc:0.82,glow:'255,190,140',before:'back'}]},
     {id:'p3c1kanon',name:'카논 · 지붕 없는 대장부실',cols:60,rows:20,theme:'kanon_open',bright:0.7,safe:true,ground:17,props:[[8,'shelf'],[16,'shelf'],[44,'shelf'],[52,'shelf']],start:{c:6,r:16},
       npcs:[{id:'lena',c:40,r:16,after:'letters'}]}],
   beats:[
     {id:'start',when:{map:'p3c1lamp'},card:true,fn:()=>{P.cur='seon';},scene:[
-      ['miru','미루','(3년이 지났다. 19세가 된 미루는 살구등 상회를 개혁해 빛을 파는 대신 서로 이름을 걸어 나누는 \'매듭장부\'로 바꿨다. 그런데 올해 춘분, 해가 이틀이나 늦게 떴고, 해를 따라 돌아온 손가락 크기의 세온도 심상치 않은 표정이었다.)']],hint:'(세온은 아직 녹스에 있다) 동쪽 창 · 새벽을 기다리자'},
-    {id:'dawn1',when:{map:'p3c1lamp',at:{c:32,r:14,label:'동쪽 창'}},scene:[],hint:'다음 날 새벽 · 다시 창가에서'},
-    {id:'dawn3',when:{map:'p3c1lamp',at:{c:32,r:14,label:'동쪽 창 (사흘째)'}},fn:()=>{chs('p3c1').flags.sun=1;},scene:[],go:{map:'p3c1kanon',c:6,r:16}},
-    {id:'letters',when:{map:'p3c1kanon'},fn:()=>{P.cur='bran';},scene:[],hint:'문간의 레나'},
+      ['miru','미루','(세 번째 봄이었다. 어느덧 열아홉 살이 된 미루는 춘분마다 어김없이 루센을 찾았다. 해가 녹스에서 돌아오면 세온도 함께 돌아왔다. 솔타르에서는 이제 서로 누구를 걸었는지만 적는 매듭장부를 썼다.)']],hint:'(세온은 아직 녹스에 있다) 동쪽 창 · 새벽을 기다리자'},
+    {id:'dawn1',when:{map:'p3c1lamp',at:{c:32,r:14,label:'동쪽 창'}},scene:[
+      ['miru','미루','(수평선은 금빛을 잠시 머금었다가 다시 엷어졌다.) 오늘이 춘분인데. (등대에 남은 낡은 수첩에 짧게 적는다) \'춘분. 뜨지 않음.\'']],hint:'다음 날 새벽 · 다시 창가에서'},
+    {id:'dawn3',when:{map:'p3c1lamp',at:{c:32,r:14,label:'동쪽 창 (사흘째)'}},fn:()=>{chs('p3c1').flags.sun=1;},scene:[
+      ['seon','세온','미루. 며칠 늦었어요?'],
+      ['miru','미루','이틀.']],go:{map:'p3c1kanon',c:6,r:16}},
+    {id:'letters',when:{map:'p3c1kanon'},fn:()=>{P.cur='bran';},scene:[
+      ['bran','브란','(카논의 대장부실에는 지붕이 없었다. 탁자에는 사흘 동안 도착한 편지 열여섯 통이 쌓여 있었다. \'해가 늦게 떴다.\' 브란은 장부에 천천히 적어 내려갔다. \'사흘.\')']],hint:'문간의 레나'},
     {id:'records',when:{map:'p3c1kanon',talk:'lena'},scene:[
-      ['seon','세온','미루, 녹스에서도 해가 이틀 일찍 떠났대요. 오는 길에 끝없이 검은 공간에서 해가 자꾸 다른 쪽으로 가려 했고… 누군가 내 이름을 부르는 소리도 들었어요.'],
-      ['lena','레나','(카논 대장부실에서 옛 기록을 펼치며) 브란 선배, 큰일이에요! 낮이 사흘 짧아졌는데, 이건 옛 녹스에서 해가 줄어들던 패턴과 똑같아요. 에이라의 마지막 등이 꺼진 3년 전부터 해가 원래 주인에게 돌아가기 시작한 거예요!']],go:{map:'p3c1lamp',c:20,r:14},fn:()=>{P.cur='seon';}},
-    {id:'back',when:{map:'p3c1lamp'},fn:()=>{P.cur='seon';},scene:[],hint:'렌즈의 불이 돈다 · 돌지 않는 그림자 하나 (계단 입구)'},
+      ['lena','레나','사흘 따위는 아무것도 아니야.'],
+      ['bran','브란','사흘이 아무것도 아니라면 왜 그렇게 숨이 턱에 차도록 뛰어온 거지?'],
+      ['lena','레나','녹스의 해를 재던 옛 기록이 딱 한 장 남아 있어. 첫해, 사흘. 둘째 해, 엿새. 셋째 해, 열이틀. 줄어드는 방식이…… 정확히 이렇게 시작해.'],
+      ['lena','레나','에이라의 마지막 등이 꺼진 게 바로 세 해 전 가을이야. 등이 꺼진 순간부터 해가 원래 주인에게 돌아가기 시작한 거야.'],
+      ['bran','브란','도대체 누구지? 녹스에 해를 빌려준 자들이.'],
+      ['lena','레나','이름을 공허가 삼켜 버렸대. 하지만 표식은 에이라에 있었어. 서기에게 가장 무서운 건 읽지 못한 장부거든.'],
+      ['bran','브란','(장부의 새 페이지에) \'이름 모름. 약속의 내용: 모름. 지켜졌는가: 모름.\' …\'물어볼 것.\'']],go:{map:'p3c1lamp',c:20,r:14},fn:()=>{P.cur='seon';}},
+    {id:'back',when:{map:'p3c1lamp'},fn:()=>{P.cur='seon';},scene:[
+      ['seon','세온','해가 녹스를 떠나는 건 분명히 봤어요. 그런데 녹스에서도 이틀 일찍 떠났대요. 그 나흘 동안은… 그냥 어두웠어요. 끝이 보이지 않을 만큼 새까만 공간이었죠.'],
+      ['seon','세온','그 새까만 곳에서 누군가 나를 불렀어요. 내 이름으로요. 그런데 그 소리가 도무지 기억나지 않아요.'],
+      ['miru','미루','세온.'],
+      ['seon','세온','알아요. 그 이름은 분명히 알아요.']],hint:'렌즈의 불이 돈다 · 돌지 않는 그림자 하나 (계단 입구)'},
     {id:'ina',when:{map:'p3c1lamp',at:{c:4,r:14,label:'돌지 않는 그림자'}},scene:[
-      ['ina','이나','(루센 등대 그림자 속에서 에코와 함께 걸어 나오며) 녹스의 장로와 아우르가 보냈어. 해가 어디로 가는지 물어보러 같이 가자, 에이라로!']],finish:true}],
+      ['miru','미루','에코?'],
+      ['seon','세온','이나!'],
+      ['ina','이나','녹스가 보냈어. 장로랑 아우르가. 해가 어디로 가는지 직접 물어보러 가자고. (발끝의 그림자를 내려다보며) 우리 둘이 같이.']],finish:true}],
   finish:{xp:60000,coin:18000,items:[['hp3',6],['inkvial',10]],sub:'해가 이틀 늦게 떴다. 그리고 녹스의 사자가 왔다.',info:'3부 「공허」 시작'},
   things(cam){if(M.id==='p3c1lamp'){const X=20*TS-cam.x,Y=15*TS-cam.y;StoryArt.lens(X,Y,34,45);
       const a=S.time*0.8;g.fillStyle='rgba(255,230,160,0.10)';g.beginPath();g.moveTo(X,Y-17);g.lineTo(X+Math.cos(a)*300,Y-17+Math.sin(a)*40-30);g.lineTo(X+Math.cos(a+0.15)*300,Y-17+Math.sin(a+0.15)*40);g.fill();
