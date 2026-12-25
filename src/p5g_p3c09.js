@@ -15,13 +15,26 @@ chapter({id:'p3c9',num:'3부 「공허」 · 9장',title:'이름을 먹는 바�
     {id:'p3c9tower',name:'셈틀 · 산 하나만 한 장부',cols:40,rows:100,theme:'semtl',bright:0.16,ground:97,plats:C9G,climbs:[[20,6,96]],start:{c:4,r:96},
       spawns:C9G.slice(1,13).map(([a,b,r],i)=>[a+4,r-1,i%3?'cogn':'tallyw'])}],
   beats:[
-    {id:'start',when:{map:'p3c9sea'},card:true,fn:()=>{P.cur='seon';},scene:[],hint:'소리가 들린다 · 이물 쪽으로'},
+    {id:'start',when:{map:'p3c9sea'},card:true,fn:()=>{P.cur='seon';},scene:[
+      ['echo','에코','(공허는 끊임없이 무언가를 먹어 치웠다. 하지만 에코가 품은 목소리는 먹지 못했다. 그래서 에코는 돌려주었다. 사람들이 무언가를 잊을 때마다.)'],
+      ['echo','에코','(고람의 목소리로) 고르딘 사람은 손에 무언가를 들고 있어야 한다.'],
+      ['seon','세온','에코, 내가 기억할 만한 것 하나만 들려줄래요? 내 목소리로요.'],
+      ['echo','에코','(세온의 목소리로) 고마웠어요.']],hint:'소리가 들린다 · 이물 쪽으로'},
     {id:'tick',when:{map:'p3c9sea',x:[46,56]},scene:[
-      ['echo','에코','(공허에서 사라지지 않는 소리를 들으며) 딸깍… 딸깍… 저 섬은 쇠로 만든 거대한 장부야. 누군가 해를 세려고 만든 기계가 주인 없이 아직도 돌고 있어.']],go:{map:'p3c9shore',c:4,r:18},hint:'톱니 사이로 난 길 · 산의 한가운데로'},
-    {id:'shore',when:{map:'p3c9shore',x:[14,24]},scene:[]},
-    {id:'hollow',when:{map:'p3c9tower'},scene:[],hint:'톱니를 밟고 꼭대기까지 오르자 (가운데 사슬 '+KT.up+')'},
+      ['echo','에코','딸깍. …딸깍.'],
+      ['goram','고람','태엽이다. 섬 하나가 통째로 거대한 태엽 장치야. 잠시 내리자. 멈추지 않는 기계는 자기가 어디로 가는지 아는 법이야.'],
+      ['seon','세온','저 섬 위를 지나갈 때, 해가 살짝 느려져요.']],go:{map:'p3c9shore',c:4,r:18},hint:'톱니 사이로 난 길 · 산의 한가운데로'},
+    {id:'shore',when:{map:'p3c9shore',x:[14,24]},scene:[
+      ['echo','에코','(셈틀의 땅은 온통 차가운 쇠로 이루어져 있었다. 안으로 들어갈수록 딸깍 소리가 점점 커져 이제는 마치 사람의 목소리처럼 울렸다. 하나.)']]},
+    {id:'hollow',when:{map:'p3c9tower'},scene:[
+      ['goram','고람','(벽면에 묶인 백골들은 이 섬의 서기들이었다.) 매듭이 안쪽을 향해 있어. 누가 강제로 묶은 게 아니야.'],
+      ['miru','미루','계속 더하고 있어. 아무도 갚지 못하면 숫자는 계속 자라나. 그리고 숫자가 자라나는 동안만큼은 \'언젠가 갚을 거다\'라는 뜻이 되니까.'],
+      ['goram','고람','멈추는 것이야 어렵지 않지. 하지만 스스로 묶은 사람의 매듭을 내가 함부로 풀 수는 없다.'],
+      ['seon','세온','저기 보세요! 제일 꼭대기에 돌지 않는 바퀴가 하나 있어요!']],hint:'톱니를 밟고 꼭대기까지 오르자 (가운데 사슬 '+KT.up+')'},
     {id:'top',when:{map:'p3c9tower',at:{c:20,r:5,label:'돌지 않는 바퀴'}},fn:()=>{chs('p3c9').flags.needle=1;},scene:[
-      ['seon','세온','제일 위에 돌지 않는 톱니바퀴 하나가 있어요! 저 톱니랑 뼈 나침반, 그리고 멀어지는 해가 전부 똑같은 곳을 가리키고 있어요. 해를 처음 빌려준 곳이 저기예요!']],finish:true}],
+      ['miru','미루','\'남은 것은 빌려준 자에게 보낸다.\' …떠나 버린 해 대신, 셈을 보내고 있는 거야. 우리는 아직 갚는 중이다, 하고.'],
+      ['seon','세온','똑같아요. 해가 가고 있는 방향이랑 똑같아요.'],
+      ['goram','고람','나침반의 바늘도 돌아섰다. 바늘, 저 톱니, 그리고 해. 셋이 똑같은 방향을 가리키고 있어.']],finish:true}],
   finish:{xp:95000,coin:26000,items:[['hp3',6],['inkvial',10]],sub:'뼈 바늘, 셈틀의 톱니, 멀어지는 해. 셋이 빌려준 자의 쪽을 가리켰다.',info:'다음: 죽은 섬들'},
   post(dt){const st=chs('p3c9');if(!st.done&&st.b.start&&['p3c9sea','p3c9shore','p3c9tower'].includes(M.id)&&P.cur!=='seon')P.cur='seon';if(M.id==='p3c9sea'&&S.state==='play')for(const k of ['claim','sk1','sk2','sk3','sk4','repay'])pressed[k]=false;},
   hud(){if(M.id==='p3c9shore'||M.id==='p3c9tower'){const k=Math.floor(S.time*1.2)%2;if(k)otxt('딸깍',900,40,14,'#c8c8d4','#000','center','800');}},

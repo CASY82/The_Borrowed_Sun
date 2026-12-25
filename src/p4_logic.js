@@ -71,7 +71,7 @@ function harvest(e,full){if(e.gone)return;e.gone=true;e.dis=0.6;const d=e.d;
   else toast('소등 그늘을 거뒀다 · 보상 없음');
   if(e.sp)e.sp.timer=e.boss?0:7;
   if(e.boss){S.flash=0.7;S.bossDone=true;S.brightT=Math.min(1,S.brightT+0.15);S.shake=7;for(const o of enemies)if(o.summon&&!o.gone){o.gone=true;o.dis=0.6;}
-    setTimeout(()=>talk('seon','세온',['(녹틸을 쓰러뜨리자 \'얼마, 얼마\' 하던 기괴한 숨소리가 멎었다. 이제 등대 꼭대기로 올라가 불을 켤 차례다.)']),400);save();}}
+    setTimeout(()=>talk('seon','세온',['(얼마, 얼마 하던 한숨이 멎었다. 어두운 바다 쪽에서 뿔피리 소리가 들려왔다. 뿌우우—. 등대 꼭대기로 올라가야 한다.)']),400);save();}}
 function dropLoot(e){const d=e.d,st=A().st;const n=Math.round(rnd(d.coin[0],d.coin[1])*st.coinMul);
   const spawn=(id,amt)=>{drops.push({id,amt,x:e.x+e.w/2-4,y:e.y,vx:rnd(-50,50),vy:-170-Math.random()*60,life:60,t:0,onGround:false,w:10,h:10,pick:0.4});};
   if(n>0)spawn('coin',n);for(const [id,p] of d.drops){if(Math.random()<p*st.dropMul)spawn(id,1);}}
@@ -93,17 +93,31 @@ function useThing(it){
   else if(it.k==='portal'){if(it.p.needBoss&&!S.bossDone){toast('큰 녹틸이 문을 막고 있다');return;}if(it.p.needLv&&S.lv<it.p.needLv){toast('Lv'+it.p.needLv+'부터 들어갈 수 있다 (지금 Lv'+S.lv+')',2.4);return;}goMap(it.p.to);}
   else if(it.k==='torch'){if(S.H>=10)S.H-=10;else if(!trySpend(A(),10))return;S.torches[it.id]=true;S.brightT=Math.min(1,S.brightT+0.15);
     burst(it.x,it.y-10,'#ffc46a',30,100);S.shake=2;gainXP(40,it.x,it.y-20);qBump('torch',1);toast('횃대에 불이 붙었다 · 루센 밝기 +15%',2.6);save();}
-  else if(it.k==='lamp'){scene([['seon','세온','(비축 기름이 바닥났을 때 등대지기가 왼손을 대고 빛을 빌리는 놋쇠판. 세온은 \'절대 손을 쓰지 마라\'는 할아버지의 경고를 떠올리면서도, 바다 위 18척의 배를 살리기 위해 왼손을 댔다.)'],
-    ['seon','세온','필요한 만큼만… 배들이 들어올 수 있을 만큼만 빛을 주세요. 꼭 갚을게요!'],
-    ['seon','세온','(그 순간, 왼손 아래에서 거대한 문이 열리듯 새벽빛과 정오빛이 끝도 없이 쏟아져 나왔다. 원래 한도가 차면 닫혀야 할 장부가 세온을 막지 못했다. 하얀 빛기둥이 암초 사이 물길을 열자, 어선단 18척이 무사히 항구로 들어왔다.)'],
-    ['seon','세온','해냈어…! 그런데 이상해. 빛을 이렇게 많이 빌렸는데, 내 손바닥 장부문에 숫자가 하나도 안 적혀 있어. 백지 그대로야…!'],
-    ['seon','세온','(그때 광장에서 날카로운 붉은 종소리가 울렸다. 장부가 감당 못 할 빛이 청구되었을 때 울리는 비상 경보였다. 계단을 뛰어 올라온 브란이 추심관의 거울을 세온의 손바닥에 댔다.)'],
-    ['bran','브란','말도 안 돼… \'이름 세온, 청구 없음, 갚음 없음\'이라고? 방금 루센 하늘을 대낮처럼 밝힌 빛이 장부에 한 줄도 안 남았어. 장부가 모르는 빛은 존재해선 안 돼. 그게 장부원 제3조야.'],
-    ['hamel','하멜','(힘겹게 눈을 뜨며) …결국 손을 썼구나, 세온. 배들은… 다 들어왔니?'],
-    ['seon','세온','네, 할아버지! 열여덟 척 전부 무사히 들어왔어요!'],
-    ['hamel','하멜','다행이구나… 이제는 말해야겠다. 18년 전 동짓날 새벽, 썰물 동굴에 떠밀려 온 뼈배 안에서 널 주웠다. 갓난아기였는데 이미 손바닥에 장부문이 있었지. 내 이름으로 보증을 서서 장부원에 올렸지만, 장부는 널 단 한 번도 기록하지 못했어. …하나만 기억해라. 넌 빚을 갚으려고 태어난 아이가 아니다.'],
-    ['bran','브란','(쓰러진 하멜의 손에 거울을 대어 본 뒤, 조용히 거울을 뒤집어 숨기며) …빚은 다 갚으셨습니다, 어르신. 이제 편히 쉬세요.'],
-    ['bran','브란','어르신은 마을 사람들이 돌볼 거다. 하지만 넌 나와 카논으로 가야 해. 붉은 종을 울린 이상 장부원 본부에서 조사를 받아야 한다. 날이 밝는 대로 출발한다.']],()=>{S.lampLit=true;S.brightT=1;S.state='dawn';S.dawnT=0;qBump('lamp',1);});}}
+  else if(it.k==='lamp'){scene([['seon','세온','(뿔피리 소리가 다시 들려왔다. 넬의 얼굴이 떠올랐다. 세온의 시선이 놋쇠판으로 향했다. \'네 손은 절대 쓰지 마라.\')'],
+    ['seon','세온','(왼손바닥을 놋쇠판 위에 꾹 갖다 댔다. 차가웠다. 그 순간, 손바닥 아래에서 거대한 문이 활짝 열렸다. 그 흐름은 멈추지 않았다.)'],
+    ['seon','세온','(렌즈가 눈이 시리도록 하얗게 타올랐다. 거대한 빛이 바다를 대낮처럼 갈랐다. 어선 열여덟 척이 암초를 비껴 들어왔고, 항구에서 환호성이 터졌다.)'],
+    ['seon','세온','(날카로운 종소리가 밤공기를 찢었다. 붉은 종이었다. 이어 깊은 바닷속에서 또 다른 종이 울렸다. \'이렌의 종소리가 들리면 빚쟁이가 찾아온다.\')'],
+    ['bran','브란','오늘 밤 등대에 빛을 청구한 게 너 맞지. 손 내밀어. …\'이름 세온. 청구 없음. 상환 없음.\' 대체 얼마나 청구한 거냐.'],
+    ['seon','세온','저도 모르겠어요. 멈추질 않았어요. 한도에 차면 알아서 멈출 줄 알았는데.'],
+    ['bran','브란','장부가 모르는 빛은 존재할 수 없어. 장부원 규정 제3조다. 그런데 네 빚은 장부에 한 글자도 적히지 않았다.'],
+    ['hamel','하멜','…세온아. 결국 네 손을 썼구나. 배들은….'],
+    ['seon','세온','무사히 다 들어왔어요. 열여덟 척 전부 다요.'],
+    ['hamel','하멜','열여덟 해 전, 동짓날 새벽이었다. 썰물 동굴의 뼈배 안에 네가 있었어. 갓난아기 손바닥에 이미 장부문이 새겨져 있었지. 그래서 옛말로 새벽, 세온이라고 지었다.'],
+    ['hamel','하멜','내가 보증을 섰는데도, 장부는 너를 단 한 번도 기록하지 않더구나. …딱 하나만 기억해 둬라. 너는…… 빚을 갚으려고 태어난 게 아니다.'],
+    ['seon','세온','(그 한마디를 마지막으로 하멜 할아버지는 조용히 눈을 감았다. 브란이 말없이 다가와, 그 가슴 위에 왼손을 펼쳐 얹었다.)'],
+    ['bran','브란','빌린 것을 돌려드립니다. 다녀간 빛을 돌려드립니다. 남은 몫은 산 자가 짊어지겠습니다. …다 갚고 가셨습니다.'],
+    ['seon','세온','(반딧불이 한 마리만 한 빛이 피어올랐다. 브란은 거울을 보여 주지 않고 뒤집었다. 거기 무엇이 적혀 있었는지 알게 된 것은 훨씬 먼 훗날의 일이었다.)'],
+    ['bran','브란','붉은 종을 울린 청구자는 카논으로 데려가 조사한다. 날이 밝는 대로 출발한다. 해가 뜰 때까지는 어르신 곁을 지켜라. 아래쪽 문은 내가 지키고 있겠다.'],
+    ['nel','넬','세온 형! …형을 데려가는 거예요? 형이 우리 아버지를 살렸어요! 열여덟 척을 전부 다 살려 냈다고요!'],
+    ['bran','브란','사람을 살린 일과 빛을 빌린 일은 장부에 따로 기록한다.'],
+    ['','긁은 손의 여자','(손바닥의 장부문을 긁어낸 여자가 안개 속에서 나타났다.) 긁은 손의 여자: 추심관. 그 아이를 이쪽으로 넘겨라. 장부가 기록하지 못하는 아이다. 그러니 우리 것이다.'],
+    ['bran','브란','희년회다. 문을 잠그고 아래로 내려가. 창고 밑에 썰물 동굴로 이어지는 사다리가 있을 거다.'],
+    ['seon','세온','(거대한 갈비뼈 같은 뼈배가 어둠 속에 솟아 있었다. 바로 여기였다. 두 사람은 뼈배를 스쳐 지나, 등불길 밖으로 이어지는 남쪽 비탈로 나섰다.)'],
+    ['seon','세온','추심관은 왜 하시는 거예요?'],
+    ['bran','브란','장부가 맞아야 해가 뜨니까. …카논에는 대원장이 있다. 사본이 적지 못하는 것도 원본에는 적혀 있을 거다.'],
+    ['seon','세온','그럼 가 볼게요.'],
+    ['bran','브란','네가 가고 싶다고 가는 게 아니다. 넌 연행자야.'],
+    ['seon','세온','알아요. 그래도 제 발로 가 볼게요.']],()=>{S.lampLit=true;S.brightT=1;S.state='dawn';S.dawnT=0;qBump('lamp',1);});}}
 /* 스킬·물약·청구·갚기: 땅에서도 줄·사다리 위에서도 쓴다 */
 function ropeSafeActs(ch,out){
   if(pressed.sk1)useSkill('A');if(pressed.sk2)useSkill('S');if(pressed.sk3)useSkill('X');if(pressed.sk4)useSkill('C');
@@ -231,16 +245,18 @@ function npcQuestState(id){for(const qid in QUESTS){const q=QUESTS[qid];if(q.npc
   for(const qid in QUESTS){const q=QUESTS[qid];if(q.npc===id&&S.quests[qid]&&S.quests[qid].st==='on')return {q:qid,mark:'…'};}return null;}
 function npcTalk(id){const n=NPCNAME[id];
   if(id==='bart'){talk('bart',n,['어서 와. 배급소 문은 닫혔어도 잡화는 남았지. 광닢만 있으면 돼.'],[{label:'물건 사고팔기',fn:()=>{S.win='shop';}},{label:'그만두기',fn:()=>{}}]);return;}
-  if(id==='bran'&&!S.tagUnlocked){scene([['','녹틸','녹틸: 얼마… 얼마… 갚아야 해…']],()=>talk('bran',n,['비켜라, 꼬마. 장부원 3급 추심관 브란이다. 등대가 꺼졌다는 보고를 받고 카논에서 왔다. 녹틸은 갚지 못한 빚이 괴물이 된 거지. 내가 사슬로 묶어 거둘 테니 뒤로 물러서.'],
+  if(id==='bran'&&!S.tagUnlocked){scene([['','녹틸','녹틸: 얼마… 얼마….'],
+    ['bran','브란','거둔다.'],
+    ['seon','세온','(날카로운 사슬 소리가 어둠을 갈랐다. 쇠사슬이 녹틸을 묶어 재로 흩었다. 남색 띠를 어깨에 두른 추심관이 비탈길 위로 올라섰다.)']],()=>talk('bran',n,['장부원 3급 추심관, 브란. 등롱 등급이다. 이놈들은 네 빛을 추적해 온 거다. 문 안으로 들어가.'],
     [{label:'같이 가요',fn:()=>{S.tagUnlocked=true;calc(C.bran);C.bran.hp=C.bran.st.hpMax;toast('브란이 동료가 됐다 · '+KT.tag+'로 교대',3);
-      scene([['seon','세온','저도 도울게요! 저 문 안으로 들어가서 등대를 켜야 해요. 어선단이 돌아오고 있단 말이에요!'],
-      ['bran','브란','고집이 세군. 좋다, 같이 가자. 대신 명심해. 나는 빛을 빌려 쓸수록 빚이 쌓이고, 한도를 넘겨 오래 두면 이자(덧빛)가 붙어. 거둔 빛은 바로바로 갚아야 한다.']]);}},{label:'나중에',fn:()=>{}}]));return;}
+      scene([['seon','세온','등대를 켜야 해요. 할아버지가 쓰러지셨고, 어선단이 돌아오고 있어요. 저도 같이 갈게요.'],
+      ['bran','브란','…뒤에 붙어라. 나는 빛을 빌려 쓴 만큼 빚이 쌓인다. 한도를 넘긴 채 오래 두면 이자(덧빛)가 붙지. 거둔 빛은 그때그때 갚는다.']]);}},{label:'나중에',fn:()=>{}}]));return;}
   const qs=npcQuestState(id);
   if(qs&&qs.mark==='?'){const q=QUESTS[qs.q];talk(id,n,[q.done],[{label:'보상 받기',fn:()=>completeQuest(qs.q)}]);return;}
   if(qs&&qs.mark==='!'){const q=QUESTS[qs.q];talk(id,n,[q.start],[{label:'수락',fn:()=>{S.quests[qs.q]={st:'on',n:0};acceptHook(qs.q);S.quests[qs.q].n=qProgress(qs.q);save();toast('퀘스트 「'+q.name+'」 시작 · '+KT.winQuest+' 퀘스트',2.6);}},{label:'거절',fn:()=>{}}]);return;}
   if(id==='nel'){talk(id,n,[qs&&qs.mark==='…'?QUESTS[qs.q].prog:S.lampLit?'새벽이야. 이제 등잔표 없이도 창이 밝아.':'몸조심해. 언덕길은 밤이 길어.'],[{label:'스킬 초기화 (무료)',fn:()=>talk('nel',n,[A().name+'의 스킬을 모두 되돌릴까? 배운 만큼 SP로 돌려줄게.'],[{label:'되돌리기',fn:resetSkills},{label:'그만두기',fn:()=>{}}])},{label:'그냥 인사',fn:()=>{}}]);return;}
   if(qs&&qs.mark==='…'){talk(id,n,[QUESTS[qs.q].prog]);return;}
-  talk(id,n,['셈은 끝났다. 녹틸은 아직 많다.']);}
+  talk(id,n,['장부가 맞아야 해가 뜬다. 녹틸은 아직 많다.']);}
 function completeQuest(qid){const q=QUESTS[qid];if(!q||!qActive(qid)||qProgress(qid)<q.need.n)return;if(q.need.type==='item'){S.inv.etc[q.need.item]-=q.need.n;if(S.inv.etc[q.need.item]<=0)delete S.inv.etc[q.need.item];}
   S.quests[qid].st='done';S.coins+=q.reward.coin;if(q.reward.sp){for(const id in C)C[id].spFree+=q.reward.sp;logMsg('SP +'+q.reward.sp+' (두 사람 모두)','#c8f0a0');}for(const [id,n] of q.reward.items)addItem(id,n);gainXP(q.reward.xp);
   logMsg('퀘스트 완료 · 광닢 '+q.reward.coin+' · '+q.reward.items.map(([i,n])=>ITEMS[i].name+(n>1?' '+n+'개':'')).join(', '),'#ffe08a');toast('퀘스트 「'+q.name+'」 완료!',2.8);save();}
