@@ -50,8 +50,8 @@ function g2AtBase(){const s=g2AtStage(),rv=g2AtRev(),key='s'+s+'r'+rv+(chDone('g
   if(s<3&&rv>=1){[[-34,-20],[36,22],[-20,30],[40,-24]].forEach(([dx,dy],i)=>{const f=[1,0.8,0.6][s];atBlob(x,Math.round(g2AtC()[0]+dx*f),Math.round(g2AtC()[1]+dy*f),5,4,20+i,['#8a8a90','#5a5a60','#4a4a50','#6a6a70']);});}
   if(rv>=1){const [cx,cy]=g2AtPos('knot');atBlob(x,cx,cy,9,6,31,['#a8a8ae','#6a6a70','#55555c','#8a8a90']);x.fillStyle='#c8c8d0';for(let i=-6;i<=6;i+=3)x.fillRect(cx+i,cy-1,2,1);}
   if(rv>=1||s>=1){const [cx,cy]=g2AtPos('cradle');atBlob(x,cx,cy,9,5,33,['#d8d0c0','#9a9080','#7a7060','#c8c0b0']);for(let i=-6;i<=6;i+=3){x.fillStyle='#e8e0d0';x.fillRect(cx+i,cy+4,1,3);x.fillRect(cx+i-1,cy+7,3,1);}}
-  /* 원: 처음 → 란 → 녹스 → 아르타 (2부 11장 뒤 — 끝이 벌어진 원) · 원 밖 점에서 원까지 짧은 줄 */
-  const rk=['first','ran','nox','kanon'],ring=rk.map(g2AtPos);for(let i=0;i<ring.length;i++){if(!g2AtShown(rk[i])||!g2AtShown(rk[(i+1)%4]))continue;if(!chDone('g2c11')&&(i===0||i===1))continue;if(i===ring.length-1&&chDone('g2c11'))continue;atDots(x,ring[i],ring[(i+1)%ring.length],chDone('g2c11')?'#fff0c0':'#a89a80',4);}
+  /* 원: 처음 → 녹스 → 란 → 아르타 (2부 11장 뒤 — 끝이 벌어진 원) · 원 밖 점에서 원까지 짧은 줄 */
+  const rk=['first','nox','ran','kanon'],ring=rk.map(g2AtPos);for(let i=0;i<ring.length;i++){if(!g2AtShown(rk[i])||!g2AtShown(rk[(i+1)%4]))continue;if(!chDone('g2c11')&&(i===1||i===2))continue;if(i===ring.length-1&&chDone('g2c11'))continue;atDots(x,ring[i],ring[(i+1)%ring.length],chDone('g2c11')?'#fff0c0':'#a89a80',4);}
   if(!chDone('g2c11')&&rv>=3)atDots(x,g2AtPos('first'),g2AtPos('nox'),'#a89a80',5);
   return g2AtBase.c[key]=cv;}
 function g2AtSun(){if(g2AtRev()<1)return g2AtPos('kanon').map((v,i)=>v+(i?-24:0));/* 해: 1부 끝~2부 11장은 란 위에 멈춤, 그 뒤 녹스 쪽 */const [x,y]=chDone('g2c11')?g2AtPos('nox'):chDone('g1c12')?g2AtPos('ran'):g2AtPos('kanon');return [x+(chDone('g2c11')?-18:0),y-(chDone('g2c11')?2:24)];}

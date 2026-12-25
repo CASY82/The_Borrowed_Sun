@@ -17,7 +17,7 @@ const TW1_COL=['#fff4d0','#ffb040','#5a2a08'],TW1_MY=['#fbeaff','#c890ff','#4a1a
   mk('tw_lg_chain',{name:'백 층 등대 · 계단 사슬',slot:'weapon',who:'bran',icon:'chain',stats:Object.assign(up(w,1.32),{sklv:2,amp:18}),desc:'「백 층 등대」 전설 · 브란 무기 · 50층/80층'});
   mk('tw_lg_hat',{name:'백 층 등대 · 등대지기 털모자',slot:'hat',icon:'hat',stats:Object.assign(up(ht,1.32),{dr:4,lightRegen:0.3}),desc:'「백 층 등대」 전설 · 모자 · 60층'});
   mk('tw_lg_coat',{name:'백 층 등대 · 기름 밴 외투',slot:'coat',icon:'coat',stats:Object.assign(up(co,1.32),{cdr:9}),desc:'「백 층 등대」 전설 · 옷 · 70층'});
-  mk('tw_lg_boots',{name:'백 층 등대 · 백열두 단 장화',slot:'boots',icon:'boots',stats:Object.assign(up(bo,1.32),{amp:9,speed:25}),desc:'「백 층 등대」 전설 · 신발 · 40층'});
+  mk('tw_lg_boots',{name:'백 층 등대 · 이백열네 칸 장화',slot:'boots',icon:'boots',stats:Object.assign(up(bo,1.32),{amp:9,speed:25}),desc:'「백 층 등대」 전설 · 신발 · 40층'});
   mk('tw_lg_ring',{name:'백 층 등대 · 하멜의 등잔 고리',slot:'ring',icon:'ring',stats:Object.assign(up(ri,1.32),{sklv:1,cdr:8,critx:8}),desc:'「백 층 등대」 전설 · 반지 · 30층'});
   const w2=refGear('weapon',240),my=(id,o)=>{ITEMS[id]=Object.assign({type:'equip',color:TW1_MY,mythic:true,exclusive:true,price:0},o);};
   my('tw_my_hook',{name:'꼭대기 등잔 · 갈고리',slot:'weapon',who:'seon',icon:'hook',reqLv:230,myth:'twbeam',stats:Object.assign(scaleStats(w2.stats,1.15),{sklv:2,amp:12,critx:6}),desc:'【신화 능력】 기본 공격 5번째마다 등대 빛줄기가 화면 끝까지 뻗어 공격력 450% 피해, 맞은 적은 4초 동안 받는 피해 +10% · 백 층 등대 90층/100층'});

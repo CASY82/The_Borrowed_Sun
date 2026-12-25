@@ -3,7 +3,7 @@ defTheme('lusen_dawn',{sky:['#1a2030','#c8b490'],far:['#2a3040','#4a4a54'],shape
 defTheme('kanon_open',{sky:['#3a4258','#9aa0aa'],far:['#4a4a54','#5a5a62'],shape:'city',tiles:{top:'#7a7468',topLt:'#9a9488',body:'#3a3630',bodyLt:'#46423a',bodyDk:'#22201c'},accent:'#e8c878',part:{kind:'drift',col:'#f0e8d0',sp:0.05,size:1},lightCol:'rgba(255,220,160,A)',sun:'#f0b070'});
 defLook('hamel',{hs:'bart',hair:['#e0e0dc','#bcbcb6','#8a8a84'],coat:['#3a4a6a','#2a3650','#18203a'],scarf:['#c89a5a','#a07a3e','#6a4e24'],skin:['#e8c8a8','#c8a080','#8a6a50']});
 Object.assign(NPCNAME,{hamel:'하멜'});
-addEntry('p2c12eira',{c:4,r:16,to:'p3c1lamp',label:'세 번째 봄 · 루센 등대',hidden:()=>!chDone('p2c12')});
+addEntry('p2c12eira',{c:4,r:16,to:'p3c1lamp',label:'여섯 번째 봄 · 루센 등대',hidden:()=>!chDone('p2c12')});
 chapter({id:'p3c1',num:'3부 「공허」 · 1장',title:'짧아지는 낮',short:'3부 1장',prev:'p2c12',home:'p3c1lamp',
   party:st=>st.b.back?[{id:'miru',sc:0.82,glow:'255,190,140'}].concat(st.b.ina?[{id:'ina',sc:0.88}]:[]):[],
   maps:[
@@ -13,7 +13,7 @@ chapter({id:'p3c1',num:'3부 「공허」 · 1장',title:'짧아지는 낮',shor
       npcs:[{id:'lena',c:40,r:16,after:'letters'}]}],
   beats:[
     {id:'start',when:{map:'p3c1lamp'},card:true,fn:()=>{P.cur='seon';},scene:[
-      ['miru','미루','(세 번째 봄이었다. 어느덧 열아홉 살이 된 미루는 춘분마다 어김없이 루센을 찾았다. 해가 녹스에서 돌아오면 세온도 함께 돌아왔다. 솔타르에서는 이제 서로 누구를 걸었는지만 적는 매듭장부를 썼다.)']],hint:'(세온은 아직 녹스에 있다) 동쪽 창 · 새벽을 기다리자'},
+      ['miru','미루','(여섯 번째 봄이었다. 어느덧 스물두 살이 된 미루는 춘분마다 어김없이 루센을 찾았다. 해가 녹스에서 돌아오면 세온도 함께 돌아왔다. 솔타르에서는 이제 서로 누구를 걸었는지만 적는 매듭장부를 썼다.)']],hint:'(세온은 아직 녹스에 있다) 동쪽 창 · 새벽을 기다리자'},
     {id:'dawn1',when:{map:'p3c1lamp',at:{c:32,r:14,label:'동쪽 창'}},scene:[
       ['miru','미루','(수평선은 금빛을 잠시 머금었다가 다시 엷어졌다.) 오늘이 춘분인데. (등대에 남은 낡은 수첩에 짧게 적는다) \'춘분. 뜨지 않음.\'']],hint:'다음 날 새벽 · 다시 창가에서'},
     {id:'dawn3',when:{map:'p3c1lamp',at:{c:32,r:14,label:'동쪽 창 (사흘째)'}},fn:()=>{chs('p3c1').flags.sun=1;},scene:[
@@ -25,7 +25,7 @@ chapter({id:'p3c1',num:'3부 「공허」 · 1장',title:'짧아지는 낮',shor
       ['lena','레나','사흘 따위는 아무것도 아니야.'],
       ['bran','브란','사흘이 아무것도 아니라면 왜 그렇게 숨이 턱에 차도록 뛰어온 거지?'],
       ['lena','레나','녹스의 해를 재던 옛 기록이 딱 한 장 남아 있어. 첫해, 사흘. 둘째 해, 엿새. 셋째 해, 열이틀. 줄어드는 방식이…… 정확히 이렇게 시작해.'],
-      ['lena','레나','에이라의 마지막 등이 꺼진 게 바로 세 해 전 가을이야. 등이 꺼진 순간부터 해가 원래 주인에게 돌아가기 시작한 거야.'],
+      ['lena','레나','에이라의 마지막 등이 꺼진 게 바로 여섯 해 전 가을이야. 등이 꺼진 순간부터 해가 원래 주인에게 돌아가기 시작한 거야.'],
       ['bran','브란','도대체 누구지? 녹스에 해를 빌려준 자들이.'],
       ['lena','레나','이름을 공허가 삼켜 버렸대. 하지만 표식은 에이라에 있었어. 서기에게 가장 무서운 건 읽지 못한 장부거든.'],
       ['bran','브란','(장부의 새 페이지에) \'이름 모름. 약속의 내용: 모름. 지켜졌는가: 모름.\' …\'물어볼 것.\'']],go:{map:'p3c1lamp',c:20,r:14},fn:()=>{P.cur='seon';}},
