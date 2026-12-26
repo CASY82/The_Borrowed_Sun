@@ -97,10 +97,12 @@ const c=await p.evaluate(()=>{const o={tree:[],cast:[],pt:[]};const mine=JSON.pa
     if(ok===false||SK[id].tab==='atk'&&SK[id].k&&SK[id].k!=='mark'&&!SK[id].give&&!G.mobs.some(m=>m.hp<m.mhp))o.cast.push(cl+' '+id);}catch(e){o.cast.push(cl+' '+id+' '+e.message);}}}
  /* 직업이 없던 때의 저장 */
  {const d=newSave('mag');delete d.cls;delete d.name;d.v=2;d.lv=30;d.st={str:60,dex:20,vit:40,ene:80};d.pp=0;d.sp=4;d.sk={ember_flick:20,dry_wood:6};d.eq.weapon=genItem(28,'rare',{b:'hammer'});const f=fixSave(JSON.parse(JSON.stringify(d)));o.old=f.v===newSave().v&&f.cls==='mag'&&f.lv===30&&!Object.keys(f.sk).length&&f.sp===90&&f.pp+Object.values(f.st).reduce((a,b)=>a+b)===200&&CLASS.mag.wp.includes(f.eq.weapon.b)&&f.bag.some(e=>e.it.b==='hammer');o.oldx=[f.cls,f.sp,f.pp,f.st,f.eq.weapon.b];o.again=JSON.stringify(fixSave(JSON.parse(JSON.stringify(f))))===JSON.stringify(f);const a=toClass(JSON.parse(JSON.stringify(d)),'arc','활이');o.arc=a.cls==='arc'&&a.eq.weapon.b==='bow'&&a.sp===90;}
- /* 새벽은 곁을 걷고, 맞지도 때리지도 않는다 */
- startGame(null,'arc','t');G.run=false;G.cut=null;for(let i=0;i<40;i++)tick(.05);o.dawn=!!G.dawn&&!G.allies.includes(G.dawn)&&!G.mobs.includes(G.dawn)&&Math.abs(G.dawn.x-G.hero.x)<8;
+ /* 새벽은 마을에 서 있고, 따라다니지 않는다 */
+ startGame(null,'arc','t');G.run=false;G.cut=null;for(let i=0;i<40;i++)tick(.05);{const bad=[];for(const t of W.towns){enterWorld(t.map,t.sv.fire);tick(.05);const d=G.dawn;if(!d||!inSafe(d.x,d.y)){bad.push(t.id);continue;}const x=d.x,gap=Math.min(...G.npcs.map(n=>Math.abs(n.x-x)),...actsOf(G.m).map(n=>Math.abs(n.x-x)));if(gap<1.5)bad.push(t.id+' 겹침 '+gap);G.hero.x=x;G.hero.y=d.y;const u=nearUse();if(!u||u.o!==d)bad.push(t.id+' 말 걸기');G.hero.x=CL(x+30,2,G.m.w-2);for(let i=0;i<30;i++){G.cut=null;tick(.05);}if(G.dawn.x!==x)bad.push(t.id+' 따라옴');render();}
+  const f=W.regions.find(r=>!W.towns.some(t=>t.map===r.id));enterWorld(f.id,20);tick(.05);if(G.dawn)bad.push('필드 '+f.id);enterDungeon(W.dungeons[0].id,1);tick(.05);if(G.dawn)bad.push('던전');render();
+  enterWorld(W.towns[0].map,W.towns[0].sv.fire);S.q.m206={s:2,o:0,c:{}};refreshNpcs();if(questDone('m206')&&G.dawn)bad.push('해 안의 방');S.q.m208={s:2,o:0,c:{}};refreshNpcs();if(!G.dawn)bad.push('돌아옴');o.dawn=bad;}
  startGame(mine);G.run=false;G.cut=null;return o;});
-ok('직업 셋의 스킬 표: Lv 1~60, 궁극기 셋씩',!c.tree.length,c.tree);ok('레벨마다 3점 · 궁극기는 60에 열려 70까지 스무 점',!c.pt.length,c.pt);ok('공격·방어 스킬 모두 써짐',!c.cast.length,c.cast);ok('직업이 없던 저장 옮기기: 점수 돌려받고 장비·레벨 그대로',c.old&&c.again&&c.arc,[c.old,c.again,c.arc,c.oldx]);ok('새벽이 곁을 걸음',c.dawn);
+ok('직업 셋의 스킬 표: Lv 1~60, 궁극기 셋씩',!c.tree.length,c.tree);ok('레벨마다 3점 · 궁극기는 60에 열려 70까지 스무 점',!c.pt.length,c.pt);ok('공격·방어 스킬 모두 써짐',!c.cast.length,c.cast);ok('직업이 없던 저장 옮기기: 점수 돌려받고 장비·레벨 그대로',c.old&&c.again&&c.arc,[c.old,c.again,c.arc,c.oldx]);ok('새벽은 마을에만 서 있고 따라오지 않음',!c.dawn.length,c.dawn);
 /* 악몽의 바닥 */
 const rf=await p.evaluate(()=>{const o={bad:[],look:[]};const mine=JSON.parse(JSON.stringify(S)),F0=fade;fade=f=>f();try{
  startGame(null,'war','t');G.run=false;G.cut=null;S.gold=5000;const t=TOWN[S.town];S.lv=69;enterRift(1);o.low=!G.rift;S.lv=70;S.par.lv=3;calc();
