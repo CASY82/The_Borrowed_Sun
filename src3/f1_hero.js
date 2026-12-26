@@ -34,7 +34,7 @@ function cast(id,t){const h=G.hero;if(h.dead||h.act||h.stag>0||h.st.stun>0||G.cu
 const mulBank=()=>{const h=G.hero;if(h.bank>0){h.bank--;h.sureUse=1;return 1.3;}return 1;};
 /* 옆으로 휘두르기: 앞쪽, 키 높이 안 */
 const inSwing=(h,m,a,rg)=>{const f=Math.cos(a)<0?-1:1,dx=(m.x-h.x)*f,dy=m.y-h.y;return dx>-.35&&dx<rg+m.r&&dy>-2.2&&dy<1.9+(m.boss?1.5:0);};
-function release(A){const h=G.hero,id=A.id,l=sl(id),s=SK[id],o={syn:id==='atk'?0:syn(id)},a=h.a,fa=Math.cos(h.a)<0?Math.PI:0,v=k=>skV(id,l,k);if(id!=='atk'&&s.tab==='atk'&&id!=='bellows')o.mul=mulBank();
+function release(A){const h=G.hero,id=A.id,l=sl(id),s=SK[id],o={syn:id==='atk'?0:syn(id),basic:id==='atk'},a=h.a,fa=Math.cos(h.a)<0?Math.PI:0,v=k=>skV(id,l,k);if(id!=='atk'&&s.tab==='atk'&&id!=='bellows')o.mul=mulBank();
   let ch=1;for(const q of G.allies)if(q.kind==='chair'&&P.F.chairaura&&dist(q,h)<4)ch=1.2;if(h.bf.morn)ch*=1.1;if(P.F.turnset&&G.merc&&!G.merc.dead&&dist(h,G.merc)<6)ch*=1.25;o.mul=(o.mul||1)*ch;if(h.sure>0&&(id==='atk'||s.tab==='atk'))later(.01,()=>{h.sure--;});
   switch(id){
   case 'atk':case 'hammer_swing':{const pct=id==='atk'?100:v('dmg'),big=id!=='atk',rg=P.wrg+.15+(big?.2:0);h.sw=(h.sw||0)+(big?1:0);const th=big&&h.sw%3===0;let n=0;
@@ -100,7 +100,7 @@ function updAllies(dt){for(const a of G.allies)if(a.kind==='chair'){a.t-=dt;if(a
 const mercW={hammer:1.45,poker:1,staff:.55,gloves:1};
 function mercStats(){const c=S.merc.cur,D=MERC[c],E=S.merc.eq[c]=S.merc.eq[c]||{},L=S.lv;const M={};for(const k in E){const it=E[k];if(!it||L<it.rq)continue;const m=itemMods(it).M;for(const q in m)M[q]=(M[q]||0)+m[q];}const g=k=>M[k]||0;const wp=E.weapon;
   const std=80+14*L+.1*L*L,par=1+S.par.lv*.005,mp=1+P.M.mercP/100;let df=0;for(const k in E)if(E[k])df+=itemDef(E[k]);
-  let base=WPN(L)*D.w*(.5+.012*L+.0007*L*L)*1.25;if(wp&&wp.lo){const w=(wp.lo+wp.hi)/2,e=wp.em;base*=.7+.55*Math.max(w/(WPN(L)*1.2),e/WPN(L))*(1+g('wpnP')/100)/1.15;}base*=(1+(g('allP')+Math.max(g('fireP'),g('ashP'),g('wpSkP')))/100)*par*mp*1.6;
+  let base=WPN(L)*D.w*(.5+.012*L+.0007*L*L)*1.25;if(wp&&wp.lo){const w=(wp.lo+wp.hi)/2*enM(wp)+g('atkF'),e=wp.em*enM(wp)+g('atkF');base*=.7+.55*Math.max(w/(WPN(L)*1.2),e/WPN(L))*(1+g('wpnP')/100)/1.15;}base*=(1+(g('allP')+g('skD')+Math.max(g('fireP'),g('ashP'),g('wpSkP')))/100)*par*mp*1.6;
   return {mhp:Math.round((std*D.hp+g('life')*2)*(1+g('lifeP')/100)*par*mp*(1+Math.min(1.5,df/(60+10*L)))),atk:base,mf:g('mf')/2,M};}
 function mkMerc(){const c=S.merc.cur;if(!c){G.merc=null;return;}const h=G.hero,s=mercStats(),p=nearFree(G.m,h.x-1.2*(h.face||1),h.y);const lk=lookOf(c==='ina'?'ina_i':c==='haje'?'haje_y':c+'_l');const D=MERC[c];lk.pr=null;lk.wp=D.wt==='gloves'?null:D.wt;if(c==='jaetu')lk.s=1.35;lk.key='merc'+(lk.wp||'');
   const old=G.merc&&G.merc.c===c?G.merc:null;G.merc=Object.assign({kind:'merc',c,x:p.x,y:p.y,r:.3,a:0,an:'idle',af:0,st:{},cds:[0,3,5,0],hp:s.mhp},old?{hp:Math.min(old.hp,s.mhp),dead:old.dead,rev:old.rev,downT:old.downT}:{},s,{look:lk,x:p.x,y:p.y});if(S.merc.down&&!old){G.merc.dead=true;G.merc.downT=0;}G.merc.on=false;G.allies=G.allies.filter(a=>a.kind!=='merc');G.allies.push(G.merc);}
