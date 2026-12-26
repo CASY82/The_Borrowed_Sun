@@ -12,7 +12,7 @@ function spend(){const [seq,pas]=PLAN[mode],put=(k,n)=>{while((S.sk[k]||0)<n&&S.
 /* 마을 대장간에서 제 무기가 나아지면 산다 */
 function buyWp(){if(!G.hero.safe||B.shL===S.lv)return;B.shL=S.lv;const L=shopStock('bot','smith').filter(x=>x.it&&!x.sold&&BASE[x.it.b].sl==='weapon'&&usable(x.it)).sort((a,b)=>score(b.it)-score(a.it))[0];if(!L)return;const p=L.p||L.price||sellOf(L.it)*4;if(p<=S.gold&&(!S.eq.weapon||score(L.it)>score(S.eq.weapon)*1.05)){S.gold-=p;bagAdd(L.it);}}
 function gear(){buyWp();for(const e of S.bag.slice()){const it=e.it;if(!isEq(it)||BASE[it.b].sl==='charm'||!usable(it))continue;let sl=BASE[it.b].sl;if(sl==='ring')sl=!S.eq.ring1?'ring1':!S.eq.ring2?'ring2':score(S.eq.ring1)<score(S.eq.ring2)?'ring1':'ring2';const c=S.eq[sl];const W2=S.eq.weapon&&BASE[S.eq.weapon.b].two;if(sl==='off'&&(W2||!S.eq.weapon))continue;const oth=sl==='weapon'&&BASE[it.b].two&&S.eq.off?score(S.eq.off):0;if(!c||score(it)>score(c)*1.03+oth)equip(it,sl);}
- if(!G.cut)for(const e of S.bag.slice())if(isEq(e.it)&&!usable(e.it)===false&&BASE[e.it.b].sl!=='charm'){S.gold+=sellOf(e.it);bagDel(e.it);}while(S.bag.length>30)bagDel(S.bag[0].it);
+ if(!G.cut)for(const e of S.bag.slice())if(isEq(e.it)&&(usable(e.it)||!clsWp(e.it)||e.it.rq<S.lv-3)&&BASE[e.it.b].sl!=='charm'){S.gold+=sellOf(e.it);bagDel(e.it);}while(S.bag.length>30)bagDel(S.bag[0].it);
  for(const c of S.bag.slice())if(BASE[c.it.b]&&BASE[c.it.b].sl==='charm'&&S.bag.length>25)bagDel(c.it);}
 function pots(){const h=G.hero;for(let c=0;c<4;c++){const it=S.belt[c];if(!it)continue;if(it.k==='life'&&h.hp<P.life*.5&&!(h.polife&&h.polife.t>0)||it.k==='mana'&&h.mp<P.mana*.25&&!(h.pomana&&h.pomana.t>0)||it.k==='mix'&&h.hp<P.life*.3){drink(c);B.pots=(B.pots||0)+1;return;}}}
 B.why='';let last='',lastT=0,stuck={x:0,y:0,t:0},spT=0;

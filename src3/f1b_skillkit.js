@@ -2,7 +2,7 @@
    c = {id, s 스킬, a 방식의 값, v(이름) 수치, o heroHit 에 넘길 것, dir 보는 쪽(±1), an 겨눈 각, A 동작} */
 const fxP=(k,x,y,o)=>G.fx.push(Object.assign({k,x,y,t:0,T:.4},o));
 /* 한 대: 갈래에 따라 재고, 방식에 적힌 곁효과(화상·언 몸·어질함·묶임…)를 건다 */
-function kHit(c,m,pct,x){const a=c.a,s=c.s;if(a.exec&&m.hp<m.mhp*.35)pct*=a.exec;if(c.mul)pct*=c.mul;const d=heroHit(m,s.ty,pct,Object.assign({w:s.w},c.o,a.sure?{sure:1}:null,x));if(!d||m.dead)return d;
+function kHit(c,m,pct,x){if(G.fx.length<160&&!(m.hmT>G.t)){m.hmT=G.t+.12;fxP('hitmark',m.x+(R()-.5)*.3,m.y-.6,{ty:c.s.ty,T:.24});}const a=c.a,s=c.s;if(a.exec&&m.hp<m.mhp*.35)pct*=a.exec;if(c.mul)pct*=c.mul;const d=heroHit(m,s.ty,pct,Object.assign({w:s.w},c.o,a.sure?{sure:1}:null,x));if(!d||m.dead)return d;
   const b=(q,p)=>heroRoll(q,pct*p/100,{w:s.w,dot:1,syn:c.o.syn}).d;
   if(a.burn)burn(m,b('fire',a.burn),3);if(a.rot){const k=1+P.M.rotT/100;rot(m,b('ash',a.rot)*k,4*k);}if(a.chill)chill(m,a.chill*(1+P.M.chillT/100));if(a.slow){m.st.slow=1.5;m.slowV=a.slow;}
   if(a.stun)stun(m,a.stun);if(a.frz){stun(m,a.frz);}if(a.root)rootMob(m,a.root);if(a.kn&&!(x&&x.nokn))knock(m,c.kx!=null?(m.x<c.kx?Math.PI:0):c.dir<0?Math.PI:0,a.kn);return d;}
@@ -13,7 +13,7 @@ function kBoom(c,x,y,r,pct,skip,x2){for(const q of nearMobs(x,y,r))if(!skip||!sk
 /* 내가 놓은 것은 정해진 수까지만 */
 function kMax(k,n){const L=G.zones.filter(z=>z.own===k&&!z.dead);while(L.length>=n)L.shift().dead=true;}
 const SHOTC={arrow:'#e6dcc8',arrow2:'#fff',iron:'#8a929c',last:'#e0503a',farrow:'#ff9a48',iarrow:'#8fd0f0',ice:'#bfe4f5',lance:'#bfe4f5',spark:'#ffb050',gale:'#dfe8f0',ember:'#ff9a48'};
-function kShot(c,x,y,an,o){const a=c.a;o=o||{};const k=o.k||a.k,pct=o.pct||c.v('dmg');return shot({from:'h',k,z:14,x0:x,x:x+Math.cos(an)*.3,y:y+Math.sin(an)*.3,vx:Math.cos(an)*a.v,vy:Math.sin(an)*a.v,life:a.life,r:a.r||.3,pierce:(a.pierce||0)+(k!=='spark'&&P.F.pierce1?1:0),glow:c.s.ty,
+function kShot(c,x,y,an,o){const a=c.a;o=o||{};const k=o.k||a.k,pct=o.pct||c.v('dmg');return shot({from:'h',k,sid:c.id,z:14,x0:x,x:x+Math.cos(an)*.3,y:y+Math.sin(an)*.3,vx:Math.cos(an)*a.v,vy:Math.sin(an)*a.v,life:a.life,r:a.r||.3,pierce:(a.pierce||0)+(k!=='spark'&&P.F.pierce1?1:0),glow:c.s.ty,
   hit:(m,s)=>{const vn=c.vol?c.vol.get(m)||0:0;if(c.vol)c.vol.set(m,vn+1);kHit(c,m,pct*(vn?a.vol:1),{proj:a.proj?1:0,sec:o.sec});snd(c.s.ty==='cold'?'ice':c.s.ty==='fire'?'pop':'hit');spark(m.x,m.y-.4,14,SHOTC[k]||'#fff',4,2);if(a.boom){fxP('burst',m.x,m.y-.5,{r:a.boom,c:SHOTC[k],ty:c.s.ty,T:.3});kBoom(c,m.x,m.y,a.boom,pct*(a.bp||.6),new Set([m]));kShake(c);}if(a.cue)bossCue('slam','far');}});}
 /* 시위에 거는 화살 여럿을 부채꼴로 */
 function kFan(c,n,sp,base){const h=G.hero;if(c.a.vol)c.vol=new Map();for(let i=0;i<n;i++)kShot(c,h.x,h.y-.1,base+(i-(n-1)/2)*sp,{sec:i%3?1:0});}
@@ -22,7 +22,7 @@ function kFall(c,x,y,r,pct,delay,k){fxP('fall',x,y,{kind:k,T:delay,c:SHOTC[k]});
 /* 적의 탄 지우기 */
 const wipeShots=(x,y,r)=>{for(const s of G.shots)if(s.from==='e'&&hyp(s.x-x,s.y-y)<r)s.dead=true;};
 const KF={
- swing(c){const {a,v}=c,h=G.hero,n=a.n||1,rg=P.wrg+.2+(a.rg||0);const one=i=>{if(h.dead)return;const an=c.fa,sg=i%2?-1:1;let k=0;h.face=c.dir;fxP('slash',h.x,h.y-.55,{a:an,r:rg+.45,flip:sg,c:a.c,c2:a.c2||'#fff',thin:n>4?1:0,T:n>4?.14:.2,tilt:a.mix?R.range(-.7,.7):0});
+ swing(c){const {a,v}=c,h=G.hero,n=a.n||1,rg=P.wrg+.2+(a.rg||0);const one=i=>{if(h.dead)return;const an=c.fa,sg=i%2?-1:1;let k=0;h.face=c.dir;if(!SELFSWEEP.has(c.id))fxP('slash',h.x,h.y-.55,{a:an,r:rg+.45,flip:sg,c:a.c,c2:a.c2||'#fff',thin:n>4?1:0,T:n>4?.14:.2,tilt:a.mix?R.range(-.7,.7):0});
      for(const m of nearMobs(h.x,h.y-.4,rg+.8)){if(!inSwing(h,m,an,rg)&&dist(h,m)>.7)continue;if(a.one&&k>=2)break;k++;kHit(c,m,v('dmg'),{sec:i>0});}
      if(a.slam){fxP('crackle',h.x+c.dir*rg*.8,h.y,{c:a.c,r:1.1});snd(k?'slam':'swing');shake(1);}else snd(k?(c.s.ty==='fire'?'sizzle':'hit'):'swing');};
    for(let i=0;i<n;i++)i?later(i*(a.gap||.13),()=>one(i)):one(0);},
@@ -79,7 +79,7 @@ const KF={
 /* 누르고 있는 동안 되풀이되는 것 한 번. 온기가 모자라면 false */
 function chanTick(A){const h=G.hero,id=A.id,s=SK[id],l=sl(id),v=k=>skV(id,l,k),a=s.a;if(!spend(costOf(id)))return false;const c={id,s,a,v,l,A:{tx:(G.inp.aim||h).x,ty:(G.inp.aim||h).y},o:{syn:syn(id)},dir:Math.cos(h.a)<0?-1:1,an:h.a};
   if(a.k==='spin'){snd('swing');fxP('spin',h.x,h.y-.5,{r:a.r,T:.26,n:A.sp=(A.sp||0)+1});for(const m of nearMobs(h.x,h.y-.3,a.r))kHit(c,m,v('dmg'),{sec:1});}
-  else{snd('bow');const wob=((A.sp=(A.sp||0)+1)%3-1)*.035;kShot(Object.assign({},c,{a:Object.assign({},a,{v:18,life:.55,r:.32,k:'arrow',proj:1})}),h.x,h.y-.1,h.a+wob,{k:'arrow',sec:A.sp%2});}return true;}
+  else{snd('bow');sigFx(id,c.dir,h.a);const wob=((A.sp=(A.sp||0)+1)%3-1)*.035;kShot(Object.assign({},c,{a:Object.assign({},a,{v:18,life:.55,r:.32,k:'arrow',proj:1})}),h.x,h.y-.1,h.a+wob,{k:'arrow',sec:A.sp%2});}return true;}
 /* 돌진: updHero 가 매 순간 부른다 */
 function dashTick(A,dt){const h=G.hero,c=A.c,a=c.a;const ox=h.x;moveBody(G.m,h,A.dir*A.v*dt,0);h.a=A.dir<0?Math.PI:0;h.face=A.dir;h.an=A.roll?'roll':'walk';h.af=A.roll?CL(A.t/A.T,0,.99):(h.af+dt*4)%1;if(!A.roll){fxP('dashfire',h.x,h.y,{c:a.c,T:.3});for(const m of nearMobs(h.x,h.y-.2,a.r))if(!A.hits.has(m)){A.hits.add(m);kHit(c,m,c.v('dmg'));snd('hit');}}
   if(A.t>=A.T||Math.abs(h.x-ox)<A.v*dt*.2&&A.t>.08){h.act=null;if(a.trail){const L=Math.abs(h.x-A.x0),x=Math.min(h.x,A.x0);for(let q=0;q<L;q+=1.2)zone({from:'h',k:'ember0',x:x+q,y:floorY(G.m,x+q,h.y),r:.75,T:a.trail,tk:.5,n:R()*.3,hit:m=>{if((m.ffT||0)>G.t)return;m.ffT=G.t+.4;kHit(c,m,c.v('tick'),{sec:1});}});}}}

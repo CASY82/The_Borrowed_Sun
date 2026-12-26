@@ -79,7 +79,7 @@ ok('길동무 세트는 새벽이 못 끼고, 새벽 세트는 길동무에게 �
 /* 직업과 스킬 */
 const c=await p.evaluate(()=>{const o={tree:[],cast:[],pt:[]};const mine=JSON.parse(JSON.stringify(S));
  for(const cl of CLS){startGame(null,cl,'t');G.run=false;G.cut=null;closeAll();const all=['atk','def','pas'].flatMap(t=>TREE[cl][t].flatMap(L=>L.slice(1)));
-  for(const [rq,id] of all)if(!SK[id]||rq<1||rq>60||!SK[id].n)o.tree.push(cl+' '+id);if(all.filter(q=>SK[q[1]].ult&&q[0]===60).length!==3)o.tree.push(cl+' 궁극기 '+all.filter(q=>SK[q[1]].ult).length);
+  for(const [,id] of all)if(SK[id].tab!=='pas'&&id!=='w_spin'&&!SIG[id])o.tree.push(cl+' 연출 없음 '+id);for(const [rq,id] of all)if(!SK[id]||rq<1||rq>60||!SK[id].n)o.tree.push(cl+' '+id);if(all.filter(q=>SK[q[1]].ult&&q[0]===60).length!==3)o.tree.push(cl+' 궁극기 '+all.filter(q=>SK[q[1]].ult).length);
   /* 레벨마다 세 점, 60에 연 궁극기는 70까지 스무 점 */
   const s0=S.sp;const L0=S.lv;gainXp(1);while(S.lv<10)gainXp(1e5);if(S.sp-s0!==3*(S.lv-L0))o.pt.push(cl+' 점수 '+(S.sp-s0)+'/'+(S.lv-L0));
   const ult=all.find(q=>SK[q[1]].ult)[1];S.lv=59;S.sp=500;for(const q of all)if(!SK[q[1]].ult)learn(q[1]);if(!skWhy(ult))o.pt.push('59에 열림');S.lv=60;let n=0;while(!skWhy(ult)&&n<30){learn(ult);n++;}if(n<1||n>4)o.pt.push('60에 '+n);S.lv=70;while(!skWhy(ult)&&n<30){learn(ult);n++;}if(n!==20)o.pt.push('70에 '+n);
