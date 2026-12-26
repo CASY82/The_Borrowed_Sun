@@ -18797,8 +18797,8 @@ for(const t of [7,8]){const T=G2M_TIER[t],tt='0'+t,leg=t===8,tag=leg?'【전설�
     if(m.stage>(m.ecSt0||0))m.ecGraceUsed=false;m.ecSt0=m.stage;
     if(m.stage>0&&m.decayT>0&&m.decayT<=dt*1.5&&!m.ecGraceUsed){const f=g2mStats(m.id);if(f.grace){m.decayT+=f.grace;m.ecGraceUsed=true;floats.push({x:m.x+5,y:m.y-20,t:'바닥의 빛 · 유예',life:1,col:'#ffe0a0'});}}}
   _pt(dt);};}
-/* 그림: assets/g2-echo-gear-v1.png (4×5 · tools/gen-g2-echo-gear.py) */
-{const im=new Image(),cache={},KO=['orb','ledger','tidebow','hammer','lensblade','lcoat','hcoat','kp'];im.onerror=()=>GameArt.errors&&GameArt.errors.push('g2-echo-gear-v1.png');im.src='../assets/g2-echo-gear-v1.png';
+/* 그림: assets/g2-echo-gear-v2.png (4×5 · tools/gen-g2-echo-gear.py) */
+{const im=new Image(),cache={},KO=['orb','ledger','tidebow','hammer','lensblade','lcoat','hcoat','kp'];im.onerror=()=>GameArt.errors&&GameArt.errors.push('g2-echo-gear-v2.png');im.src='../assets/g2-echo-gear-v2.png';
   const cellOf=k=>{if(k==='g2m_ecshard')return 16;if(k==='g2m_ectoken')return 17;const m=/^g2m_(\w+)_0([78])$/.exec(k);if(!m)return -1;const n=KO.indexOf(m[1]);return n<0?-1:n+(m[2]==='8'?8:0);};
   const _ic=icon;icon=function(id){const key=typeof iid==='function'?iid(id):id,n=cellOf(key);if(n<0||!im.naturalWidth)return _ic(id);if(cache[key])return cache[key];
     const c=mkC(32,32),x=c.getContext('2d'),sw=im.naturalWidth/4,sh=im.naturalHeight/5;x.imageSmoothingEnabled=true;x.drawImage(im,n%4*sw,Math.floor(n/4)*sh,sw,sh,0,0,32,32);return cache[key]=c;};}
@@ -18838,10 +18838,44 @@ for(let f=1;f<=10;f++){const Lo=EC_LAYOUT[(f-1)%3],last=f===10;
           :{c:49,r:18,to:ecFloorId(f+1),label:'아래층 ('+(f+1)+'층)',hidden:()=>enemies.some(e=>!e.gone&&!e.temp)}]});
   Object.assign(m,{floor:f,tower:EC_TOWER,towerStart:EC_LOBBY,noRespawn:true,hpMul:1+f*0.05,timer:f===9?150:0,ecd:true});}
 addEntry('g2f_w24',{c:121,r:22,to:EC_LOBBY,label:'공허의 바닥 · 메아리 던전 (Lv200)',hidden:()=>!ecOpen()});
-/* 메아리지기: 요르의 그림을 빌린다(같은 사람은 아니다) */
+/* 메아리 나루와 지하 전용 배경. 로딩 중에는 기존 테마와 요르를 사용한다. */
 LOOK[EC_KEEP]=LOOK.yor||LOOK.g2scribe||LOOK.scribe;NPCNAME[EC_KEEP]='메아리지기';
-{const GA=GameArt,_has=GA.has.bind(GA),_draw=GA.draw.bind(GA);GA.heights[EC_KEEP]=GA.heights.yor||37;
-  GA.has=id=>id===EC_KEEP?_has('yor'):_has(id);GA.draw=function(ctx,id,...a){return _draw(ctx,id===EC_KEEP?'yor':id,...a);};}
+const EchoArt=(()=>{
+  const sheets={},ga=GameArt;
+  const ready=Promise.all(['halls.webp','depths.webp','keeper.png'].map(file=>new Promise(resolve=>{
+    const im=sheets[file.split('.')[0]]=new Image();
+    im.onload=()=>{if(M?.id===EC_LOBBY||M?.ecd)lvKey=-1;resolve(true)};
+    im.onerror=()=>{ga.errors?.push('g2-echo-'+file);resolve(false)};
+    im.src='../assets/g2-echo-'+file;
+  })));
+  const scene=m=>m?.id===EC_LOBBY?0:!m?.ecd?-1:m.floor===10?5:m.floor===9?4:m.floor===5||m.floor===8?3:m.floor<=3?1:2;
+  const oldBG=drawBG;
+  drawBG=function(cam){
+    const n=scene(M),im=n<4?sheets.halls:sheets.depths;
+    if(n<0||!im.naturalWidth)return oldBG(cam);
+    const x=n<4?n%2*640:0,y=n<4?Math.floor(n/2)*360:(n-4)*360;
+    const scroll=clamp(cam.x/Math.max(1,M.cols*TS-W),0,1);
+    g.drawImage(im,x+2+Math.round(60*scroll),y+17,576,324,0,0,W,H);
+    g.fillStyle=n?'rgba(5,8,23,.28)':'rgba(5,8,23,.12)';g.fillRect(0,0,W,H);
+  };
+  const im=sheets.keeper,has=ga.has.bind(ga),draw=ga.draw.bind(ga);
+  ga.heights[EC_KEEP]=42;
+  ga.has=id=>id===EC_KEEP?!!im.naturalWidth||has('yor'):has(id);
+  ga.draw=function(ctx,id,...a){
+    if(id!==EC_KEEP||!im.naturalWidth)return draw(ctx,id===EC_KEEP?'yor':id,...a);
+    const [x,y,,,face,h=42]=a;
+    ctx.save();ctx.translate(Math.round(x),Math.round(y));if(face<0)ctx.scale(-1,1);
+    ctx.drawImage(im,0,0,128,128,-h/2,-h,h,h);ctx.restore();return true;
+  };
+  const prop=VillageDetails.prop;
+  VillageDetails.prop=function(ctx,kind,x,y){
+    if(scene(M)<0||!im.naturalWidth||!['lamp','rock'].includes(kind))return prop.apply(this,arguments);
+    const lamp=kind==='lamp',size=lamp?40:24;
+    ctx.drawImage(im,lamp?128:256,0,128,128,x+8-size/2,y-size+(lamp?0:2),size,size);
+    return true;
+  };
+  return {ready,scene};
+})();
 
 /* ---------- 한 번의 도전 ---------- */
 let ecRun={depth:1,t:0,won:false,boss:null,startT:0};
