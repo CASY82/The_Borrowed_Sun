@@ -61,6 +61,7 @@ window.__bs={get S(){return S},get P(){return P},get C(){return C},get M(){retur
 const $=id=>document.getElementById(id);
 $('b-load').addEventListener('click',e=>{e.currentTarget.blur();continueGame();});
 for(const [id,w] of [['b-inv','inv'],['b-eq','equip'],['b-stat','stat'],['b-skill','skill'],['b-quest','quest'],['b-keys','keys']])$(id).addEventListener('click',e=>{e.currentTarget.blur();toggleWin(w);});
+$('b-recall').addEventListener('click',e=>{e.currentTarget.blur();if(S.state==='recall')S.state='play';else if(S.state==='play')openRecall();});
 $('b-pause').addEventListener('click',e=>{e.currentTarget.blur();if(S.state==='play')S.state='pause';else if(S.state==='pause')S.state='play';});
 $('b-full').addEventListener('click',e=>{e.currentTarget.blur();/* 터치 버튼이 보이면 버튼까지 함께 전체 화면으로 (무대만 키우면 조작할 수 없다) */const st=$('pad').offsetParent?document.querySelector('.wrap'):$('stage');try{const r=st.requestFullscreen?st.requestFullscreen():null;if(!st.requestFullscreen)toast('이 브라우저는 전체 화면을 지원하지 않는다',2.4);if(r&&r.catch)r.catch(()=>{});}catch(_){}});
 $('b-pad').addEventListener('click',e=>{e.currentTarget.blur();$('pad').classList.toggle('show');});
