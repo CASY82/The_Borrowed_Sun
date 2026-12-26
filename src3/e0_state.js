@@ -2,7 +2,7 @@
 let S=null;
 const BAGW=10,BAGH=5,STW=10,STH=10,CHARM_ROW=3;/* 부적은 가방 아래 두 줄(3·4)에서만 듣는다 */
 const G={m:null,mobs:[],shots:[],zones:[],tele:[],fx:[],drops:[],allies:[],hero:null,merc:null,t:0,areaLv:1,dirty:true,ui:{}};
-function newSave(cls,name){const C=CLASS[cls];return {v:3,mapv:1,cls:C?cls:null,name:name||'',lv:1,xp:0,par:{lv:0,xp:0,pts:{fire:[0,0,0,0],quilt:[0,0,0,0],hand:[0,0,0,0],road:[0,0,0,0]},flags:{}},st:C?Object.assign({},C.st):{str:20,dex:20,vit:25,ene:20},sp:SP_LV,pp:0,sk:{},bar:{L:'atk',R:null,k:[null,null,null,null,null,null]},
+function newSave(cls,name){const C=CLASS[cls];return {v:3,mapv:1,xpv:1,cls:C?cls:null,name:name||'',lv:1,xp:0,par:{lv:0,xp:0,pts:{fire:[0,0,0,0],quilt:[0,0,0,0],hand:[0,0,0,0],road:[0,0,0,0]},flags:{}},st:C?Object.assign({},C.st):{str:20,dex:20,vit:25,ene:20},sp:SP_LV,pp:0,sk:{},bar:{L:'atk',R:null,k:[null,null,null,null,null,null]},
   gold:0,eq:{},bag:[],belt:Array(16).fill(null),stash:[[]],mat:{fine:0,old:0,clay:0,whet:0,shard:0,bond:0,glow:0},gems:{},runes:{},scr:{},enOpt:{bond:false,glow:false},merc:{cur:null,have:[],eq:{},down:false,st:1},q:{},find:{},naru:{t_lusen:1},town:'t_lusen',back:null,corpse:null,kills:0,rares:0,bossK:{},resets:0,time:0,uq:{},gam:{pity:0,seed:1,at:0},bounty:[],bn:0,fog:{},fs:{},opt:{snd:1,mus:1,lab:1,fix:0,filt:0,num:1,shake:1},id:1};}
 /* 이야기 창과 능력치 창에 쓰는 내 이름. 안 지었으면 직업 이름 */
 const myName=()=>S&&(S.name||S.cls&&CLASS[S.cls].n)||'나';
@@ -111,6 +111,7 @@ function toClass(o,cls,name){const C=CLASS[cls],n=newSave(cls,name);let used=0;f
   const w=o.eq.weapon;if(!w||!C.wp.includes(w.b)){if(w){delete o.eq.weapon;put(w);}const g=genItem(o.lv,o.lv>4?'rare':'magic',{b:C.start[0]});g.st=0;g.rq=Math.min(g.rq,o.lv);if(BASE[g.b].two&&o.eq.off){const q=o.eq.off;delete o.eq.off;put(q);}o.eq.weapon=g;}S=S0;return o;}
 const guessCls=o=>{const s=o.st||{};return (s.ene||0)>=(s.str||0)?'mag':'war';};
 /* 경험 */
+const xpUnit=()=>S.lv<LV_MAX?NEED0(S.lv):PNEED(S.par.lv+1);/* 보상 경험치의 바탕 */
 function gainXp(v,ml){if(ml!=null){const d=S.lv-ml;v*=d>5?Math.max(.1,1-.12*(d-5)):d<0?Math.min(1.1,1-d*.02):1;}v=Math.round(v*(G.xpMul||1)*((G.hero&&G.hero.bf.rest)?1.1:1));
   if(S.lv<LV_MAX){S.xp+=v;let up=false;while(S.lv<LV_MAX&&S.xp>=NEED(S.lv)){S.xp-=NEED(S.lv);S.lv++;S.sp+=SP_LV;S.pp+=5;up=true;}if(S.lv>=LV_MAX&&S.xp>0){S.par.xp+=S.xp;S.xp=0;}if(up)onLevel();}
   else{S.par.xp+=v;let up=false;while(S.par.xp>=PNEED(S.par.lv+1)){S.par.xp-=PNEED(S.par.lv+1);S.par.lv++;up=true;}if(up)onLevel(true);}return v;}

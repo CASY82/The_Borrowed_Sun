@@ -101,6 +101,13 @@ const c=await p.evaluate(()=>{const o={tree:[],cast:[],pt:[]};const mine=JSON.pa
  startGame(null,'arc','t');G.run=false;G.cut=null;for(let i=0;i<40;i++)tick(.05);o.dawn=!!G.dawn&&!G.allies.includes(G.dawn)&&!G.mobs.includes(G.dawn)&&Math.abs(G.dawn.x-G.hero.x)<8;
  startGame(mine);G.run=false;G.cut=null;return o;});
 ok('직업 셋의 스킬 표: Lv 1~60, 궁극기 셋씩',!c.tree.length,c.tree);ok('레벨마다 3점 · 궁극기는 60에 열려 70까지 스무 점',!c.pt.length,c.pt);ok('공격·방어 스킬 모두 써짐',!c.cast.length,c.cast);ok('직업이 없던 저장 옮기기: 점수 돌려받고 장비·레벨 그대로',c.old&&c.again&&c.arc,[c.old,c.again,c.arc,c.oldx]);ok('새벽이 곁을 걸음',c.dawn);
+/* 60대 후반 경험치 */
+const x=await p.evaluate(()=>{const o={},mine=S;o.same=[1,30,60,61].every(L=>NEED(L)===NEED0(L));o.up=true;for(let L=LATE_LV;L<LV_MAX;L++)if(!(NEED(L)/NEED0(L)>=2&&NEED(L)>NEED(L-1)))o.up=false;
+ o.story=W.mainQuests.every(q=>q.lv<=LATE_LV);const raw=(lv,xp,par)=>{const d=JSON.parse(JSON.stringify(newSave('war')));delete d.xpv;d.lv=lv;d.xp=xp;if(par)d.par=par;return d;};
+ o.keep=[40,61,62,66,69].every(L=>{const f=fixSave(raw(L,Math.floor(NEED0(L)*.73)));return f.lv===L&&Math.abs(f.xp/NEED(L)-.73)<1e-4&&fixSave(JSON.parse(JSON.stringify(f))).xp===f.xp;});
+ const z=fixSave(raw(70,0,{lv:12,xp:345678}));o.par=z.lv===70&&z.par.lv===12&&z.par.xp===345678;
+ S=newSave('war');S.lv=66;const b=xpUnit();o.rw=b===NEED0(66)&&NEED(66)>b*2;S.lv=61;o.gear=['unique_weapon_firstfire','unique_ring_morning'].every(k=>gearOf(k,62).rq<=61);S=mine;return o;});
+ok('필요 경험치: 61까지 그대로, 62부터 70까지 늘어남',x.same&&x.up,x);ok('메인 퀘스트 권장 레벨은 모두 62 이하',x.story);ok('늘리기 전 저장: 레벨·채운 비율·정복자 그대로',x.keep&&x.par);ok('퀘스트 보상 경험치는 늘리기 전 값',x.rw);ok('이야기 끝 고유 장비는 받은 자리에서 낄 수 있음',x.gear);
 /* 내보내기·불러오기, 망가진 저장 */
 const s=await p.evaluate(()=>{const o={};const t=JSON.stringify({format:J3_FORMAT,version:1,data:S});const at=importSave(t);o.back=at>0&&JSON.parse(localStorage.getItem(J3_SLOTS[at])).lv===S.lv;try{importSave('{"format":"x"}');o.rej=false;}catch(e){o.rej=true;}const full=JSON.parse(JSON.stringify(S));o.broken=[];for(const k of Object.keys(newSave())){if(k==='v')continue;for(const v of [undefined,null]){const c=JSON.parse(JSON.stringify(full));c[k]=v;try{startGame(c);for(let i=0;i<3;i++)tick(.05);hud(.05);}catch(e){o.broken.push(k+': '+e.message);}}}return o;});
 ok('불러오기',s.back);ok('다른 파일 거절',s.rej);ok('칸이 빠진 저장도 열림',!s.broken.length,s.broken.slice(0,8));
