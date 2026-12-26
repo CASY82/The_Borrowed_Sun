@@ -23,7 +23,7 @@ B.step=(dt)=>{const h=G.hero;if(G.cut){const c=G.cut;if(c.opt&&c.opt.length){G.c
  const SF=G.zones.filter(z=>z.k==='safe'&&!z.dead).sort((a,b)=>dist(a,h)-dist(b,h))[0];if(SF){if(Math.abs(SF.x-h.x)>SF.r*.4){go(SF.x,SF.y);return;}stop();}
  /* 피하기: 물결은 뛰어넘고, 예고된 자리에서는 옆으로 비킨다 */
  if(h.on&&G.zones.some(z=>z.k==='wave'&&!z.dead&&Math.abs(Math.abs(h.x-z.x)-z.r)<z.v*.2&&Math.abs(Math.abs(h.x-z.x)-z.r)>.1&&z.r<Math.abs(h.x-z.x)+.1)){jump(h);return;}
- const DG=x=>G.tele.some(z=>!z.done&&z.from!=='h'&&z.dmg>0&&z.T-z.t<1.1&&inTele(z,{x,y:h.y,r:.3}));if(!SF&&DG(h.x)&&!(B.dodge>S.time)){let best=null;for(const d of [1,-1,1.8,-1.8,2.8,-2.8,4,-4,5.5,-5.5])if(h.x+d>1.5&&h.x+d<G.m.w-1.5&&!DG(h.x+d)){best=h.x+d;break;}if(best!=null&&R()<.9){go(best,h.y);return;}if(h.on)jump(h);B.dodge=S.time+.4;}
+ const DG=x=>G.zones.some(z=>z.k==='trap'&&!z.dead&&Math.abs(z.x-x)<z.r+.4&&Math.abs(z.y-h.y)<2)||G.tele.some(z=>!z.done&&z.from!=='h'&&z.dmg>0&&z.T-z.t<1.1&&inTele(z,{x,y:h.y,r:.3}));if(!SF&&DG(h.x)&&!(B.dodge>S.time)){let best=null;for(const d of [1,-1,1.8,-1.8,2.8,-2.8,4,-4,5.5,-5.5])if(h.x+d>1.5&&h.x+d<G.m.w-1.5&&!DG(h.x+d)){best=h.x+d;break;}if(best!=null&&R()<.9){go(best,h.y);return;}if(h.on)jump(h);B.dodge=S.time+.4;}
  if(G.def&&Math.abs(G.def.a.x-h.x)>6){go(G.def.a.x,G.def.a.y);return;}
  if(near&&near.boss&&h.safe){go(near.x,near.y);return;}
  if(near){const t={x:near.x,y:near.y},d=dist(near,h)-near.r;const can=k=>sl(k)>0&&canCast(k)&&h.mp>=costOf(k);
