@@ -115,6 +115,7 @@ body{font-size:16px;background:radial-gradient(ellipse at 20% 0%,#172f36 0%,#080
       <button id="b-pet" hidden type="button">펫 관리 (<span data-key="winPet">V</span>)</button>
       <button id="b-catalog" type="button">아이템 도감</button>
       <button id="b-map">지도 (<span data-key="winMap">M</span>)</button>
+      <button id="b-recall" type="button" title="이야기를 끝까지 본 뒤 지난 장 다시 보기">회상 (<span data-key="winRecall">N</span>)</button>
       <button id="b-keys">키 설정 (<span data-key="winKeys">L</span>)</button>
       <button id="b-pause">일시정지</button>
       <button id="b-full">전체 화면</button>
@@ -6118,6 +6119,7 @@ window.__bs={get S(){return S},get P(){return P},get C(){return C},get M(){retur
 const $=id=>document.getElementById(id);
 $('b-load').addEventListener('click',e=>{e.currentTarget.blur();continueGame();});
 for(const [id,w] of [['b-inv','inv'],['b-eq','equip'],['b-stat','stat'],['b-skill','skill'],['b-quest','quest'],['b-keys','keys']])$(id).addEventListener('click',e=>{e.currentTarget.blur();toggleWin(w);});
+$('b-recall').addEventListener('click',e=>{e.currentTarget.blur();if(S.state==='recall')S.state='play';else if(S.state==='play')openRecall();});
 $('b-pause').addEventListener('click',e=>{e.currentTarget.blur();if(S.state==='play')S.state='pause';else if(S.state==='pause')S.state='play';});
 $('b-full').addEventListener('click',e=>{e.currentTarget.blur();/* 터치 버튼이 보이면 버튼까지 함께 전체 화면으로 (무대만 키우면 조작할 수 없다) */const st=$('pad').offsetParent?document.querySelector('.wrap'):$('stage');try{const r=st.requestFullscreen?st.requestFullscreen():null;if(!st.requestFullscreen)toast('이 브라우저는 전체 화면을 지원하지 않는다',2.4);if(r&&r.catch)r.catch(()=>{});}catch(_){}});
 $('b-pad').addEventListener('click',e=>{e.currentTarget.blur();$('pad').classList.toggle('show');});
