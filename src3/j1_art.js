@@ -1,10 +1,14 @@
 /* 지은 해 전용 이미지. HTML 안의 WebP를 한 번만 풀고, 같은 칸은 다시 사용한다. */
 const JArt=(()=>{
  const sheets={}, cache=new Map();
- const ready=Promise.all(Object.entries(JIEUN_ART).map(async ([key,data])=>{
+ const entries=Object.entries(JIEUN_ART);
+ const load=async ([key,data])=>{
    const im=new Image(); im.src='data:image/webp;base64,'+data;
    try{await im.decode();sheets[key]=im;}catch(e){console.warn('그림 읽기 실패',key,e);}
- }));
+ };
+ // 만렙 던전 이미지 로딩는 타이틀 표시를 막지 않는다.
+ const ready=Promise.all(entries.filter(([k])=>!k.startsWith('nightmare-')).map(load));
+ const nightmareReady=ready.then(()=>Promise.all(entries.filter(([k])=>k.startsWith('nightmare-')).map(load)));
  const lists={
   people:'dawn darae nell meoru miru jaetu goram dura seori tesa pori serafin rena danu ina haje kkotdam mureu noeul areum aur seon kron bori',
   folk:'york_l bread_l smith_l granny_l sora_i tide_i smith_i merc_i naru_i salt_g hern_g merc_g naru_g gold_k smith_k merc_k stash_k naru_k oldlady_k tak_e fur_e smith_e merc_e naru_e scribe_n seed_n fruit_n smith_n merc_n boat_m porridge_m jar_m smith_m dol_g smith_g naru_ga',
@@ -230,5 +234,32 @@ const JArt=(()=>{
    if(i===5||i===3){CX.fillStyle=i===5?'#1a102855':'#1a141833';CX.fillRect(0,0,VW,VH);}
    return true;
  }
- return {ready,held,merc,skill,item,human,prop,small,tag,sky,sheets,ref};
+ // 악몽의 바닥은 층 생성 때 뽑힌 지형을 따른다. 배경 선택은 난수를 소비하지 않는다.
+ const dreamScenes=[
+   'r_lusen r_iren a_wake a_naru1 a_naru36 d_tide d_bell',
+   'r_eira r_on r_tiel r_wheat d_coffin',
+   'r_yoram r_ribs a_grand a_palms a_bones d_cradle d_bottom',
+   'r_bella r_nox r_root d_root',
+   'r_kanon a_geumeum d_stair d_ink d_wait d_tiel',
+   'r_black a_gama d_kiln d_naru',
+   'r_salt r_ran a_shard d_lens',
+   'a_gate a_drift a_empty d_broken'
+ ];
+ const dreamIndex=Object.fromEntries(dreamScenes.flatMap((ids,i)=>ids.split(' ').map(id=>[id,i])));
+ function nightmare(m,cx,cy){
+   if(m.dgn?.id!=='d_rift')return false;
+   const i=dreamIndex[m.dgn.look];
+   if(i==null)return false;
+   const image=sheets[i<4?'nightmare-coast':'nightmare-abyss'];
+   if(!image)return false;
+   // 경계 픽셀을 빼고 화면 비율에 맞게 확대한다. 맵 전체에서 천천히 이동한다.
+   const w=image.width/2,h=image.height/2,sw=w-8,sh=h-8;
+   const scale=Math.max(VW/sw,VH/sh)*1.1;
+   const dx=Math.round((VW-sw*scale)*CL(cx/(m.w*U),0,1));
+   const dy=Math.round((VH-sh*scale)*CL(.36+cy/1800,0,1));
+   CX.drawImage(image,(i%2)*w+4,((i>>1)%2)*h+4,sw,sh,dx,dy,Math.ceil(sw*scale),Math.ceil(sh*scale));
+   CX.fillStyle='rgba(14,9,28,.23)';CX.fillRect(0,0,VW,VH);
+   return true;
+ }
+ return {ready,nightmareReady,nightmare,held,merc,skill,item,human,prop,small,tag,sky,sheets,ref};
 })();
