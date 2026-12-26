@@ -92,6 +92,6 @@ function pickClass(sv){const D=titleFrame('pick');let cur=null;D.append(el('p','
   for(const k of CLS){const K=CLASS[k],b=el('button'),cv=mkCanvas(84,84);cv.getContext('2d').drawImage(portraitFull(k),0,0);b.append(cv,el('b','',K.n),el('small','',K.wl),el('span','',K.d));b.onclick=()=>{cur=k;for(const q of C.children)q.classList.toggle('on',q===b);go.disabled=false;audioOn();snd('step2');};C.append(b);}
   const N=el('div','nm');N.append(inp,go,btn('뒤로',()=>title()));D.append(C,N);}
 /* 무기를 든 온몸 그림 */
-function portraitFull(k){const c=mkCanvas(84,84),b=CLASS[k].start[0],p=humanSprite(Object.assign({},LOOK[k],{id:'me_'+k,wp:b,wt:JArt.held({b,t:2}),wc:'#9aa0aa',key:'pick'+k,s:1.5}),1,"idle",0),g=c.getContext("2d");g.drawImage(p,36-p.ax,81-p.ay);return c;}
+function portraitFull(k){const c=mkCanvas(84,84),p=humanSprite(Object.assign({id:'me_'+k,wp:CLASS[k].start[0],wc:'#9aa0aa',key:'t'},LOOK[k]),1,"idle",0),g=c.getContext("2d");g.imageSmoothingEnabled=false;const s=1.78;g.drawImage(p,42-p.ax*s,82-p.ay*s,p.width*s,p.height*s);return c;}
 function boot(){CV=$('cv');CX=CV.getContext('2d',{alpha:false});OV=$('ov');OX=OV.getContext('2d');LM=mkCanvas(4,4);LX=LM.getContext('2d');bindInput();resize();if(matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches)setTouch();title();requestAnimationFrame(frame);}
 JArt.ready.then(boot);
