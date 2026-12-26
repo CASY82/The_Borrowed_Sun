@@ -64,4 +64,4 @@ function propModel(P,k,v,o){const r=RNG(v*77+hashStr(k)%997),j=(a,b)=>r.range(a,
 }
 /* 옆에서 보면 사람보다 커야 하는 것들 */
 const PROP_SC={house:1.75,lighthouse:1.5,cave:1.7,tree:1.8,pine:1.7,wisteria:1.7,skyroot:1.6,tent:1.35,rock:1.15,sunmachine:1.4,kilnsite:1.3,bigkiln:1.25,ribs:1.6,standbone:1.6,lens:1.3,burnt:1.4,ladder:1.5,whitecol:1.4,saltpillar:1.4,gatering:1.15,thedoor:1.1};
-function propSprite(p){const k=p.kind,v=p.v||0,d=PROP_DIM[k]||[44,66,22,52],z=PROP_SC[k]||1;return art('P'+k+v+(p.style||'')+(p.roof||''),Math.ceil(d[0]*z)+2,Math.ceil(d[1]*z*1.14)+4,d[2]*z,d[3]*z*1.14,P=>{P.sc=z;return propModel(P,k,v,p);});}
+function propSprite(p){const sprite=JArt.prop(p);if(sprite)return sprite;const k=p.kind,v=p.v||0,d=PROP_DIM[k]||[44,66,22,52],z=PROP_SC[k]||1;return art('P'+k+v+(p.style||'')+(p.roof||''),Math.ceil(d[0]*z)+2,Math.ceil(d[1]*z*1.14)+4,d[2]*z,d[3]*z*1.14,P=>{P.sc=z;return propModel(P,k,v,p);});}
