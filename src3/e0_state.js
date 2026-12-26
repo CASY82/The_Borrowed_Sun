@@ -2,7 +2,7 @@
 let S=null;
 const BAGW=10,BAGH=5,STW=10,STH=10,CHARM_ROW=3;/* 부적은 가방 아래 두 줄(3·4)에서만 듣는다 */
 const G={m:null,mobs:[],shots:[],zones:[],tele:[],fx:[],drops:[],allies:[],hero:null,merc:null,t:0,areaLv:1,dirty:true,ui:{}};
-function newSave(cls,name){const C=CLASS[cls];return {v:3,cls:C?cls:null,name:name||'',lv:1,xp:0,par:{lv:0,xp:0,pts:{fire:[0,0,0,0],quilt:[0,0,0,0],hand:[0,0,0,0],road:[0,0,0,0]},flags:{}},st:C?Object.assign({},C.st):{str:20,dex:20,vit:25,ene:20},sp:SP_LV,pp:0,sk:{},bar:{L:'atk',R:null,k:[null,null,null,null,null,null]},
+function newSave(cls,name){const C=CLASS[cls];return {v:3,mapv:1,cls:C?cls:null,name:name||'',lv:1,xp:0,par:{lv:0,xp:0,pts:{fire:[0,0,0,0],quilt:[0,0,0,0],hand:[0,0,0,0],road:[0,0,0,0]},flags:{}},st:C?Object.assign({},C.st):{str:20,dex:20,vit:25,ene:20},sp:SP_LV,pp:0,sk:{},bar:{L:'atk',R:null,k:[null,null,null,null,null,null]},
   gold:0,eq:{},bag:[],belt:Array(16).fill(null),stash:[[]],mat:{fine:0,old:0,clay:0,whet:0,shard:0,bond:0,glow:0},gems:{},runes:{},scr:{},enOpt:{bond:false,glow:false},merc:{cur:null,have:[],eq:{},down:false,st:1},q:{},find:{},naru:{t_lusen:1},town:'t_lusen',back:null,corpse:null,kills:0,rares:0,bossK:{},resets:0,time:0,uq:{},gam:{pity:0,seed:1,at:0},bounty:[],bn:0,fog:{},fs:{},opt:{snd:1,mus:1,lab:1,fix:0,filt:0,num:1,shake:1},id:1};}
 /* 이야기 창과 능력치 창에 쓰는 내 이름. 안 지었으면 직업 이름 */
 const myName=()=>S&&(S.name||S.cls&&CLASS[S.cls].n)||'나';
