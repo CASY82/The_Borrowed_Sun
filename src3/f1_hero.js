@@ -34,7 +34,7 @@ function cast(id,t){const h=G.hero;if(h.dead||h.act||h.stag>0||h.st.stun>0||G.cu
 const mulBank=()=>{const h=G.hero;if(h.bank>0){h.bank--;h.sureUse=1;return 1.3;}return 1;};
 /* 옆으로 휘두르기: 앞쪽, 키 높이 안 */
 const inSwing=(h,m,a,rg)=>{const f=Math.cos(a)<0?-1:1,dx=(m.x-h.x)*f,dy=m.y-h.y;return dx>-.35&&dx<rg+m.r&&dy>-2.2&&dy<1.9+(m.boss?1.5:0);};
-function release(A){const h=G.hero,id=A.id,l=sl(id),s=SK[id],o={syn:id==='atk'?0:syn(id)},a=h.a,fa=Math.cos(h.a)<0?Math.PI:0,v=k=>skV(id,l,k);if(id!=='atk'&&s.tab==='atk'&&id!=='bellows')o.mul=mulBank();
+function release(A){const h=G.hero,id=A.id,l=sl(id),s=SK[id],o={syn:id==='atk'?0:syn(id),basic:id==='atk'},a=h.a,fa=Math.cos(h.a)<0?Math.PI:0,v=k=>skV(id,l,k);if(id!=='atk'&&s.tab==='atk'&&id!=='bellows')o.mul=mulBank();
   let ch=1;for(const q of G.allies)if(q.kind==='chair'&&P.F.chairaura&&dist(q,h)<4)ch=1.2;if(h.bf.morn)ch*=1.1;if(P.F.turnset&&G.merc&&!G.merc.dead&&dist(h,G.merc)<6)ch*=1.25;o.mul=(o.mul||1)*ch;if(h.sure>0&&(id==='atk'||s.tab==='atk'))later(.01,()=>{h.sure--;});
   switch(id){
   case 'atk':case 'hammer_swing':{const pct=id==='atk'?100:v('dmg'),big=id!=='atk',rg=P.wrg+.15+(big?.2:0);h.sw=(h.sw||0)+(big?1:0);const th=big&&h.sw%3===0;let n=0;
@@ -102,7 +102,7 @@ function mercStats(){const c=S.merc.cur,D=MERC[c],E=S.merc.eq[c]=S.merc.eq[c]||{
   const F={},sc=mercSets();for(const i in sc)for(const n in SETS[i].b)if(sc[i]>=n){const b=SETS[i].b[n];for(const q in b[0])M[q]=(M[q]||0)+b[0][q];for(const q in b[2]||{})F[q]=(F[q]||0)+b[2][q];}
   const g=k=>M[k]||0;const wp=E.weapon;
   const std=80+14*L+.1*L*L,par=1+S.par.lv*.005,mp=1+P.M.mercP/100;let df=0;for(const k in E)if(E[k])df+=itemDef(E[k]);
-  let base=WPN(L)*D.w*(.5+.012*L+.0007*L*L)*1.25;if(wp&&wp.lo){const w=(wp.lo+wp.hi)/2,e=wp.em;base*=.7+.55*Math.max(w/(WPN(L)*1.2),e/WPN(L))*(1+g('wpnP')/100)/1.15;}base*=(1+(g('allP')+Math.max(g('fireP'),g('ashP'),g('wpSkP')))/100)*par*mp*1.6;
+  let base=WPN(L)*D.w*(.5+.012*L+.0007*L*L)*1.25;if(wp&&wp.lo){const w=(wp.lo+wp.hi)/2*enM(wp)+g('atkF'),e=wp.em*enM(wp)+g('atkF');base*=.7+.55*Math.max(w/(WPN(L)*1.2),e/WPN(L))*(1+g('wpnP')/100)/1.15;}base*=(1+(g('allP')+g('skD')+Math.max(g('fireP'),g('ashP'),g('wpSkP')))/100)*par*mp*1.6;
   return {mhp:Math.round((std*D.hp+g('life')*2)*(1+g('lifeP')/100)*par*mp*(1+Math.min(1.5,df/(60+10*L)))),atk:base,mf:g('mf')/2,M,F,sets:sc};}
 /* 「한솥밥」 넷: 새벽이 먹을 때 길동무도 */
 function mercShare(){const m=G.merc;if(!m||m.dead||!m.F.mshare)return;m.hp=Math.min(m.mhp,m.hp+m.mhp*m.F.mshare/100);text(m.x,m.y,'같이 먹자','#9ee08a');}
