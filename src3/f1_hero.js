@@ -32,7 +32,7 @@ function cast(id,t){const h=G.hero;if(h.dead||h.act||h.stag>0||h.st.stun>0||G.cu
   h.fightT=G.t;return true;}
 const mulBank=()=>{const h=G.hero;if(h.bank>0){h.bank--;h.sureUse=1;return 1.3;}return 1;};
 /* 옆으로 휘두르기: 앞쪽, 키 높이 안 */
-const inSwing=(h,m,a,rg)=>{const f=Math.cos(a)<0?-1:1,dx=(m.x-h.x)*f,dy=m.y-h.y;return dx>-.35&&dx<rg+m.r&&dy>-1.7&&dy<1.3+(m.boss?2:0);};
+const inSwing=(h,m,a,rg)=>{const f=Math.cos(a)<0?-1:1,dx=(m.x-h.x)*f,dy=m.y-h.y;return dx>-.35&&dx<rg+m.r&&dy>-2.2&&dy<1.9+(m.boss?1.5:0);};
 function release(A){const h=G.hero,id=A.id,l=sl(id),s=SK[id],o={syn:id==='atk'?0:syn(id)},a=h.a,fa=Math.cos(h.a)<0?Math.PI:0,v=k=>skV(id,l,k);if(id!=='atk'&&s.tab==='atk'&&id!=='bellows')o.mul=mulBank();
   let ch=1;for(const q of G.allies)if(q.kind==='chair'&&P.F.chairaura&&dist(q,h)<4)ch=1.2;if(h.bf.morn)ch*=1.1;if(P.F.turnset&&G.merc&&!G.merc.dead&&dist(h,G.merc)<6)ch*=1.25;o.mul=(o.mul||1)*ch;if(h.sure>0&&(id==='atk'||s.tab==='atk'))later(.01,()=>{h.sure--;});
   switch(id){
@@ -87,7 +87,7 @@ const jumpHero=()=>{const h=G.hero;if(h.dead||h.stag>0||h.st.stun>0||h.st.root>0
 function heroMove(dt,k){const h=G.hero,I=G.inp;let mx=0;if(h.st.root>0){h.an='idle';h.af=(G.t*.8)%1;h.stillT+=dt;G.nav=null;return;}
   let sp=P.ms*1.15*k*(h.st.chill>0?.7:1)*(h.st.slow>0?.6:1)*(h.carry?.65:1)*(P.F.nightms&&(G.dark>.4||G.m.kind==='dungeon')?1.1:1);if(h.safe)sp=Math.max(sp,6.6*k);
   const st=I.stick;if(G.keys.left)mx-=1;if(G.keys.right)mx+=1;if(st&&Math.abs(st.x)>.25)mx=CL(st.x*1.4,-1,1);
-  if(mx)G.nav=null;else if(G.nav&&k===1){const v=navTo(G.m,h,G.nav.x,G.nav.y),d=v.x-h.x;if(Math.abs(d)>.15)mx=CL(d*2.5,-1,1);if(v.jump&&h.on&&jump(h))snd('jump');if(v.drop)dropDown(h);}
+  if(mx)G.nav=null;else if(G.nav&&k===1){const v=navTo(G.m,h,G.nav.x,G.nav.y),d=v.x-h.x;if(Math.abs(d)>.15)mx=CL(d*2.5,-1,1);if(v.jump&&h.on&&jump(h,v.jump))snd('jump');if(v.drop)dropDown(h);}
   if(h.jb>0){h.jb-=dt;if(h.on){h.jb=0;if((G.keys.down||st&&st.y>.6)&&dropDown(h));else if(jump(h))snd('jump');}}
   if(mx){h.mvx=Math.sign(mx);h.mvy=0;sp*=Math.abs(mx)*fieldSpeed(h);const ox=h.x;moveBody(G.m,h,Math.sign(mx)*sp*dt,0);if(k===1){h.face=Math.sign(mx);h.a=mx<0?Math.PI:0;}const mv=Math.abs(h.x-ox);if(k===1){h.an=h.on?'walk':'jump';h.af=(h.af+mv*.36)%1;}h.stillT=0;h.walkT=(h.walkT||0)+dt;
     if(P.F.walkq&&h.walkT>5){h.walkT=0;h.quilt=Math.max(h.quilt||0,P.life*.08);h.quiltT=12;}
@@ -139,5 +139,5 @@ function updMerc(dt){const m=G.merc,h=G.hero;if(!m)return;fall(G.m,m,dt);if(m.fl
 /* 걷기 공용: 땅에 붙은 것은 좌우로만, 나는 것은 아무 데로나 */
 function step(e,vx,vy,dt,sp){const ox=e.x,oy=e.y;if(!e.fly){vx=Math.abs(vx)<.08?0:vx<0?-1:1;vy=0;if(!vx){e.an='idle';return true;}}moveBody(G.m,e,vx*sp*dt,vy*sp*dt);const mv=hyp(e.x-ox,e.y-oy);e.an='walk';e.af=(e.af+mv*.4)%1;return mv>sp*dt*.3;}
 function chase(e,tx,ty,dt,sp){if(e.fly){const d=hyp(tx-e.x,ty-.3-e.y)||1;e.a=Math.atan2(ty-e.y,tx-e.x);step(e,(tx-e.x)/d,(ty-.3-e.y)/d,dt,sp);return;}
-  const v=navTo(G.m,e,tx,ty),d=v.x-e.x;if(v.jump&&e.on&&(e.jpT||0)<G.t){e.jpT=G.t+(e.kind==='merc'?.3:1.1);jump(e);}if(v.drop&&(e.jpT||0)<G.t){e.jpT=G.t+.6;dropDown(e);}
+  const v=navTo(G.m,e,tx,ty),d=v.x-e.x;if(v.jump&&e.on&&(e.jpT||0)<G.t){e.jpT=G.t+(e.kind==='merc'?.3:1.1);jump(e,v.jump);}if(v.drop&&(e.jpT||0)<G.t){e.jpT=G.t+.6;dropDown(e);}
   if(Math.abs(d)<.12){e.an='idle';return;}e.a=d<0?Math.PI:0;step(e,d,0,dt,sp);}

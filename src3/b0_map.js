@@ -17,6 +17,7 @@ const BASEY=26,MAPH=36,JUMPV=21.4,GRAV=52;/* 뛰면 4.4칸 오른다 */
 /* 지역 이웃: 두 지역을 지름으로 하는 동그라미 안에 다른 지역이 없으면 길이 있다 */
 const LINKS={};for(const r of W.regions)LINKS[r.id]=[];
 (function(){const L=W.regions,D=(a,b)=>hyp(a.x-b.x,a.y-b.y);for(const a of L)for(const b of L){if(a===b||a.map!==b.map)continue;const cx=(a.x+b.x)/2,cy=(a.y+b.y)/2,q=D(a,b)/2;if(L.some(c=>c!==a&&c!==b&&c.map===a.map&&hyp(c.x-cx,c.y-cy)<q))continue;LINKS[a.id].push({to:b.id,dx:b.x-a.x,dy:b.y-a.y});}
+  /* 루센에서 이렌으로는 바로 간다(요람섬은 한참 뒤에 갈 곳) */LINKS.r_lusen.push({to:'r_iren',dx:72,dy:-16});LINKS.r_iren.push({to:'r_lusen',dx:-72,dy:16});
   LINKS.r_on.push({to:'a_gate',dx:-99,dy:0,gate:1});LINKS.a_gate.push({to:'r_on',dx:99,dy:0,gate:1});})();
 const SITES={},RW0={},GROUND={};let place2=null;
 (function flatten(){
@@ -70,13 +71,19 @@ const newMap=o=>Object.assign({h:MAPH,plats:[],props:[],safe:[],ways:[],lights:[
 function putIn(m,rng){return (kind,x,o)=>{const p=Object.assign({kind,x,y:gY(m,x),v:Math.floor(hash2(x*7,kind.length*13,3)*4)},o);m.props.push(p);return p;};}
 /* 발판 놓기: 땅에서 한 번 뛰어 닿는 단, 그 위에 또 한 단 */
 function addPlats(m,x0,x1,layers,rng,o){o=o||{};let prev=null;for(let l=0;l<layers;l++){const cur=[];let x=x0+rng.range(0,3)+(l%2)*3;while(x<x1-4){const w=rng.range(o.w0||5,o.w1||11),e=Math.min(x1,x+w);let top=1e9;if(!prev){for(let q=x-1;q<=e+1;q+=.5)top=Math.min(top,gY(m,q));top-=rng.range(3.1,3.8);}else{const U=prev.filter(p=>p.x1>x-2.4&&p.x0<e+2.4);if(!U.length){x=e+2;continue;}top=Math.min(...U.map(p=>p.y));if(Math.max(...U.map(p=>p.y))-top>.9&&U.length>1){x+=2;continue;}top-=rng.range(3.2,3.8);}
-      if(e-x>=3.5){const p={x0:x,x1:e,y:Math.round(top*4)/4,l};m.plats.push(p);cur.push(p);}x=e+rng.range(o.g0||2.4,o.g1||4.6);}prev=cur;if(!cur.length)break;}}
+      if(e-x>=3.5){const p={x0:x,x1:e,y:Math.round(top*4)/4,l};m.plats.push(p);cur.push(p);}x=e+rng.range(o.g0||2.4,o.g1||4.6);}prev=cur;if(!cur.length)break;}prune(m);}
+/* 발판 길: 어디서 뛰면 어느 발판에 오르나. in = 그 발판으로 들어오는 길 [떠나는 발판(없으면 땅), 뛰는 자리 a~b, 내려앉는 x] */
+function platNet(m){const L=m.plats;for(const p of L){p.in=[];const a=p.x0+.4,b=p.x1-.4;let s=null;for(let x=Math.max(1.3,p.x0-1.6);x<=Math.min(m.w-1.3,p.x1+1.6)+.01;x+=.4){const u=gY(m,x)-p.y,ok=u>.25&&u<=4;if(ok&&!s)s=[null,x,x];if(ok)s[2]=x;if(s&&(!ok||x+.4>Math.min(m.w-1.3,p.x1+1.6))){p.in.push(s);s=null;}}
+    for(const q of L){if(q===p)continue;const u=q.y-p.y;if(u>4||u<-5)continue;const o0=Math.max(a,q.x0+.2),o1=Math.min(b,q.x1-.2);if(o1-o0>.3){if(u>.25)p.in.push([q,o0,o1]);continue;}const g=Math.max(p.x0-q.x1,q.x0-p.x1);if(g>(u>2?2.7:3.2))continue;p.in.push(p.x0>q.x0?[q,q.x1-.7,q.x1-.05,p.x0+.9]:[q,q.x0+.05,q.x0+.7,p.x1-.9]);}}}
+function prune(m){platNet(m);const R0=new Set();for(let g=1;g;){g=0;for(const p of m.plats)if(!R0.has(p)&&p.in.some(i=>!i[0]||R0.has(i[0]))){R0.add(p);g=1;}}if(R0.size<m.plats.length){m.plats=m.plats.filter(p=>R0.has(p));platNet(m);}}
+/* 발판 T 까지 남은 걸음 수(발판마다) */
+function netTo(T){if(T.nc)return T.nc;const C=T.nc=new Map([[T,0]]),Q=[T];while(Q.length){const p=Q.shift();for(const i of p.in)if(i[0]&&!C.has(i[0])){C.set(i[0],C.get(p)+1);Q.push(i[0]);}}return C;}
 function buildRegion(id){const r=REG[id],k=KIND[id],w=RW0[id],rng=RNG(hashStr(id)),L=SITES[id];const m=newMap({key:id,om:r.om,kind:'world',name:r.name,region:r,w,g:GROUND[id],seed:hashStr(id)&1023,tk:k,pal:r.palette});const put=putIn(m,rng);m.put=put;
   for(const s of L){const a=s.X-s.hw,b=s.X+s.hw;if(s.k==='field')addPlats(m,a+2,b-2,s.climb?4:k==='salt'||k==='wheat'||k==='shoal'?2:3,rng);else if(s.k==='boss')addPlats(m,a+3,b-3,1,rng,{w0:5,w1:7,g0:5,g1:7});}
   /* 사냥터 사이 들판에도 드문드문 */
   let last=6;for(const s of [...L,{X:w-6,hw:0,k:'end'}]){const a=last,b=s.X-s.hw;if(b-a>13&&s.k!=='find')addPlats(m,a+2,b-2,rng()<.5?2:1,rng,{w0:4,w1:7,g0:4,g1:8});last=s.X+s.hw;}
   /* 나루 벽이 잇달아 선 벼랑은 층층이 */
-  let run=0;for(const s of L)if(s.k==='find'){run++;if(run%3!==1){const y=gY(m,s.X)-(run%3===2?3.4:3.4);const p={x0:s.X-2.3,x1:s.X+2.3,y,l:0};if(!m.plats.some(q=>q.x1>p.x0-.5&&q.x0<p.x1+.5&&Math.abs(q.y-y)<2.4)){m.plats.push(p);const d=W.discoveries.find(d=>d.id===s.id);d.y=y;}}}else if(s.k!=='way')run=0;
+  let run=0;for(const s of L)if(s.k==='find'){run++;if(run%3!==1){const y=gY(m,s.X)-(run%3===2?3.4:3.4);const p={x0:s.X-2.3,x1:s.X+2.3,y,l:0};if(!m.plats.some(q=>q.x1>p.x0-.5&&q.x0<p.x1+.5&&Math.abs(q.y-y)<2.4)){m.plats.push(p);platNet(m);const d=W.discoveries.find(d=>d.id===s.id);d.y=y;}}}else if(s.k!=='way')run=0;
   /* 놓이는 것 */
   const SC=SCATTER[k],tot=SC.reduce((a,b)=>a+b[1],0),dens=k==='wheat'?1.5:k==='moss'||k==='root'||k==='snow'?.85:.6;for(let x=2.5;x<w-2;x+=rng.range(.7,2.2)/dens){const s=L.find(s=>Math.abs(x-s.X)<s.hw+(s.k==='town'?0:1));if(s&&s.k!=='field'&&s.k!=='boss')continue;let q=rng()*tot,kd=SC[0][0];for(const a of SC){q-=a[1];if(q<=0){kd=a[0];break;}}put(kd,x,{v:rng.int(0,3),bk:rng()<.4?1:0});}
   for(const p of W.towns)if(p.map===id)buildTown(m,p,put,rng);
@@ -129,14 +136,17 @@ const jump=(e,v)=>{if(!e.on)return false;e.on=false;e.pf=null;e.vy=-(v||JUMPV);r
 const dropDown=e=>{if(!e.on||!e.pf)return false;e.dp=e.pf;e.on=false;e.pf=null;e.vy=3;return true;};
 function los(m,x1,y1,x2,y2){for(const w of G.walls||[])if(!w.foe&&(x1-w.x)*(x2-w.x)<0&&Math.min(y1,y2)>w.y-w.h)return false;return true;}
 /* 저기로 가려면 지금 무엇을 하나: x 로 걷고, 뛰거나 내려간다 */
-function navTo(m,e,tx,ty){const t=floorOf(m,tx,ty-.5),dy=e.y-t.y;const o={x:tx,jump:false,drop:false};if(e.on===false)return e.nv||o;
-  if(t.pf&&t.pf!==e.pf&&dy>.8){let b=null,bs=1e9;for(const p of m.plats){if(p===e.pf||p.y<t.y-.1)continue;const px=CL(e.x,p.x0+.7,p.x1-.7);let up,gap;if(e.pf){gap=Math.max(0,p.x0-e.pf.x1,e.pf.x0-p.x1);up=e.pf.y-p.y;if(gap>3.4)continue;}else{gap=0;up=gY(m,px)-p.y;}if(up>4.15||up<.8)continue;const s=(p.y-t.y)*2.2+Math.abs(px-e.x)*.7+Math.abs(CL(tx,p.x0,p.x1)-tx)+(p===t.pf?-4:0);if(s<bs){bs=s;b=p;}}
-    if(b){const px=CL(e.x,b.x0+.7,b.x1-.7);o.x=px;const e0=e.pf;if(Math.abs(px-e.x)<(e0?Math.max(1.6,Math.max(0,b.x0-e0.x1,e0.x0-b.x1)+1.5):1.2))o.jump=true;}
-    else if(e.pf){/* 여기서는 못 오른다: 내려가서 다시 */if(Math.abs(tx-e.x)<1)o.x=e.x-e.pf.x0<e.pf.x1-e.x?e.pf.x0-1:e.pf.x1+1;}}
-  else if(dy<-1&&e.pf&&Math.abs(tx-e.x)<Math.max(3,(e.pf.x1-e.pf.x0)/2))o.drop=true;e.nv={x:o.x,jump:false,drop:false};return o;}
+function navTo(m,e,tx,ty){const t=floorOf(m,tx,ty-.5),T=t.pf,P0=e.pf,o={x:tx,jump:false,drop:false};if(e.on===false)return e.nv||o;let nv=tx;
+  if(T&&T!==P0){if(!T.in)platNet(m);const C=netTo(T);let b=null,bi=null,bs=1e9;const go=(p,i)=>{const s=(C.get(p)||0)*5+Math.abs(CL(e.x,i[1],i[2])-e.x)+Math.abs(CL(tx,p.x0,p.x1)-tx)*.2;if(s<bs){bs=s;b=p;bi=i;}};for(const [p] of C)for(const i of p.in)if(i[0]===P0||!i[0]&&!P0)go(p,i);
+    if(b&&(!P0||(C.get(b)||0)<(C.has(P0)?C.get(P0):99))){const px=CL(e.x,bi[1],bi[2]);o.x=px;if(Math.abs(px-e.x)<.14)o.jump=P0&&P0.y-b.y<1.2?13.5:JUMPV;nv=bi[3]!=null?bi[3]:CL(px,b.x0+.5,b.x1-.5);}
+    else if(P0){/* 여기서는 못 간다: 내려가서 다시 */const x=CL(e.x,T.x0+.6,T.x1-.6);if(T.y>P0.y&&x>P0.x0&&x<P0.x1){o.x=x;o.drop=Math.abs(x-e.x)<.3;}else{o.x=e.x;o.drop=true;}nv=x;}}
+  else if(!T&&P0&&Math.abs(tx-e.x)<Math.max(3,(P0.x1-P0.x0)/2))o.drop=true;
+  e.nv={x:nv,jump:false,drop:false};return o;}
 const getMap=k=>maps[k]||(maps[k]=buildRegion(k));
 /* 지역을 건너는 길: 다음에 지날 문 */
-function wayTo(from,to){if(from===to)return null;const open=questDone('m112'),pv={[from]:null},q=[from];for(let i=0;i<q.length;i++)for(const l of LINKS[q[i]]){if(l.to in pv||l.gate&&!open)continue;pv[l.to]=[q[i],l];if(l.to===to){let k=to;while(pv[k][0]!==from)k=pv[k][0];return pv[k][1];}q.push(l.to);}return null;}
+/* 다음에 넘어갈 길. 레벨이 버거운 지역은 되도록 돌아간다 */
+function wayTo(from,to){if(from===to)return null;const open=questDone('m112'),C={[from]:0},pv={},Q=new Set([from]);const lv=typeof S!=='undefined'&&S?S.lv:99;while(Q.size){let k=null;for(const q of Q)if(k===null||C[q]<C[k])k=q;Q.delete(k);if(k===to)break;for(const l of LINKS[k]){if(l.gate&&!open)continue;const c=C[k]+1+(l.to===to?0:Math.max(0,REG[l.to].lv[0]-lv-3)*.4);if(l.to in C&&C[l.to]<=c)continue;C[l.to]=c;pv[l.to]=[k,l];Q.add(l.to);}}
+  if(!pv[to])return null;let k=to;while(pv[k][0]!==from)k=pv[k][0];return pv[k][1];}
 const hopsTo=(from,to)=>{let n=0,k=from;while(k!==to&&n<40){const l=wayTo(k,to);if(!l)return 99;k=l.to;n++;}return n;};
 /* ===== 큰 지도 그림(지도 창): 원래 두 장의 땅 모양 ===== */
 const PIC={};function worldPic(key){if(PIC[key])return PIC[key];const mt=W.meta.maps[key],w=mt.w,h=mt.h,S0=key==='in'?11:47,regs=W.regions.filter(r=>r.om===key),c=mkCanvas(w,h),g=c.getContext('2d'),im=g.createImageData(w,h),own=new Uint8Array(w*h);

@@ -61,4 +61,4 @@ body.touch{--c:26px}body.touch #foot{transform:translateX(-50%) scale(.72);trans
 
 #where,#track{text-shadow:0 1px 2px #000,0 0 5px #000,0 0 9px #000}#track:not(:empty){background:#17121a9c;border-radius:6px;padding:5px 9px}
 @media (max-width:620px){body.touch #stick{left:8px;bottom:108px;width:104px;height:104px}body.touch #stick i{left:24px;top:24px}body.touch #tb{bottom:92px}body.touch #toasts{bottom:310px}}
-@media (max-height:520px){#title .in{padding:4vh 16px 4vh}#title h1{font-size:54px}#title .sub{margin:0}#title .bt{flex-direction:row;width:min(620px,94vw)}#title .bt button{flex:1}body.touch #track{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}body.touch #track:empty{display:none}}
+@media (max-height:520px){#title .in{padding:4vh 16px 4vh}#title h1{font-size:54px}#title .sub{margin:0}#title .bt{flex-direction:row;width:min(620px,94vw)}#title .bt button{flex:1}body.touch #track{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}body.touch #track:empty{display:none}}
