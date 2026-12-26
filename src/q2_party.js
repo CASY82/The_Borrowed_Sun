@@ -42,11 +42,13 @@ function g2PickAggro(e){let best='dawn',bv=g2Threat(e,'dawn');for(const m of mat
   try{_um(e,dt);}finally{P.x=sx;P.y=sy;P.inv=si;P.dashT=sd;G2_HIT=null;}
   if(!e.gone&&overlap(P,e))hurtPlayer(e.d.atk,e.x+e.w/2);};}
 {const _hp=hurtPlayer;hurtPlayer=function(d,fx,un,ev){if(G2_HIT){hurtMate(G2_HIT,d,fx);return;}if(g2On()&&S.g2.fade>=100&&Math.random()<0.5)return;return _hp(d,fx,un,ev);};}
+/* 쓰러질 피해를 버티는가 — q5가 동료 세트 효과로 채운다 */
+let g2MateHold=()=>false;
 function hurtMate(m,d,fx){if(m.down||m.inv>0)return;let dmg=Math.max(1,Math.round(d*rnd(0.9,1.1)*g2PartyDR()));if(S.g2.rallyT>0)dmg=Math.max(1,Math.round(dmg*0.7));
   if(m.shield&&m.shield.t>0&&m.shield.amt>0){const a=Math.min(m.shield.amt,dmg);m.shield.amt-=a;dmg-=a;floats.push({x:m.x+5,y:m.y-10,t:'막음 '+a,life:0.7,col:'#ffe7a8'});if(dmg<=0){m.inv=0.3;return;}}
   dmg=Elements.incoming(m,dmg);m.hp-=dmg;m.inv=0.9;m.vx=(m.x+m.w/2<fx?-1:1)*120;m.vy=-150;m.onGround=false;S.g2.combatT=5;
   dmgs.push({x:m.x+m.w/2,y:m.y-4,v:dmg,life:1,vy:-30,kind:'hurt'});
-  if(m.hp<=0){m.hp=0;m.down=true;m.stage=0;m.tgt=null;m.hold=null;m.revive=0;m.downT=0;burst(m.x+m.w/2,m.y+m.h/2,'#8a8f9a',18,60);g2Banner(m.d.name+' 꺼짐 · 앞에서 '+KT.repay+' 길게 · 멀면 동료 창('+KT.g2Mates+')');}}
+  if(m.hp<=0&&!g2MateHold(m)){m.hp=0;m.down=true;m.stage=0;m.tgt=null;m.hold=null;m.revive=0;m.downT=0;burst(m.x+m.w/2,m.y+m.h/2,'#8a8f9a',18,60);g2Banner(m.d.name+' 꺼짐 · 앞에서 '+KT.repay+' 길게 · 멀면 동료 창('+KT.g2Mates+')');}}
 /* 새벽이 때린 몹: 손짓 표시 + 새벽 피해 기록 (피해 배율은 q3_dawn) */
 {const _hm=hitMob;hitMob=function(e,mult,kb,tag){if(!g2On())return _hm(e,mult,kb,tag);const h0=e.hp;_hm(e,mult,kb,tag);
   if(!e.gone||e.hp<h0){e.g2mark=S.time+2;e.g2dmg=e.g2dmg||{};e.g2dmg.dawn=(e.g2dmg.dawn||0)+Math.max(0,h0-e.hp);S.g2.combatT=5;}};}
@@ -85,13 +87,14 @@ function mateSkill(m,forced){if(m.down||m.stage<2||m.skillCd>0)return false;cons
     e.g2read=S.time+6;for(let i=0;i<3;i++)later(0.12*i,()=>{if(!e.gone)SkillElements.scope({type:'multi'},()=>hitMobBy(e,mateDmg(m,0.6,e),m,0));});g2fx.push({k:'read',e,t:1.2,T:1.2});}
   m.stage--;m.decayT=G2C.decay;m.skillCd=d.skill.cd;mateSay(m,d.say.skill);S.g2.stats.skills++;return true;}
 /* ---------- 동료 한 명 갱신 ---------- */
+let g2MatePot=()=>1;/* 물약 회복 배율 — q5 */
 function updateMate(m,dt){m.inv=Math.max(0,m.inv-dt);m.bubT-=dt;m.skillCd-=dt;m.atkCd-=dt;m.potCd-=dt;m.anim+=dt;
   if(m.down){m.vy=Math.min(m.vy+1000*dt,440);moveY(m,m.vy*dt);m.vx=0;m.downT+=dt;
     if(S.g2.combatT<=0&&m.downT>10){if(Math.abs(m.x-P.x)>300||Math.abs(m.y-P.y)>120)mateTele(m);mateRise(m,0.3);}return;}
   if(m.stage>0){m.decayT-=dt;if(m.decayT<2&&m.stage>=2&&m.skillCd<=0&&mateSkill(m,true)){}else if(m.decayT<=0){m.stage--;m.decayT=m.stage>0?G2C.decay:0;if(m.stage>=0)floats.push({x:m.x+5,y:m.y-14,t:'빛 −1',life:0.8,col:'#c8b89a'});}}
   /* 물약 (기준 35%) — 새벽 가방을 같이 쓴다 */
   if(m.hp<m.hpMax*0.35&&m.potCd<=0&&S.g2.potWindow<6){const id=['hp1','hp2','hp3'].find(k=>S.inv.use[k]>0);m.potCd=8;
-    if(id){S.inv.use[id]--;if(S.inv.use[id]<=0)delete S.inv.use[id];const it=ITEMS[id];m.hp=Math.min(m.hpMax,m.hp+((it&&it.heal&&it.heal.hp)||50));S.g2.potWindow++;floats.push({x:m.x+5,y:m.y-14,t:'물약',life:0.8,col:'#ffb0b0'});}
+    if(id){S.inv.use[id]--;if(S.inv.use[id]<=0)delete S.inv.use[id];const it=ITEMS[id];m.hp=Math.min(m.hpMax,m.hp+((it&&it.heal&&it.heal.hp)||50)*g2MatePot(m));S.g2.potWindow++;floats.push({x:m.x+5,y:m.y-14,t:'물약',life:0.8,col:'#ffb0b0'});}
     else if(!m.saidLow){m.saidLow=1;mateSay(m,m.d.say.low);}}
   /* 미루: 쓰러진 동료 스스로 일으키기 */
   if(m.d.role==='support'&&(S.g2.miruRevCd||0)<=0){const dn=mates.find(o=>o.down);if(dn){mateMove(m,dn.x+dn.w/2,dn.y+dn.h,dt);/* 8초 안에 몸에 못 닿으면 포기하고 20초 뒤 다시 — 닿지 않는 몸에 묶여 서 있지 않게 */if(Math.abs(dn.x-m.x)>=26){m.revGo=(m.revGo||0)+dt;if(m.revGo>8){m.revGo=0;S.g2.miruRevCd=20;}}else{m.revGo=0;dn.revive+=dt;if(dn.revive>=6){mateRise(dn,0.3);S.g2.miruRevCd=60;mateSay(m,dn.d.name+'.');}}return;}}

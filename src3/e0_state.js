@@ -28,11 +28,14 @@ function setQ(it,q){it.q=q;const ch=BASE[it.b].sl==='charm';if(q==='magic'){affi
   nameIt(it);return it;}
 function rollMods(o){const r={};for(const k in o)r[k]=Array.isArray(o[k])?R.int(o[k][0],o[k][1]):o[k];return r;}
 function mkUnique(i,il){const u=UQ[i];const b=u[1],t=u[2],it=mkBase(b,t,Math.max(u[3],Math.min(il||u[3],70)));it.q='unique';it.uq=i;it.n=u[0];it.rq=u[3];it.af=Object.entries(rollMods(u[4])).map(e=>[e[0],e[1]]);return it;}
-function mkSet(si,pi,il){const s=SETS[si],p=s.p[pi],it=mkBase(p[1],p[2],Math.max(s.req,Math.min(il||s.req,70)));it.q='set';it.set=[si,pi];it.n=p[0];it.rq=s.req;it.af=Object.entries(p[3]).map(e=>[e[0],e[1]]);return it;}
+function mkSet(si,pi,il){const s=SETS[si],p=s.p[pi],it=mkBase(p[1],p[2],Math.max(s.req,Math.min(il||s.req,70)));it.q='set';it.set=[si,pi];it.n=p[0];it.rq=s.req;if(s.merc)it.st=0;it.af=Object.entries(p[3]).map(e=>[e[0],e[1]]);return it;}
 const uw=r=>r<40?100:r<58?50:20;
+/* 길동무 세트 한 점: 만난 길동무가 쓸 수 있는 것만, 지금 레벨대의 세트를 더 자주. 무기 자리는 지금 길동무 것을 더 자주 */
+function genMercSet(il){if(!S.merc.have.length)return null;const L=[],top=Math.max(...SETS.filter(s=>s.merc&&s.req<=il).map(s=>s.req));SETS.forEach((s,i)=>{if(!s.merc||s.req>il)return;const k=s.req===top?4:1,W=new Set(S.merc.have.map(c=>MERC[c].wt)),cw=S.merc.cur&&MERC[S.merc.cur].wt;
+    s.p.forEach((p,j)=>{if(j>=MSET_W)L.push([[i,j],k*3]);else if(W.has(p[1]))L.push([[i,j],k*(p[1]===cw?3:1)]);});});if(!L.length)return null;const a=pickW(L);return fin(mkSet(a[0],a[1],CL(Math.round(il),1,85)));}
 function genItem(il,q,o){o=o||{};il=CL(Math.round(il),1,85);let b=o.b||pickBase();
   if(q==='unique'){const L=UQ.map((u,i)=>[i,u[3]<=il&&!u[8]&&(!o.b||u[1]===o.b)?uw(u[3])*(S&&S.uq[i]?.5:1):0]).filter(a=>a[1]);if(L.length)return fin(mkUnique(pickW(L),il));q='rare';}
-  if(q==='set'){const L=[];SETS.forEach((s,i)=>s.p.forEach((p,j)=>{if(s.req<=il&&(!o.b||p[1]===o.b))L.push([[i,j],uw(s.req)]);}));if(L.length){const a=pickW(L);return fin(mkSet(a[0],a[1],il));}q='rare';}
+  if(q==='set'){const L=[];SETS.forEach((s,i)=>s.p.forEach((p,j)=>{if(!s.merc&&s.req<=il&&(!o.b||p[1]===o.b))L.push([[i,j],uw(s.req)]);}));if(L.length){const a=pickW(L);return fin(mkSet(a[0],a[1],il));}q='rare';}
   if((b==='amulet'||b==='ring')&&q==='normal')q='magic';const it=mkBase(b,o.t!=null?o.t:rollTier(il),il);if(BASE[b].n.length<7)it.t=R.int(0,BASE[b].n.length-1),it.n=BASE[b].n[it.t];return fin(setQ(it,q));}
 function fin(it){if(S)it.id=S.id++;return it;}
 const genCharm=il=>{const b=pickW([['charm1',5],['charm2',3],['charm3',2]]);const it=mkBase(b,0,CL(il,1,70));it.n=BASE[b].n[0];return fin(setQ(it,R()<.12?'rare':'magic'));};
@@ -61,6 +64,8 @@ const itemDef=it=>{if(!it.df)return 0;const m=itemMods(it).M;return Math.round(i
 const P={M:emptyM(),F:{}};
 function sl(id){const b=S.sk[id]||0;if(!b)return 0;const M=P.M,t=SK[id].tab;return Math.min(35,b+M.skAll+(t==='atk'?M.skAtk:t==='def'?M.skDef:M.skPas)+M['sk:'+id]);}
 const syn=id=>{let s=0;const o=SK[id].syn||{};for(const k in o)s+=(S.sk[k]||0)*o[k];return s;};
+/* 세트가 지금 몇 점 켜졌나: 길동무 세트는 함께 있는 길동무가 낀 것으로 센다 */
+function mercSets(){const n={},E=S.merc.eq[S.merc.cur]||{};for(const k in E){const it=E[k];if(it&&it.set&&SETS[it.set[0]].merc&&S.lv>=it.rq)n[it.set[0]]=(n[it.set[0]]||0)+1;}return n;}
 function setCount(){const n={};for(const k in S.eq){const it=S.eq[k];if(it&&it.set&&usable(it))n[it.set[0]]=(n[it.set[0]]||0)+1;}return n;}
 const usable=it=>S.lv>=it.rq&&(S.st.str+(P.xs||0)>=(it.st||0));
 const FAMR={ash_pup:[0,0,30,-20],open_hand:[0,-10,30,0],ash_horse:[10,0,40,0],ash_tall:[20,0,40,0],whisper:[0,20,50,0],sun_shard:[40,-30,20,60],sun_husk:[50,-30,30,60],rime_crab:[40,-20,0,50],clay_man:[30,50,0,-20],kiln_spark:[0,70,-20,-40],ring_cog:[40,20,20,20],ash_gull:[-10,0,20,0],ash_rower:[0,0,30,10],dim_sprite:[20,0,0,0]};

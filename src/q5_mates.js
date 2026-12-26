@@ -20,6 +20,12 @@ const G2_SKDESC={miru:'파티 전원(새벽 포함) 보호막(최대 HP 20%) 6�
 const G2M_TIER={1:{lv:1,nm:'견습',atk:8,hp:10,def:3,price:400},2:{lv:10,nm:'잉크골',atk:16,hp:18,def:5,price:2600},3:{lv:20,nm:'긴 밤',atk:26,hp:28,def:8,price:7800}};
 const G2M_WK={orb:{nm:'몸빛 구슬',who:'miru'},ledger:{nm:'장부',who:'tesa'},tidebow:{nm:'물살 활',who:'ina'},hammer:{nm:'망치',who:'goram'},lensblade:{nm:'렌즈 날',who:'kkotdam'}};
 const G2M_SETNM={2:'잉크골 살림',3:'긴 밤 배급'};
+/* 단계 세트 효과: {단계:{낀 개수:[더할 값, 글]}}. 4~6단계는 q10, 7·8단계는 q31이 더한다.
+   pot 물약 회복 % · recvHp 받기 때 HP % · decayUp 빛이 썩는 시간 +초 · hold 쓰러질 피해를 버티고 남는 HP % · echoHit 기본 공격 4번째마다 피해 +% · skup 고유 기술 위력 % · grace 썩기 직전 유예 초 */
+const G2M_SETFX={2:{2:[{hp:4},'HP +4%'],3:[{skcd:5},'고유 기술 재사용 −5%']},3:{2:[{pot:15},'물약 회복량 +15%'],3:[{recvHp:3},'빛을 받을 때 HP +3%']}};
+const g2mSetTxt=t=>G2M_SETFX[t]?Object.entries(G2M_SETFX[t]).map(([n,b])=>n+'셋 '+b[1]).join(' · '):'';
+/* 그 단계 장비의 설명 끝에 세트 글을 붙인다 (단계의 표를 채운 뒤 한 번) */
+function g2mSetDesc(tiers){for(const k in ITEMS){const it=ITEMS[k];if(it&&it.type==='mgear'&&tiers.includes(it.tier)&&G2M_SETFX[it.tier])it.desc+=' · 세트 「'+G2M_SETNM[it.tier]+'」 '+g2mSetTxt(it.tier);}}
 for(const t of [1,2,3]){const T=G2M_TIER[t],tt='0'+t;
   for(const k in G2M_WK)ITEMS['g2m_'+k+'_'+tt]={name:T.nm+' '+G2M_WK[k].nm,type:'mgear',who:'mate',mslot:'mw',kind:k,tier:t,reqLv:T.lv,stats:{atk:T.atk},price:Math.round(T.price*1.5),desc:G2M_WK[k].nm+' — '+({miru:'미루',tesa:'테사',ina:'이나·에코',goram:'고람',kkotdam:'꽃담'})[G2M_WK[k].who]+' 전용'};
   ITEMS['g2m_lcoat_'+tt]={name:T.nm+' 가벼운 옷',type:'mgear',who:'mate',mslot:'mc',kind:'light',tier:t,reqLv:T.lv,stats:{hp:T.hp,def:T.def},price:T.price,desc:'가벼운 옷 — 미루·테사·이나·꽃담'};
@@ -30,6 +36,7 @@ Object.assign(ITEMS,{
   g2m_ex_ina1:{name:'에코의 소리 조개',type:'mgear',who:'mate',mslot:'mk',kind:'ex',owner:'ina',tier:2,reqLv:12,stats:{atk:12,hp:6,skcd:6},price:0,desc:'이름 정표 · 이렌 앞바다 — 고유 기술 재사용 −6%'},
   g2m_ex_tesa2:{name:'테사의 금테 단추',type:'mgear',who:'mate',mslot:'mk',kind:'ex',owner:'tesa',tier:3,reqLv:20,stats:{atk:14,hp:12,skcd:10},price:0,desc:'이름 정표 · B02 「금테 창고의 고임」 첫 처치 — 케달이 문에서 떼어 준 단추'},
   g2m_ex_goram1:{name:'고람의 열석',type:'mgear',who:'mate',mslot:'mk',kind:'ex',owner:'goram',tier:3,reqLv:24,stats:{atk:8,hp:20,skcd:8},price:0,desc:'이름 정표 · 1부 12장 — 화로에서 꺼낸 따뜻한 돌'}});
+g2mSetDesc([2,3]);
 function g2mOk(mid,id){const it=ITEMS[id],d=MATES[mid];if(!it||it.type!=='mgear')return '동료 장비가 아니다';if(!d||d.guest)return '손님은 장비 칸이 없다';
   if(it.reqLv>S.lv)return 'Lv '+it.reqLv+' 필요';
   if(it.mslot==='mw'&&G2M_WK[it.kind].who!==mid)return G2M_WK[it.kind].nm+' — 다른 동료의 무기';
@@ -37,7 +44,7 @@ function g2mOk(mid,id){const it=ITEMS[id],d=MATES[mid];if(!it||it.type!=='mgear'
   if(it.kind==='ex'&&it.owner!==mid)return (MATES[it.owner]||{}).name+'의 이름 정표';return null;}
 function g2Meq(mid){S.g2.meq=S.g2.meq||{};return S.g2.meq[mid]=S.g2.meq[mid]||{mw:null,mc:null,mk:null};}
 function g2mStats(mid){const o={atk:0,hp:0,def:0,skcd:0},eq=g2Meq(mid),tiers={};for(const s in eq){const it=ITEMS[eq[s]];if(!it)continue;for(const k in it.stats)o[k]=(o[k]||0)+it.stats[k];tiers[it.tier]=(tiers[it.tier]||0)+1;}
-  if((tiers[2]||0)>=2)o.hp+=4;if((tiers[2]||0)>=3)o.skcd+=5;if((tiers[3]||0)>=2)o.pot=15;if((tiers[3]||0)>=3)o.recvHp=3;o.sets=tiers;return o;}
+  for(const t in tiers){const X=G2M_SETFX[t];if(X)for(const n in X)if(tiers[t]>=n)for(const k in X[n][0])o[k]=(o[k]||0)+X[n][0][k];}o.sets=tiers;return o;}
 function g2mWear(mid,id){const why=g2mOk(mid,id);if(why){toast(why,1.6);return false;}const i=S.inv.mate.indexOf(id);if(i<0)return false;const it=ITEMS[id],eq=g2Meq(mid);
   S.inv.mate.splice(i,1);if(eq[it.mslot])S.inv.mate.push(eq[it.mslot]);eq[it.mslot]=id;const m=G2_MSTORE[mid];if(m)mateCalc(m);toast(MATES[mid].name+' · '+it.name,1.4);save();return true;}
 function g2mOff(mid,slot){const eq=g2Meq(mid);if(!eq[slot])return;if(S.inv.mate.length>=48){toast('동료 가방이 가득 찼다',1.4);return;}S.inv.mate.push(eq[slot]);eq[slot]=null;const m=G2_MSTORE[mid];if(m)mateCalc(m);save();}
@@ -49,6 +56,14 @@ function g2mGive(mid,id){/* 합류 지급: 칸이 비면 바로 입힌다 */cons
 {const _md=mateDmg;mateDmg=function(m,mult,e){const f=m.d.guest?{atk:0}:g2mStats(m.id);let v=_md(m,mult,e)*(1+(f.atk||0)/100);if(S.g2.beatT>S.time)v*=1.15;if(e&&e.g2mark2>S.time)v*=1.2;return Math.max(1,Math.round(v));};}
 {const _hm=hurtMate;hurtMate=function(m,d,fx){const f=m.d.guest?{def:0}:g2mStats(m.id);let dd=d*(1-(f.def||0)/100);const arm=m.armorT>S.time;if(arm)dd*=g2TV('goram','armor',0.6);if(G2_ATK&&G2_ATK.g2weak>S.time)dd*=0.8;
   const vx=m.vx,vy=m.vy,og=m.onGround;_hm(m,dd,fx);if(arm&&!m.down){m.vx=vx;m.vy=vy;m.onGround=og;}};}
+/* 세트 효과가 듣는 자리: 물약 · 버티기(60초에 한 번) · 썩는 시간 · 네 번째 기본 공격 */
+g2MatePot=m=>m.d.guest?1:1+(g2mStats(m.id).pot||0)/100;
+const G2M_HOLD_CD=60;
+g2MateHold=m=>{const p=m.d.guest?0:g2mStats(m.id).hold;if(!p||m.holdT>S.time)return false;m.holdT=S.time+G2M_HOLD_CD;m.hp=Math.max(1,Math.round(m.hpMax*p/100));m.inv=1.2;
+  burst(m.x+m.w/2,m.y+m.h/2,'#ffe7a8',18,70);floats.push({x:m.x+5,y:m.y-22,t:'그물이 받쳤다',life:1.1,col:'#ffe7a8'});return true;};
+{const _pt=g2PartyTick;g2PartyTick=function(dt){if(g2On()&&S.g2)for(const m of mates){if(m.d.guest||m.down||!(m.stage>0&&m.decayT>0))continue;const up=g2mStats(m.id).decayUp;if(up)m.decayT+=dt*up/(G2C.decay+up);}_pt(dt);};}
+{const _md=mateDmg;mateDmg=function(m,mult,e){let v=_md(m,mult,e);if(!G2_MATE_BASIC||m.d.guest)return v;const p=g2mStats(m.id).echoHit;if(!p)return v;m.echoN=((m.echoN||0)+1)%4;if(m.echoN)return v;
+  if(e)floats.push({x:e.x+e.w/2,y:e.y-30,t:'메아리',life:0.6,col:'#c8e8ff'});return Math.max(1,Math.round(v*(1+p/100)));};}
 /* 받기 때 「긴 밤 배급」 3셋: 편성 동료 HP +3% */
 {const _rc=g2Receive;g2Receive=function(){const k=S.g2.knots;_rc();if(S.g2.knots<k)for(const m of mates){const f=g2mStats(m.id);if(f.recvHp&&!m.down)m.hp=Math.min(m.hpMax,m.hp+m.hpMax*f.recvHp/100);}};}
 /* 장비 그림 (16×16 도트) */
@@ -171,8 +186,10 @@ function drawG2Mates(){const x=90,y=34,w=600,h=460,G=S.g2;panel(x,y,w,h,'동료 
       if(it){u.drawImage(icon(eq[s]),x+20,cy+6,32,32);}txtFit(it&&s==="mw"?Elements.option(eq[s]).label:nm,x+60,cy+18,130,11,'#7a6a50','700');txtFit(it?it.name:'— 비어 있음',x+60,cy+36,130,12,'#3a2a10','800');
       if(it)btn(x+196,cy+10,40,24,'벗기',()=>g2mOff(id,s));});
     rr(x+14,y+262,228,24,6,'#e8dcc0');txt('두 번째 정표 · 신뢰 5에서 열림',x+128,y+278,11,'#8a7a60','center','700');
-    const sets=Object.keys(G2M_SETNM).map(t=>(f.sets[t]||0)>0?G2M_SETNM[t]+' '+f.sets[t]+'/3':null).filter(Boolean).join(' · ');
-    txt('공격 +'+f.atk+'% · HP +'+f.hp+'% · 받는 피해 −'+f.def+'%'+(f.skcd?' · 기술 재사용 −'+f.skcd+'%':''),x+128,y+306,11,'#3a2a10','center','700');if(sets)txt(sets,x+128,y+324,11,'#5a7a3a','center','700');
+    txt('공격 +'+f.atk+'% · HP +'+f.hp+'% · 받는 피해 −'+f.def+'%'+(f.skcd?' · 기술 재사용 −'+f.skcd+'%':''),x+128,y+306,11,'#3a2a10','center','700');
+    /* 낀 세트: 이름과 2셋·3셋 효과(켜진 것은 초록) */
+    let sy=y+326;for(const t in G2M_SETNM){const n=f.sets[t]||0;if(!n)continue;txtFit(G2M_SETNM[t]+' '+n+'/3',x+16,sy,224,11,n>=2?'#4a7a2a':'#7a6a50','800');sy+=13;
+      for(const k in G2M_SETFX[t]){txtFit((n>=k?'✓ ':'· ')+k+'셋 '+G2M_SETFX[t][k][1],x+22,sy,218,10,n>=k?'#4a7a2a':'#8a7a60',n>=k?'700':'500');sy+=12;}}
     txt(eq.mw?Elements.option(eq.mw).effect:'장비는 건넴을 대신하지 않는다 — 빛 0단이면 기본 공격뿐.',x+128,y+h-16,10,'#8a7a60','center','500');
     /* 동료 가방 */const B=S.inv.mate||[];txt('동료 가방 '+B.length+'/48',x+256,y+90,12,'#3a2a10','left','800');G.mwPage=Math.min(G.mwPage||0,Math.max(0,Math.ceil(B.length/7)-1));
     B.slice(G.mwPage*7,G.mwPage*7+7).forEach((bid,j)=>{const it=ITEMS[bid],cy=y+100+j*46,why=g2mOk(id,bid);rr(x+256,cy,330,42,6,why?'#ece4d4':'#fffaf0','#c8b48a');u.globalAlpha=why?0.5:1;u.drawImage(icon(bid),x+262,cy+5,32,32);

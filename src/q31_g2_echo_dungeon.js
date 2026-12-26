@@ -21,7 +21,8 @@ Object.assign(ITEMS,{
 /* ---------- 동료 장비 7단계 「가라앉은 이름」 · 전설 「바닥의 빛」(8) ---------- */
 Object.assign(G2M_TIER,{7:{lv:200,nm:'가라앉은 이름',atk:92,hp:96,def:22,price:0},8:{lv:230,nm:'바닥의 빛',atk:112,hp:116,def:26,price:0}});
 Object.assign(G2M_SETNM,{7:'가라앉은 이름',8:'바닥의 빛(전설)'});
-const EC_SETDESC={7:'2셋 고유 기술 재사용 −8% · 3셋 고유 기술 위력 +15%',8:'2셋 고유 기술 재사용 −10% · 3셋 빛 단계가 썩을 때 한 번 6초 유예'};
+Object.assign(G2M_SETFX,{7:{2:[{skcd:8},'고유 기술 재사용 −8%'],3:[{skup:15},'고유 기술 위력 +15%']},8:{2:[{skcd:10},'고유 기술 재사용 −10%'],3:[{grace:6},'빛 단계가 썩을 때 한 번 6초 유예']}});
+const EC_SETDESC={7:g2mSetTxt(7),8:g2mSetTxt(8)};
 const EC_GEAR={7:[],8:[]};
 for(const t of [7,8]){const T=G2M_TIER[t],tt='0'+t,leg=t===8,tag=leg?'【전설】 ':'';
   for(const k in G2M_WK){const id='g2m_'+k+'_'+tt;ITEMS[id]={name:T.nm+' '+G2M_WK[k].nm,type:'mgear',who:'mate',mslot:'mw',kind:k,tier:t,reqLv:T.lv,stats:{atk:T.atk},price:T.price,legend:leg,
@@ -30,9 +31,7 @@ for(const t of [7,8]){const T=G2M_TIER[t],tt='0'+t,leg=t===8,tag=leg?'【전설�
   ITEMS['g2m_hcoat_'+tt]={name:T.nm+' 무거운 옷',type:'mgear',who:'mate',mslot:'mc',kind:'heavy',tier:t,reqLv:T.lv,stats:{hp:Math.round(T.hp*1.4),def:T.def+3},price:T.price,legend:leg,desc:tag+'무거운 옷 — 고람 · 세트 '+EC_SETDESC[t]};
   ITEMS['g2m_kp_'+tt]={name:T.nm+' 정표',type:'mgear',who:'mate',mslot:'mk',kind:'kp',tier:t,reqLv:T.lv,stats:{atk:Math.round(T.atk*0.4),hp:Math.round(T.hp*0.4)},price:T.price,legend:leg,desc:tag+'공용 정표 — 누구나 · 세트 '+EC_SETDESC[t]};
   EC_GEAR[t].push('g2m_lcoat_'+tt,'g2m_hcoat_'+tt,'g2m_kp_'+tt);}
-/* 세트 효과: q5 g2mStats가 단계(tier)마다 낀 개수를 sets에 남긴다 */
-{const _st=g2mStats;g2mStats=function(mid){const o=_st(mid),t=o.sets||{};
-  if((t[7]||0)>=2)o.skcd+=8;if((t[7]||0)>=3)o.skup=(o.skup||0)+15;if((t[8]||0)>=2)o.skcd+=10;if((t[8]||0)>=3)o.grace=6;return o;};}
+/* 세트 효과(위력·유예)가 듣는 자리 — 값은 위 G2M_SETFX */
 {const _md=mateDmg;mateDmg=function(m,mult,e){let v=_md(m,mult,e);if(!G2_MATE_BASIC&&m&&m.d&&!m.d.guest){const f=g2mStats(m.id);if(f.skup)v*=1+f.skup/100;}
   if(e&&e.ecGuard>S.time)v*=0.5;if(e&&e.ecOff>S.time)v*=1.3;return Math.max(1,Math.round(v));};}
 {const _hm=hitMob;hitMob=function(e,mult,kb,tag){if(e&&!e.gone&&g2On()){if(e.ecGuard>S.time)mult*=0.5;if(e.ecOff>S.time)mult*=1.3;}return _hm(e,mult,kb,tag);};}
