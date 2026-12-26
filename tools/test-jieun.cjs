@@ -57,6 +57,15 @@ const w=await p.evaluate(()=>{const o={grade:[],en:[],sc:[]};closeAll();KILN.len
  const sv=newSave();sv.v=1;const old=(b,t)=>({id:1,b,t,il:60,q:'rare',n:'옛것',af:[],rq:AFX_LV[t],st:0,df:50});sv.eq={head:old('head',6),belt:old('belt',4),ring1:{...old('ring',3),df:0}};sv.bag=[{it:old('body',5),x:0,y:0}];sv.stash=[[{it:old('boots',3),x:0,y:0}]];sv.merc.eq={pori:{head:old('head',4)}};sv.kilnHold=[old('gloves',6)];delete sv.scr;delete sv.mat.whet;const f=fixSave(JSON.parse(JSON.stringify(sv)));const g=fixSave(JSON.parse(JSON.stringify(f)));
  o.mig=[f,g].map(s=>[s.eq.head.t,s.eq.belt.t,s.eq.ring1.t,s.bag[0].it.t,s.stash[0][0].it.t,s.merc.eq.pori.head.t,s.kilnHold[0].t,s.v,s.mat.whet,typeof s.scr].join());return o;});
 ok('등급 올리기',!w.grade.length,w.grade.slice(0,8));ok('다시 구워도 새김·주문서가 남음',w.keep);ok('빛 새김 한도·안전선·확률',!w.en.length,w.en.length?w.en:w.rate);ok('주문서',!w.sc.length,w.sc.slice(0,8));ok('새김 재료·주문서 떨어짐',w.drop===25,w.drop);ok('예전 저장 장비 옮기기(두 번 열어도 같음)',w.mig[0]==='8,5,3,6,3,5,8,2,0,object'&&w.mig[0]===w.mig[1],w.mig);
+/* 월드맵: 1·2탄 맵을 이은 지역 */
+const mp=await p.evaluate(()=>{const o={bad:[]};for(const r of W.regions){const m=getMap(r.id);for(const l of LINKS[r.id]){const b=LINKS[l.to].find(q=>q.to===r.id);if(!b||!(l.x>1&&l.x<m.w-1))o.bad.push('길 '+r.id+'>'+l.to);}if(hopsTo('r_lusen',r.id)>20&&r.om==='in')o.bad.push('못 감 '+r.id);
+  const J=JOIN[r.id];if(J){const n=J.plats.filter(q=>!m.plats.some(z=>z.x0===q.x0&&z.x1===q.x1)).length;if(n>1)o.bad.push('오를 수 없는 발판 '+r.id+' '+n);const L=SITES[r.id].slice().sort((a,b)=>a.X-b.X);for(let i=1;i<L.length;i++)if(L[i].X-L[i].hw<L[i-1].X+L[i-1].hw-.5)o.bad.push('겹침 '+L[i-1].id+'/'+L[i].id);}}
+ for(const q of [...W.mainQuests,...W.sideQuests])for(const z of q.objectives)if(z.at&&REG[z.at.map]){const m=getMap(z.at.map);for(const x of z.points?z.points.map(a=>a[0]):[z.at.x])if(!(x>1&&x<m.w-1))o.bad.push('퀘스트 자리 '+q.id);}
+ for(const k of ['all','in','ash']){const c=mkCanvas(1,1);drawMap(c,k,false);if(c.width<800)o.bad.push('지도 '+k);}
+ /* 배치 전 저장 */
+ const sv=newSave();delete sv.mapv;sv.lv=30;sv.town='t_kanon';sv.naru={t_lusen:1,t_kanon:1};sv.at={map:'r_kanon',x:250,y:26};sv.corpse={map:'r_lusen',x:350,y:20,gold:9};sv.fog={r_kanon:'1'.repeat(36),r_ribs:'1'.repeat(25)};sv.q={m101:{s:2}};const f=fixSave(JSON.parse(JSON.stringify(sv))),g=fixSave(JSON.parse(JSON.stringify(f)));
+ o.mig=[f.at,f.corpse.x<RW0.r_lusen&&f.corpse.gold,f.fog.r_kanon.length===Math.ceil(RW0.r_kanon/8),f.fog.r_ribs.length,f.q.m101.s,g.corpse.x===f.corpse.x,f.mapv].join();return o;});
+ok('월드맵: 길·발판·퀘스트 자리',!mp.bad.length,mp.bad.slice(0,8));ok('배치 전 저장 옮기기',mp.mig===',9,true,25,2,true,1',mp.mig);
 /* 던전 전부 들어갔다 나오기 */
 const d=await p.evaluate(()=>{const o=[];for(const d of W.dungeons){try{const L=d.floors&&d.floors.length||d.floors||1;for(let f=1;f<=L;f++){enterDungeon(d.id,f);for(let i=0;i<10;i++)tick(.05);if(!isFinite(G.hero.x)||!walkable(G.m,G.hero.x,G.hero.y))o.push(d.id+f);}leaveDungeon();}catch(e){o.push(d.id+' '+e.message);}}return [W.dungeons.length,o];}).catch(e=>[0,[e.message]]);ok('던전 '+d[0]+'곳 드나들기',!d[1].length,d[1]);
 /* 길동무 전용 세트 */
