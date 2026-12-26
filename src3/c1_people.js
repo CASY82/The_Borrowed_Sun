@@ -70,7 +70,7 @@ function human(P,L,an,f){const s=L.s||1;P.sc=s;const w=(L.wide||1),br=Math.sin(f
 /* 구르기: 몸을 말아 한 바퀴 */
 function rollMan(P,L,f){const a=-f*TAU,c=Math.cos(a),s=Math.sin(a),z=8.5,at=(x,y)=>[x*c-y*s,z+x*s+y*c];const seg=(x0,y0,x1,y1,r0,r1,col)=>{const p=at(x0,y0),q=at(x1,y1);P.cap(p[0],0,p[1],q[0],0,q[1],r0,r1,col);};seg(-2,-2,2,3,5,4.6,L.tp);seg(-1,-4,5,-3,2.6,2.2,L.bt);seg(5,-3,2,-6,2.2,1.8,L.bt);const h=at(4.6,4.4);P.ball(h[0],0,h[1],3.9,L.sk);const g=at(3.4,6);P.ball(g[0],0,g[1],4,L.hr,.9);}
 const FR={idle:4,walk:8,atk:6,cast:4,sit:1,hurt:1,spin:6,roll:6};
-function humanSprite(L,dir,an,f){const n=FR[an]||1,k=Math.min(n-1,Math.floor(f*n)),s=L.s||1,W=Math.ceil(46*s+8),H=Math.ceil(50*s+8);
+function humanSprite(L,dir,an,f){const sprite=JArt.human(L,an,f);if(sprite)return sprite;const n=FR[an]||1,k=Math.min(n-1,Math.floor(f*n)),s=L.s||1,W=Math.ceil(46*s+8),H=Math.ceil(50*s+8);
   return art('H'+L.id+(L.key||'')+(L.s||'')+'|'+dir+an+k,W,H,W/2,H-9*s,P=>{P.yaw=dir*Math.PI/4;human(P,L,an,(k+(an==='walk'?0:.5))/n);});}
 /* 얼굴 그림(대화창) */
-function portrait(L,big){const s=3.1;return art('F'+L.id+(L.key||'')+(L.s||''),84,84,42,46+27*s*CZ*.98,P=>{P.yaw=.62;human(P,Object.assign({},L,{s}),'idle',0);});}
+function portrait(L,big){const sprite=JArt.human(L,null,0,true);if(sprite)return sprite;const s=3.1;return art('F'+L.id+(L.key||'')+(L.s||''),84,84,42,46+27*s*CZ*.98,P=>{P.yaw=.62;human(P,Object.assign({},L,{s}),'idle',0);});}
