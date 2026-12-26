@@ -18,7 +18,7 @@ function enterDungeon(id,floor,from){const d=DGN[id];floor=floor||1;const LD=G.l
   const dg=G.dg;if(G.m&&G.m.kind==='dungeon'&&dg.fl[G.m.floor])dg.fl[G.m.floor].mobs=G.mobs.filter(m=>!m.dead&&!m.mom);const keep=dg.fl[floor];clearField();dg.floor=floor;if(!keep){dg.fl[floor]={m:buildDungeon(d.rift?riftFloor():d,floor,dg.seed)};}
   G.m=dg.fl[floor].m;const st=from==='down'&&G.m.bossAt?{x:G.m.bossAt.x-1.6,y:G.m.bossAt.y}:G.m.start;const M=Object.assign({},...dg.mods.map(q=>q[1]));dg.M=M;if(M.elite)G.eliteMul=M.elite;G.dropMul=1+.2*dg.mods.length;placeHero(st.x,st.y);G.fires=[];refreshNpcs();
   if(keep){G.mobs=keep.mobs||[];for(const m of G.mobs){m.ag=false;m.act=null;}}else if(G.rift)fillRift();else fillDungeon(d,floor,M);
-  refreshObjs();areaTick(true);G.dirty=true;bakeAll();playArea();banner(G.m.name,G.rift?'대균열 '+G.rift.n+'단계 · '+floor+'층':'적 Lv '+lvTxt(dgLv(d)));}
+  refreshObjs();areaTick(true);G.dirty=true;bakeAll();playArea();banner(G.m.name,G.rift?'악몽의 바닥 '+G.rift.n+'단계 · '+floor+'층':'적 Lv '+lvTxt(dgLv(d)));}
 function fillDungeon(d,floor,M){const L=dgLv(d),lv=Math.round(L[0]+(L[1]-L[0])*(floor-1)/Math.max(1,d.floors-1)),ids=isHalf()&&d.nightMobs?d.nightMobs:d.mobs,m=G.m;if(d.id==='d_door')return;
   const want=wantMobs(d.id);m.rooms.forEach((r,i)=>{if(i===m.entry||floor===d.floors&&i===m.rooms.length-1)return;const n=Math.max(1,Math.round(r.w/9.5*(M.cnt||1)));for(let k=0;k<n;k++){const x=r.x+r.w*(k+R.range(.25,.75))/n,y=anyY(m,x);spawnPack(want.length&&R()<.6?want:ids,lv,x,y,{rank:i===m.eliteRoom&&!k?2:null});}});
   for(const q of G.mobs){if(M.hp){q.mhp*=M.hp;q.hp=q.mhp;}if(M.dmg)q.dmg*=M.dmg;if(M.spd)q.spd*=M.spd;}

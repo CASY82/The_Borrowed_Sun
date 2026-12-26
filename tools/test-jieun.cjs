@@ -101,7 +101,7 @@ const c=await p.evaluate(()=>{const o={tree:[],cast:[],pt:[]};const mine=JSON.pa
  startGame(null,'arc','t');G.run=false;G.cut=null;for(let i=0;i<40;i++)tick(.05);o.dawn=!!G.dawn&&!G.allies.includes(G.dawn)&&!G.mobs.includes(G.dawn)&&Math.abs(G.dawn.x-G.hero.x)<8;
  startGame(mine);G.run=false;G.cut=null;return o;});
 ok('직업 셋의 스킬 표: Lv 1~60, 궁극기 셋씩',!c.tree.length,c.tree);ok('레벨마다 3점 · 궁극기는 60에 열려 70까지 스무 점',!c.pt.length,c.pt);ok('공격·방어 스킬 모두 써짐',!c.cast.length,c.cast);ok('직업이 없던 저장 옮기기: 점수 돌려받고 장비·레벨 그대로',c.old&&c.again&&c.arc,[c.old,c.again,c.arc,c.oldx]);ok('새벽이 곁을 걸음',c.dawn);
-/* 대균열 */
+/* 악몽의 바닥 */
 const rf=await p.evaluate(()=>{const o={bad:[],look:[]};const mine=JSON.parse(JSON.stringify(S)),F0=fade;fade=f=>f();try{
  startGame(null,'war','t');G.run=false;G.cut=null;S.gold=5000;const t=TOWN[S.town];S.lv=69;enterRift(1);o.low=!G.rift;S.lv=70;S.par.lv=3;calc();
  o.gate=Object.values(TOWN).every(t=>t.sv.rift>0);enterRift(5);o.cap=G.rift.n===1;
@@ -125,8 +125,8 @@ const rf=await p.evaluate(()=>{const o={bad:[],look:[]};const mine=JSON.parse(JS
  saveNow();const d=fixSave(JSON.parse(JSON.stringify(S)));startGame(d);G.run=false;o.save=!G.rift&&G.m.kind==='world'&&S.rift.best===5&&S.rift.rec[5]===500;for(const v of [{},{rift:null},{rift:{best:3}}]){const q=JSON.parse(JSON.stringify(S));delete q.rift;const z=fixSave(Object.assign(q,v));if(!z.rift||!z.rift.rec)o.bad.push('옛 저장');}
  openPanel('rift');o.panel=document.body.textContent.includes('단계 들어가기');closeAll();
  }finally{fade=F0;startGame(mine);G.run=false;G.cut=null;}return o;}).catch(e=>({err:e.message,bad:[e.message],look:[]}));
-ok('대균열: 만렙부터, 열린 단계까지만, 마을마다 입구',rf.low&&rf.cap&&rf.gate,rf.err);ok('대균열: 겉모습마다 층이 만들어짐',!rf.look.length,rf.look);ok('대균열: 악몽 모두 나오고 재워짐',!rf.bad.length,rf.bad);ok('대균열: 이야기 진행·보스 기록에 영향 없음',rf.story&&rf.left&&rf.noLast,[rf.story,rf.left,rf.noLast]);
-ok('대균열: 늦으면 안 열림 · 깨면 한 단계 · 빠르면 세 단계 · 다섯 단계 보상',rf.late&&rf.one&&rf.three&&rf.gift,[rf.late,rf.one,rf.three,rf.gift]);ok('대균열: 귀향 종이·쓰러짐·계단',rf.paper&&rf.fall&&rf.rise&&rf.stairs,[rf.paper,rf.fall,rf.rise,rf.stairs]);ok('대균열: 단계만큼 세지고 필드 적은 그대로',rf.scale&&rf.field,[rf.scale,rf.field]);ok('대균열: 저장·창',rf.save&&rf.panel,[rf.save,rf.panel]);
+ok('악몽의 바닥: 만렙부터, 열린 단계까지만, 마을마다 입구',rf.low&&rf.cap&&rf.gate,rf.err);ok('악몽의 바닥: 겉모습마다 층이 만들어짐',!rf.look.length,rf.look);ok('악몽의 바닥: 악몽 모두 나오고 재워짐',!rf.bad.length,rf.bad);ok('악몽의 바닥: 이야기 진행·보스 기록에 영향 없음',rf.story&&rf.left&&rf.noLast,[rf.story,rf.left,rf.noLast]);
+ok('악몽의 바닥: 늦으면 안 열림 · 깨면 한 단계 · 빠르면 세 단계 · 다섯 단계 보상',rf.late&&rf.one&&rf.three&&rf.gift,[rf.late,rf.one,rf.three,rf.gift]);ok('악몽의 바닥: 귀향 종이·쓰러짐·계단',rf.paper&&rf.fall&&rf.rise&&rf.stairs,[rf.paper,rf.fall,rf.rise,rf.stairs]);ok('악몽의 바닥: 단계만큼 세지고 필드 적은 그대로',rf.scale&&rf.field,[rf.scale,rf.field]);ok('악몽의 바닥: 저장·창',rf.save&&rf.panel,[rf.save,rf.panel]);
 /* 내보내기·불러오기, 망가진 저장 */
 const s=await p.evaluate(()=>{const o={};const t=JSON.stringify({format:J3_FORMAT,version:1,data:S});const at=importSave(t);o.back=at>0&&JSON.parse(localStorage.getItem(J3_SLOTS[at])).lv===S.lv;try{importSave('{"format":"x"}');o.rej=false;}catch(e){o.rej=true;}const full=JSON.parse(JSON.stringify(S));o.broken=[];for(const k of Object.keys(newSave())){if(k==='v')continue;for(const v of [undefined,null]){const c=JSON.parse(JSON.stringify(full));c[k]=v;try{startGame(c);for(let i=0;i<3;i++)tick(.05);hud(.05);}catch(e){o.broken.push(k+': '+e.message);}}}return o;});
 ok('불러오기',s.back);ok('다른 파일 거절',s.rej);ok('칸이 빠진 저장도 열림',!s.broken.length,s.broken.slice(0,8));

@@ -1,5 +1,5 @@
 /* ===== 우두머리 24 — 예고가 있는 기술을 차례로 쓴다 ===== */
-/* dk: 대균열 단계만큼의 피해 배율 */
+/* dk: 악몽의 바닥 단계만큼의 피해 배율 */
 const BIG=m=>MD(m.lv)*2.5*(1+(m.par||0))*(m.dk||1),MID=m=>MD(m.lv)*1.35*(m.dk||1),SML=m=>MD(m.lv)*.7*(m.dk||1);
 function mkBoss(id,lv,x,y,o){const b=BOSS[id],sz=b.size||3;const m={isMob:true,boss:true,def:b,id,x,y,home:{x,y},lv,rank:5,ai:'boss',fam:'ash_tall',family:'boss',xp:1,expM:40+lv,r:id==='b_blacksun'?1.7:id==='b_half'?1.5:Math.min(1.3,.35*sz+.1),sc:1,name:b.name,st:{},a:Math.PI,on:false,vy:0,an:'idle',af:0,cd:2,act:null,spd:1.9,rng:1.7,deadT:0,spawnT:0,pi:0,ph:0,bt:0};
   m.mhp=MH(lv)*(10+.2*lv)*Math.min(1,.4+.035*lv)*(b.kind==='world'?1.3:1);m.dmg=MD(lv)*1.3;if(G.rift)riftScale(m);m.hp=m.mhp;m.res={phys:20,fire:id==='b_half'||id==='b_gulp'?30:15,ash:30,cold:id==='b_ice'||id==='w_frost'?60:15};if(id==='b_cold'||id==='b_ice'||id==='b_lens')m.res.fire=0;Object.assign(m,o||{});if(['b_bell','b_blacksun','b_half','b_doze','b_root','w_hill','b_cradle'].includes(id))m.spd=id==='b_cradle'?1:0;const kp=G.bossHp&&G.bossHp[id];if(kp&&!o)m.hp=Math.min(m.mhp,kp.hp+m.mhp*.003*Math.max(0,G.t-kp.t));m.x=CL(m.x,2,G.m.w-2);settle(G.m,m);m.home={x:m.x,y:m.y};G.mobs.push(m);return m;}

@@ -1,5 +1,5 @@
-/* ===== 대균열 창과 게이지 ===== */
-RP.rift=p=>{head(p,'대균열 「잠든 해의 꿈」',()=>closeL());const V=S.rift,mx=riftOpen(),n=G.ui.rn=CL(G.ui.rn||mx,1,mx),set=v=>()=>{G.ui.rn=CL(v,1,mx);snd('step2');renderPanel('rift');};V.seen=1;
+/* ===== 악몽의 바닥 창과 게이지 ===== */
+RP.rift=p=>{head(p,'악몽의 바닥',()=>closeL());const V=S.rift,mx=riftOpen(),n=G.ui.rn=CL(G.ui.rn||mx,1,mx),set=v=>()=>{G.ui.rn=CL(v,1,mx);snd('step2');renderPanel('rift');};V.seen=1;
   p.append(el('p','','이불을 덮고 잠든 해가 꿈을 꾼다. 꿈속에서는 다녀온 곳과 재운 것들이 뒤섞인다.'));
   const c=el('div','rsel');c.append(btn('−10',set(n-10),'',n<=1),btn('−1',set(n-1),'',n<=1),el('div','','<b>'+n+'</b>단계'),btn('+1',set(n+1),'',n>=mx),btn('+10',set(n+10),'',n>=mx));p.append(c,el('p','dim rc','지금 '+mx+'단계까지 고를 수 있다'));
   const X=v=>v<100?(Math.round(v*100)/100).toString():shortN(v);p.append(el('table','st',[['적의 생기','×'+X(RIFT.hp(n))],['적의 피해','×'+X(RIFT.dmg(n))],['깨면 경험치',shortN(RIFT.xp(n))+' <small class="dim">(다음 정복자의 '+Math.round(RIFT.xp(n)/PNEED(S.par.lv+1)*100)+'%)</small>'],['장비',(3+Math.min(5,Math.floor(n/6)))+'개 · 모두 희귀 이상'],['내 기록',V.rec[n]?riftTime(V.rec[n]):'아직 없음']].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')));
@@ -8,4 +8,4 @@ RP.rift=p=>{head(p,'대균열 「잠든 해의 꿈」',()=>closeL());const V=S.r
   const top=Object.keys(V.rec).map(Number).sort((a,b)=>b-a).slice(0,5);p.append(el('h3','','최고 단계 '+(V.best||'—')));if(top.length)p.append(el('table','st',top.map(k=>'<tr><td>'+k+'단계</td><td>'+riftTime(V.rec[k])+'</td></tr>').join('')));else p.append(el('p','dim','아직 깬 단계가 없다.'));};
 /* 화면 위 게이지: 채운 만큼과, 시간이 흐른 만큼의 눈금을 함께 보인다 */
 function riftHud(){const B=$('riftbar'),r=G.rift;B.hidden=!r;document.body.classList.toggle('rift',!!r);if(!r)return;const left=RIFT.T-r.t,u=CL(r.pt/RIFT.need,0,1),v=CL(r.t/RIFT.T,0,1);B.className=r.st==='done'?'done':left<=60?'late':u>=v?'ahead':'';
-  B.querySelector('b').textContent='대균열 '+r.n+'단계';B.querySelector('em').textContent=r.st==='done'?riftTime(r.t):left>0?riftTime(left):'시간 지남';B.querySelector('i').style.width=u*100+'%';B.querySelector('u').style.left=v*100+'%';B.querySelector('span').textContent=r.st==='run'?Math.floor(u*100)+'%':r.st==='boss'?'악몽을 재우자':'문으로 나가자';}
+  B.querySelector('b').textContent='악몽의 바닥 '+r.n+'단계';B.querySelector('em').textContent=r.st==='done'?riftTime(r.t):left>0?riftTime(left):'시간 지남';B.querySelector('i').style.width=u*100+'%';B.querySelector('u').style.left=v*100+'%';B.querySelector('span').textContent=r.st==='run'?Math.floor(u*100)+'%':r.st==='boss'?'악몽을 재우자':'문으로 나가자';}

@@ -1,4 +1,4 @@
-/* ===== 대균열 「잠든 해의 꿈」 — 만렙 뒤의 끝없는 단계 도전 =====
+/* ===== 악몽의 바닥(디아블로 3식 대균열) — 만렙 뒤의 끝없는 단계 도전 =====
    마을의 「잠든 해」에서 단계를 골라 들어간다. 층마다 겉모습·방·적이 새로 섞이고, 적을 재워 게이지를 채우면
    악몽(수호자)이 나온다. 제한 시간 안에 재우면 다음 단계가 열린다. 던전 코드(g0)를 d_rift 라는 던전으로 빌려 쓴다. */
 const RIFT={T:600,need:230,lv:70,maxOpen:3,
@@ -10,7 +10,7 @@ const RIFT_BOSS=W.bosses.map(b=>b.id).filter(id=>!['b_beodeul','b_doze','b_black
 /* 겉모습: 던전 열넷 + 지역마다 하나 */
 const RIFT_LOOK=Object.keys(DTONE).filter(k=>k!=='d_door');
 for(const r of W.regions){DTONE[r.id]={c:r.palette,k:KIND[r.id],props:SCATTER[KIND[r.id]].map(q=>q[0])};RIFT_LOOK.push(r.id);}
-DGN.d_rift={id:'d_rift',rift:1,name:'대균열',floors:999,lv:[RIFT.lv,RIFT.lv],nightLv:null,mobs:[],boss:null,rooms:[6,8],entrance:{map:TOWN.t_lusen.map,x:TOWN.t_lusen.sv.rift,y:null}};
+DGN.d_rift={id:'d_rift',rift:1,name:'악몽의 바닥',floors:999,lv:[RIFT.lv,RIFT.lv],nightLv:null,mobs:[],boss:null,rooms:[6,8],entrance:{map:TOWN.t_lusen.map,x:TOWN.t_lusen.sv.rift,y:null}};
 const riftOpen=()=>Math.max(1,S.rift.open|0);
 const riftTime=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
 function enterRift(n){n=CL(Math.floor(n)||1,1,riftOpen());if(S.lv<RIFT.lv)return;const t=TOWN[S.town]||TOWN.t_lusen;DGN.d_rift.entrance={map:t.map,x:t.sv.rift+1.6,y:null};S.rift.sel=n;S.rift.runs=(S.rift.runs||0)+1;saveNow();
@@ -31,10 +31,10 @@ function riftDrop(m){if(m.boss)return;const el=m.rank===1||m.rank===2;if(R()<(el
 /* 수호자 */
 function riftBoss(){const r=G.rift,h=G.hero,m=G.m;r.st='boss';for(const q of G.mobs)if(!q.dead){q.gone=true;spark(q.x,q.y,8,['#b9a4e8','#8f8b88'],5,2);}G.tele=[];G.shots=G.shots.filter(s=>s.from!=='e');G.zones=G.zones.filter(z=>z.from!=='e');
   const s=h.x+9>m.w-3?-1:h.x-9<3?1:h.face||1,x=CL(h.x+s*8,3,m.w-3),id=R.pick(RIFT_BOSS.filter(k=>k!==S.rift.last));S.rift.last=id;const b=mkBoss(id,RIFT.lv,x,gY(m,x),{name:'악몽 · '+BOSS[id].name});G.fx.push({k:'beam',x:b.x,y:b.y,c:'#b9a4e8',t:0,T:1.4});shake(6);startBoss(b);banner(b.name,'꿈의 주인이 깨어났다');}
-function riftClear(b){const r=G.rift;if(!r||r.st!=='boss')return;const n=r.n,ok=r.t<=RIFT.T,V=S.rift;r.st='done';r.ok=ok;const L=['대균열 '+n+'단계를 '+riftTime(r.t)+' 만에 재웠다.'];
+function riftClear(b){const r=G.rift;if(!r||r.st!=='boss')return;const n=r.n,ok=r.t<=RIFT.T,V=S.rift;r.st='done';r.ok=ok;const L=['악몽의 바닥 '+n+'단계를 '+riftTime(r.t)+' 만에 재웠다.'];
   if(ok){const left=1-r.t/RIFT.T;r.up=left>=.6?3:left>=.4?2:1;const nw=n>V.best;V.best=Math.max(V.best,n);const old=V.rec[n];if(!old||r.t<old)V.rec[n]=Math.round(r.t*10)/10;V.open=Math.max(riftOpen(),n+r.up);if(nw)L.push('최고 단계 기록이다!');if(r.up>1)L.push('시간이 많이 남아 '+r.up+'단계 위까지 열렸다.');}
   else L.push('시간이 지나 다음 단계는 열리지 않고 보상도 줄었다.');
-  const xp=gainXp(RIFT.xp(n)*(ok?1:.4));L.push('경험치 +'+shortN(xp)+'.');riftLoot(b.x,b.y,n,ok);r.txt=L.join(' ');snd('level');banner(ok?'대균열 '+n+'단계를 재웠다':'늦었지만 재웠다',riftTime(r.t)+(ok&&n===V.best?' · 최고 단계':''));log(L.join(' '));
+  const xp=gainXp(RIFT.xp(n)*(ok?1:.4));L.push('경험치 +'+shortN(xp)+'.');riftLoot(b.x,b.y,n,ok);r.txt=L.join(' ');snd('level');banner(ok?'악몽의 바닥 '+n+'단계를 재웠다':'늦었지만 재웠다',riftTime(r.t)+(ok&&n===V.best?' · 최고 단계':''));log(L.join(' '));
   const x=b.x+(b.x+5>G.m.w-3?-4.5:4.5);addObj({x,y:gY(G.m,CL(x,2,G.m.w-2)),kind:'thedoor',label:'꿈에서 나가기',light:4,use:riftDoor});saveNow();}
 function riftLoot(x,y,n,ok){const D=d=>dropAt(x+R.range(-1.5,1.5),y,d),il=Math.min(85,RIFT.lv+Math.floor(n/3)),k=ok?1:.4;const it=q=>{const i=genItem(il,q);D({it:i});if(i.q==='set'&&R()<.4){const s=genMercSet(il);if(s)D({it:s});}};
   const c=Math.max(1,Math.round((3+Math.min(5,Math.floor(n/6)))*k)),mf=1+P.mf/600,u=Math.min(.3,.05+.007*n)*mf,s=Math.min(.3,.07+.008*n)*mf;for(let i=0;i<c;i++){const q=R();it(q<u?'unique':q<u+s?'set':'rare');}
@@ -46,9 +46,9 @@ function riftLoot(x,y,n,ok){const D=d=>dropAt(x+R.range(-1.5,1.5),y,d),il=Math.m
 function riftDoor(){const r=G.rift;if(!r||r.st!=='done')return;const nx=Math.min(riftOpen(),r.ok?r.n+r.up:r.n),left=G.drops.some(d=>d.it&&isEq(d.it)&&dropShown(d));const go=n=>()=>fade(()=>enterRift(n)),O=[[nx===r.n?nx+'단계 다시 하기':nx+'단계로 이어서 가기',go(nx)]];if(nx!==r.n+1&&r.ok)O.push([(r.n+1)+'단계로 가기',go(r.n+1)]);O.push([josa(PLACE[S.town].name,'으로','로')+' 돌아가기',()=>fade(leaveDungeon)],['조금 더 있기',()=>{}]);
   talk([['지문',r.txt+(left?' 바닥에 아직 줍지 않은 장비가 있다.':'')]],null,O);}
 /* 그만두기 */
-function riftQuit(){const r=G.rift;if(r&&r.st==='done'){riftDoor();return;}talk([['지문','지금 나가면 이번 도전은 없던 일이 된다.']],null,[['계속한다',()=>{}],['대균열에서 나간다',()=>fade(leaveDungeon)]]);}
+function riftQuit(){const r=G.rift;if(r&&r.st==='done'){riftDoor();return;}talk([['지문','지금 나가면 이번 도전은 없던 일이 된다.']],null,[['계속한다',()=>{}],['악몽의 바닥에서 나간다',()=>fade(leaveDungeon)]]);}
 /* 쓰러짐: 돈은 잃지 않고 시간을 잃는다. 그 자리에서 다시 일어난다 */
-function riftFall(){const r=G.rift;closeAll();if(r.st!=='done')r.falls++;const c=r.st==='done'?0:RIFT.fall(r.falls);setTimeout(()=>{if(!G.hero.dead||G.rift!==r)return;talk([['지문','꿈속에서 넘어졌다. 누가 등을 밀어 일으킨다.'+(c?' 남은 시간이 '+c+'초 줄어든다.':'')]],null,[['다시 일어나기',()=>{r.t+=c;riftRise();}],['대균열에서 나간다',()=>fade(heroRise)]]);},900);}
+function riftFall(){const r=G.rift;closeAll();if(r.st!=='done')r.falls++;const c=r.st==='done'?0:RIFT.fall(r.falls);setTimeout(()=>{if(!G.hero.dead||G.rift!==r)return;talk([['지문','꿈속에서 넘어졌다. 누가 등을 밀어 일으킨다.'+(c?' 남은 시간이 '+c+'초 줄어든다.':'')]],null,[['다시 일어나기',()=>{r.t+=c;riftRise();}],['악몽의 바닥에서 나간다',()=>fade(heroRise)]]);},900);}
 function riftRise(){const h=G.hero;h.dead=false;h.st={};h.an='idle';h.act=null;h.inv=3;calc();h.hp=P.life;h.mp=P.mana;h.ash=0;G.tele=[];G.shots=G.shots.filter(s=>s.from!=='e');G.zones=G.zones.filter(z=>z.from!=='e'&&z.k!=='wave');if(G.merc&&G.merc.dead)mercRise(1);ring(h.x,h.y,3,'#ffd070',.6);}
 function riftTick(dt){const r=G.rift,a=RIFT.T-r.t;if(r.st!=='done'){r.t+=dt;const b=RIFT.T-r.t;if(a>60&&b<=60)toast('1분 남았다');if(a>0&&b<=0){toast('시간이 다 됐다. 끝까지 하면 줄어든 보상은 받는다');snd('bell');}}
   if(r.st==='run'&&r.pt>=RIFT.need&&!G.hero.dead)riftBoss();if(G.merc&&G.merc.dead){r.mt+=dt;if(r.mt>20){r.mt=0;mercRise(.6);}}else r.mt=0;}
