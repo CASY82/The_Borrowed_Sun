@@ -68,9 +68,12 @@ function hmLayout(style,seed){const R=i=>fh(i,seed),d={style,plats:[],hills:[],c
   for(const [a,b,R0] of d.plats){const n=Math.max(1,Math.floor((b-a)/9));for(let k=0;k<n;k++)d.slots.push([Math.round(a+(b-a)*(k+1)/(n+1)),R0-1,1]);}
   d.top=d.plats.slice().sort((x,y)=>x[2]-y[2])[0];return d;}
 FIELD_T.HM={bossAt:d=>d.bossSpot||[Math.floor(d.cols*0.6),(d.groundRow||20)]};
-function huntMap(o){const L=hmLayout(o.style,o.seed),d={id:o.id,name:o.name,theme:o.theme,cols:L.cols,rows:L.rows,ground:L.ground,plats:L.plats,climbs:L.climbs,
+function huntMap(o){const L=hmLayout(o.style,o.seed),rope=(c,r)=>L.climbs.some(k=>Math.abs(k[0]-c)<2&&k[1]<=r+1&&k[2]>=r-1);
+  /* 문은 줄·사다리와 겹치지 않는 칸에 세운다 */
+  let rc=L.cols-3;while(rope(rc,hmGround(L,rc)-1))rc--;let uc=L.top?L.top[0]+1:0;while(L.top&&uc<L.top[1]&&rope(uc,L.top[2]-1))uc++;
+  const d={id:o.id,name:o.name,theme:o.theme,cols:L.cols,rows:L.rows,ground:L.ground,plats:L.plats,climbs:L.climbs,
     solids:L.hills.map(([a,t,b])=>[a,t,b,L.ground]),spawns:[],props:[],bright:o.bright||0.55,start:{c:4,r:hmGround(L,4)-1},npcs:o.npcs||[],
-    portals:[{c:2,r:hmGround(L,2)-1,to:o.left,label:o.leftLabel}].concat(o.right?[{c:L.cols-3,r:hmGround(L,L.cols-3)-1,to:o.right,label:o.rightLabel}]:[]).concat(o.up&&L.top?[{c:L.top[0]+1,r:L.top[2]-1,to:o.up,label:o.upLabel,hidden:o.upHidden}]:[])};
+    portals:[{c:2,r:hmGround(L,2)-1,to:o.left,label:o.leftLabel}].concat(o.right?[{c:rc,r:hmGround(L,rc)-1,to:o.right,label:o.rightLabel}]:[]).concat(o.up&&L.top?[{c:uc,r:L.top[2]-1,to:o.up,label:o.upLabel,hidden:o.upHidden}]:[])};
   L.slots.forEach(([c,r,lay],i)=>{const mb=o.mobs[i%o.mobs.length];d.spawns.push([c,r,mb]);});
   for(let c=10,i=0;c<L.cols-5;c+=11,i++)d.props.push([c,o.props[i%o.props.length]]);
   for(const n of d.npcs)n.r=hmGround(L,n.c)-1;
@@ -93,7 +96,7 @@ for(const [L,name,base,type,sky,mobs,bossName,matName] of HUNT_BANDS){const id='
   huntMap(Object.assign({},base0,{id:id+'_2',name:nm(1),style:styles[1],seed:L+1,mobs:[mids[1],mids[2],mids[0],mids[1]],left:id,leftLabel:'← '+subs[0],right:id+'_3',rightLabel:subs[2]+' →',eliteP:0.04,
     up:nextSameHub?'hb'+next[0]:null,upLabel:nextSameHub?KT.up+' Lv'+next[0]+' · '+next[1]:''}));
   huntMap(Object.assign({},base0,{id:id+'_3',name:nm(2),style:styles[2],seed:L+2,mobs:[mids[2],mids[1],mids[2],mids[0]],left:id+'_2',leftLabel:'← '+subs[1],eliteP:0.05,boss:{id:bid,name:bossName,re:900}}));
-  m.hunt=L;{let wc=12,wr=0;for(;wc<30;wc++){wr=MAPS[id].grid.findIndex((row,r)=>r>0&&row[wc]==='#');if(wr>1&&MAPS[id].grid[wr-1][wc]==='.'&&!MAPS[id].portals.some(p=>Math.abs(p.c-wc)<4)&&!MAPS[id].npcs.some(n=>Math.abs(n.c-wc)<4))break;}m.waypoint={c:wc,r:wr-1};}HUNT_BOSS_MAP[bid]=id+'_3';HUNT_BAND_BY[id]={L,name,mat,bid,bossName,hub:hub.id,subs};
+  m.hunt=L;{let wc=12,wr=0;for(;wc<30;wc++){wr=MAPS[id].grid.findIndex((row,r)=>r>0&&row[wc]==='#');if(wr>1&&MAPS[id].grid[wr-1][wc]==='.'&&!nearRope(MAPS[id],wc,wr-1)&&!MAPS[id].portals.some(p=>Math.abs(p.c-wc)<4)&&!MAPS[id].npcs.some(n=>Math.abs(n.c-wc)<4))break;}m.waypoint={c:wc,r:wr-1};}HUNT_BOSS_MAP[bid]=id+'_3';HUNT_BAND_BY[id]={L,name,mat,bid,bossName,hub:hub.id,subs};
   /* 전용 퀘스트: 첫 사냥 → 재료 → 우두머리, 그리고 일일 */
   const k=0.12+L/2000,sc=(p)=>{const l=SC_IDS.filter(x=>ITEMS[x].scroll.p===p);return l[(L/10)%l.length|0];};
   QUESTS[id+'_1']={kind:'side',name:name+' · 첫 사냥',npc:nid,preLv:L-3,blurb:'녹틸 100',steps:[{need:{type:'harvest',region:'hunt'+L,n:100},prog:name+'(세 구역 어디서든)에서 녹틸 100마리를 거두자'}],

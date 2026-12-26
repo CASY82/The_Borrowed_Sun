@@ -54,6 +54,11 @@ function mkMap(id,name,cols,rows,theme){const grid=[];for(let r=0;r<rows;r++)gri
 function solid(m,c0,r0,c1,r1){for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)if(r>=0&&r<m.rows&&c>=0&&c<m.cols)m.grid[r][c]='#';}
 function plat(m,c0,c1,r){for(let c=c0;c<=c1;c++)if(m.grid[r][c]==='.')m.grid[r][c]='=';}
 function climb(m,c,r0,r1,ch){for(let r=r0;r<=r1;r++)m.grid[r][c]=ch||'|';}
+/* 칸 (c,r)에 세운 문 · 사람 · 물건이 줄·사다리와 겹치는가. ↑ 를 함께 쓰므로 바로 옆 칸도 겹친 것으로 본다 */
+function nearRope(m,c,r){for(let y=r-1;y<=r+1;y++)for(let x=c-1;x<=c+1;x++){const t=m.grid[y]&&m.grid[y][x];if(t==='|'||t==='H')return true;}return false;}
+/* 바닥 높이가 같은 가장 가까운, 줄과 겹치지 않는 칸 */
+function offRope(m,c,r){const ok=x=>x>2&&x<m.cols-3&&m.grid[r][x]==='.'&&'#='.includes(m.grid[r+1][x])&&!nearRope(m,x,r);
+  for(let d=0;d<12;d++)for(const x of [c-d,c+d])if(ok(x))return x;return c;}
 const MAPS={};
 (function(){
   /* 루센 마을 */

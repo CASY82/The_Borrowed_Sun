@@ -1,7 +1,7 @@
 /* ===== 엔딩 후 허브 · 이나의 뱃길 · 덧붙인 장 · 각성 시험 장소 (기획서 4.6 · 6.5 · 3.3) ===== */
 const cleared=()=>chDone('p3c12');
 /* 허브: 루센 마을 · 첫 등대로 가는 포털 · 엔딩 후 NPC */
-MAPS.town.npcs.push({id:'miru',c:18,r:17,show:cleared},{id:'ina',c:56,r:17,show:cleared});
+MAPS.town.npcs.push({id:'miru',c:18,r:17,show:cleared},{id:'ina',c:54,r:17,show:cleared});
 MAPS.town.portals.push({c:7,r:17,to:'p3c12lusen',label:'첫 등대',hidden:()=>!cleared()});
 MAPS.p3c12lusen.npcs.push({id:'echo',c:54,r:8,show:cleared});
 const goramHome=MAPS.gordin.npcs.find(n=>n.id==='goram');

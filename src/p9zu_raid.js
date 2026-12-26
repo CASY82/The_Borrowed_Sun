@@ -22,7 +22,7 @@ buildMap({id:'raid_cradle',name:'요람섬 · 돌아온 해의 나루',cols:80,r
 buildMap({id:'raid_circuit',name:'요람섬 · 순환의 홀',cols:64,rows:24,theme:'raid_ring',bright:0.65,ground:21,
   props:[[6,'ruin'],[20,'pillar'],[32,'crystal'],[44,'pillar'],[58,'ruin']],start:{c:5,r:20},
   portals:[{c:2,r:20,to:'raid_cradle',label:'나루로 돌아가기'}]});
-addEntry('town',{c:11,r:17,to:'raid_cradle',label:'요람섬 · 레이드',hidden:()=>!chDone('p3c12')});
+addEntry('town',{c:58,r:17,to:'raid_cradle',label:'요람섬 · 레이드',hidden:()=>!chDone('p3c12')});
 let raidRun={seals:[false,false,false],phase:0,pending:false,boss:null,warning:null,clock:0,done:false};
 function raidState(){return S.raid||(S.raid={clears:0,week:'',best:0,pending:[]});}
 function raidWeek(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}

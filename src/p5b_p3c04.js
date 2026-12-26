@@ -11,7 +11,7 @@ chapter({id:'p3c4',num:'3부 「공허」 · 4장',title:'얼음 아래의 불',
   maps:[
     {id:'p3c4north',name:'에이라 · 얼음의 산 쪽으로',cols:170,rows:24,theme:'eira_ice',bright:0.12,ground:21,solids:[[36,18,46,20],[96,17,108,20]],plats:[[60,76,16],[120,136,15]],climbs:[[64,16,20],[124,15,20]],start:{c:4,r:20},
       spawns:[[24,17,'icewisp'],[40,17,'frostkin'],[66,15,'icewisp'],[84,20,'frostkin'],[100,16,'frostkin'],[128,14,'icewisp'],[148,20,'frostkin']],
-      npcs:[{id:'ukron',c:162,r:20,after:'door'},{id:'ukron',c:165,r:20,after:'door'}],portals:[{c:166,r:20,to:'p3c4stair',label:'계단 아래로',hidden:()=>!durmaPassed()&&!bDone('p3c4','door')},
+      npcs:[{id:'ukron',c:159,r:20,after:'door'},{id:'ukron',c:162,r:20,after:'door'}],portals:[{c:166,r:20,to:'p3c4stair',label:'계단 아래로',hidden:()=>!durmaPassed()&&!bDone('p3c4','door')},
         {c:4,r:20,to:'p3c3cave',label:'썰물 굴',hidden:()=>!durmaPassed()}]},
     {id:'p3c4stair',name:'아래불 · 따뜻한 계단',cols:60,rows:44,theme:'underfire',bright:0.12,safe:true,ceil:0,ground:41,solids:(()=>{const a=[];for(let i=0;i<34;i++)a.push([2+i,6+i,2+i,40]);return a;})(),start:{c:3,r:5},
       portals:[{c:10,r:13,to:'p3c4north',label:'에이라 · 얼음의 산 쪽으로',hidden:()=>!durmaPassed()&&bDone('p3c4','door')},

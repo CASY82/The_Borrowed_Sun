@@ -6,7 +6,7 @@
 const QT={run:null,things:[],esc:null,def:null,tim:null,ord:null,obs:0,nodes:{},bounty:null};
 function qtList(type){const out=[];for(const id in QUESTS){if(!qActive(id))continue;const q=QUESTS[id];if(!q.kind)continue;let need;try{need=qNeed(id);}catch(_){continue;}
   if(need&&need.type===type&&!qStepDone(id))out.push([id,need]);}return out;}
-function qtSpot(map,i){const sp=(MAPS[map]&&MAPS[map].spawns)||[];const s=sp[((i%sp.length)+sp.length)%sp.length]||{c:10,r:10};return {c:s.c,r:s.r,x:s.c*TS+8,y:(s.r+1)*TS};}
+function qtSpot(map,i){const sp=(MAPS[map]&&MAPS[map].spawns)||[];const s=sp[((i%sp.length)+sp.length)%sp.length]||{c:10,r:10};/* 줄과 겹치면 같은 바닥의 옆 칸으로 비킨다 */const c=MAPS[map]?offRope(MAPS[map],s.c,s.r):s.c;return {c,r:s.r,x:c*TS+8,y:(s.r+1)*TS};}
 function qtSet(id,n){const s=qSt(id);if(!s)return;const before=qStepDone(id);s.n=n;if(!before&&qStepDone(id)){if(!qAdvance(id)&&qLast(id))toast('퀘스트 「'+QUESTS[id].name+'」 완료 조건 달성 · '+qGoMsg(QUESTS[id]),3);save();}}
 function qtMobsOf(map){const k={};for(const s of (MAPS[map]&&MAPS[map].spawns)||[]){const d=MOBS[s.mob];if(d&&!d.boss&&!d.elite)k[s.mob]=(k[s.mob]||0)+1;}return Object.keys(k).sort((a,b)=>k[b]-k[a]);}
 function qtAtk(map){const ks=qtMobsOf(map);return ks.length?Math.max(...ks.map(k=>MOBS[k].atk||10)):10;}

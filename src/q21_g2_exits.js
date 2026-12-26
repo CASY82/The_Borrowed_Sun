@@ -23,12 +23,12 @@ function g2ExitDest0(mid){
   if(!to||!MAPS[to]||to===mid)return null;
   const m=MAPS[mid];for(const p of m.portals||[])if(!p.g2exit&&p.to===to&&!(p.hidden&&p.hidden()))return null;
   return {to,label,go};}
-/* 들머리 곁에 바닥이 있고 다른 문 · 사람 · 장 박자 자리와 겹치지 않는 칸 */
+/* 들머리 곁에 바닥이 있고 다른 문 · 사람 · 줄 · 장 박자 자리와 겹치지 않는 칸 */
 function g2ExitSpot(m){const G=m.grid,st=m.start||(m.portals[0]&&{c:m.portals[0].c,r:m.portals[0].r});if(!G||!st)return null;
   const busy=[];for(const p of m.portals)busy.push([p.c,p.r]);for(const n of m.npcs||[])busy.push([n.c,n.r]);
   for(const ch of CHAPTERS)for(const b of ch.beats||[]){const w=b.when||{};if(w.map===m.id&&w.at&&w.at.c!=null)busy.push([w.at.c,w.at.r]);}
   if(m.waypoint)busy.push([m.waypoint.c,m.waypoint.r]);if(m.mailbox)busy.push([m.mailbox.c,m.mailbox.r]);
-  const ok=(c,r)=>c>1&&c<m.cols-2&&G[r]&&G[r][c]!=='#'&&G[r-1]&&G[r-1][c]!=='#'&&'#=H|'.includes(G[r+1][c])&&!busy.some(([bc,br])=>Math.abs(bc-c)<3&&Math.abs(br-r)<3);
+  const ok=(c,r)=>c>1&&c<m.cols-2&&G[r]&&G[r][c]!=='#'&&G[r-1]&&G[r-1][c]!=='#'&&'#='.includes(G[r+1][c])&&!nearRope(m,c,r)&&!busy.some(([bc,br])=>Math.abs(bc-c)<3&&Math.abs(br-r)<3);
   for(const d of [2,3,-2,-3,4,-4,5,-5,6,-6,7,-7,8,-8,1,-1,0])if(ok(st.c+d,st.r))return {c:st.c+d,r:st.r};
   for(let d=9;d<40;d++)for(const s of [1,-1])if(ok(st.c+s*d,st.r))return {c:st.c+s*d,r:st.r};return null;}
 function g2ExitMaps(){const L=new Set();for(const id of G2_CH){const ch=g2ChDef(id);for(const md of ch.maps||[])L.add(md.id);}

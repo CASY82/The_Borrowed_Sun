@@ -28,8 +28,8 @@ for(let i=1;i<=12;i++){const boss=i===12;const mobs=boss?[]:i<=6?Array(8).fill('
     down:i===1?'nx_town':'nx_s'+(i-1),downLabel:i===1?'밤시장 어귀로':'앞 막',up:i<12?'nx_s'+(i+1):null,upLabel:(i+1)+'막',npcs:[]});m.towerStart='nx_s1';m.line=LINES[i-1];m.lightDur=i>=7?20:30;
   if(i===6){const P0=m.portals.find(p=>p.to==='nx_s7');const h0=P0.hidden;P0.hidden=()=>awLv2()<3||h0();}}
 /* 조명: 조명 원 안에서만 제 피해. 조명대(↑) 반경 120px·30초, 세온이 맞힌 자리에 3초 작은 조명 */
-const NX_POSTS={nx_lane:8,nx_seat:6,nx_back:6};for(const k in NX_POSTS){const m=MAPS[k];m.lightRule=true;m.lightDur=30;m.posts=Array.from({length:NX_POSTS[k]},(_,i)=>k==='nx_back'?{c:i%2?34:10,r:100-i*16}:{c:Math.round(m.cols*(i+0.5)/NX_POSTS[k]),r:m.rows-4});}
-for(let i=1;i<=12;i++){const m=MAPS['nx_s'+i];m.lightRule=true;m.posts=i===12?[{c:6,r:18},{c:16,r:18},{c:26,r:18},{c:36,r:18}]:i>=7?[{c:20,r:18}]:[{c:10,r:18},{c:30,r:18}];}
+const NX_POSTS={nx_lane:8,nx_seat:6,nx_back:6};for(const k in NX_POSTS){const m=MAPS[k];m.lightRule=true;m.lightDur=30;m.posts=Array.from({length:NX_POSTS[k]},(_,i)=>k==='nx_back'?{c:i%2?34:10,r:100-i*16}:{c:offRope(m,Math.round(m.cols*(i+0.5)/NX_POSTS[k]),m.rows-4),r:m.rows-4});}
+for(let i=1;i<=12;i++){const m=MAPS['nx_s'+i];m.lightRule=true;m.posts=i===12?[{c:6,r:18},{c:16,r:18},{c:26,r:18},{c:36,r:18}]:i>=7?[{c:20,r:18}]:[{c:10,r:18},{c:28,r:18}];}
 const _loadMap_nx=loadMap;loadMap=function(id,from){_loadMap_nx(id,from);S.lights=[];if(M.posts){M.picks=(M.picks||[]).filter(p=>!p.post).concat(M.posts.map((p,i)=>({c:p.c,r:p.r,post:1,id:'post'+i,fn:()=>{S.lights.push({x:p.c*TS+8,y:p.r*TS,r:120,until:S.time+(M.lightDur||30)});qBump('light',1,{map:M.id});toast('조명이 켜졌다',1.2);}})));
     if(!M._postProps){M._postProps=1;M.props.push(...M.posts.map(p=>[p.c,'lamp',p.r]));lvKey=-1;}}
   if(M.line)later(0.6,()=>toast('「'+M.line+'」',3));if(id==='nx_s12'&&!enemies.some(e=>e.d.id==='nx_boss'&&!e.gone))later(1.5,()=>{if(M.id==='nx_s12')regBossSpawn('nx_s12','nx_boss',22,18);});};

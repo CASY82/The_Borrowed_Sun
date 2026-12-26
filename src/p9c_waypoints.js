@@ -2,7 +2,7 @@
 const VILLAGE_IDS=Object.keys(VILLAGE_SHOPS).filter(id=>MAPS[id]);
 for(const id of VILLAGE_IDS){const m=MAPS[id],origin=m.start||m.portals[0];let best=null;
  for(let c=3;c<m.cols-3;c++)for(let r=3;r<m.rows-1;r++){
-  if(m.grid[r+1][c]!=='#'||m.grid[r][c]!=='.'||m.grid[r-1][c]!=='.')continue;
+  if(m.grid[r+1][c]!=='#'||m.grid[r][c]!=='.'||m.grid[r-1][c]!=='.'||nearRope(m,c,r))continue;
   if([...m.npcs,...m.portals,...m.torches].some(n=>Math.abs(n.c-c)<4&&Math.abs(n.r-r)<4))continue;
   const score=Math.abs(c-origin.c)+Math.abs(r-origin.r)*5;if(!best||score<best.score)best={c,r,score};
  }
