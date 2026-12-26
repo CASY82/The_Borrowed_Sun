@@ -101,6 +101,32 @@ const c=await p.evaluate(()=>{const o={tree:[],cast:[],pt:[]};const mine=JSON.pa
  startGame(null,'arc','t');G.run=false;G.cut=null;for(let i=0;i<40;i++)tick(.05);o.dawn=!!G.dawn&&!G.allies.includes(G.dawn)&&!G.mobs.includes(G.dawn)&&Math.abs(G.dawn.x-G.hero.x)<8;
  startGame(mine);G.run=false;G.cut=null;return o;});
 ok('직업 셋의 스킬 표: Lv 1~60, 궁극기 셋씩',!c.tree.length,c.tree);ok('레벨마다 3점 · 궁극기는 60에 열려 70까지 스무 점',!c.pt.length,c.pt);ok('공격·방어 스킬 모두 써짐',!c.cast.length,c.cast);ok('직업이 없던 저장 옮기기: 점수 돌려받고 장비·레벨 그대로',c.old&&c.again&&c.arc,[c.old,c.again,c.arc,c.oldx]);ok('새벽이 곁을 걸음',c.dawn);
+/* 대균열 */
+const rf=await p.evaluate(()=>{const o={bad:[],look:[]};const mine=JSON.parse(JSON.stringify(S)),F0=fade;fade=f=>f();try{
+ startGame(null,'war','t');G.run=false;G.cut=null;S.gold=5000;const t=TOWN[S.town];S.lv=69;enterRift(1);o.low=!G.rift;S.lv=70;S.par.lv=3;calc();
+ o.gate=Object.values(TOWN).every(t=>t.sv.rift>0);enterRift(5);o.cap=G.rift.n===1;
+ /* 겉모습마다 한 층씩: 서 있을 수 있고, 적과 아래 계단이 있고, 상자는 없다 */
+ const pk=R.pick;for(const l of RIFT_LOOK){G.rift.look=null;R.pick=a=>a===RIFT_LOOK?l:pk(a);try{enterDungeon('d_rift',G.m.floor+1);}finally{R.pick=pk;}const w=G.mobs.reduce((a,m)=>a+(m.rfp||0),0);if(G.m.dgn.look!==l||!walkable(G.m,G.hero.x,G.hero.y)||w<80||!G.m.props.some(p=>p.act==='down')||G.m.props.some(p=>p.act==='chest'))o.look.push(l+' '+Math.round(w));wallImg(G.m);for(let i=0;i<4;i++)tick(.05);}
+ /* 수호자마다 한 번씩 깨 본다 */
+ const story=JSON.stringify([S.bossK,S.bossT,Object.fromEntries(Object.entries(S.q).map(([k,q])=>[k,q.s]))]);G.bossHp={};leaveDungeon();o.left=!G.rift&&!G.dg&&G.m.kind==='world';o.noLast=!G.lastDg;
+ const run=(n,late)=>{enterRift(n);const r=G.rift;G.hero.inv=99;r.pt=RIFT.need;tick(.05);if(late)r.t=RIFT.T+1;return r;};
+ for(const id of RIFT_BOSS){S.rift.open=99;R.pick=a=>a.includes&&a.includes(id)&&a.length>10&&a!==RIFT_LOOK?id:pk(a);let r;try{r=run(4);}finally{R.pick=pk;}const b=G.boss;if(!b||b.id!==id||r.st!=='boss'){o.bad.push(id+' 안 나옴');leaveDungeon();continue;}for(let i=0;i<60;i++){G.hero.hp=P.life;tick(.05);}if(G.cut)G.cut=null;b.inv=0;b.hp=1;for(let i=0;i<80&&r.st!=='done';i++){b.inv=0;b.shield=0;hurtMob(b,1e9,'phys',{});tick(.05);}if(r.st!=='done')o.bad.push(id+' 안 끝남');else if(!G.objs.some(q=>q.use===riftDoor)||!G.drops.some(d=>d.it))o.bad.push(id+' 보상 없음');if(G.cut)o.bad.push(id+' 이야기가 끼어듦');G.cut=null;hideTalk();leaveDungeon();}
+ o.story=story===JSON.stringify([S.bossK,S.bossT,Object.fromEntries(Object.entries(S.q).map(([k,q])=>[k,q.s]))])&&!Object.keys(G.bossHp).length;
+ /* 열림: 늦으면 안 열리고, 빠르면 세 단계 */
+ const kill=()=>{const b=G.boss;riftClear(b);};S.rift={best:0,open:1,sel:0,gift:0,runs:0,rec:{}};const p0=S.par.xp+S.par.lv*1e9;run(1,true);kill();o.late=S.rift.best===0&&S.rift.open===1&&S.par.xp+S.par.lv*1e9>p0;leaveDungeon();
+ let r=run(1);r.t=500;kill();o.one=S.rift.best===1&&S.rift.open===2&&S.rift.rec[1]===500;leaveDungeon();r=run(2);r.t=60;kill();o.three=S.rift.open===5;leaveDungeon();
+ r=run(5);r.t=500;const g0=S.rift.gift;kill();o.gift=g0===0&&S.rift.gift===5&&G.drops.some(d=>d.it&&['unique','set'].includes(d.it.q));leaveDungeon();
+ /* 귀향 종이는 그대로, 쓰러져도 단추는 그대로, 악몽이 있으면 계단이 막힘 */
+ enterRift(1);S.bag.length=0;const pap=mkPotion?JSON.stringify(S.belt):'';goHomeKey();o.paper=!!G.cut&&G.m.kind==='dungeon'&&JSON.stringify(S.belt)===pap;G.cut=null;hideTalk();
+ const g1=S.gold;G.hero.inv=0;G.hero.hp=1;heroFall(null);o.fall=G.hero.dead&&S.gold===g1&&G.rift.falls===1;riftRise();o.rise=!G.hero.dead&&G.hero.hp===P.life&&G.hero.inv>0;G.rift.pt=RIFT.need;tick(.05);const fl=G.m.floor;useStairs('down');o.stairs=G.m.floor===fl;
+ /* 단계가 오르면 세진다 */
+ const at=n=>{G.rift.n=n;const m=mkMob('hollow_miner',70,5,5,0);return [m.mhp,m.dmg];};const a=at(1),b=at(20);o.scale=Math.abs(b[0]/a[0]/RIFT.hp(20)-1)<.05&&Math.abs(b[1]/a[1]/RIFT.dmg(20)-1)<.05;const nm=G.rift;G.rift=null;const f=mkMob('hollow_miner',70,5,5,0);G.rift=nm;o.field=Math.abs(f.mhp/a[0]-1)<.05&&!f.dk;
+ /* 도중에 저장해도 마을에서 이어지고, 기록은 남는다 */
+ saveNow();const d=fixSave(JSON.parse(JSON.stringify(S)));startGame(d);G.run=false;o.save=!G.rift&&G.m.kind==='world'&&S.rift.best===5&&S.rift.rec[5]===500;for(const v of [{},{rift:null},{rift:{best:3}}]){const q=JSON.parse(JSON.stringify(S));delete q.rift;const z=fixSave(Object.assign(q,v));if(!z.rift||!z.rift.rec)o.bad.push('옛 저장');}
+ openPanel('rift');o.panel=document.body.textContent.includes('단계 들어가기');closeAll();
+ }finally{fade=F0;startGame(mine);G.run=false;G.cut=null;}return o;}).catch(e=>({err:e.message,bad:[e.message],look:[]}));
+ok('대균열: 만렙부터, 열린 단계까지만, 마을마다 입구',rf.low&&rf.cap&&rf.gate,rf.err);ok('대균열: 겉모습마다 층이 만들어짐',!rf.look.length,rf.look);ok('대균열: 악몽 모두 나오고 재워짐',!rf.bad.length,rf.bad);ok('대균열: 이야기 진행·보스 기록에 영향 없음',rf.story&&rf.left&&rf.noLast,[rf.story,rf.left,rf.noLast]);
+ok('대균열: 늦으면 안 열림 · 깨면 한 단계 · 빠르면 세 단계 · 다섯 단계 보상',rf.late&&rf.one&&rf.three&&rf.gift,[rf.late,rf.one,rf.three,rf.gift]);ok('대균열: 귀향 종이·쓰러짐·계단',rf.paper&&rf.fall&&rf.rise&&rf.stairs,[rf.paper,rf.fall,rf.rise,rf.stairs]);ok('대균열: 단계만큼 세지고 필드 적은 그대로',rf.scale&&rf.field,[rf.scale,rf.field]);ok('대균열: 저장·창',rf.save&&rf.panel,[rf.save,rf.panel]);
 /* 내보내기·불러오기, 망가진 저장 */
 const s=await p.evaluate(()=>{const o={};const t=JSON.stringify({format:J3_FORMAT,version:1,data:S});const at=importSave(t);o.back=at>0&&JSON.parse(localStorage.getItem(J3_SLOTS[at])).lv===S.lv;try{importSave('{"format":"x"}');o.rej=false;}catch(e){o.rej=true;}const full=JSON.parse(JSON.stringify(S));o.broken=[];for(const k of Object.keys(newSave())){if(k==='v')continue;for(const v of [undefined,null]){const c=JSON.parse(JSON.stringify(full));c[k]=v;try{startGame(c);for(let i=0;i<3;i++)tick(.05);hud(.05);}catch(e){o.broken.push(k+': '+e.message);}}}return o;});
 ok('불러오기',s.back);ok('다른 파일 거절',s.rej);ok('칸이 빠진 저장도 열림',!s.broken.length,s.broken.slice(0,8));

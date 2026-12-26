@@ -6,25 +6,25 @@ const fLv=f=>{const L=isHalf()&&f.nightLv?f.nightLv:f.lv;return L.map(lvUp70);};
 const fMobs=f=>isHalf()&&f.nightMobs&&f.nightLv?f.nightMobs:f.mobs;
 const regionAt=m=>m.region;
 const side=()=>R()<.5?-1:1;
-function clearField(){for(const m of G.mobs)if(m.boss&&!m.dead&&!m.clone&&m.hp>0&&m.hp<m.mhp)(G.bossHp=G.bossHp||{})[m.id]={hp:m.hp,t:G.t};G.mobs=[];G.shots=[];G.zones=[];G.tele=[];G.fx=[];G.drops=[];G.objs=[];G.walls=[];G.boss=null;G.fld={};G.wild={};G.def=null;G.noSafe=false;LATER.length=0;G.dropMul=1;G.xpMul=1;G.goldMul=1;G.eliteMul=1;G.sightMul=1;G.nav=null;G.hov=null;if(G.hero){G.hero.carry=null;G.hero.st={};G.hero.lift=0;G.hero.lock=null;}}
+function clearField(){for(const m of G.mobs)if(m.boss&&!m.rift&&!m.dead&&!m.clone&&m.hp>0&&m.hp<m.mhp)(G.bossHp=G.bossHp||{})[m.id]={hp:m.hp,t:G.t};G.mobs=[];G.shots=[];G.zones=[];G.tele=[];G.fx=[];G.drops=[];G.objs=[];G.walls=[];G.boss=null;G.fld={};G.wild={};G.def=null;G.noSafe=false;LATER.length=0;G.dropMul=1;G.xpMul=1;G.goldMul=1;G.eliteMul=1;G.sightMul=1;G.nav=null;G.hov=null;if(G.hero){G.hero.carry=null;G.hero.st={};G.hero.lift=0;G.hero.lock=null;}}
 function placeHero(x,y){if(!G.hero)G.hero=mkHero(x,y);x=CL(x,1.6,G.m.w-1.6);if(y==null)y=gY(G.m,x);const h=G.hero;Object.assign(h,{x,y,act:null,stag:0,dp:null,jb:0});settle(G.m,h);if(h.face==null)h.face=1;G.allies=[G.hero];if(S.merc.cur){mkMerc();}G.cam={x:h.x,y:h.y};G.wayT=G.t+.6;G.inp.hold=null;G.tgt=null;}
-function keepRun(){const d=G.dg;if(!d||!G.m||G.m.kind!=='dungeon'||d.id==='d_door')return;if(d.done){G.lastDg=null;return;}const f=d.fl[G.m.floor];if(f)f.mobs=G.mobs.filter(m=>!m.dead&&!m.mom);G.lastDg={run:d,id:d.id,at:G.t};}
-function enterWorld(key,x,y){keepRun();clearField();G.m=getMap(key);G.dg=null;placeHero(x,y);G.fires=G.m.props.filter(p=>p.kind==='fire');refreshNpcs();refreshObjs();areaTick(true);reveal();G.dirty=true;bakeAll();playArea();}
+function keepRun(){const d=G.dg;if(!d||!G.m||G.m.kind!=='dungeon'||d.id==='d_door'||G.rift)return;if(d.done){G.lastDg=null;return;}const f=d.fl[G.m.floor];if(f)f.mobs=G.mobs.filter(m=>!m.dead&&!m.mom);G.lastDg={run:d,id:d.id,at:G.t};}
+function enterWorld(key,x,y){keepRun();G.rift=null;clearField();G.m=getMap(key);G.dg=null;placeHero(x,y);G.fires=G.m.props.filter(p=>p.kind==='fire');refreshNpcs();refreshObjs();areaTick(true);reveal();G.dirty=true;bakeAll();playArea();}
 /* 던전 */
 const DMODS=[['어둠',{sight:1},'더 어둡다'],['많은 정예',{elite:2.2},'정예가 많다'],['두꺼운 재',{hp:1.4},'적의 생기 +40%'],['매운 손',{dmg:1.25},'적의 피해 +25%'],['빠른 발',{spd:1.25},'적이 빠르다'],['찬물',{cold:1},'가끔 언 몸이 된다'],['숨은 불씨',{mana:1},'온기 회복이 더디다'],['꽉 찬 방',{cnt:1.5},'적이 많다']];
 function dgOpen(id){if(id==='d_door')return !!S.q.m305;for(const q of W.mainQuests)if(q.unlock&&q.unlock.includes(id))return !!S.q[q.id];return true;}
-const dgLv=d=>{const L=isHalf()&&d.nightLv?d.nightLv:d.lv;return L.map(lvUp70);};
+const dgLv=d=>{if(d.rift)return d.lv;const L=isHalf()&&d.nightLv?d.nightLv:d.lv;return L.map(lvUp70);};
 function enterDungeon(id,floor,from){const d=DGN[id];floor=floor||1;const LD=G.lastDg;if(!G.dg&&LD&&LD.id===id&&G.t-LD.at<1800&&floor===1&&!from){/* 쓰러졌거나 잠깐 나온 던전은 내려간 층부터 잇는다 */G.dg=LD.run;G.lastDg=null;floor=Math.max(...Object.keys(G.dg.fl).map(Number));toast('지난번에 내려간 '+floor+'층부터 잇는다');}if(!G.dg||G.dg.id!==id){G.dg={id,seed:R.int(1,9999),fl:{},mods:[]};const n=id==='d_bottom'?2:questDone('m310')&&id!=='d_door'?1:0;while(G.dg.mods.length<n){const k=R.pick(DMODS);if(!G.dg.mods.includes(k))G.dg.mods.push(k);}if(n)toast('이번 특성: '+G.dg.mods.map(m=>m[0]+'('+m[2]+')').join(' · '));}
-  const dg=G.dg;if(G.m&&G.m.kind==='dungeon'&&dg.fl[G.m.floor])dg.fl[G.m.floor].mobs=G.mobs.filter(m=>!m.dead&&!m.mom);const keep=dg.fl[floor];clearField();dg.floor=floor;if(!keep){dg.fl[floor]={m:buildDungeon(d,floor,dg.seed)};}
+  const dg=G.dg;if(G.m&&G.m.kind==='dungeon'&&dg.fl[G.m.floor])dg.fl[G.m.floor].mobs=G.mobs.filter(m=>!m.dead&&!m.mom);const keep=dg.fl[floor];clearField();dg.floor=floor;if(!keep){dg.fl[floor]={m:buildDungeon(d.rift?riftFloor():d,floor,dg.seed)};}
   G.m=dg.fl[floor].m;const st=from==='down'&&G.m.bossAt?{x:G.m.bossAt.x-1.6,y:G.m.bossAt.y}:G.m.start;const M=Object.assign({},...dg.mods.map(q=>q[1]));dg.M=M;if(M.elite)G.eliteMul=M.elite;G.dropMul=1+.2*dg.mods.length;placeHero(st.x,st.y);G.fires=[];refreshNpcs();
-  if(keep){G.mobs=keep.mobs||[];for(const m of G.mobs){m.ag=false;m.act=null;}}else fillDungeon(d,floor,M);
-  refreshObjs();areaTick(true);G.dirty=true;bakeAll();playArea();banner(G.m.name,'적 Lv '+lvTxt(dgLv(d)));}
+  if(keep){G.mobs=keep.mobs||[];for(const m of G.mobs){m.ag=false;m.act=null;}}else if(G.rift)fillRift();else fillDungeon(d,floor,M);
+  refreshObjs();areaTick(true);G.dirty=true;bakeAll();playArea();banner(G.m.name,G.rift?'대균열 '+G.rift.n+'단계 · '+floor+'층':'적 Lv '+lvTxt(dgLv(d)));}
 function fillDungeon(d,floor,M){const L=dgLv(d),lv=Math.round(L[0]+(L[1]-L[0])*(floor-1)/Math.max(1,d.floors-1)),ids=isHalf()&&d.nightMobs?d.nightMobs:d.mobs,m=G.m;if(d.id==='d_door')return;
   const want=wantMobs(d.id);m.rooms.forEach((r,i)=>{if(i===m.entry||floor===d.floors&&i===m.rooms.length-1)return;const n=Math.max(1,Math.round(r.w/9.5*(M.cnt||1)));for(let k=0;k<n;k++){const x=r.x+r.w*(k+R.range(.25,.75))/n,y=anyY(m,x);spawnPack(want.length&&R()<.6?want:ids,lv,x,y,{rank:i===m.eliteRoom&&!k?2:null});}});
   for(const q of G.mobs){if(M.hp){q.mhp*=M.hp;q.hp=q.mhp;}if(M.dmg)q.dmg*=M.dmg;if(M.spd)q.spd*=M.spd;}
   if(floor===d.floors)mkBoss(d.boss,Math.max(BOSS[d.boss].lv,L[1]),m.bossAt.x,m.bossAt.y);}
 function leaveDungeon(){const d=G.dg?DGN[G.dg.id]:G.m.dgn;const e=d.entrance;enterWorld(e.map,d.id==='d_door'?(getMap(e.map),TOWN.t_lusen.lh-1.5):e.x,null);}
-function useStairs(k){if(k==='down')enterDungeon(G.dg.id,G.m.floor+1);else if(G.m.floor>1)enterDungeon(G.dg.id,G.m.floor-1,'down');else leaveDungeon();}
+function useStairs(k){if(G.rift&&riftStairs(k))return;if(k==='down')enterDungeon(G.dg.id,G.m.floor+1);else if(G.m.floor>1)enterDungeon(G.dg.id,G.m.floor-1,'down');else leaveDungeon();}
 /* 오가기 */
 function travelTo(id){const p=PLACE[id];if(!p)return;fade(()=>{enterWorld(p.map,p.sv.naru+1.4,null);if(TOWN[id])S.town=id;saveNow();banner(p.name,p.desc);});snd('boat');}
 function travelHome(){const h=G.hero;const bk={map:G.m.kind==='world'?G.m.key:null,x:h.x,y:h.y,dg:G.dg?{id:G.dg.id,floor:G.m.floor}:null};fade(()=>{const dg=G.dg;if(dg&&G.m.kind==='dungeon')dg.fl[G.m.floor].mobs=G.mobs.filter(m=>!m.dead&&!m.mom);const t=PLACE[S.town];enterWorld(t.map,t.sv.fire+1.6,null);G.back=Object.assign(bk,{run:dg});refreshObjs();banner(t.name,'돌아왔다');});}
