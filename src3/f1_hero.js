@@ -1,5 +1,5 @@
-/* ===== 새벽 — 움직임 · 스킬 · 물약 · 쓰러짐 ===== */
-function mkHero(x,y){return {kind:'hero',x,y,r:.28,vx:0,vy:0,on:false,face:1,hp:1e9,mp:1e9,ash:0,st:{},bf:{},cds:{},a:0,an:'idle',af:0,path:null,act:null,swing:0,look:Object.assign({id:'dawn'},LOOK.dawn),patC:1,stillT:0,trail:0};}
+/* ===== 주인공(직업 셋 가운데 하나, 새벽의 길벗) — 움직임 · 스킬 · 물약 · 쓰러짐 ===== */
+function mkHero(x,y){return {kind:'hero',x,y,r:.28,vx:0,vy:0,on:false,face:1,hp:1e9,mp:1e9,ash:0,st:{},bf:{},cds:{},a:0,an:'idle',af:0,path:null,act:null,swing:0,look:Object.assign({id:'me_'+S.cls},LOOK[S.cls]),patC:1,stillT:0,trail:0};}
 const cdMul=()=>1-P.cdr/100;
 function costOf(id){const s=SK[id],l=sl(id)||1;return s.cost?s.cost[0]+s.cost[1]*(l-1):0;}
 function spend(c){const h=G.hero;if(h.mp<c){if(P.F.firstfire&&(h.ffT||0)<G.t){h.ffT=G.t+20;h.mp=Math.min(P.mana,h.mp+P.mana*.3);text(h.x,h.y,'첫불','#ffb050',1);}if(h.mp<c)return false;}h.mp-=c;h.ash=Math.min(P.ashMax,h.ash+c*.5);h.fightT=G.t;return true;}
@@ -21,12 +21,14 @@ function heroRise(){const t=PLACE[S.town];const h=G.hero;h.dead=false;h.st={};h.
 /* ===== 시전 ===== */
 /* 몸이 겹친 적은 보던 쪽으로 곧게 친다. 땅에 서서 땅속을 겨누지는 않는다 */
 const aimA=t=>{const h=G.hero,dx=t.x-h.x,dy=t.y-h.y,f=Math.abs(dx)>.05?dx:h.face||1;if(Math.abs(dx)<.8&&Math.abs(dy)<.8||dy>0&&h.on&&!h.pf&&dy<1.5)return f<0?Math.PI:0;return Math.atan2(dy,dx);};
-function canCast(id){const h=G.hero;if(id==='atk')return true;const s=SK[id];if(!s||!sl(id))return false;if((h.cds[id]||0)>G.t)return false;if(h.lock===id)return false;if(id==='ash_quilt'&&h.ash<20)return false;return true;}
+/* 직업 무기가 있어야 쓰는 기술인가 */
+const needWp=id=>{const s=SK[id];return !!(s&&s.w&&!CLASS[S.cls].wp.includes(P.wk));};
+function canCast(id){const h=G.hero;if(id==='atk')return true;const s=SK[id];if(!s||!sl(id)||needWp(id))return false;if((h.cds[id]||0)>G.t)return false;if(h.lock===id)return false;if(id==='ash_quilt'&&h.ash<20)return false;return true;}
 /* 쓰면 true. t = 겨눈 자리 */
-function cast(id,t){const h=G.hero;if(h.dead||h.act||h.stag>0||h.st.stun>0||G.cut)return false;if(!canCast(id)){if(id==='ash_quilt'&&(h.cds[id]||0)<=G.t)toast('재가 20은 있어야 덮을 수 있다',1);return false;}
-  const s=SK[id],wp=id==='atk'||s.wp,l=sl(id);const c=id==='atk'?0:costOf(id);if(id==='bellows'){h.act={k:'chan',id,t:0,n:0,T:1e9};h.a=aimA(t);return true;}
+function cast(id,t){const h=G.hero;if(h.dead||h.act||h.stag>0||h.st.stun>0||G.cut)return false;if(!canCast(id)){if(needWp(id))toast({war:'칼이나 망치가',arc:'활이',mag:'등잔대가'}[S.cls]+' 있어야 한다',1);if(id==='ash_quilt'&&(h.cds[id]||0)<=G.t)toast('재가 20은 있어야 덮을 수 있다',1);return false;}
+  const s=SK[id],wp=id==='atk'||s.wp,l=sl(id);const c=id==='atk'?0:costOf(id);if(id==='bellows'||s&&s.k==='chan'){h.act={k:'chan',id,t:0,n:0,T:1e9};h.a=aimA(t);return true;}
   if(c&&!spend(c)){if((h.nmT||0)<G.t){h.nmT=G.t+1.2;toast('온기가 모자라다',1);snd('no');}return false;}
-  h.a=aimA(t);if(Math.abs(t.x-h.x)>.05)h.face=t.x<h.x?-1:1;h.stillT=0;const slow=h.st.chill>0?1.3:1;const T=Math.max(.18,(wp?P.wsp/(1+P.ias/100):.6/(1+P.fcr/100))*slow);
+  h.a=aimA(t);if(Math.abs(t.x-h.x)>.05)h.face=t.x<h.x?-1:1;h.stillT=0;const slow=h.st.chill>0?1.3:1;const T=Math.max(.18,(wp?P.wsp/(1+P.ias/100):.6/(1+P.fcr/100))*slow*(s&&s.a&&s.a.slow&&s.k==='proj'&&s.a.sure?s.a.slow:1));
   h.lastSk={id,x:t.x,y:t.y,at:G.t};h.act={k:wp?'atk':'cast',id,t:0,T,hit:wp?.42:.45,tx:t.x,ty:t.y,done:false};
   if(id!=='atk'){h.cds[id]=G.t+Math.max(0,(s.cd-(id==='vent'?.1*(S.sk.steady_breath||0):0)-(id==='anvil_drop'&&P.F.nail?2:0))*cdMul());if(s.give)onGive();}
   if(id==='anvil_drop'){const f=t.x<h.x?-1:1,ex=CL(h.x+f*Math.min(6,Math.max(1.5,Math.abs(t.x-h.x))),1.5,G.m.w-1.5),ey=floorOf(G.m,ex,CL(t.y,h.y-4.5,h.y+9)-.6).y;h.on=false;h.pf=null;h.vy=0;h.act={k:'leap',id,t:0,T:.42,sx:h.x,sy:h.y,ex,ey};h.inv=Math.max(h.inv||0,.42);snd('jump');}
@@ -34,17 +36,21 @@ function cast(id,t){const h=G.hero;if(h.dead||h.act||h.stag>0||h.st.stun>0||G.cu
 const mulBank=()=>{const h=G.hero;if(h.bank>0){h.bank--;h.sureUse=1;return 1.3;}return 1;};
 /* 옆으로 휘두르기: 앞쪽, 키 높이 안 */
 const inSwing=(h,m,a,rg)=>{const f=Math.cos(a)<0?-1:1,dx=(m.x-h.x)*f,dy=m.y-h.y;return dx>-.35&&dx<rg+m.r&&dy>-2.2&&dy<1.9+(m.boss?1.5:0);};
-function release(A){const h=G.hero,id=A.id,l=sl(id),s=SK[id],o={syn:id==='atk'?0:syn(id),basic:id==='atk'},a=h.a,fa=Math.cos(h.a)<0?Math.PI:0,v=k=>skV(id,l,k);if(id!=='atk'&&s.tab==='atk'&&id!=='bellows')o.mul=mulBank();
+function release(A){const h=G.hero,id=A.id,l=sl(id),s=SK[id],o={syn:id==='atk'?0:syn(id),basic:id==='atk'},a=h.a,fa=Math.cos(h.a)<0?Math.PI:0,v=k=>skV(id,l,k);if(id!=='atk'&&s.tab==='atk'&&s.k!=='chan')o.mul=mulBank();
   let ch=1;for(const q of G.allies)if(q.kind==='chair'&&P.F.chairaura&&dist(q,h)<4)ch=1.2;if(h.bf.morn)ch*=1.1;if(P.F.turnset&&G.merc&&!G.merc.dead&&dist(h,G.merc)<6)ch*=1.25;o.mul=(o.mul||1)*ch;if(h.sure>0&&(id==='atk'||s.tab==='atk'))later(.01,()=>{h.sure--;});
+  if(id!=='atk'&&s.k!=='chan')sigFx(id,Math.cos(a)<0?-1:1,a);
+  if(s&&s.k){KF[s.k]({id,s,a:s.a,v,l,A,o,dir:Math.cos(a)<0?-1:1,fa,an:a});return;}
   switch(id){
-  case 'atk':case 'hammer_swing':{const pct=id==='atk'?100:v('dmg'),big=id!=='atk',rg=P.wrg+.15+(big?.2:0);h.sw=(h.sw||0)+(big?1:0);const th=big&&h.sw%3===0;let n=0;
-    G.fx.push({k:'arc',x:h.x,y:h.y,a,r:rg+.3,w:big?.96:.6,c:th?'#ff9a48':'#e8e2d8',t:0,T:.18});for(const m of nearMobs(h.x,h.y-.4,rg+.7)){if(!inSwing(h,m,a,rg)&&dist(h,m)>.7)continue;if(!big&&n)break;n++;const d=heroHit(m,'phys',pct*(th?1.6:1),o);if(d&&th)knock(m,a,.5);if(d&&id==='atk')h.mp=Math.min(P.mana,h.mp+3);}
+  case 'atk':if(P.wk==='bow'){shot({from:'h',k:'arrow',z:14,x0:h.x,x:h.x+Math.cos(a)*.3,y:h.y+Math.sin(a)*.3,vx:Math.cos(a)*16,vy:Math.sin(a)*16,life:.58,r:.3,pierce:P.F.pierce1?1:0,hit:m=>{const d=heroHit(m,'phys',100,Object.assign({proj:1},o));snd('hit');if(d)h.mp=Math.min(P.mana,h.mp+3);}});snd('bow');break;}
+  /* falls through */
+  case 'hammer_swing':{const pct=id==='atk'?100:v('dmg'),big=id!=='atk',rg=P.wrg+.15+(big?.2:0);h.sw=(h.sw||0)+(big?1:0);const th=big&&h.sw%3===0;let n=0;
+    if(!big||th)fxP('slash',h.x,h.y-.55,{a:fa,r:rg+.4,c:th?'#ff9a48':'#dfe8f0',thin:big?0:1,T:.18});for(const m of nearMobs(h.x,h.y-.4,rg+.7)){if(!inSwing(h,m,a,rg)&&dist(h,m)>.7)continue;if(!big&&n)break;n++;const d=heroHit(m,'phys',pct*(th?1.6:1),o);if(d&&th)knock(m,a,.5);if(d&&id==='atk')h.mp=Math.min(P.mana,h.mp+3);}
     if(th){text(h.x,h.y,'하나, 둘!','#ffb050');shake(1.5);}snd(n?'hit':'swing');break;}
   case 'ember_flick':{const go=(da,mu)=>{const w=a+da;shot({from:'h',k:'ember',x:h.x+Math.cos(w)*.05,y:h.y+Math.sin(w)*.05,vx:Math.cos(w)*11,vy:Math.sin(w)*11,life:9/11,r:.3,pierce:P.F.pierce1?1:0,hit:m=>{heroHit(m,'fire',v('dmg')*mu,Object.assign({proj:1},o));snd('pop');if(l>=5){ring(m.x,m.y,1,'#ff9a48',.2);for(const q of nearMobs(m.x,m.y,1))if(q!==m)heroHit(q,'fire',v('dmg')*mu*.5,Object.assign({sec:1,proj:1},o));}spark(m.x,m.y,12,['#ffd070','#ff9a48','#fff'],5,2);}});};
     go(0,1);if(P.F.split&&R()*100<P.F.split){go(.2,1);}if(P.F.tri&&R()*100<P.F.tri){go(.22,1);go(-.22,1);}snd('flick');break;}
-  case 'ash_handful':{G.fx.push({k:'cone',x:h.x,y:h.y,a,r:4,w:.52,c:'#a8a098',t:0,T:.4});snd('ash');for(const m of nearMobs(h.x,h.y,4)){if(angD(ang(h,m),a)>.56&&dist(h,m)>.7)continue;heroHit(m,'ash',v('dmg'),o);m.st.blind=m.boss?1.5:3;const r=heroRoll('ash',v('rot'),Object.assign({dot:1},o));rot(m,r.d*(1+P.M.rotT/100),4*(1+P.M.rotT/100));if(P.F.pullash)knock(m,ang(m,h),1.2);}break;}
+  case 'ash_handful':{snd('ash');for(const m of nearMobs(h.x,h.y,4)){if(angD(ang(h,m),a)>.56&&dist(h,m)>.7)continue;heroHit(m,'ash',v('dmg'),o);m.st.blind=m.boss?1.5:3;const r=heroRoll('ash',v('rot'),Object.assign({dot:1},o));rot(m,r.d*(1+P.M.rotT/100),4*(1+P.M.rotT/100));if(P.F.pullash)knock(m,ang(m,h),1.2);}break;}
   case 'coal_furrow':{const L=G.zones.filter(z=>z.furrow);if(L.length>=3)L[0].dead=true;zone({from:'h',k:'furrow',furrow:1,x:h.x+Math.cos(fa)*.4,y:floorY(G.m,h.x,h.y),a:fa,len:7,w:.8,r:7,T:4,tk:.5,n:.35,boost:1,hit:(m,z)=>{if((m.furT||0)>G.t)return;m.furT=G.t+.45;heroHit(m,'fire',v('dmg')*z.boost,Object.assign({},o,{sec:1,nocrit:false}));}});snd('fire');break;}
-  case 'pot_burst':{const p=aimSpot(A,8),tx=p.x,ty=p.y,d=hyp(tx-h.x,ty-h.y),T=.3+d*.04;G.fx.push({k:'lob',x:h.x,y:h.y,x2:tx,y2:ty,t:0,T,c:'#b5653f',s:3});later(T,()=>{snd('boom');shake(2);G.fx.push({k:'boom',x:tx,y:ty,r:2.4,c:'#ff9a48',t:0,T:.35});for(const m of nearMobs(tx,ty,2.4))heroHit(m,'fire',v('dmg'),o);const cnt=new Map();for(let i=0;i<8;i++){const w=-Math.PI*(i+.5)/8;shot({from:'h',k:'ember',x:tx,y:ty,vx:Math.cos(w)*10,vy:Math.sin(w)*10,life:.5,r:.3,hit:m=>{const c=cnt.get(m)||0;if(c>1)return;cnt.set(m,c+1);heroHit(m,'fire',v('shard'),Object.assign({sec:1,proj:1},o));}});}});break;}
+  case 'pot_burst':{const p=aimSpot(A,8),tx=p.x,ty=p.y,d=hyp(tx-h.x,ty-h.y),T=.3+d*.04;G.fx.push({k:'potlob',x:h.x,y:h.y,x2:tx,y2:ty,t:0,T});later(T,()=>{snd('boom');shake(2);G.fx.push({k:'potburst',x:tx,y:ty,r:2.4,c:'#ff9a48',t:0,T:.35});for(const m of nearMobs(tx,ty,2.4))heroHit(m,'fire',v('dmg'),o);const cnt=new Map();for(let i=0;i<8;i++){const w=-Math.PI*(i+.5)/8;shot({from:'h',k:'ember',x:tx,y:ty,vx:Math.cos(w)*10,vy:Math.sin(w)*10,life:.5,r:.3,hit:m=>{const c=cnt.get(m)||0;if(c>1)return;cnt.set(m,c+1);heroHit(m,'fire',v('shard'),Object.assign({sec:1,proj:1},o));}});}});break;}
   case 'giant_steps':{const n=P.F.seven?7:5,hits=new Map();for(let i=0;i<n;i++){const d=8/n*(i+.6),x=h.x+Math.cos(fa)*d,y=h.y;later(.25*i,()=>footStamp(x,floorY(G.m,x,y),v('dmg'),o.syn,fa,i%2,hits,o.mul));}break;}
   case 'bone_hand':buff('bone',v('dur'),null,{v:v('dmg')});snd('bone');break;
   case 'roll_sun':{const S0=shot({from:'h',k:'sunball',roll:1,x:h.x+Math.cos(fa)*.2,y:h.y,vx:Math.cos(fa)*4,vy:0,life:3,r:1,thru:1,z:8,g:1,hit:()=>{},upd:(q,dt)=>{q.n=(q.n||0)+dt;if(q.n>.25){q.n-=.25;for(const m of nearMobs(q.x,q.y,1.05)){heroHit(m,'fire',v('dmg')*q.g,Object.assign({sec:1},o));if(!q.hs)q.hs=new Set();if(!q.hs.has(m)){q.hs.add(m);q.g=Math.min(2,q.g+.04);}}}},end:q=>{snd('boom');shake(4);G.fx.push({k:'boom',x:q.x,y:q.y,r:3,c:'#ffb050',t:0,T:.5});for(const m of nearMobs(q.x,q.y,3))heroHit(m,'fire',v('boom')*q.g,o);}});S0.k='sunball';snd('roll');break;}
@@ -65,11 +71,11 @@ function doVent(l){const h=G.hero,v=k=>skV('vent',l,k);ring(h.x,h.y,3.5,'#f4efe6
 function dropWall(w){if(w.gone)return;w.gone=true;G.walls=G.walls.filter(q=>q!==w);spark(w.x,w.y,8,'#bd8560',10,2);}
 /* ===== 매 순간 ===== */
 function updHero(dt){const h=G.hero;if(!(h.act&&h.act.k==='leap')){const w=h.on;fall(G.m,h,dt);if(!w&&h.on)snd('step');}for(const k of ['inv','stag','flash','bankT','quiltT','slideT','boneHit'])if(h[k]>0)h[k]-=dt;if(h.bankT<=0)h.bank=0;if(h.quiltT<=0)h.quilt=0;if(h.orb&&(h.orbT-=dt)<=0){h.orb=0;}
-  for(const k in h.bf){h.bf[k].t-=dt;if(h.bf[k].t<=0){const m=h.bf[k].m;delete h.bf[k];if(m)G.dirty=true;}}
+  for(const k in h.bf){h.bf[k].t-=dt;if(h.bf[k].t<=0){const m=h.bf[k].m;if(k==='stand')heal(P.life*h.bf[k].h/100,1);delete h.bf[k];if(m)G.dirty=true;}}
   if(h.dead)return;const cu=h.brush>0?2:1;if(h.brush>0){h.brush-=dt;for(const k in h.cds)h.cds[k]-=dt;}
   const mx=P.F.pat2?2:1;if(h.patC<mx)h.patC=Math.min(mx,h.patC+dt/((6-(P.F.patcd||0))*cdMul()));
   const fight=G.t-(h.fightT||-9)<5||G.t-(h.hurtT||-9)<5;h.fight=fight;if(!fight&&h.ash>0)h.ash=Math.max(0,h.ash-2*dt);
-  const w=G.mobs.some(m=>!m.dead&&m.el&&m.el.includes('whispering')&&dist(m,h)<5)||h.nomp>0;h.nomp=Math.max(0,(h.nomp||0)-dt);h.mp=Math.min(P.mana,h.mp+P.mana*.04*(1+P.M.manaReg/100)*(1-.05*Math.min(10,h.ash/10))*(w?.4:1)*dt);
+  const w=G.mobs.some(m=>!m.dead&&m.el&&m.el.includes('whispering')&&dist(m,h)<5)||h.nomp>0;h.nomp=Math.max(0,(h.nomp||0)-dt);h.mp=Math.min(P.mana,h.mp+P.mana*.04*(S.cls==='mag'?1:1.25)*(1+P.M.manaReg/100)*(1-.05*Math.min(10,h.ash/10))*(w?.4:1)*dt);
   let rg=P.life*(.004+P.M.lifeRegP/100)+P.M.lifeReg;if(h.bf.hot)rg+=h.bf.hot.v;if(!fight)rg+=P.life*.01;const sf=inSafe(h.x,h.y);h.safe=sf;if(sf){rg+=P.life*.05;h.mp=Math.min(P.mana,h.mp+P.mana*.05*dt);}if(h.st.rot>0)rg*=.7;h.hp=Math.min(P.life,h.hp+rg*dt);
   for(const k of ['life','mana']){const q=h['po'+k];if(q&&q.t>0){const d=Math.min(dt,q.t),v=q.v*d/q.t;q.v-=v;q.t-=d;if(k==='life')h.hp=Math.min(P.life,h.hp+v);else h.mp=Math.min(P.mana,h.mp+v);}}
   for(const k in h.st)if(h.st[k]>0){h.st[k]-=dt;if((k==='burn'||k==='rot')&&h[k+'D']){h.dtk=(h.dtk||0)+dt;if(h.dtk>.5){h.dtk=0;hurtHero(h[k+'D']*.5,k==='burn'?'fire':'ash',null,{dot:1});}}}
@@ -77,12 +83,14 @@ function updHero(dt){const h=G.hero;if(!(h.act&&h.act.k==='leap')){const w=h.on;
   if(h.dead||h.stag>0||h.st.stun>0){h.an='hurt';h.af=0;return;}
   /* 동작 */
   if(h.act){const A=h.act;A.t+=dt;h.af=CL(A.t/A.T,0,.99);
-    if(A.k==='leap'){const u=CL(A.t/A.T,0,1);h.x=LERP(A.sx,A.ex,u);h.y=LERP(A.sy,A.ey,u);h.y-=Math.sin(u*Math.PI)*2.4;h.an='atk';if(u>=1){settle(G.m,h);h.act=null;const l=sl('anvil_drop'),o={syn:syn('anvil_drop'),mul:mulBank()};snd('slam');shake(4);G.fx.push({k:'boom',x:h.x,y:h.y,r:2.2,c:'#8a8f98',t:0,T:.3});for(const m of nearMobs(h.x,h.y,2.2)){heroHit(m,'phys',skV('anvil_drop',l,'dmg'),o);stun(m,skV('anvil_drop',l,'stun'));}bossCue('slam');}return;}
-    if(A.k==='chan'){h.an='cast';h.af=(G.t*3)%1;const hold=G.inp.hold===A.id;if(!hold||h.st.stun>0){h.act=null;h.cds.bellows=G.t+.1;return;}const t=G.inp.aim;if(t)h.a=aimA(t);A.n+=dt;const st=.25/(1+P.fcr/100);if(A.n>=st){A.n-=st;if(!spend(costOf('bellows'))){h.act=null;toast('온기가 모자라다',1);return;}const l=sl('bellows');snd('blow');G.fx.push({k:'flame',x:h.x,y:h.y,a:h.a,r:5,w:.4,t:0,T:.3});for(const m of nearMobs(h.x,h.y,5))if(angD(ang(h,m),h.a)<.42||dist(h,m)<.6)heroHit(m,'fire',skV('bellows',l,'dmg'),{syn:syn('bellows'),sec:1});for(const z of G.zones)if(z.furrow&&angD(ang(h,{x:z.x+Math.cos(z.a)*2,y:z.y+Math.sin(z.a)*2}),h.a)<.9&&hyp(z.x-h.x,z.y-h.y)<7){z.t=0;z.boost=1.5;}}
+    if(A.k==='leap'){const u=CL(A.t/A.T,0,1);h.x=LERP(A.sx,A.ex,u);h.y=LERP(A.sy,A.ey,u);h.y-=Math.sin(u*Math.PI)*2.4;h.an='atk';if(u>=1){settle(G.m,h);h.act=null;const l=sl('anvil_drop'),o={syn:syn('anvil_drop'),mul:mulBank()};snd('slam');shake(4);sigFx('anvil_drop',1);for(const m of nearMobs(h.x,h.y,2.2)){heroHit(m,'phys',skV('anvil_drop',l,'dmg'),o);stun(m,skV('anvil_drop',l,'stun'));}bossCue('slam');}return;}
+    if(A.k==='dash'){dashTick(A,dt);return;}
+    if(A.k==='chan'&&A.id!=='bellows'){const s=SK[A.id];h.an=s.a.k==='spin'?'spin':'atk';h.af=s.a.k==='spin'?(G.t*3.2)%1:(G.t*5)%1;if(G.inp.hold!==A.id||h.st.stun>0||needWp(A.id)){h.act=null;return;}const t=G.inp.aim;if(t){const f=aimA(t);h.a=f;}A.n+=dt;const st=s.a.st/(1+P.ias/100);if(A.n>=st){A.n-=st;if(!chanTick(A)){h.act=null;toast('온기가 모자라다',1);return;}}const mx=G.keys.left||G.keys.right||G.inp.stick&&Math.abs(G.inp.stick.x)>.25,an=h.an,af=h.af,a0=h.a;if(!mx&&s.a.k==='spin'&&t&&t.m&&Math.abs(t.x-h.x)>.6)G.nav={x:t.x,y:h.y};heroMove(dt,s.a.mv);if(!mx)G.nav=null;h.an=an;h.af=af;h.a=a0;return;}
+    if(A.k==='chan'){h.an='cast';h.af=(G.t*3)%1;const hold=G.inp.hold===A.id;if(!hold||h.st.stun>0){h.act=null;h.cds.bellows=G.t+.1;return;}const t=G.inp.aim;if(t)h.a=aimA(t);A.n+=dt;const st=.25/(1+P.fcr/100);if(A.n>=st){A.n-=st;if(!spend(costOf('bellows'))){h.act=null;toast('온기가 모자라다',1);return;}const l=sl('bellows');snd('blow');sigFx('bellows',Math.cos(h.a)<0?-1:1,h.a);G.fx.push({k:'flame',x:h.x,y:h.y,a:h.a,r:5,w:.4,t:0,T:.3});for(const m of nearMobs(h.x,h.y,5))if(angD(ang(h,m),h.a)<.42||dist(h,m)<.6)heroHit(m,'fire',skV('bellows',l,'dmg'),{syn:syn('bellows'),sec:1});for(const z of G.zones)if(z.furrow&&angD(ang(h,{x:z.x+Math.cos(z.a)*2,y:z.y+Math.sin(z.a)*2}),h.a)<.9&&hyp(z.x-h.x,z.y-h.y)<7){z.t=0;z.boost=1.5;}}
       heroMove(dt,.5);return;}
     if(A.k==='home'){h.an='cast';if(G.t-(h.hurtT||-9)<.2){h.act=null;toast('맞아서 문이 닫혔다');return;}if(A.t>=A.T){h.act=null;travelHome();}return;}
     if(A.k==='pat'){h.an='cast';if(A.t>=A.T)h.act=null;return;}
-    h.an=A.k==='atk'?'atk':'cast';if(!A.done&&A.t>=A.T*A.hit){A.done=true;release(A);}if(A.t>=A.T)h.act=null;return;}
+    h.an=A.k==='atk'?'atk':'cast';if(!A.done&&A.t>=A.T*A.hit){A.done=true;release(A);}if(A.t>=A.T&&h.act===A)h.act=null;return;}
   heroMove(dt,1);}
 const jumpHero=()=>{const h=G.hero;if(h.dead||h.stag>0||h.st.stun>0||h.st.root>0||G.cut||h.act&&h.act.k!=='atk'&&h.act.k!=='cast')return;h.jb=.12;};
 function heroMove(dt,k){const h=G.hero,I=G.inp;let mx=0;if(h.st.root>0){h.an='idle';h.af=(G.t*.8)%1;h.stillT+=dt;G.nav=null;return;}
