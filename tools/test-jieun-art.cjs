@@ -14,6 +14,7 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
   await page.click('text=떠나기');
   await page.waitForTimeout(650);
   const props=[...fs.readFileSync(path.resolve(__dirname,'../src3/c3_props.js'),'utf8').matchAll(/case'([^']+)'/g)].map(m=>m[1]);
+  await page.evaluate(()=>JArt.nightmareReady);
   const result=await page.evaluate(props=>{
     const missing=[],counts={};
     function check(group,id,c){
@@ -47,6 +48,14 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
     for(const mat in MATN)check('material',mat,JArt.small({mat}));
     for(const color in GEMN)for(const grade of [0,1,2])check('gem',color+grade,JArt.small({gem:color+grade}));
     RN.forEach((r,rune)=>check('rune',r[0],JArt.small({rune})));
+    const scenes=new Set();
+    for(const look of RIFT_LOOK){
+      const m={dgn:{id:'d_rift',look},w:120};
+      if(!JArt.nightmare(m,0,0))missing.push(['rift',look]);
+      scenes.add(CX.getImageData(VW>>1,VH>>1,1,1).data.join());
+    }
+    counts.rift=RIFT_LOOK.length;
+    if(scenes.size!==8||JArt.nightmare({dgn:{id:'d_tide',look:'d_tide'}},0,0))missing.push(['rift','배경 구분']);
     return {counts,missing,sheets:Object.keys(JArt.sheets).length};
   },props);
   console.log(result);
@@ -57,6 +66,6 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
   await page.evaluate(()=>{closeAll();openPanel('map')});
   await page.waitForTimeout(300);
   if(process.env.SHOTS)await page.screenshot({path:'/tmp/map.png'});
-  assert.deepEqual(errors,[]);assert.deepEqual(result.missing,[]);assert.equal(result.sheets,32);
+  assert.deepEqual(errors,[]);assert.deepEqual(result.missing,[]);assert.equal(result.sheets,34);
  }finally{await browser.close()}
 })();

@@ -4,7 +4,7 @@ const path=require('path'),fs=require('fs');const {chromium}=require('playwright
 const URL='file://'+path.resolve(__dirname,'../jieun/index.html');let bad=0;
 const ok=(n,v,x)=>{if(!v)bad++;console.log((v?'OK ':'XX ')+n+(x!==undefined?'  '+JSON.stringify(x):''));};
 (async()=>{const b=await chromium.launch();const errs=[];
-const open=async sun2=>{const c=await b.newContext({viewport:{width:1280,height:720}});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));if(sun2)await p.addInitScript(v=>{if(!localStorage.getItem('borrowed-sun-geonnen-1'))localStorage.setItem('borrowed-sun-geonnen-1',v);},JSON.stringify(sun2));await p.goto(URL);await p.waitForTimeout(400);return p;};
+const open=async sun2=>{const c=await b.newContext({viewport:{width:1280,height:720}});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));if(sun2)await p.addInitScript(v=>{if(!localStorage.getItem('borrowed-sun-geonnen-1'))localStorage.setItem('borrowed-sun-geonnen-1',v);},JSON.stringify(sun2));await p.goto(URL);await p.waitForSelector('#title button');return p;};
 const txt=p=>p.evaluate(()=>document.querySelector('#title').innerText);
 /* 입장 조건 */
 {let p=await open();ok('2탄 저장이 없으면 잠김',!(await txt(p)).includes('새로 시작'));
