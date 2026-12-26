@@ -54,7 +54,7 @@ const _npcTalk_eg2=npcTalk;npcTalk=function(id){if(id==='echo'&&M.id==='egg_lens
 buildMap({id:'egg_desk',name:'작가의 책상',cols:40,rows:16,theme:'origin',bright:0.8,safe:true,ground:13,props:Array.from({length:36},(_,i)=>[2+i,'shelf',i%2?9:13]).slice(0,36).filter((_,i)=>i%3===0).concat([[20,'lamp']]),
   npcs:[{id:'scribe',c:20,r:12}],portals:[{c:2,r:12,to:'hf_sealed',label:'봉인 서고로'}],start:{c:4,r:12}});
 MAPS.hf_sealed.picks=(MAPS.hf_sealed.picks||[]).concat([{c:41,r:3,id:'desk',gone:()=>!cleared(),fn:()=>goMap('egg_desk')}]);
-MAPS.egg_desk.picks=[{c:20,r:12,id:'ms',fn:()=>talk('','',['(책상 위 원고 표지) 「빌린 태양 · 작가 미상」'])}];
+MAPS.egg_desk.picks=[{c:23,r:12,id:'ms',fn:()=>talk('','',['(책상 위 원고 표지) 「빌린 태양 · 작가 미상」'])}];
 const _npcTalk_eg3=npcTalk;npcTalk=function(id){if(id==='scribe'&&M.id==='egg_desk'){deskQuiz(0,0);return;}_npcTalk_eg3(id);};
 function deskQuiz(i,ok){const done=CHAPTERS.filter(c=>chDone(c.id));if(i>=3){if(ok===3&&!(S.titles||[]).includes('끝까지 읽은 사람')){talk('scribe','필경사',['다 맞혔군. 끝까지 읽었어.']);addItem('egg_ring1',1);giveTitle('끝까지 읽은 사람');}else talk('scribe','필경사',[ok===3?'또 왔군.':'다시 읽고 오게. ('+ok+'/3)']);return;}
   const c=done[Math.floor(Math.random()*done.length)];const wrong=done.filter(x=>x!==c).sort(()=>Math.random()-0.5).slice(0,2);const opts=[c].concat(wrong).sort(()=>Math.random()-0.5);

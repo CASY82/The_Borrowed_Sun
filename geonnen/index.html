@@ -548,6 +548,11 @@ function mkMap(id,name,cols,rows,theme){const grid=[];for(let r=0;r<rows;r++)gri
 function solid(m,c0,r0,c1,r1){for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)if(r>=0&&r<m.rows&&c>=0&&c<m.cols)m.grid[r][c]='#';}
 function plat(m,c0,c1,r){for(let c=c0;c<=c1;c++)if(m.grid[r][c]==='.')m.grid[r][c]='=';}
 function climb(m,c,r0,r1,ch){for(let r=r0;r<=r1;r++)m.grid[r][c]=ch||'|';}
+/* 칸 (c,r)에 세운 문 · 사람 · 물건이 줄·사다리와 겹치는가. ↑ 를 함께 쓰므로 바로 옆 칸도 겹친 것으로 본다 */
+function nearRope(m,c,r){for(let y=r-1;y<=r+1;y++)for(let x=c-1;x<=c+1;x++){const t=m.grid[y]&&m.grid[y][x];if(t==='|'||t==='H')return true;}return false;}
+/* 바닥 높이가 같은 가장 가까운, 줄과 겹치지 않는 칸 */
+function offRope(m,c,r){const ok=x=>x>2&&x<m.cols-3&&m.grid[r][x]==='.'&&'#='.includes(m.grid[r+1][x])&&!nearRope(m,x,r);
+  for(let d=0;d<12;d++)for(const x of [c-d,c+d])if(ok(x))return x;return c;}
 const MAPS={};
 (function(){
   /* 루센 마을 */
@@ -3250,7 +3255,7 @@ chapter({id:'p2c4',num:'2부 「긴 밤」 · 4장',title:'빛 농원',short:'2�
     {id:'p2c4farm',name:'서부 이끼 농원',cols:160,rows:24,theme:'deadmoss',bright:0.1,ground:21,solids:[[56,18,64,20],[120,17,136,20]],plats:[[70,84,16],[90,104,14],[140,152,15],[114,119,19],[50,55,19]],climbs:[[74,16,20],[94,14,20],[144,15,20]],
       props:[[6,'house'],[16,'house'],[26,'house'],[60,'house'],[58,'lamp'],[66,'lamp'],[150,'door'],[146,'lamp'],[156,'lamp']],start:{c:44,r:20},
       npcs:[{id:'ruu',c:20,r:20,sc:0.9},{id:'mossg',c:10,r:20,sc:0.8},{id:'mossg',c:30,r:20,sc:0.85},{id:'carter',c:52,r:20},{id:'herang',c:64,r:17,after:'gate'}],
-      portals:[{c:62,r:17,to:'p2c4branch',label:'상회 지점 이층',need:'herang'}],
+      portals:[{c:60,r:17,to:'p2c4branch',label:'상회 지점 이층',need:'herang'}],
       spawns:[[78,15,'drymoss'],[86,20,'drymoss'],[98,13,'drymoss'],[108,20,'drymoss'],[128,16,'inkcrawl'],[138,20,'inkcrawl'],[148,14,'inkcrawl']]},
     {id:'p2c4branch',name:'상회 지점 · 허랑의 방',cols:40,rows:18,theme:'branch',bright:0.6,safe:true,ceil:2,ground:15,props:[[8,'shelf'],[30,'lamp']],start:{c:4,r:14},portals:[{c:2,r:14,to:'p2c4farm',label:'농원으로'}]}],
   beats:[
@@ -3940,7 +3945,7 @@ chapter({id:'p3c4',num:'3부 「공허」 · 4장',title:'얼음 아래의 불',
   maps:[
     {id:'p3c4north',name:'에이라 · 얼음의 산 쪽으로',cols:170,rows:24,theme:'eira_ice',bright:0.12,ground:21,solids:[[36,18,46,20],[96,17,108,20]],plats:[[60,76,16],[120,136,15]],climbs:[[64,16,20],[124,15,20]],start:{c:4,r:20},
       spawns:[[24,17,'icewisp'],[40,17,'frostkin'],[66,15,'icewisp'],[84,20,'frostkin'],[100,16,'frostkin'],[128,14,'icewisp'],[148,20,'frostkin']],
-      npcs:[{id:'ukron',c:162,r:20,after:'door'},{id:'ukron',c:165,r:20,after:'door'}],portals:[{c:166,r:20,to:'p3c4stair',label:'계단 아래로',hidden:()=>!durmaPassed()&&!bDone('p3c4','door')},
+      npcs:[{id:'ukron',c:159,r:20,after:'door'},{id:'ukron',c:162,r:20,after:'door'}],portals:[{c:166,r:20,to:'p3c4stair',label:'계단 아래로',hidden:()=>!durmaPassed()&&!bDone('p3c4','door')},
         {c:4,r:20,to:'p3c3cave',label:'썰물 굴',hidden:()=>!durmaPassed()}]},
     {id:'p3c4stair',name:'아래불 · 따뜻한 계단',cols:60,rows:44,theme:'underfire',bright:0.12,safe:true,ceil:0,ground:41,solids:(()=>{const a=[];for(let i=0;i<34;i++)a.push([2+i,6+i,2+i,40]);return a;})(),start:{c:3,r:5},
       portals:[{c:10,r:13,to:'p3c4north',label:'에이라 · 얼음의 산 쪽으로',hidden:()=>!durmaPassed()&&bDone('p3c4','door')},
@@ -4214,7 +4219,7 @@ chapter({id:'p3c9',num:'3부 「공허」 · 9장',title:'이름을 먹는 바�
       ['miru','미루','더하고 있어. 다 갚으면 셈이 끝나. 못 갚으면 숫자가 자꾸 커져. 그런데 커지는 동안은 안 끝난 거잖아. 안 끝났으면, 언젠가는 갚을 수도 있는 거니까.'],
       ['goram','고람','멈추는 거야 쉽지. 그런데 제가 묶은 매듭은 제가 푸는 거지. 내가 풀 게 아니야.'],
       ['seon','세온','저기요. 제일 위에 있는 거요. 저거 하나는 안 돌아요.']],hint:'톱니를 밟고 꼭대기까지 오르자 (가운데 사슬 '+KT.up+')'},
-    {id:'top',when:{map:'p3c9tower',at:{c:20,r:5,label:'돌지 않는 바퀴'}},fn:()=>{chs('p3c9').flags.needle=1;},scene:[
+    {id:'top',when:{map:'p3c9tower',at:{c:23,r:5,label:'돌지 않는 바퀴'}},fn:()=>{chs('p3c9').flags.needle=1;},scene:[
       ['miru','미루','\'남은 것은 빌려준 자에게 보낸다.\' …해를 못 보내니까 셈이라도 보내는 거야. 우리 아직 갚는 중이라고.'],
       ['seon','세온','똑같아요. 해가 가는 쪽이랑 똑같아요.'],
       ['goram','고람','나침반 바늘도 그쪽이다. 바늘, 저 톱니, 그리고 해. 셋이 한쪽을 보고 있군.']],finish:true}],
@@ -4658,7 +4663,7 @@ const _drawWin_q=drawWin;drawWin=function(){if(S.win==='quest'){S.win='quest_';_
 const FIELDS=[{"no":"F01","name":"잉크골 뒷수로","id":"hf_inkback","reg":"1부 · 잉크골","theme":"canal","type":"A","lv":[20,27],"entry":["inkgol",11,20],"tiers":[5,6],"mobs":[{"id":"f01a","name":"번진 먹 녹틸","lv":21,"vk":"ink","fly":false,"hp":1500,"atk":100,"xp":375,"coin":[147,221]},{"id":"f01b","name":"젖은 종이 박쥐","lv":23,"vk":"pbat","fly":true,"hp":1440,"atk":104,"xp":450,"coin":[161,242]},{"id":"f01c","name":"수로 바닥 녹틸","lv":25,"vk":"norm","fly":false,"hp":2130,"atk":119,"xp":531,"coin":[175,263]}],"pal":["#0e0e16","#3a3a5a","#9aa0c8"],"boss":null,"mat":"번진 잉크 조각","target":"번진 먹 녹틸"},
 {"no":"F02","name":"크론 옛길 갈림굴","id":"hf_kronfork","reg":"1부 · 이렌","theme":"kron_old","type":"A","lv":[25,32],"entry":["c10irene",3,18],"tiers":[7,8],"mobs":[{"id":"f02a","name":"갈림굴 열석 녹틸","lv":26,"vk":"burnt","fly":false,"hp":2300,"atk":124,"xp":575,"coin":[182,273]},{"id":"f02b","name":"옛길 메아리 박쥐","lv":28,"vk":"bat","fly":true,"hp":2140,"atk":126,"xp":666,"coin":[196,294]},{"id":"f02c","name":"모래 먹은 녹틸","lv":30,"vk":"norm","fly":false,"hp":3060,"atk":143,"xp":765,"coin":[210,315]}],"pal":["#2a1a10","#8a5a32","#e8c08a"],"boss":null,"mat":"식은 열석 가루","target":"갈림굴 열석 녹틸"},
 {"no":"F03","name":"에른곶 소금 절벽","id":"hf_erncliff","reg":"1부 · 에른곶","theme":"ern","type":"B","lv":[30,37],"entry":["c11ern",3,17],"tiers":[8,9],"mobs":[{"id":"f03a","name":"절벽 소금게","lv":31,"vk":"crab","fly":false,"hp":3270,"atk":147,"xp":817,"coin":[217,326]},{"id":"f03b","name":"바닷바람 녹틸","lv":33,"vk":"moth","fly":true,"hp":2960,"atk":149,"xp":926,"coin":[231,347]},{"id":"f03c","name":"소금 껍질 녹틸","lv":35,"vk":"salt","fly":false,"hp":4170,"atk":166,"xp":1041,"coin":[245,368]}],"pal":["#1a1a1e","#7a8088","#e8eef2"],"boss":{"id":"f03boss","name":"소금 절벽의 큰 게","lv":37,"vk":"crab","s":2.4,"hp":186000,"atk":282,"xp":29100,"coin":[3885,5835],"re":1200},"mat":"절벽 소금 덩이","target":"절벽 소금게"},
-{"no":"F04","name":"루센 북쪽 갈대밭","id":"hf_reednorth","reg":"2부 · 루센","theme":"lusen_night","type":"C","lv":[34,41],"entry":["p2c1tower",42,20],"tiers":[9,10],"mobs":[{"id":"f04a","name":"얼어붙은 갈대 녹틸","lv":35,"vk":"mossb","fly":false,"hp":4170,"atk":166,"xp":1041,"coin":[245,368]},{"id":"f04b","name":"갈대 들개","lv":37,"vk":"dog","fly":false,"hp":4650,"atk":176,"xp":1164,"coin":[259,389]},{"id":"f04c","name":"서리 빛나방","lv":39,"vk":"moth","fly":true,"hp":4140,"atk":176,"xp":1293,"coin":[273,410]}],"pal":["#1a1410","#6a5a3a","#e0d0a0"],"boss":null,"mat":"언 갈대","target":"얼어붙은 갈대 녹틸"},
+{"no":"F04","name":"루센 북쪽 갈대밭","id":"hf_reednorth","reg":"2부 · 루센","theme":"lusen_night","type":"C","lv":[34,41],"entry":["p2c1tower",38,20],"tiers":[9,10],"mobs":[{"id":"f04a","name":"얼어붙은 갈대 녹틸","lv":35,"vk":"mossb","fly":false,"hp":4170,"atk":166,"xp":1041,"coin":[245,368]},{"id":"f04b","name":"갈대 들개","lv":37,"vk":"dog","fly":false,"hp":4650,"atk":176,"xp":1164,"coin":[259,389]},{"id":"f04c","name":"서리 빛나방","lv":39,"vk":"moth","fly":true,"hp":4140,"atk":176,"xp":1293,"coin":[273,410]}],"pal":["#1a1410","#6a5a3a","#e0d0a0"],"boss":null,"mat":"언 갈대","target":"얼어붙은 갈대 녹틸"},
 {"no":"F05","name":"솔타르 지하 저수조","id":"hf_cistern","reg":"2부 · 솔타르","theme":"soltar_dark","type":"A","lv":[38,45],"entry":["p2c3city",7,36],"tiers":[10,11],"mobs":[{"id":"f05a","name":"저수조 이끼 녹틸","lv":39,"vk":"mossb","fly":false,"hp":5170,"atk":185,"xp":1293,"coin":[273,410]},{"id":"f05b","name":"시세 박쥐","lv":41,"vk":"bat","fly":true,"hp":4580,"atk":185,"xp":1429,"coin":[287,431]},{"id":"f05c","name":"물 먹은 장부 녹틸","lv":43,"vk":"ink","fly":false,"hp":6290,"atk":204,"xp":1572,"coin":[301,452]}],"pal":["#0a1418","#2a5a5a","#a0e0d0"],"boss":null,"mat":"저수조 이끼","target":"저수조 이끼 녹틸"},
 {"no":"F06","name":"서부 농원 버려진 온실","id":"hf_greenhouse","reg":"2부 · 농원","theme":"deadmoss","type":"A","lv":[42,49],"entry":["p2c4branch",19,14],"tiers":[11,12],"mobs":[{"id":"f06a","name":"유리 온실 녹틸","lv":43,"vk":"cyan","fly":false,"hp":6290,"atk":204,"xp":1572,"coin":[301,452]},{"id":"f06b","name":"마른 수액 나방","lv":45,"vk":"moth","fly":true,"hp":5510,"atk":203,"xp":1721,"coin":[315,473]},{"id":"f06c","name":"농원 감시 들개","lv":47,"vk":"dogp","fly":false,"hp":7510,"atk":223,"xp":1878,"coin":[329,494]}],"pal":["#10180a","#4a6a2a","#c8f0a0"],"boss":{"id":"f06boss","name":"온실을 덮은 마른 이끼","lv":49,"vk":"mossb","s":2.6,"hp":326400,"atk":373,"xp":51025,"coin":[5145,7725],"re":1200},"mat":"온실 유리 조각","target":"유리 온실 녹틸"},
 {"no":"F07","name":"그늘계 괘선 벌판","id":"hf_lineplain","reg":"2부 · 그늘계","theme":"shadeworld","type":"C","lv":[46,53],"entry":["p2c6dock",37,17],"tiers":[12,13],"mobs":[{"id":"f07a","name":"괘선 기는 먹","lv":47,"vk":"ink","fly":false,"hp":7510,"atk":223,"xp":1878,"coin":[329,494]},{"id":"f07b","name":"빈칸 나방","lv":49,"vk":"moth","fly":true,"hp":6530,"atk":221,"xp":2041,"coin":[343,515]},{"id":"f07c","name":"흰 줄 녹틸","lv":51,"vk":"norm","fly":false,"hp":9860,"atk":242,"xp":2211,"coin":[357,536]}],"pal":["#000000","#3a3a42","#f0f0f8"],"boss":null,"mat":"흰 괘선 실","target":"괘선 기는 먹"},
@@ -5015,9 +5020,9 @@ regField({id:'kd_roof',name:'9권 · 접힌 지붕들',theme:'kd_roof',type:'B',
 regField({id:'kd_dump',name:'0권 · 폐기 장부 매립지',theme:'kd_alley',type:'A',region:'kd',lv:[49,55],mobs:['kd_f','kd_f','kd_a'],props:['shelf','bone','rock'],portals:KDB,wet:true,seed:34,bright:0.35,eliteP:0.04});
 for(let f=1;f<=12;f++){const rest=f===3||f===6||f===9,hp=f>=4&&f<=6?1.2:1;const mobs=rest?[]:f<=6?['kd_g','kd_g','kd_g','kd_g','kd_h','kd_h','kd_h','kd_h']:f<=9?['kd_h','kd_h','kd_h','kd_h','kd_h','kd_h','kd_h']:f<=11?['kd_h','kd_h','kd_h','kd_h','kd_h','kd_h','kd_h','kd_h','kd_h']:[];
   const m=regFloor({id:'kd_tw'+f,name:'서가탑 '+f+'층 · '+(f*3-2)+'~'+(f*3)+'권',theme:'kd_tower',region:'kd',tower:'kd',floor:f,lv:[50,58],mobs,safe:rest||f===12,hpMul:hp,elite:f>=7&&f<=11,timer:f>=10&&f<=11?120:0,wetAll:f===6,
-    down:f===1?'kd_town':'kd_tw'+(f-1),downLabel:f===1?'쪽수 광장으로':'아래층',up:f<12?'kd_tw'+(f+1):null,upLabel:'위층 ('+(f+1)+'층)',npcs:f===1?[{id:'kd_lib2',c:8,r:18}]:[]});
+    down:f===1?'kd_town':'kd_tw'+(f-1),downLabel:f===1?'쪽수 광장으로':'아래층',up:f<12?'kd_tw'+(f+1):null,upLabel:'위층 ('+(f+1)+'층)',npcs:f===1?[{id:'kd_lib2',c:11,r:18}]:[]});
   m.towerStart='kd_tw1';if(f===6){const P0=m.portals.find(p=>p.to==='kd_tw7');const h0=P0.hidden;P0.hidden=()=>!(chs('p2c6').started||chDone('p2c6'))||h0();}
-  m.picks=[0,1,2].map(i=>({c:[6,20,34][i],r:[18,10,14][i],id:'bm'+f+'_'+i,gone:()=>!qActive('kd11')||(qSt('kd11').got||[]).includes('bm'+f+'_'+i),fn:()=>{const s=qSt('kd11');s.got=s.got||[];s.got.push('bm'+f+'_'+i);toast('책갈피 '+s.got.length+'/36',1.6);}}));}
+  m.picks=[0,1,2].map(i=>({c:[6,22,34][i],r:[18,10,14][i],id:'bm'+f+'_'+i,gone:()=>!qActive('kd11')||(qSt('kd11').got||[]).includes('bm'+f+'_'+i),fn:()=>{const s=qSt('kd11');s.got=s.got||[];s.got.push('bm'+f+'_'+i);toast('책갈피 '+s.got.length+'/36',1.6);}}));}
 MAPS.kd_tw12.bossSpot=[20,18];
 const _loadMap_kd=loadMap;loadMap=function(id,from){_loadMap_kd(id,from);if(id==='kd_tw12'&&!enemies.some(e=>e.d.id==='kd_boss'&&!e.gone))later(1.5,()=>{if(M.id==='kd_tw12')regBossSpawn('kd_tw12','kd_boss',22,18);});};
 addEntry('p2c3gate',{c:54,r:17,to:'kd_town',label:'장부선 선착장 · 카르덴',hidden:()=>!(chs('p2c3').started||chDone('p2c3'))});
@@ -5070,7 +5075,7 @@ for(const id of ['kd_town','kd_tw1','kd_tw2','kd_tw3','kd_tw4','kd_tw5','kd_tw6'
 /* ===== 엔딩 후 허브 · 이나의 뱃길 · 덧붙인 장 · 각성 시험 장소 (기획서 4.6 · 6.5 · 3.3) ===== */
 const cleared=()=>chDone('p3c12');
 /* 허브: 루센 마을 · 첫 등대로 가는 포털 · 엔딩 후 NPC */
-MAPS.town.npcs.push({id:'miru',c:18,r:17,show:cleared},{id:'ina',c:56,r:17,show:cleared});
+MAPS.town.npcs.push({id:'miru',c:18,r:17,show:cleared},{id:'ina',c:54,r:17,show:cleared});
 MAPS.town.portals.push({c:7,r:17,to:'p3c12lusen',label:'첫 등대',hidden:()=>!cleared()});
 MAPS.p3c12lusen.npcs.push({id:'echo',c:54,r:8,show:cleared});
 const goramHome=MAPS.gordin.npcs.find(n=>n.id==='goram');
@@ -5274,9 +5279,9 @@ regField({id:'as_pend',name:'추의 방',theme:'as_pend',type:'B',region:'as',lv
 for(let i=1;i<=20;i++){const hi=101-5*(i-1)-1,lo=hi-4,rest=i===5,boss=i===20;const mobs=rest||boss?[]:i<=4?['as_e','as_f','as_e','as_f','as_f','as_e','as_f','as_f']:i<=12?Array(8).fill('as_f'):i<=19?['as_g','as_h','as_g','as_h','as_h','as_g','as_h','as_h']:[];
   const m=regFloor({id:'as_s'+i,name:'역탑 '+hi+'~'+lo+'층',theme:'as_tower',region:'as',tower:'as',floor:5*i,lv:[130,165],mobs,safe:rest||boss,elite:i%4===0&&!rest&&!boss,
     down:i===1?'as_town':'as_s'+(i-1),downLabel:i===1?'바늘 아래 마을로':'위 구간',up:i<20?'as_s'+(i+1):null,upLabel:'아래 구간 ('+(lo-1)+'층)',npcs:[]});
-  m.towerStart=i>12?'as_s12':'as_s1';m.bells=rest?[]:i>=13?[{c:10,r:18},{c:30,r:18}]:i>=6?[{c:10,r:18},{c:30,r:18}]:[{c:20,r:18}];m.bellGap=i>=13?15:20;
-  if(i<=12)m.picks=[{c:[6,34,20,8,32,14,26,6,34,20,8,32][i-1],r:[18,18,10,14,14,18,18,10,10,14,18,14][i-1],id:'num'+i,gone:()=>!qActive('as13')||(qSt('as13').got||[]).includes('num'+i),fn:()=>{const s=qSt('as13');s.got=s.got||[];s.got.push('num'+i);toast('시계 숫자 '+i+' · '+s.got.length+'/12',1.8);}}];}
-for(const id of ['as_garden','as_bridge','as_pend'])MAPS[id].bells=[{c:30,r:MAPS[id].rows-4},{c:MAPS[id].cols-30,r:MAPS[id].rows-4}];
+  m.towerStart=i>12?'as_s12':'as_s1';m.bells=rest?[]:i>=13?[{c:10,r:18},{c:28,r:18}]:i>=6?[{c:10,r:18},{c:28,r:18}]:[{c:20,r:18}];m.bellGap=i>=13?15:20;
+  if(i<=12)m.picks=[{c:[6,34,22,11,33,14,26,6,34,26,14,33][i-1],r:[18,18,10,14,14,18,18,10,10,14,18,14][i-1],id:'num'+i,gone:()=>!qActive('as13')||(qSt('as13').got||[]).includes('num'+i),fn:()=>{const s=qSt('as13');s.got=s.got||[];s.got.push('num'+i);toast('시계 숫자 '+i+' · '+s.got.length+'/12',1.8);}}];}
+for(const id of ['as_garden','as_bridge','as_pend']){const m=MAPS[id],r=m.rows-4;m.bells=[30,m.cols-30].map(c=>({c:offRope(m,c,r),r}));}
 const _loadMap_as=loadMap;loadMap=function(id,from){_loadMap_as(id,from);S.bellT=0;S.bellStop={};if(M.bells)M.picks=(M.picks||[]).filter(p=>!p.bell).concat(M.bells.map((b,i)=>({c:b.c,r:b.r,bell:1,id:'bell'+i,fn:()=>{S.bellStop[i]=S.time+40;qBump('bell',1);toast('종을 쳤다 · 40초 멈춤',1.6);}})));
   if(M.bells&&!M._bellProps){M._bellProps=1;M.props.push(...M.bells.map(b=>[b.c,'lamp',b.r]));lvKey=-1;}
   if(id==='as_s20'&&!enemies.some(e=>e.d.id==='as_boss'&&!e.gone))later(1.5,()=>{if(M.id==='as_s20')regBossSpawn('as_s20','as_boss',22,18);});};
@@ -5349,8 +5354,8 @@ for(let i=1;i<=12;i++){const boss=i===12;const mobs=boss?[]:i<=6?Array(8).fill('
     down:i===1?'nx_town':'nx_s'+(i-1),downLabel:i===1?'밤시장 어귀로':'앞 막',up:i<12?'nx_s'+(i+1):null,upLabel:(i+1)+'막',npcs:[]});m.towerStart='nx_s1';m.line=LINES[i-1];m.lightDur=i>=7?20:30;
   if(i===6){const P0=m.portals.find(p=>p.to==='nx_s7');const h0=P0.hidden;P0.hidden=()=>awLv2()<3||h0();}}
 /* 조명: 조명 원 안에서만 제 피해. 조명대(↑) 반경 120px·30초, 세온이 맞힌 자리에 3초 작은 조명 */
-const NX_POSTS={nx_lane:8,nx_seat:6,nx_back:6};for(const k in NX_POSTS){const m=MAPS[k];m.lightRule=true;m.lightDur=30;m.posts=Array.from({length:NX_POSTS[k]},(_,i)=>k==='nx_back'?{c:i%2?34:10,r:100-i*16}:{c:Math.round(m.cols*(i+0.5)/NX_POSTS[k]),r:m.rows-4});}
-for(let i=1;i<=12;i++){const m=MAPS['nx_s'+i];m.lightRule=true;m.posts=i===12?[{c:6,r:18},{c:16,r:18},{c:26,r:18},{c:36,r:18}]:i>=7?[{c:20,r:18}]:[{c:10,r:18},{c:30,r:18}];}
+const NX_POSTS={nx_lane:8,nx_seat:6,nx_back:6};for(const k in NX_POSTS){const m=MAPS[k];m.lightRule=true;m.lightDur=30;m.posts=Array.from({length:NX_POSTS[k]},(_,i)=>k==='nx_back'?{c:i%2?34:10,r:100-i*16}:{c:offRope(m,Math.round(m.cols*(i+0.5)/NX_POSTS[k]),m.rows-4),r:m.rows-4});}
+for(let i=1;i<=12;i++){const m=MAPS['nx_s'+i];m.lightRule=true;m.posts=i===12?[{c:6,r:18},{c:16,r:18},{c:26,r:18},{c:36,r:18}]:i>=7?[{c:20,r:18}]:[{c:10,r:18},{c:28,r:18}];}
 const _loadMap_nx=loadMap;loadMap=function(id,from){_loadMap_nx(id,from);S.lights=[];if(M.posts){M.picks=(M.picks||[]).filter(p=>!p.post).concat(M.posts.map((p,i)=>({c:p.c,r:p.r,post:1,id:'post'+i,fn:()=>{S.lights.push({x:p.c*TS+8,y:p.r*TS,r:120,until:S.time+(M.lightDur||30)});qBump('light',1,{map:M.id});toast('조명이 켜졌다',1.2);}})));
     if(!M._postProps){M._postProps=1;M.props.push(...M.posts.map(p=>[p.c,'lamp',p.r]));lvKey=-1;}}
   if(M.line)later(0.6,()=>toast('「'+M.line+'」',3));if(id==='nx_s12'&&!enemies.some(e=>e.d.id==='nx_boss'&&!e.gone))later(1.5,()=>{if(M.id==='nx_s12')regBossSpawn('nx_s12','nx_boss',22,18);});};
@@ -5443,7 +5448,7 @@ const _npcTalk_eg2=npcTalk;npcTalk=function(id){if(id==='echo'&&M.id==='egg_lens
 buildMap({id:'egg_desk',name:'작가의 책상',cols:40,rows:16,theme:'origin',bright:0.8,safe:true,ground:13,props:Array.from({length:36},(_,i)=>[2+i,'shelf',i%2?9:13]).slice(0,36).filter((_,i)=>i%3===0).concat([[20,'lamp']]),
   npcs:[{id:'scribe',c:20,r:12}],portals:[{c:2,r:12,to:'hf_sealed',label:'봉인 서고로'}],start:{c:4,r:12}});
 MAPS.hf_sealed.picks=(MAPS.hf_sealed.picks||[]).concat([{c:41,r:3,id:'desk',gone:()=>!cleared(),fn:()=>goMap('egg_desk')}]);
-MAPS.egg_desk.picks=[{c:20,r:12,id:'ms',fn:()=>talk('','',['(책상 위 원고 표지) 「빌린 태양 · 작가 미상」'])}];
+MAPS.egg_desk.picks=[{c:23,r:12,id:'ms',fn:()=>talk('','',['(책상 위 원고 표지) 「빌린 태양 · 작가 미상」'])}];
 const _npcTalk_eg3=npcTalk;npcTalk=function(id){if(id==='scribe'&&M.id==='egg_desk'){deskQuiz(0,0);return;}_npcTalk_eg3(id);};
 function deskQuiz(i,ok){const done=CHAPTERS.filter(c=>chDone(c.id));if(i>=3){if(ok===3&&!(S.titles||[]).includes('끝까지 읽은 사람')){talk('scribe','필경사',['다 맞혔군. 끝까지 읽었어.']);addItem('egg_ring1',1);giveTitle('끝까지 읽은 사람');}else talk('scribe','필경사',[ok===3?'또 왔군.':'다시 읽고 오게. ('+ok+'/3)']);return;}
   const c=done[Math.floor(Math.random()*done.length)];const wrong=done.filter(x=>x!==c).sort(()=>Math.random()-0.5).slice(0,2);const opts=[c].concat(wrong).sort(()=>Math.random()-0.5);
@@ -6270,7 +6275,7 @@ const _updateTQ_q8repair=updateTQ;updateTQ=function(dt){_updateTQ_q8repair(dt);i
 const VILLAGE_IDS=Object.keys(VILLAGE_SHOPS).filter(id=>MAPS[id]);
 for(const id of VILLAGE_IDS){const m=MAPS[id],origin=m.start||m.portals[0];let best=null;
  for(let c=3;c<m.cols-3;c++)for(let r=3;r<m.rows-1;r++){
-  if(m.grid[r+1][c]!=='#'||m.grid[r][c]!=='.'||m.grid[r-1][c]!=='.')continue;
+  if(m.grid[r+1][c]!=='#'||m.grid[r][c]!=='.'||m.grid[r-1][c]!=='.'||nearRope(m,c,r))continue;
   if([...m.npcs,...m.portals,...m.torches].some(n=>Math.abs(n.c-c)<4&&Math.abs(n.r-r)<4))continue;
   const score=Math.abs(c-origin.c)+Math.abs(r-origin.r)*5;if(!best||score<best.score)best={c,r,score};
  }
@@ -6353,8 +6358,8 @@ for(const [map,oldId,c,role] of CIVILIAN_REPLACEMENTS){const m=MAPS[map],i=m.npc
 }
 const VILLAGE_RESIDENT_ROLES={town:[0,2,9],burrow:[6,11],salgu:[3,6,11],gordin:[4,7],inkgol:[8,2],c10irene:[6,10],c11ern:[7,9],p2c3city:[3,8],p2c7city:[1,10],p2c5hall:[2,10],p3c1kanon:[8,9],p3c4stair:[4,5],p3c6camp:[1,6],p3c8bay:[0,10],kd_town:[3,11],hr_town:[4,7],as_town:[6,11],nx_town:[2,10]};
 for(const [map,roles] of Object.entries(VILLAGE_RESIDENT_ROLES)){const m=MAPS[map];roles.forEach((role,i)=>{let spot=null;
- const occupied=[...m.npcs,...m.portals,...m.torches,...(m.waypoint?[m.waypoint]:[]),...(m.marks2||[])];
- for(let c=6;c<m.cols-5&&!spot;c+=2)for(let r=m.rows-2;r>=3;r--){if(m.grid[r+1]?.[c]!=='#'||m.grid[r][c]!=='.'||m.grid[r-1][c]!=='.')continue;
+ const occupied=[...m.npcs,...m.portals,...m.torches,...(m.waypoint?[m.waypoint]:[]),...(m.marks2||[]),...(m.picks||[])];
+ for(let c=6;c<m.cols-5&&!spot;c+=2)for(let r=m.rows-2;r>=3;r--){if(m.grid[r+1]?.[c]!=='#'||m.grid[r][c]!=='.'||m.grid[r-1][c]!=='.'||nearRope(m,c,r))continue;
  if(occupied.some(n=>Math.abs(n.c-c)<5&&Math.abs(n.r-r)<5))continue;spot={c,r};break;}
  if(spot)m.npcs.push(makeCivilian(map,role,spot,'new'+i));
  });}
@@ -8157,9 +8162,12 @@ function hmLayout(style,seed){const R=i=>fh(i,seed),d={style,plats:[],hills:[],c
   for(const [a,b,R0] of d.plats){const n=Math.max(1,Math.floor((b-a)/9));for(let k=0;k<n;k++)d.slots.push([Math.round(a+(b-a)*(k+1)/(n+1)),R0-1,1]);}
   d.top=d.plats.slice().sort((x,y)=>x[2]-y[2])[0];return d;}
 FIELD_T.HM={bossAt:d=>d.bossSpot||[Math.floor(d.cols*0.6),(d.groundRow||20)]};
-function huntMap(o){const L=hmLayout(o.style,o.seed),d={id:o.id,name:o.name,theme:o.theme,cols:L.cols,rows:L.rows,ground:L.ground,plats:L.plats,climbs:L.climbs,
+function huntMap(o){const L=hmLayout(o.style,o.seed),rope=(c,r)=>L.climbs.some(k=>Math.abs(k[0]-c)<2&&k[1]<=r+1&&k[2]>=r-1);
+  /* 문은 줄·사다리와 겹치지 않는 칸에 세운다 */
+  let rc=L.cols-3;while(rope(rc,hmGround(L,rc)-1))rc--;let uc=L.top?L.top[0]+1:0;while(L.top&&uc<L.top[1]&&rope(uc,L.top[2]-1))uc++;
+  const d={id:o.id,name:o.name,theme:o.theme,cols:L.cols,rows:L.rows,ground:L.ground,plats:L.plats,climbs:L.climbs,
     solids:L.hills.map(([a,t,b])=>[a,t,b,L.ground]),spawns:[],props:[],bright:o.bright||0.55,start:{c:4,r:hmGround(L,4)-1},npcs:o.npcs||[],
-    portals:[{c:2,r:hmGround(L,2)-1,to:o.left,label:o.leftLabel}].concat(o.right?[{c:L.cols-3,r:hmGround(L,L.cols-3)-1,to:o.right,label:o.rightLabel}]:[]).concat(o.up&&L.top?[{c:L.top[0]+1,r:L.top[2]-1,to:o.up,label:o.upLabel,hidden:o.upHidden}]:[])};
+    portals:[{c:2,r:hmGround(L,2)-1,to:o.left,label:o.leftLabel}].concat(o.right?[{c:rc,r:hmGround(L,rc)-1,to:o.right,label:o.rightLabel}]:[]).concat(o.up&&L.top?[{c:uc,r:L.top[2]-1,to:o.up,label:o.upLabel,hidden:o.upHidden}]:[])};
   L.slots.forEach(([c,r,lay],i)=>{const mb=o.mobs[i%o.mobs.length];d.spawns.push([c,r,mb]);});
   for(let c=10,i=0;c<L.cols-5;c+=11,i++)d.props.push([c,o.props[i%o.props.length]]);
   for(const n of d.npcs)n.r=hmGround(L,n.c)-1;
@@ -8182,7 +8190,7 @@ for(const [L,name,base,type,sky,mobs,bossName,matName] of HUNT_BANDS){const id='
   huntMap(Object.assign({},base0,{id:id+'_2',name:nm(1),style:styles[1],seed:L+1,mobs:[mids[1],mids[2],mids[0],mids[1]],left:id,leftLabel:'← '+subs[0],right:id+'_3',rightLabel:subs[2]+' →',eliteP:0.04,
     up:nextSameHub?'hb'+next[0]:null,upLabel:nextSameHub?KT.up+' Lv'+next[0]+' · '+next[1]:''}));
   huntMap(Object.assign({},base0,{id:id+'_3',name:nm(2),style:styles[2],seed:L+2,mobs:[mids[2],mids[1],mids[2],mids[0]],left:id+'_2',leftLabel:'← '+subs[1],eliteP:0.05,boss:{id:bid,name:bossName,re:900}}));
-  m.hunt=L;{let wc=12,wr=0;for(;wc<30;wc++){wr=MAPS[id].grid.findIndex((row,r)=>r>0&&row[wc]==='#');if(wr>1&&MAPS[id].grid[wr-1][wc]==='.'&&!MAPS[id].portals.some(p=>Math.abs(p.c-wc)<4)&&!MAPS[id].npcs.some(n=>Math.abs(n.c-wc)<4))break;}m.waypoint={c:wc,r:wr-1};}HUNT_BOSS_MAP[bid]=id+'_3';HUNT_BAND_BY[id]={L,name,mat,bid,bossName,hub:hub.id,subs};
+  m.hunt=L;{let wc=12,wr=0;for(;wc<30;wc++){wr=MAPS[id].grid.findIndex((row,r)=>r>0&&row[wc]==='#');if(wr>1&&MAPS[id].grid[wr-1][wc]==='.'&&!nearRope(MAPS[id],wc,wr-1)&&!MAPS[id].portals.some(p=>Math.abs(p.c-wc)<4)&&!MAPS[id].npcs.some(n=>Math.abs(n.c-wc)<4))break;}m.waypoint={c:wc,r:wr-1};}HUNT_BOSS_MAP[bid]=id+'_3';HUNT_BAND_BY[id]={L,name,mat,bid,bossName,hub:hub.id,subs};
   /* 전용 퀘스트: 첫 사냥 → 재료 → 우두머리, 그리고 일일 */
   const k=0.12+L/2000,sc=(p)=>{const l=SC_IDS.filter(x=>ITEMS[x].scroll.p===p);return l[(L/10)%l.length|0];};
   QUESTS[id+'_1']={kind:'side',name:name+' · 첫 사냥',npc:nid,preLv:L-3,blurb:'녹틸 100',steps:[{need:{type:'harvest',region:'hunt'+L,n:100},prog:name+'(세 구역 어디서든)에서 녹틸 100마리를 거두자'}],
@@ -9602,7 +9610,7 @@ function bzPopulate(id){const m=MAPS[id];if(!m||m.bzDone||bzStory(id)||m.tower)r
 const QT={run:null,things:[],esc:null,def:null,tim:null,ord:null,obs:0,nodes:{},bounty:null};
 function qtList(type){const out=[];for(const id in QUESTS){if(!qActive(id))continue;const q=QUESTS[id];if(!q.kind)continue;let need;try{need=qNeed(id);}catch(_){continue;}
   if(need&&need.type===type&&!qStepDone(id))out.push([id,need]);}return out;}
-function qtSpot(map,i){const sp=(MAPS[map]&&MAPS[map].spawns)||[];const s=sp[((i%sp.length)+sp.length)%sp.length]||{c:10,r:10};return {c:s.c,r:s.r,x:s.c*TS+8,y:(s.r+1)*TS};}
+function qtSpot(map,i){const sp=(MAPS[map]&&MAPS[map].spawns)||[];const s=sp[((i%sp.length)+sp.length)%sp.length]||{c:10,r:10};/* 줄과 겹치면 같은 바닥의 옆 칸으로 비킨다 */const c=MAPS[map]?offRope(MAPS[map],s.c,s.r):s.c;return {c,r:s.r,x:c*TS+8,y:(s.r+1)*TS};}
 function qtSet(id,n){const s=qSt(id);if(!s)return;const before=qStepDone(id);s.n=n;if(!before&&qStepDone(id)){if(!qAdvance(id)&&qLast(id))toast('퀘스트 「'+QUESTS[id].name+'」 완료 조건 달성 · '+qGoMsg(QUESTS[id]),3);save();}}
 function qtMobsOf(map){const k={};for(const s of (MAPS[map]&&MAPS[map].spawns)||[]){const d=MOBS[s.mob];if(d&&!d.boss&&!d.elite)k[s.mob]=(k[s.mob]||0)+1;}return Object.keys(k).sort((a,b)=>k[b]-k[a]);}
 function qtAtk(map){const ks=qtMobsOf(map);return ks.length?Math.max(...ks.map(k=>MOBS[k].atk||10)):10;}
@@ -10024,9 +10032,11 @@ const MAIL_SPOTS={g1c2rocks:24};
 function mailSpotFor(m){if(!m||!m.grid)return null;if(m.mailbox!==undefined)return m.mailbox;let base=null,r0=null;
   if(m.waypoint){base=m.waypoint.c+3;r0=m.waypoint.r;}else if(MAIL_SPOTS[m.id]!=null&&mailG2())base=MAIL_SPOTS[m.id];
   if(base==null){m.mailbox=null;return null;}
-  const busy=c=>(m.npcs||[]).some(n=>Math.abs(n.c-c)<3)||(m.portals||[]).some(p=>Math.abs(p.c-c)<2)||(m.waypoint&&Math.abs(m.waypoint.c-c)<2);
+  const near=(o,c,r,n)=>Math.abs(o.c-c)<n&&Math.abs((o.r!=null?o.r:r)-r)<4;
+  const busy=(c,r,n)=>(m.npcs||[]).some(o=>near(o,c,r,n))||(m.portals||[]).some(o=>near(o,c,r,3))||(m.picks||[]).some(o=>near(o,c,r,2))||(m.waypoint&&near(m.waypoint,c,r,3))||nearRope(m,c,r);
   const floor=c=>{for(let r=(r0!=null?Math.max(0,r0-3):0);r<m.rows-1;r++)if(m.grid[r+1][c]==='#'&&m.grid[r][c]!=='#')return r;return null;};
-  for(const d of [0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8,-8]){const c=base+d;if(c<1||c>=m.cols-1||busy(c))continue;const r=floor(c);if(r!=null){m.mailbox={c,r};return m.mailbox;}}
+  /* 사람과 세 칸 떨어진 가까운 자리를 먼저 찾고, 없으면 두 칸까지 좁힌다 */
+  for(const [n,far] of [[3,5],[2,12]])for(let i=0;i<=far*2;i++){const d=i%2?(i+1)/2:-i/2,c=base+d;if(c<1||c>=m.cols-1)continue;const r=floor(c);if(r!=null&&!busy(c,r,n)){m.mailbox={c,r};return m.mailbox;}}
   m.mailbox=null;return null;}
 function mailNear(){const b=mailSpotFor(M);return !!b&&Math.hypot(P.x+P.w/2-(b.c*TS+8),P.y+P.h/2-((b.r+1)*TS-14))<26;}
 {const _n=nearThings;nearThings=function(){const old=_n();const b=mailSpotFor(M);if(!b||!mailNear())return old;const x=b.c*TS+8,y=(b.r+1)*TS-14,cx=P.x+P.w/2,cy=P.y+P.h/2;
@@ -12145,13 +12155,15 @@ function rvPath(list){const path=[];
     for(const b of ch.beats){const w=b.when||{};if(w.map)visit(ch,w.map,prev);if(b.go)visit(ch,b.go.map,b);prev=b;}}
   return path;}
 function rvBusy(m){const L=[...m.portals,...m.npcs];for(const k of ['waypoint','mailbox','lamp','shop'])if(m[k]&&m[k].c!=null)L.push({c:m[k].c,r:m[k].r!=null?m[k].r:(m.start||m.portals[0]||{r:0}).r});
+  /* 편지함은 처음 그릴 때 자리를 잡으므로 여기서 먼저 정한다 */
+  if(m.waypoint&&typeof mailSpotFor==='function'){const b=mailSpotFor(m);if(b&&!L.some(o=>o.c===b.c&&o.r===b.r))L.push(b);}
   for(const ch of CHAPTERS)for(const b of ch.beats){const w=b.when||{};if(w.map===m.id&&w.at)L.push(w.at);}
   return L;}
-/* 서 있을 수 있는 칸 가운데 (c,r)에 가장 가깝고 다른 문 · 사람과 겹치지 않는 칸 */
+/* 서 있을 수 있는 칸 가운데 (c,r)에 가장 가깝고 다른 문 · 사람 · 줄과 겹치지 않는 칸 */
 function rvSpot(m,c,r){const G=m.grid,busy=rvBusy(m);let best=null;
   for(const gap of [5,4,3]){
     for(let y=2;y<m.rows-1;y++)for(let x=2;x<m.cols-2;x++){
-      if(G[y][x]!=='.'||G[y-1][x]!=='.'||!'#='.includes(G[y+1][x]))continue;
+      if(G[y][x]!=='.'||G[y-1][x]!=='.'||!'#='.includes(G[y+1][x])||nearRope(m,x,y))continue;
       if(busy.some(b=>Math.abs(b.c-x)<gap&&Math.abs(b.r-y)<4))continue;
       const score=Math.abs(x-c)+Math.abs(y-r)*5;if(!best||score<best.score)best={c:x,r:y,score};}
     if(best)return best;}
@@ -15570,7 +15582,7 @@ g2Chapter({id:'g2c2',num:'2부 「바깥」 · 2장',title:'큰 렌즈',short:'2
     {id:'g2c2port',name:'란 항구',cols:110,rows:24,theme:'g_ranport',bright:0.55,ground:20,
       plats:[[60,72,17],[80,92,17],[96,106,17],[66,76,13],[88,98,13]],climbs:[[64,17,19],[84,17,19],[70,13,16],[92,13,16]],
       props:[[4,'ship'],[14,'stall'],[26,'pillar'],[40,'lamp'],[52,'pillar'],[78,'stall'],[102,'lamp']],pools:[[30,34],[44,48],[86,90]],start:{c:6,r:19},
-      npcs:[{id:'ranp',c:20,r:19},{id:'ranchild',c:24,r:19},{id:'g2vend4',c:10,r:19},{id:'kkotdam',c:56,r:19,after:'dry',before:'kkot'},{id:'haze',c:100,r:19,after:'hunt'},{id:'lenskeeper',c:106,r:19}],
+      npcs:[{id:'ranp',c:20,r:19},{id:'ranchild',c:24,r:19},{id:'g2vend4',c:10,r:19},{id:'kkotdam',c:56,r:19,after:'dry',before:'kkot'},{id:'haze',c:100,r:19,after:'hunt'},{id:'lenskeeper',c:104,r:19}],
       spawns:[[64,19,'g_portdrop'],[72,19,'g_portdrop'],[80,19,'g_portdrop'],[90,19,'g_portdrop'],[68,16,'g_portdrop'],[88,16,'g_portdrop'],[72,12,'g_portdrop'],[94,12,'g_portdrop']],
       portals:[{c:2,r:19,to:'g2f_port',label:'G06 · 란 항구 호박 둑',need:'kkot'},{c:108,r:19,to:'g2c3tower',label:'꽃담네 탑으로',needCh:'g2c2'}]}],
   beats:[
@@ -17043,7 +17055,7 @@ function g2FloorR(md,c){if(md.ground!=null)return md.ground-1;const G=md.grid;if
 /* 주는 사람을 그 사냥터 입구에 세운다 — 받을 수 있거나, 하는 중이거나, 보상을 받을 때만 보인다 */
 function g2QNpcShow(npc,field){for(const q in QUESTS){const Q=QUESTS[q];if(Q.npc!==npc||Q.field!==field||!/^g2[ps]_/.test(q))continue;if(qActive(q)||qAvail(q))return true;}return false;}
 {const at={};for(const q in QUESTS){const Q=QUESTS[q];if(!/^g2[ps]_/.test(q))continue;const k=Q.field+'|'+Q.npc;if(at[k])continue;const md=MAPS[Q.field];if(!md)continue;
-  const n=md.npcs.length;at[k]=1;let c=12+(n-1)*4;while(md.npcs.some(o=>Math.abs(o.c-c)<3))c+=3;md.npcs.push({id:Q.npc,c,r:g2FloorR(md,c),show:()=>g2On()&&g2QNpcShow(Q.npc,Q.field)});}}
+  const n=md.npcs.length;at[k]=1;let c=12+(n-1)*4;while(md.npcs.some(o=>Math.abs(o.c-c)<3)||nearRope(md,c,g2FloorR(md,c)))c+=3;md.npcs.push({id:Q.npc,c,r:g2FloorR(md,c),show:()=>g2On()&&g2QNpcShow(Q.npc,Q.field)});}}
 /* 장 끝 화면에서 Enter → 준비 창(문턱이 있으면) · 준비 퀘스트를 받으면 그 사냥터가 지도에 열린다 */
 {const _qa=qAccept;qAccept=function(qid){_qa(qid);const Q=QUESTS[qid];if(g2On()&&Q&&Q.field){S.g2.fvis=S.g2.fvis||{};S.g2.fvis[Q.field]=1;}};}
 /* 사냥터 입구의 주는 사람: 장 대사·가게 래퍼(q8 녹스 서기·레나 · q7f/q11a 뼈 장인 가게)가 말을 먼저 가로채면 준비 퀘스트를 영영 못 받는다(1부 7·10장, 2부 1·6장 문턱이 막힘)
@@ -17405,7 +17417,7 @@ for(const [id,name,,,,,lv,[as,ai]] of G2_WILDS){const X=G2_WILD_EXTRA[id];if(!X)
 /* 2탄 의뢰 게시판 퀘스트 — G01 루센 갯바위의 「되셈회 의뢰 서기」. 유형 엔진은 p9zy_quest_types(공용).
    id는 2탄 qAvail 규칙(/^g2/)에 맞춰 g2t_*. 기획서 「퀘스트 다양화」 5절. */
 LOOK.g2qclerk=LOOK.g2scribe||LOOK.scribe;NPCNAME.g2qclerk='되셈회 의뢰 서기';
-if(MAPS.g1c2rocks&&!MAPS.g1c2rocks.npcs.some(n=>n.id==='g2qclerk')){let c=11;while(MAPS.g1c2rocks.npcs.some(o=>Math.abs(o.c-c)<3))c+=3;MAPS.g1c2rocks.npcs.push({id:'g2qclerk',c,r:24});}
+if(MAPS.g1c2rocks&&!MAPS.g1c2rocks.npcs.some(n=>n.id==='g2qclerk')){let c=11;while(MAPS.g1c2rocks.npcs.some(o=>Math.abs(o.c-c)<3)||nearRope(MAPS.g1c2rocks,c,24))c+=3;MAPS.g1c2rocks.npcs.push({id:'g2qclerk',c,r:24});}
 const QT2=[
   /* 호위 */
   {id:'g2t_esc1',name:'뒷수로를 건너는 아이',lv:5,span:20,need:{type:'escort',map:'g2f_canal',who:'nelkid',from:0,to:12},
@@ -17418,7 +17430,7 @@ const QT2=[
   {id:'g2t_def2',name:'화산재 언덕의 쉼 등',lv:145,need:{type:'defend',map:'g2f_w21',at:5,sec:60,every:2.6},
     start:['매듭섬 화산재 언덕을 넘는 사람들이 쉼 등 하나에 모여 있어요. 60초 동안 불 정령이 등을 삼키지 못하게.'],prog:'쉼 등 60초 지키기.',done:['다 넘어갔대요. 재 속에서도 등은 제 빛을 지켰어요.']},
   /* 제한 시간 */
-  {id:'g2t_tim1',name:'서고 불 꺼지기 전에',lv:9,span:15,need:{type:'timed',map:'g2f_stack',at:0,sec:60,n:12},
+  {id:'g2t_tim1',name:'서고 불 꺼지기 전에',lv:9,span:15,need:{type:'timed',map:'g2f_stack',at:1,sec:60,n:12},
     start:['장부청 대서고 아래 등이 곧 꺼져요. 꺼지기 전 60초 안에 먹물 고임 열둘을 치워 줘요.'],prog:'깃발에서 '+KT.use+' · 60초 안에 12마리.',done:['서고 등이 버텼어요. 오늘 읽을 장부는 다 읽었대요.']},
   {id:'g2t_tim2',name:'협곡 소금바람 전에',lv:115,need:{type:'timed',map:'g2f_w19',at:2,sec:75,n:20},
     start:['고르딘 소금 협곡에 소금바람이 불기 전 75초. 그 안에 스물을 정리해야 길이 열려요.'],prog:'깃발에서 '+KT.use+' · 75초 안에 20마리.',done:['바람이 지나갔어요. 길에 소금 대신 발자국이 남았네요.']},
@@ -17926,12 +17938,12 @@ function g2ExitDest0(mid){
   if(!to||!MAPS[to]||to===mid)return null;
   const m=MAPS[mid];for(const p of m.portals||[])if(!p.g2exit&&p.to===to&&!(p.hidden&&p.hidden()))return null;
   return {to,label,go};}
-/* 들머리 곁에 바닥이 있고 다른 문 · 사람 · 장 박자 자리와 겹치지 않는 칸 */
+/* 들머리 곁에 바닥이 있고 다른 문 · 사람 · 줄 · 장 박자 자리와 겹치지 않는 칸 */
 function g2ExitSpot(m){const G=m.grid,st=m.start||(m.portals[0]&&{c:m.portals[0].c,r:m.portals[0].r});if(!G||!st)return null;
   const busy=[];for(const p of m.portals)busy.push([p.c,p.r]);for(const n of m.npcs||[])busy.push([n.c,n.r]);
   for(const ch of CHAPTERS)for(const b of ch.beats||[]){const w=b.when||{};if(w.map===m.id&&w.at&&w.at.c!=null)busy.push([w.at.c,w.at.r]);}
   if(m.waypoint)busy.push([m.waypoint.c,m.waypoint.r]);if(m.mailbox)busy.push([m.mailbox.c,m.mailbox.r]);
-  const ok=(c,r)=>c>1&&c<m.cols-2&&G[r]&&G[r][c]!=='#'&&G[r-1]&&G[r-1][c]!=='#'&&'#=H|'.includes(G[r+1][c])&&!busy.some(([bc,br])=>Math.abs(bc-c)<3&&Math.abs(br-r)<3);
+  const ok=(c,r)=>c>1&&c<m.cols-2&&G[r]&&G[r][c]!=='#'&&G[r-1]&&G[r-1][c]!=='#'&&'#='.includes(G[r+1][c])&&!nearRope(m,c,r)&&!busy.some(([bc,br])=>Math.abs(bc-c)<3&&Math.abs(br-r)<3);
   for(const d of [2,3,-2,-3,4,-4,5,-5,6,-6,7,-7,8,-8,1,-1,0])if(ok(st.c+d,st.r))return {c:st.c+d,r:st.r};
   for(let d=9;d<40;d++)for(const s of [1,-1])if(ok(st.c+s*d,st.r))return {c:st.c+s*d,r:st.r};return null;}
 function g2ExitMaps(){const L=new Set();for(const id of G2_CH){const ch=g2ChDef(id);for(const md of ch.maps||[])L.add(md.id);}

@@ -17,7 +17,7 @@ chapter({id:'p2c4',num:'2부 「긴 밤」 · 4장',title:'빛 농원',short:'2�
     {id:'p2c4farm',name:'서부 이끼 농원',cols:160,rows:24,theme:'deadmoss',bright:0.1,ground:21,solids:[[56,18,64,20],[120,17,136,20]],plats:[[70,84,16],[90,104,14],[140,152,15],[114,119,19],[50,55,19]],climbs:[[74,16,20],[94,14,20],[144,15,20]],
       props:[[6,'house'],[16,'house'],[26,'house'],[60,'house'],[58,'lamp'],[66,'lamp'],[150,'door'],[146,'lamp'],[156,'lamp']],start:{c:44,r:20},
       npcs:[{id:'ruu',c:20,r:20,sc:0.9},{id:'mossg',c:10,r:20,sc:0.8},{id:'mossg',c:30,r:20,sc:0.85},{id:'carter',c:52,r:20},{id:'herang',c:64,r:17,after:'gate'}],
-      portals:[{c:62,r:17,to:'p2c4branch',label:'상회 지점 이층',need:'herang'}],
+      portals:[{c:60,r:17,to:'p2c4branch',label:'상회 지점 이층',need:'herang'}],
       spawns:[[78,15,'drymoss'],[86,20,'drymoss'],[98,13,'drymoss'],[108,20,'drymoss'],[128,16,'inkcrawl'],[138,20,'inkcrawl'],[148,14,'inkcrawl']]},
     {id:'p2c4branch',name:'상회 지점 · 허랑의 방',cols:40,rows:18,theme:'branch',bright:0.6,safe:true,ceil:2,ground:15,props:[[8,'shelf'],[30,'lamp']],start:{c:4,r:14},portals:[{c:2,r:14,to:'p2c4farm',label:'농원으로'}]}],
   beats:[

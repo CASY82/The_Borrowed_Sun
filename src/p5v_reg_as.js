@@ -32,9 +32,9 @@ regField({id:'as_pend',name:'추의 방',theme:'as_pend',type:'B',region:'as',lv
 for(let i=1;i<=20;i++){const hi=101-5*(i-1)-1,lo=hi-4,rest=i===5,boss=i===20;const mobs=rest||boss?[]:i<=4?['as_e','as_f','as_e','as_f','as_f','as_e','as_f','as_f']:i<=12?Array(8).fill('as_f'):i<=19?['as_g','as_h','as_g','as_h','as_h','as_g','as_h','as_h']:[];
   const m=regFloor({id:'as_s'+i,name:'역탑 '+hi+'~'+lo+'층',theme:'as_tower',region:'as',tower:'as',floor:5*i,lv:[130,165],mobs,safe:rest||boss,elite:i%4===0&&!rest&&!boss,
     down:i===1?'as_town':'as_s'+(i-1),downLabel:i===1?'바늘 아래 마을로':'위 구간',up:i<20?'as_s'+(i+1):null,upLabel:'아래 구간 ('+(lo-1)+'층)',npcs:[]});
-  m.towerStart=i>12?'as_s12':'as_s1';m.bells=rest?[]:i>=13?[{c:10,r:18},{c:30,r:18}]:i>=6?[{c:10,r:18},{c:30,r:18}]:[{c:20,r:18}];m.bellGap=i>=13?15:20;
-  if(i<=12)m.picks=[{c:[6,34,20,8,32,14,26,6,34,20,8,32][i-1],r:[18,18,10,14,14,18,18,10,10,14,18,14][i-1],id:'num'+i,gone:()=>!qActive('as13')||(qSt('as13').got||[]).includes('num'+i),fn:()=>{const s=qSt('as13');s.got=s.got||[];s.got.push('num'+i);toast('시계 숫자 '+i+' · '+s.got.length+'/12',1.8);}}];}
-for(const id of ['as_garden','as_bridge','as_pend'])MAPS[id].bells=[{c:30,r:MAPS[id].rows-4},{c:MAPS[id].cols-30,r:MAPS[id].rows-4}];
+  m.towerStart=i>12?'as_s12':'as_s1';m.bells=rest?[]:i>=13?[{c:10,r:18},{c:28,r:18}]:i>=6?[{c:10,r:18},{c:28,r:18}]:[{c:20,r:18}];m.bellGap=i>=13?15:20;
+  if(i<=12)m.picks=[{c:[6,34,22,11,33,14,26,6,34,26,14,33][i-1],r:[18,18,10,14,14,18,18,10,10,14,18,14][i-1],id:'num'+i,gone:()=>!qActive('as13')||(qSt('as13').got||[]).includes('num'+i),fn:()=>{const s=qSt('as13');s.got=s.got||[];s.got.push('num'+i);toast('시계 숫자 '+i+' · '+s.got.length+'/12',1.8);}}];}
+for(const id of ['as_garden','as_bridge','as_pend']){const m=MAPS[id],r=m.rows-4;m.bells=[30,m.cols-30].map(c=>({c:offRope(m,c,r),r}));}
 const _loadMap_as=loadMap;loadMap=function(id,from){_loadMap_as(id,from);S.bellT=0;S.bellStop={};if(M.bells)M.picks=(M.picks||[]).filter(p=>!p.bell).concat(M.bells.map((b,i)=>({c:b.c,r:b.r,bell:1,id:'bell'+i,fn:()=>{S.bellStop[i]=S.time+40;qBump('bell',1);toast('종을 쳤다 · 40초 멈춤',1.6);}})));
   if(M.bells&&!M._bellProps){M._bellProps=1;M.props.push(...M.bells.map(b=>[b.c,'lamp',b.r]));lvKey=-1;}
   if(id==='as_s20'&&!enemies.some(e=>e.d.id==='as_boss'&&!e.gone))later(1.5,()=>{if(M.id==='as_s20')regBossSpawn('as_s20','as_boss',22,18);});};
