@@ -1,7 +1,7 @@
 /* 2탄 의뢰 게시판 퀘스트 — G01 루센 갯바위의 「되셈회 의뢰 서기」. 유형 엔진은 p9zy_quest_types(공용).
    id는 2탄 qAvail 규칙(/^g2/)에 맞춰 g2t_*. 기획서 「퀘스트 다양화」 5절. */
 LOOK.g2qclerk=LOOK.g2scribe||LOOK.scribe;NPCNAME.g2qclerk='되셈회 의뢰 서기';
-if(MAPS.g1c2rocks&&!MAPS.g1c2rocks.npcs.some(n=>n.id==='g2qclerk')){let c=11;while(MAPS.g1c2rocks.npcs.some(o=>Math.abs(o.c-c)<3))c+=3;MAPS.g1c2rocks.npcs.push({id:'g2qclerk',c,r:24});}
+if(MAPS.g1c2rocks&&!MAPS.g1c2rocks.npcs.some(n=>n.id==='g2qclerk')){let c=11;while(MAPS.g1c2rocks.npcs.some(o=>Math.abs(o.c-c)<3)||nearRope(MAPS.g1c2rocks,c,24))c+=3;MAPS.g1c2rocks.npcs.push({id:'g2qclerk',c,r:24});}
 const QT2=[
   /* 호위 */
   {id:'g2t_esc1',name:'뒷수로를 건너는 아이',lv:5,span:20,need:{type:'escort',map:'g2f_canal',who:'nelkid',from:0,to:12},
@@ -14,7 +14,7 @@ const QT2=[
   {id:'g2t_def2',name:'화산재 언덕의 쉼 등',lv:145,need:{type:'defend',map:'g2f_w21',at:5,sec:60,every:2.6},
     start:['매듭섬 화산재 언덕을 넘는 사람들이 쉼 등 하나에 모여 있어요. 60초 동안 불 정령이 등을 삼키지 못하게.'],prog:'쉼 등 60초 지키기.',done:['다 넘어갔대요. 재 속에서도 등은 제 빛을 지켰어요.']},
   /* 제한 시간 */
-  {id:'g2t_tim1',name:'서고 불 꺼지기 전에',lv:9,span:15,need:{type:'timed',map:'g2f_stack',at:0,sec:60,n:12},
+  {id:'g2t_tim1',name:'서고 불 꺼지기 전에',lv:9,span:15,need:{type:'timed',map:'g2f_stack',at:1,sec:60,n:12},
     start:['장부청 대서고 아래 등이 곧 꺼져요. 꺼지기 전 60초 안에 먹물 고임 열둘을 치워 줘요.'],prog:'깃발에서 '+KT.use+' · 60초 안에 12마리.',done:['서고 등이 버텼어요. 오늘 읽을 장부는 다 읽었대요.']},
   {id:'g2t_tim2',name:'협곡 소금바람 전에',lv:115,need:{type:'timed',map:'g2f_w19',at:2,sec:75,n:20},
     start:['고르딘 소금 협곡에 소금바람이 불기 전 75초. 그 안에 스물을 정리해야 길이 열려요.'],prog:'깃발에서 '+KT.use+' · 75초 안에 20마리.',done:['바람이 지나갔어요. 길에 소금 대신 발자국이 남았네요.']},

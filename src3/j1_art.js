@@ -12,6 +12,9 @@ const JArt=(()=>{
   prop1:'rock cinderrock clayrock icerock glassrock glasslump saltpillar heatstone coral reed redreed wheat bush fern mushroom tree wisteria pine burnt skyroot ashmound palm oar driftjar urn sunpiece potbits whitecol whitebit bonepost standbone ribs cradle lens seedpod drift',
   prop2:'scare wallbit handwall babysun anvil shelf cog icecoffin nameslab mural shoes way lampdead lamp crate fire tent naru board stash chest chestopen jarstall shrine chair cave stairup stairdown pillarlight gatering deadsun sunmachine ladder kilnsite bigkiln thedoor',
   house:'lighthouse house',
+  kit1:'w_double w_spin w_gale w_vortex w_flurry w_eye w_smash w_quake w_nail w_crack w_sky w_brand w_sparks w_rush w_pour w_chain w_burst w_sunset w_guard w_thorn w_stand w_shout w_song w_fear a_shot a_multi a_rapid a_rain a_bounce a_fan a_stars a_aim a_pierce a_mark a_iron a_breath',
+  kit2:'a_last a_sun a_fire a_trap a_frost a_bomb a_cluster a_turret a_sea a_roll a_smoke a_wind a_ghost a_net a_kick a_fence a_hawk m_jars m_sun m_ring m_twist m_bury m_dead m_wave m_ice m_spikes m_nova m_lance m_blizz m_orb m_night m_veil m_dream m_blink m_icecoat m_bell',
+  kit3:'w_arm w_end w_tough w_crowd w_mend w_iron w_heat w_melt a_hand a_habit a_quiver a_tempo a_eye a_vital a_far a_dead a_craft a_trick a_cold m_cold m_break m_core m_deep m_layers',
   skills:'ember_flick hammer_swing ash_handful coal_furrow bellows anvil_drop pot_burst giant_steps bone_hand roll_sun ash_quilt rub_hands watch_chair brick_wall name_call vent tuck_in clay_coat take_turns ring_watch callus bank_ember hammer_habit dry_wood steady_breath fine_ash know_cold old_ash spread_fire own_fire',
   quests:'q_dust q_wood q_page q_sunash q_shell q_bread q_cushion q_rub q_faggot q_bowl q_shard q_plate q_clay q_potato q_oldash q_calc q_paperlamp q_glaze q_skyroot q_mud q_cradlewood q_soup s_net s_feather s_salt s_ice s_tag s_lens s_potsherd s_oar s_ear s_glass s_shoe s_rib s_fruit'
  };
@@ -23,7 +26,7 @@ const JArt=(()=>{
    const c=mkCanvas(w,h),g=c.getContext('2d');paint(g,c);cache.set(key,c);return c;
  }
  function tile(name,i){
-   const im=sheets[name],n=({stones:4,company:7,tiers:5,words:4,house:4,arms:7,armor:7,runes:5})[name]||6;
+   const im=sheets[name],n=({war:4,arc:4,mag:4,stones:4,company:7,tiers:5,words:4,house:4,arms:7,armor:7,runes:5})[name]||6;
    if(!im||!(i>=0))return null;
    const d=im.width/n,y=Math.floor(i/n)*d;
    if(y>=im.height)return null;
@@ -38,7 +41,12 @@ const JArt=(()=>{
    });
  }
  const merc=(id,i)=>icon(['merc',4*['pori','seori','dura','ina','jaetu','haje'].indexOf(id)+i],24);
- const skill=id=>icon(ref[id],44);
+ const skill=id=>icon(id==='atk'&&P?.wk?weapon(P.wk,0):ref[id],44);
+ function weapon(b,t){
+   if(b==='sword'||b==='bow')return ['classgear',(b==='bow'?9:0)+t];
+   const n=['hammer','poker','staff'].indexOf(b);
+   return n>=0?equipment(n,t):ref.atk;
+ }
  const pieces=SETS.flatMap((s,i)=>s.p.map((_,j)=>i+','+j));
  // 기존 일곱 단계 사이에 추가된 각 갈래의 5번째, 8번째 모양.
  function equipment(n,t){
@@ -51,11 +59,12 @@ const JArt=(()=>{
    let p;
    if(b==='potion')p=['base',it.k==='life'?19+t:it.k==='mana'?24+t:({mix:29,sock:30,towel:31,home:32})[it.k]];
    else if(it.rw!=null)p=['words',it.rw];
-   else if(it.uq!=null)p=['unique',it.uq];
+   else if(it.uq!=null)p=it.uq>=31?['classgear',18+it.uq-31]:['unique',it.uq];
    else if(it.set){
      const i=pieces.indexOf(it.set.join());
-     p=i<23?['sets',i]:['company',i-23];
+     p=i<23?['sets',i]:i<44?['company',i-23]:['classgear',26+i-44];
    }
+   else if(b==='sword'||b==='bow')p=weapon(b,t);
    else if(n>=0&&n<10)p=equipment(n,t);
    else if(n===10||n===11)p=n===11&&t>=3?['stones',13]:['arms',35+(n-10)*4+Math.min(3,t)];
    else p=['base',n];
@@ -81,23 +90,28 @@ const JArt=(()=>{
    });
  }
  function human(L,an,f,face=false){
-   let p=ref[L.id];if(!p)return null;
+   const cls=L.id?.startsWith('me_')?L.id.slice(3):L.id;
+   let p=CLS.includes(cls)?[cls,0]:ref[L.id];if(!p)return null;
    const k=Math.max(0,Math.min(7,Math.floor((f||0)*8)));
+   if(!face&&CLS.includes(cls)){
+     p=[cls,({walk:1+[0,1,0,2][k>>1],atk:k<4?4:5,cast:6,hurt:7,sit:8,roll:9,spin:10,jump:11})[an]||0];
+   }
    if(!face&&L.id==='dawn'){
      const i=({walk:6+(k>>1),atk:k<4?12:13,cast:k<4?14:15,hurt:16,sit:17})[an];
      if(i!=null)p=['extras',i];
    }
    const src=tile(...p);if(!src)return null;
    const s=L.s||1,d=Math.round(48*s),bob=!face&&((an==='idle'&&k>=4)||(an==='walk'&&k%4<2))?1:0;
-   const gear=!face&&L.id==='dawn'&&['idle','walk','atk'].includes(an);
-   return cached('human/'+(gear?L.key+an:'')+'/'+p+'/'+s+'/'+face+'/'+bob,face?84:d+8,face?84:d+8,(g,c)=>{
+   const gear=!face&&CLS.includes(cls)&&['idle','walk'].includes(an);
+   return cached('human/'+(gear?L.key+an:'')+'/'+p+'/'+s+'/'+face+'/'+bob+(an==='roll'?'/roll'+k:''),face?84:d+8,face?84:d+8,(g,c)=>{
      if(face){g.drawImage(src,-33,-6,150,150);return;}
      c.ax=c.width/2;c.ay=d;
+     if(an==='roll'){g.translate(c.ax,c.ay-d*.32);g.rotate(Math.PI*k/4);g.translate(-c.ax,-c.ay+d*.5);}
      g.drawImage(src,4,4-bob,d,d);
      if(gear){
        const draw=(pair,x,y,size)=>{const a=cutout(pair);if(a)g.drawImage(a,x,y-bob,size,size);};
        if(L.off)draw(equipment(L.off==='pot'?4:3,L.ot),7,25,19);
-       if(L.wp&&!(an==='atk'&&L.wp==='hammer'))draw(equipment(['hammer','poker','staff'].indexOf(L.wp),L.wt),27,15,26);
+       if(L.wp&&L.wp!==CLASS[cls].start[0])draw(weapon(L.wp,L.wt),27,15,26);
        if(L.helm&&an==='idle')draw(equipment(5,L.ht),13,0,26);
      }
    });

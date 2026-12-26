@@ -61,10 +61,10 @@ function startBoss(m){G.mobs=G.mobs.filter(q=>q===m||q.dead||q.boss||q.mom===m||
 function bossDown(m){if(m.clone){m.dead=true;m.gone=true;text(m.x,m.y,'가짜였다','#bfeef6',1);return true;}const id=m.id;const L={b_beodeul:[['서리','아저씨. 신발 다 고쳤어요. 이제 쉬어도 돼요.']],b_blacksun:[['새벽','…손 내리세요. 이제 차례 안 와요.'],['지문','치켜든 손들이 하나씩 내려간다.']],b_mureu:[['서리','선생님. 그만하셔도 돼요. 저희가 기억할게요.'],['지문','그가 이불 끝을 스스로 끌어다 덮는다.']]}[id];
   if(L&&!m.calm){m.calm=true;m.hp=1;G.tele=[];G.shots=[];G.zones=G.zones.filter(z=>z.from!=='e'&&z.k!=='wave');for(const q of G.mobs)if(q.mom===m&&!q.dead){q.noloot=true;sleepMob(q,'e');}talk(L,()=>{m.calm=false;m.def2=1;m.hp=0;sleepMob(m,'h');});return true;}return m.calm;}
 function bossGone(m){if(G.bossHp)delete G.bossHp[m.id];if(G.dg&&G.m.kind==='dungeon'){G.dg.done=true;refreshObjs();}if(G.boss===m)G.boss=null;for(const q of G.mobs)if(q.mom===m&&!q.dead){q.noloot=true;q.noSpl=1;later(R()*.6,()=>{if(!q.dead)sleepMob(q,'e');});}G.tele=[];G.shots=G.shots.filter(s=>s.from!=='e');G.zones=G.zones.filter(z=>z.from!=='e'&&!['wave','pull','tilt','window','follow'].includes(z.k));S.bossK[m.id]=(S.bossK[m.id]||0)+1;shake(8);banner('재웠다',m.name);S.bossT=S.bossT||{};S.bossT[m.id]=S.time;onBossQuest(m.id);}
-/* 새벽의 기술에 반응 */
+/* 내 기술에 반응 */
 function bossCue(k,p){const b=G.boss;if(!b||b.dead)return;if(k==='give'&&b.id==='b_beodeul'&&(b.gvT||0)<G.t){b.gvT=G.t+3;b.hp=Math.min(b.mhp,b.hp+b.mhp*.03);text(b.x,b.y,'물러서! 건네면 커져!','#ff8a6a',1);}
   if(k==='name'&&b.id==='b_chisel'){const L=G.mobs.filter(q=>q.mom===b&&!q.dead&&q.id==='empty_palms'&&dist(q,G.hero)<5.5);if(L.length){for(const q of L)sleepMob(q,'h');b.pause=5;b.vuln=1.4;b.vulnT=5;text(b.x,b.y,'손이 멈췄다','#ffe27a',1);}}
   if(k==='name'&&b.id==='b_blacksun'&&(b.nmT||0)<G.t){b.nmT=G.t+8;b.vuln=1.4;b.vulnT=4;text(b.x,b.y,'제 이름을 들었다','#ffe27a',1);}if(k==='quilt'){for(const z of G.zones)if(z.k==='follow')z.dead=true;}if(k==='wind'){for(const z of G.zones)if(z.k==='smoke'||z.k==='follow')z.dead=true;}
-  if(k==='slam'&&b.shell>0&&dist(b,G.hero)<4){b.shell=0;text(b.x,b.y,'껍질이 벗겨졌다','#ffe27a',1);}}
+  if(k==='slam'&&b.shell>0&&(p==='far'?dist(b,G.hero)<16:dist(b,G.hero)<4)){b.shell=0;text(b.x,b.y,'껍질이 벗겨졌다','#ffe27a',1);}}
 AI.walker=(m,tg,d,dt)=>{const b=m.toBoss;if(!b||b.dead){m.ai='melee';return 0;}if(dist(m,b)<b.r+.6){b.hp=Math.min(b.mhp,b.hp+b.mhp*.1/3);text(b.x,b.y,'한 사람을 삼켰다','#9ee08a',1);m.noloot=true;m.xp=0;sleepMob(m,'e');return 1;}chase(m,b.x,b.y,dt,m.spd*.55);return 1;};
 AI.boss=()=>1;

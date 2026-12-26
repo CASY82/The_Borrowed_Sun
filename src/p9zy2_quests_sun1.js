@@ -1,6 +1,6 @@
 /* 1탄 의뢰 게시판 퀘스트 — 루센 마을의 「의뢰 게시판 서기」. 유형 엔진은 p9zy_quest_types. */
 LOOK.qclerk=LOOK.lscribe||LOOK.scribe;NPCNAME.qclerk='의뢰 게시판 서기';
-if(MAPS.town&&!MAPS.town.npcs.some(n=>n.id==='qclerk'))MAPS.town.npcs.push({id:'qclerk',c:30,r:17});
+if(MAPS.town&&!MAPS.town.npcs.some(n=>n.id==='qclerk'))MAPS.town.npcs.push({id:'qclerk',c:32,r:17});
 const QT1_MOB=m=>qtMobsOf(m)[0];
 const QT1=[
   /* 호위 */

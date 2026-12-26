@@ -77,7 +77,7 @@ function updMob(m,dt){for(const k in m.st)if(m.st[k]>0)m.st[k]-=dt;if(m.flash>0)
   if(m.spawnT>0){m.spawnT-=dt;return;}if(m.boss){updBoss(m,dt);return;}
   if(m.st.stun>0||m.st.sleep>0){m.an='idle';m.af=0;if(m.act&&m.act.k!=='dash')m.act=null;if(m.st.stun>0)m.act=null;return;}
   if(m.zz){const h=G.hero;m.an='idle';m.af=0;const fire=nearLight(m.x,m.y);if(!fire&&dist(m,h)<3&&(h.an==='walk'&&!G.inp.slow||h.act)){m.zz=false;m.woke=true;text(m.x,m.y,'!','#ffe27a');aggro(m);}return;}
-  const slow=(m.st.chill>0?.7:1)*(m.st.slow>0?1-m.slowV/100:1),h=G.hero;
+  const slow=(m.st.chill>0?.7:1)*(m.st.slow>0?1-m.slowV/100:1)*(m.st.root>0?.04:1),h=G.hero;
   if(m.act){const A=m.act;A.t+=dt;if(A.k==='dash'){const ox=m.x,oy=m.y;moveBody(G.m,m,(m.fly?Math.cos(A.a):Math.cos(A.a)<0?-1:1)*A.v*dt*slow,m.fly?Math.sin(A.a)*A.v*dt*slow:0);m.an='walk';m.af=(m.af+dt*3)%1;const hit=hyp(m.x-ox,m.y-oy)<A.v*dt*.3*slow;for(const a of G.allies)if(!a.dead&&!A.hits.has(a)&&dist(a,m)<m.r+.55){A.hits.add(a);hurtAlly(a,A.dm,'phys',m,{contact:1});}if(A.t>=A.T||hit){m.act=null;if(A.end)A.end(hit);}return;}
     m.af=CL(A.t/A.T,0,.99);if(!A.done&&A.t>=A.T*A.hit){A.done=true;A.f();if(m.dead)return;}if(A.t>=A.T){m.act=null;if(A.end)A.end();}return;}
   if(m.fear>0){m.fear-=dt;const a=ang(h,m);step(m,Math.cos(a),Math.sin(a),dt,m.spd*1.2);return;}

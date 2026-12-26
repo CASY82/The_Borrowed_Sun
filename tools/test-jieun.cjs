@@ -12,7 +12,8 @@ const txt=p=>p.evaluate(()=>document.querySelector('#title').innerText);
  ok('끝낸 2탄 파일로 열림',await p.evaluate(()=>{unlockFromText(JSON.stringify({format:SUN2_FORMAT,slots:{[SUN2_SAVE]:JSON.stringify({clear:true})}}));return j3Unlocked();}));await p.context().close();
  p=await open({ch:{g3c11:{done:true}}});ok('2탄 3부 11장까지만 했으면 잠김',!(await txt(p)).includes('새로 시작'));await p.context().close();}
 const p=await open({clear:true,lv:99,mark:'그대로'});ok('2탄을 끝냈으면 열림',(await txt(p)).includes('새로 시작'));
-await p.click('text=새로 시작');await p.waitForTimeout(600);
+await p.click('text=새로 시작');await p.waitForTimeout(300);ok('직업을 안 고르면 못 떠남',await p.evaluate(()=>[...document.querySelectorAll('#title button')].find(b=>b.textContent==='떠나기').disabled)&&await p.locator('#title .cls button').count()===3);
+await p.click('#title .cls button:nth-child(1)');await p.fill('#title input','보리');await p.click('text=떠나기');await p.waitForTimeout(600);ok('고른 직업과 지은 이름으로 시작',await p.evaluate(()=>S.cls==='war'&&S.name==='보리'&&CLASS.war.wp.includes(S.eq.weapon.b)));
 const r=await p.evaluate(()=>{const o={};G.run=false;closeAll();
  localStorage.setItem('borrowed-sun-geonnen-1','x');localStorage.removeItem('borrowed-sun-geonnen-1');localStorage.setItem('borrowed-sun-maple-1','x');localStorage.clear();
  o.guard=JSON.parse(localStorage.getItem('borrowed-sun-geonnen-1')||'{}').mark==='그대로'&&!localStorage.getItem('borrowed-sun-maple-1');
@@ -23,7 +24,7 @@ const r=await p.evaluate(()=>{const o={};G.run=false;closeAll();
  /* 글돌말 전부 */
  o.rw=[];RW.forEach((w,i)=>{for(const base of w[2]){const it=mkBase(base,0,70);it.q='normal';it.soc=w[1].length;it.in=[];for(const n of w[1]){const k=RN.findIndex(z=>z[0]===n);S.runes[k]=(S.runes[k]||0)+1;socketIn(it,'r'+k);}if(it.rw!==i)o.rw.push(w[0]+'/'+base);itemHTML(it);}});
  /* 입고 벗기 */
- const w=mkUnique(0,70);bagAdd(w);const before=S.bag.length;o.eq=equip(w)!==false&&Object.values(S.eq).includes(w);
+ const w=mkUnique(UQ.findIndex(u=>CLASS.war.wp.includes(u[1])),70);bagAdd(w);const nb=mkUnique(UQ.findIndex(u=>u[1]==='bow'),70);S.bag.length=0;bagAdd(nb);o.noBow=equip(nb)===false;S.bag.length=0;bagAdd(w);const before=S.bag.length;o.eq=equip(w)!==false&&Object.values(S.eq).includes(w);
  /* 가마 조리법: 재료를 가득 주고 맞는 물건을 넣어 본다 */
  for(const k in S.mat)S.mat[k]=9999;S.gold=1e9;for(let i=0;i<RN.length;i++)S.runes[i]=999;for(const c of 'abcdefghrwbgs')for(let t=0;t<3;t++)if(S.gems[c+t]!==undefined)S.gems[c+t]=99;
  o.rec=[];const sets=[['magic'],['rare'],['normal'],['unique'],['set'],['craft'],['magic','magic','magic'],['rare','rare','rare'],['normal','normal','normal'],['set','set','set'],['unique','unique','unique'],['magic','magic'],['rare','rare']];
@@ -31,7 +32,7 @@ const r=await p.evaluate(()=>{const o={};G.run=false;closeAll();
  /* 가마에 올려 둔 채 저장 */
  S.bag.length=0;const kp=genItem(60,'rare');kp.mark=1;KILN.push(kp);saveNow();const sv=JSON.parse(localStorage.getItem(J3_KEY));o.kiln=JSON.stringify(sv).includes('"mark":1');kilnBack();
  o.id=S.st.str;return o;});
-ok('1·2탄 저장에는 쓰지도 지우지도 못함',r.guard);ok('물건 2만 개 굴리기',!r.roll,r.kinds);ok('유일·세트·글돌말 설명',true,r.uq);ok('글돌말 모두 완성됨',!r.rw.length,r.rw);ok('유일 무기 입기',r.eq);ok('가마 조리법',!r.rec.length,r.rec);ok('가마에 올려 둔 채 저장해도 남음',r.kiln);
+ok('1·2탄 저장에는 쓰지도 지우지도 못함',r.guard);ok('물건 2만 개 굴리기',!r.roll,r.kinds);ok('유일·세트·글돌말 설명',true,r.uq);ok('글돌말 모두 완성됨',!r.rw.length,r.rw);ok('유일 무기 입기 · 다른 직업의 무기는 못 쥠',r.eq&&r.noBow);ok('가마 조리법',!r.rec.length,r.rec);ok('가마에 올려 둔 채 저장해도 남음',r.kiln);
 /* 등급·새김·주문서 */
 const w=await p.evaluate(()=>{const o={grade:[],en:[],sc:[]};closeAll();KILN.length=0;S.lv=70;S.gold=1e12;const fill=()=>{for(const k in S.mat)S.mat[k]=9999;for(let i=0;i<RN.length;i++)S.runes[i]=999;for(const g of 'rbac')for(let t=0;t<3;t++)S.gems[g+t]=99;};fill();
  for(const b in BASE)if(![1,4,9].includes(BASE[b].n.length)||new Set(BASE[b].n).size!==BASE[b].n.length)o.grade.push('이름 '+b);
@@ -56,7 +57,7 @@ const w=await p.evaluate(()=>{const o={grade:[],en:[],sc:[]};closeAll();KILN.len
  /* 예전 저장(7단계) 옮기기 */
  const sv=newSave();sv.v=1;const old=(b,t)=>({id:1,b,t,il:60,q:'rare',n:'옛것',af:[],rq:AFX_LV[t],st:0,df:50});sv.eq={head:old('head',6),belt:old('belt',4),ring1:{...old('ring',3),df:0}};sv.bag=[{it:old('body',5),x:0,y:0}];sv.stash=[[{it:old('boots',3),x:0,y:0}]];sv.merc.eq={pori:{head:old('head',4)}};sv.kilnHold=[old('gloves',6)];delete sv.scr;delete sv.mat.whet;const f=fixSave(JSON.parse(JSON.stringify(sv)));const g=fixSave(JSON.parse(JSON.stringify(f)));
  o.mig=[f,g].map(s=>[s.eq.head.t,s.eq.belt.t,s.eq.ring1.t,s.bag[0].it.t,s.stash[0][0].it.t,s.merc.eq.pori.head.t,s.kilnHold[0].t,s.v,s.mat.whet,typeof s.scr].join());return o;});
-ok('등급 올리기',!w.grade.length,w.grade.slice(0,8));ok('다시 구워도 새김·주문서가 남음',w.keep);ok('빛 새김 한도·안전선·확률',!w.en.length,w.en.length?w.en:w.rate);ok('주문서',!w.sc.length,w.sc.slice(0,8));ok('새김 재료·주문서 떨어짐',w.drop===25,w.drop);ok('예전 저장 장비 옮기기(두 번 열어도 같음)',w.mig[0]==='8,5,3,6,3,5,8,2,0,object'&&w.mig[0]===w.mig[1],w.mig);
+ok('등급 올리기',!w.grade.length,w.grade.slice(0,8));ok('다시 구워도 새김·주문서가 남음',w.keep);ok('빛 새김 한도·안전선·확률',!w.en.length,w.en.length?w.en:w.rate);ok('주문서',!w.sc.length,w.sc.slice(0,8));ok('새김 재료·주문서 떨어짐',w.drop===25,w.drop);ok('예전 저장 장비 옮기기(두 번 열어도 같음)',w.mig[0]==='8,5,3,6,3,5,8,3,0,object'&&w.mig[0]===w.mig[1],w.mig);
 /* 월드맵: 1·2탄 맵을 이은 지역 */
 const mp=await p.evaluate(()=>{const o={bad:[]};for(const r of W.regions){const m=getMap(r.id);for(const l of LINKS[r.id]){const b=LINKS[l.to].find(q=>q.to===r.id);if(!b||!(l.x>1&&l.x<m.w-1))o.bad.push('길 '+r.id+'>'+l.to);}if(hopsTo('r_lusen',r.id)>20&&r.om==='in')o.bad.push('못 감 '+r.id);
   const J=JOIN[r.id];if(J){const n=J.plats.filter(q=>!m.plats.some(z=>z.x0===q.x0&&z.x1===q.x1)).length;if(n>1)o.bad.push('오를 수 없는 발판 '+r.id+' '+n);const L=SITES[r.id].slice().sort((a,b)=>a.X-b.X);for(let i=1;i<L.length;i++)if(L[i].X-L[i].hw<L[i-1].X+L[i-1].hw-.5)o.bad.push('겹침 '+L[i-1].id+'/'+L[i].id);}}
@@ -84,7 +85,23 @@ const g=await p.evaluate(()=>{const o={bad:[]};const MS=SETS.map((s,i)=>i).filte
  S.merc.have=['pori'];S.merc.cur='pori';o.pool=0;o.top=0;for(let i=0;i<2000;i++){const q=genMercSet(40),s=SETS[q.set[0]];if(!s.merc||s.req>40||q.set[1]<MSET_W&&q.b!=='poker')o.pool++;if(s.req===36)o.top++;}o.none=genMercSet(10)===null;S.merc.have=[];o.none2=genMercSet(70)===null;S.merc={cur:null,have:[],eq:{},down:false,st:1};G.merc=null;return o;});
 ok('길동무 여섯 모두 세트 셋을 네 점씩 낌',!g.bad.length,g.bad);ok('한솥밥: 생기 · 피해 · 물약 나누기',g.life&&g.allP&&g.share&&g.share0);ok('뒤는 네가 봐: 받는 피해 · 재사용 · 버티기',g.mdr&&g.mcdr&&g.hold&&g.hold2&&g.hold0);ok('이번엔 같이 가: 치명 · 기운 1.5배(벗으면 돌아옴)',g.crit&&g.auraOk,g.aura);
 ok('길동무 세트는 새벽이 못 끼고, 새벽 세트는 길동무에게 세트 효과 없음',g.dawn&&g.old);ok('길동무 세트 뽑기: 새벽 세트 뽑기에 안 섞이고, 만난 길동무 무기만, 레벨에 맞게',!g.mix&&!g.pool&&g.top>1200&&g.none&&g.none2,[g.mix,g.pool,g.top]);
+/* 직업과 스킬 */
+const c=await p.evaluate(()=>{const o={tree:[],cast:[],pt:[]};const mine=JSON.parse(JSON.stringify(S));
+ for(const cl of CLS){startGame(null,cl,'t');G.run=false;G.cut=null;closeAll();const all=['atk','def','pas'].flatMap(t=>TREE[cl][t].flatMap(L=>L.slice(1)));
+  for(const [,id] of all)if(SK[id].tab!=='pas'&&id!=='w_spin'&&!SIG[id])o.tree.push(cl+' 연출 없음 '+id);for(const [rq,id] of all)if(!SK[id]||rq<1||rq>60||!SK[id].n)o.tree.push(cl+' '+id);if(all.filter(q=>SK[q[1]].ult&&q[0]===60).length!==3)o.tree.push(cl+' 궁극기 '+all.filter(q=>SK[q[1]].ult).length);
+  /* 레벨마다 세 점, 60에 연 궁극기는 70까지 스무 점 */
+  const s0=S.sp;const L0=S.lv;gainXp(1);while(S.lv<10)gainXp(1e5);if(S.sp-s0!==3*(S.lv-L0))o.pt.push(cl+' 점수 '+(S.sp-s0)+'/'+(S.lv-L0));
+  const ult=all.find(q=>SK[q[1]].ult)[1];S.lv=59;S.sp=500;for(const q of all)if(!SK[q[1]].ult)learn(q[1]);if(!skWhy(ult))o.pt.push('59에 열림');S.lv=60;let n=0;while(!skWhy(ult)&&n<30){learn(ult);n++;}if(n<1||n>4)o.pt.push('60에 '+n);S.lv=70;while(!skWhy(ult)&&n<30){learn(ult);n++;}if(n!==20)o.pt.push('70에 '+n);
+  /* 공격·방어 스킬을 하나씩 다 써 본다 */
+  for(const [,id] of all.filter(q=>SK[q[1]].tab!=='pas')){try{G.cut=null;G.mobs=[];G.zones=[];G.shots=[];S.sk={[id]:10};S.st.str=S.st.dex=300;calc();const h=G.hero;Object.assign(h,{act:null,cds:{},mp:P.mana,hp:P.life,ash:60,st:{},dead:false,bf:{}});for(let i=0;i<4;i++){const m=mkMob(Object.keys(MOB)[3],70,h.x+1.5+i,h.y,0);m.hp=m.mhp=1e9;m.dmg=0;G.mobs.push(m);}skHTML(id);let ok=true;/* 한 발은 빗나갈 수 있어 몇 번 더 쏜다 */for(let k=0;k<8&&(!k||SK[id].tab==='atk'&&!G.mobs.some(m=>m.hp<m.mhp));k++){G.cut=null;h.cds={};h.act=null;h.st={};h.mp=P.mana;h.a=0;h.face=1;G.mobs.forEach((m,i)=>{m.x=h.x+.9+i;m.y=h.y;m.st={};});ok=cast(id,{x:h.x+3,y:h.y});for(let i=0;i<(k?40:110);i++){G.keys=i<24&&SK[id].k==='chan'?{R:true}:{};S.bar.R=id;tick(.05);if(i%9===0)render();}}
+    if(ok===false||SK[id].tab==='atk'&&SK[id].k&&SK[id].k!=='mark'&&!SK[id].give&&!G.mobs.some(m=>m.hp<m.mhp))o.cast.push(cl+' '+id);}catch(e){o.cast.push(cl+' '+id+' '+e.message);}}}
+ /* 직업이 없던 때의 저장 */
+ {const d=newSave('mag');delete d.cls;delete d.name;d.v=2;d.lv=30;d.st={str:60,dex:20,vit:40,ene:80};d.pp=0;d.sp=4;d.sk={ember_flick:20,dry_wood:6};d.eq.weapon=genItem(28,'rare',{b:'hammer'});const f=fixSave(JSON.parse(JSON.stringify(d)));o.old=f.v===newSave().v&&f.cls==='mag'&&f.lv===30&&!Object.keys(f.sk).length&&f.sp===90&&f.pp+Object.values(f.st).reduce((a,b)=>a+b)===200&&CLASS.mag.wp.includes(f.eq.weapon.b)&&f.bag.some(e=>e.it.b==='hammer');o.oldx=[f.cls,f.sp,f.pp,f.st,f.eq.weapon.b];o.again=JSON.stringify(fixSave(JSON.parse(JSON.stringify(f))))===JSON.stringify(f);const a=toClass(JSON.parse(JSON.stringify(d)),'arc','활이');o.arc=a.cls==='arc'&&a.eq.weapon.b==='bow'&&a.sp===90;}
+ /* 새벽은 곁을 걷고, 맞지도 때리지도 않는다 */
+ startGame(null,'arc','t');G.run=false;G.cut=null;for(let i=0;i<40;i++)tick(.05);o.dawn=!!G.dawn&&!G.allies.includes(G.dawn)&&!G.mobs.includes(G.dawn)&&Math.abs(G.dawn.x-G.hero.x)<8;
+ startGame(mine);G.run=false;G.cut=null;return o;});
+ok('직업 셋의 스킬 표: Lv 1~60, 궁극기 셋씩',!c.tree.length,c.tree);ok('레벨마다 3점 · 궁극기는 60에 열려 70까지 스무 점',!c.pt.length,c.pt);ok('공격·방어 스킬 모두 써짐',!c.cast.length,c.cast);ok('직업이 없던 저장 옮기기: 점수 돌려받고 장비·레벨 그대로',c.old&&c.again&&c.arc,[c.old,c.again,c.arc,c.oldx]);ok('새벽이 곁을 걸음',c.dawn);
 /* 내보내기·불러오기, 망가진 저장 */
-const s=await p.evaluate(()=>{const o={};const t=JSON.stringify({format:J3_FORMAT,version:1,data:S});importSave(t);o.back=JSON.parse(localStorage.getItem(J3_KEY)).lv===S.lv;try{importSave('{"format":"x"}');o.rej=false;}catch(e){o.rej=true;}const full=JSON.parse(JSON.stringify(S));o.broken=[];for(const k of Object.keys(newSave())){if(k==='v')continue;for(const v of [undefined,null]){const c=JSON.parse(JSON.stringify(full));c[k]=v;try{startGame(c);for(let i=0;i<3;i++)tick(.05);hud(.05);}catch(e){o.broken.push(k+': '+e.message);}}}return o;});
+const s=await p.evaluate(()=>{const o={};const t=JSON.stringify({format:J3_FORMAT,version:1,data:S});const at=importSave(t);o.back=at>0&&JSON.parse(localStorage.getItem(J3_SLOTS[at])).lv===S.lv;try{importSave('{"format":"x"}');o.rej=false;}catch(e){o.rej=true;}const full=JSON.parse(JSON.stringify(S));o.broken=[];for(const k of Object.keys(newSave())){if(k==='v')continue;for(const v of [undefined,null]){const c=JSON.parse(JSON.stringify(full));c[k]=v;try{startGame(c);for(let i=0;i<3;i++)tick(.05);hud(.05);}catch(e){o.broken.push(k+': '+e.message);}}}return o;});
 ok('불러오기',s.back);ok('다른 파일 거절',s.rej);ok('칸이 빠진 저장도 열림',!s.broken.length,s.broken.slice(0,8));
 ok('페이지 오류 없음',!errs.length,errs.slice(0,5));await b.close();console.log(bad?bad+'개 실패':'모두 통과');process.exit(bad?1:0);})();

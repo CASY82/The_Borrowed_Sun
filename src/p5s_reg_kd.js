@@ -37,9 +37,9 @@ regField({id:'kd_roof',name:'9권 · 접힌 지붕들',theme:'kd_roof',type:'B',
 regField({id:'kd_dump',name:'0권 · 폐기 장부 매립지',theme:'kd_alley',type:'A',region:'kd',lv:[49,55],mobs:['kd_f','kd_f','kd_a'],props:['shelf','bone','rock'],portals:KDB,wet:true,seed:34,bright:0.35,eliteP:0.04});
 for(let f=1;f<=12;f++){const rest=f===3||f===6||f===9,hp=f>=4&&f<=6?1.2:1;const mobs=rest?[]:f<=6?['kd_g','kd_g','kd_g','kd_g','kd_h','kd_h','kd_h','kd_h']:f<=9?['kd_h','kd_h','kd_h','kd_h','kd_h','kd_h','kd_h']:f<=11?['kd_h','kd_h','kd_h','kd_h','kd_h','kd_h','kd_h','kd_h','kd_h']:[];
   const m=regFloor({id:'kd_tw'+f,name:'서가탑 '+f+'층 · '+(f*3-2)+'~'+(f*3)+'권',theme:'kd_tower',region:'kd',tower:'kd',floor:f,lv:[50,58],mobs,safe:rest||f===12,hpMul:hp,elite:f>=7&&f<=11,timer:f>=10&&f<=11?120:0,wetAll:f===6,
-    down:f===1?'kd_town':'kd_tw'+(f-1),downLabel:f===1?'쪽수 광장으로':'아래층',up:f<12?'kd_tw'+(f+1):null,upLabel:'위층 ('+(f+1)+'층)',npcs:f===1?[{id:'kd_lib2',c:8,r:18}]:[]});
+    down:f===1?'kd_town':'kd_tw'+(f-1),downLabel:f===1?'쪽수 광장으로':'아래층',up:f<12?'kd_tw'+(f+1):null,upLabel:'위층 ('+(f+1)+'층)',npcs:f===1?[{id:'kd_lib2',c:11,r:18}]:[]});
   m.towerStart='kd_tw1';if(f===6){const P0=m.portals.find(p=>p.to==='kd_tw7');const h0=P0.hidden;P0.hidden=()=>!(chs('p2c6').started||chDone('p2c6'))||h0();}
-  m.picks=[0,1,2].map(i=>({c:[6,20,34][i],r:[18,10,14][i],id:'bm'+f+'_'+i,gone:()=>!qActive('kd11')||(qSt('kd11').got||[]).includes('bm'+f+'_'+i),fn:()=>{const s=qSt('kd11');s.got=s.got||[];s.got.push('bm'+f+'_'+i);toast('책갈피 '+s.got.length+'/36',1.6);}}));}
+  m.picks=[0,1,2].map(i=>({c:[6,22,34][i],r:[18,10,14][i],id:'bm'+f+'_'+i,gone:()=>!qActive('kd11')||(qSt('kd11').got||[]).includes('bm'+f+'_'+i),fn:()=>{const s=qSt('kd11');s.got=s.got||[];s.got.push('bm'+f+'_'+i);toast('책갈피 '+s.got.length+'/36',1.6);}}));}
 MAPS.kd_tw12.bossSpot=[20,18];
 const _loadMap_kd=loadMap;loadMap=function(id,from){_loadMap_kd(id,from);if(id==='kd_tw12'&&!enemies.some(e=>e.d.id==='kd_boss'&&!e.gone))later(1.5,()=>{if(M.id==='kd_tw12')regBossSpawn('kd_tw12','kd_boss',22,18);});};
 addEntry('p2c3gate',{c:54,r:17,to:'kd_town',label:'장부선 선착장 · 카르덴',hidden:()=>!(chs('p2c3').started||chDone('p2c3'))});

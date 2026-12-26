@@ -1,7 +1,7 @@
 /* ===== 엔딩 후 허브 · 이나의 뱃길 · 덧붙인 장 · 각성 시험 장소 (기획서 4.6 · 6.5 · 3.3) ===== */
 const cleared=()=>chDone('p3c12');
 /* 허브: 루센 마을 · 첫 등대로 가는 포털 · 엔딩 후 NPC */
-MAPS.town.npcs.push({id:'miru',c:18,r:17,show:cleared},{id:'ina',c:56,r:17,show:cleared});
+MAPS.town.npcs.push({id:'miru',c:18,r:17,show:cleared},{id:'ina',c:54,r:17,show:cleared});
 MAPS.town.portals.push({c:7,r:17,to:'p3c12lusen',label:'첫 등대',hidden:()=>!cleared()});
 MAPS.p3c12lusen.npcs.push({id:'echo',c:54,r:8,show:cleared});
 const goramHome=MAPS.gordin.npcs.find(n=>n.id==='goram');
@@ -12,7 +12,10 @@ const _respawn_h=respawn;respawn=function(){_respawn_h();if(cleared()&&M.id!=='t
 const HUB_SHOP=()=>['hp2','mp2','hp3','mp3'].concat(S.lv>=60?['hp4']:[],S.lv>=70?['mp4']:[],S.lv>=110?['hp5']:[],S.lv>=190?['hp6']:[],['ret1']);
 const _npcTalk_h=npcTalk;npcTalk=function(id){if(qHasTalk(id))return _npcTalk_h(id);
   if(id==='bart'&&!npcQuestState(id)){talk('bart',NPCNAME.bart,['어서 와. 광닢만 있으면 돼.'],[{label:'물건 사고팔기',fn:()=>{S.shopList=cleared()?HUB_SHOP():null;S.win='shop';}},{label:'그만두기',fn:()=>{}}]);return;}
-  if(id==='ina'&&cleared()&&!npcQuestState(id)){ferryOpen(0);return;}
+  /* 이나: 퀘스트를 받을 수 있거나 진행 중이어도 뱃길은 늘 고를 수 있다. 막으면 퀘스트 목적지와 3차 각성 시험장에 못 간다 */
+  if(id==='ina'&&cleared()){const qs=npcQuestState(id);if(!qs){ferryOpen(0);return;}
+    if(qs.mark!=='?'){const q=QUESTS[qs.q],offer=qs.mark==='!',ch=[{label:'뱃길 타기',fn:()=>later(0.05,()=>ferryOpen(0))},{label:'그만두기',fn:()=>{}}];
+      if(offer)ch.unshift({label:'「'+q.name+'」',fn:()=>later(0.05,()=>offerQuest(id,qs.q))});talk('ina','이나',[offer?'할 이야기가 있어. 배도 준비돼 있고.':qStep(qs.q).prog||q.prog],ch);return;}}
   if(id==='goram'&&M.id==='gordin'&&cleared()&&!npcQuestState(id)){talk('goram','고람',['화덕에 다시 불이 들어갔다. 빛을 쇠에 새기는 법은 아르타 대장장이가 안다.'],[{label:'빛 새기기',fn:openEnhance},{label:'그만두기',fn:()=>{}}]);return;}
   if(id==='miru'&&M.id==='town'&&!npcQuestState(id)){talk('miru','미루',['해가 제날에 와. 루센 사람들이 이제 해를 배웅하지 않아.']);return;}
   if(id==='echo'&&!npcQuestState(id)){talk('echo','에코',['(에코가 렌즈 곁에서 조용히 빛을 본다.)']);return;}

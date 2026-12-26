@@ -26,8 +26,8 @@ for(const [map,oldId,c,role] of CIVILIAN_REPLACEMENTS){const m=MAPS[map],i=m.npc
 }
 const VILLAGE_RESIDENT_ROLES={town:[0,2,9],burrow:[6,11],salgu:[3,6,11],gordin:[4,7],inkgol:[8,2],c10irene:[6,10],c11ern:[7,9],p2c3city:[3,8],p2c7city:[1,10],p2c5hall:[2,10],p3c1kanon:[8,9],p3c4stair:[4,5],p3c6camp:[1,6],p3c8bay:[0,10],kd_town:[3,11],hr_town:[4,7],as_town:[6,11],nx_town:[2,10]};
 for(const [map,roles] of Object.entries(VILLAGE_RESIDENT_ROLES)){const m=MAPS[map];roles.forEach((role,i)=>{let spot=null;
- const occupied=[...m.npcs,...m.portals,...m.torches,...(m.waypoint?[m.waypoint]:[]),...(m.marks2||[])];
- for(let c=6;c<m.cols-5&&!spot;c+=2)for(let r=m.rows-2;r>=3;r--){if(m.grid[r+1]?.[c]!=='#'||m.grid[r][c]!=='.'||m.grid[r-1][c]!=='.')continue;
+ const occupied=[...m.npcs,...m.portals,...m.torches,...(m.waypoint?[m.waypoint]:[]),...(m.marks2||[]),...(m.picks||[])];
+ for(let c=6;c<m.cols-5&&!spot;c+=2)for(let r=m.rows-2;r>=3;r--){if(m.grid[r+1]?.[c]!=='#'||m.grid[r][c]!=='.'||m.grid[r-1][c]!=='.'||nearRope(m,c,r))continue;
  if(occupied.some(n=>Math.abs(n.c-c)<5&&Math.abs(n.r-r)<5))continue;spot={c,r};break;}
  if(spot)m.npcs.push(makeCivilian(map,role,spot,'new'+i));
  });}

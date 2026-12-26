@@ -9,6 +9,9 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
   await page.addInitScript(()=>localStorage.setItem('borrowed-sun-geonnen-1','{"clear":true}'));
   await page.goto('file://'+path.resolve(__dirname,'../jieun/index.html'));
   await page.click('text=새로 시작');
+  if(process.env.SHOTS)await page.screenshot({path:'/tmp/pick.png'});
+  await page.click('#title .cls button:nth-child(1)');
+  await page.click('text=떠나기');
   await page.waitForTimeout(650);
   const props=[...fs.readFileSync(path.resolve(__dirname,'../src3/c3_props.js'),'utf8').matchAll(/case'([^']+)'/g)].map(m=>m[1]);
   const result=await page.evaluate(props=>{
@@ -17,6 +20,7 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
       counts[group]=(counts[group]||0)+1;
       if(!c||!c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4!==3&&v>100))missing.push([group,id]);
     }
+    for(const cls of CLS)for(const an of Object.keys(FR))check('hero',cls+an,JArt.human({id:'me_'+cls},an,0));
     for(const id of ['atk',...Object.keys(SK)])check('skill',id,JArt.skill(id));
     for(const id in MERC)MERC[id].sk.forEach(([name],i)=>check('merc',name,JArt.merc(id,i)));
     RW.forEach((r,rw)=>check('words',r[0],JArt.item({b:r[2][0],rw})));
@@ -50,6 +54,6 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
   await page.evaluate(()=>{closeAll();openPanel('map')});
   await page.waitForTimeout(300);
   if(process.env.SHOTS)await page.screenshot({path:'/tmp/map.png'});
-  assert.deepEqual(errors,[]);assert.deepEqual(result.missing,[]);assert.equal(result.sheets,23);
+  assert.deepEqual(errors,[]);assert.deepEqual(result.missing,[]);assert.equal(result.sheets,30);
  }finally{await browser.close()}
 })();

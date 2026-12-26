@@ -88,9 +88,11 @@ const MAIL_SPOTS={g1c2rocks:24};
 function mailSpotFor(m){if(!m||!m.grid)return null;if(m.mailbox!==undefined)return m.mailbox;let base=null,r0=null;
   if(m.waypoint){base=m.waypoint.c+3;r0=m.waypoint.r;}else if(MAIL_SPOTS[m.id]!=null&&mailG2())base=MAIL_SPOTS[m.id];
   if(base==null){m.mailbox=null;return null;}
-  const busy=c=>(m.npcs||[]).some(n=>Math.abs(n.c-c)<3)||(m.portals||[]).some(p=>Math.abs(p.c-c)<2)||(m.waypoint&&Math.abs(m.waypoint.c-c)<2);
+  const near=(o,c,r,n)=>Math.abs(o.c-c)<n&&Math.abs((o.r!=null?o.r:r)-r)<4;
+  const busy=(c,r,n)=>(m.npcs||[]).some(o=>near(o,c,r,n))||(m.portals||[]).some(o=>near(o,c,r,3))||(m.picks||[]).some(o=>near(o,c,r,2))||(m.waypoint&&near(m.waypoint,c,r,3))||nearRope(m,c,r);
   const floor=c=>{for(let r=(r0!=null?Math.max(0,r0-3):0);r<m.rows-1;r++)if(m.grid[r+1][c]==='#'&&m.grid[r][c]!=='#')return r;return null;};
-  for(const d of [0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8,-8]){const c=base+d;if(c<1||c>=m.cols-1||busy(c))continue;const r=floor(c);if(r!=null){m.mailbox={c,r};return m.mailbox;}}
+  /* 사람과 세 칸 떨어진 가까운 자리를 먼저 찾고, 없으면 두 칸까지 좁힌다 */
+  for(const [n,far] of [[3,5],[2,12]])for(let i=0;i<=far*2;i++){const d=i%2?(i+1)/2:-i/2,c=base+d;if(c<1||c>=m.cols-1)continue;const r=floor(c);if(r!=null&&!busy(c,r,n)){m.mailbox={c,r};return m.mailbox;}}
   m.mailbox=null;return null;}
 function mailNear(){const b=mailSpotFor(M);return !!b&&Math.hypot(P.x+P.w/2-(b.c*TS+8),P.y+P.h/2-((b.r+1)*TS-14))<26;}
 {const _n=nearThings;nearThings=function(){const old=_n();const b=mailSpotFor(M);if(!b||!mailNear())return old;const x=b.c*TS+8,y=(b.r+1)*TS-14,cx=P.x+P.w/2,cy=P.y+P.h/2;

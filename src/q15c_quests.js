@@ -77,7 +77,7 @@ function g2FloorR(md,c){if(md.ground!=null)return md.ground-1;const G=md.grid;if
 /* 주는 사람을 그 사냥터 입구에 세운다 — 받을 수 있거나, 하는 중이거나, 보상을 받을 때만 보인다 */
 function g2QNpcShow(npc,field){for(const q in QUESTS){const Q=QUESTS[q];if(Q.npc!==npc||Q.field!==field||!/^g2[ps]_/.test(q))continue;if(qActive(q)||qAvail(q))return true;}return false;}
 {const at={};for(const q in QUESTS){const Q=QUESTS[q];if(!/^g2[ps]_/.test(q))continue;const k=Q.field+'|'+Q.npc;if(at[k])continue;const md=MAPS[Q.field];if(!md)continue;
-  const n=md.npcs.length;at[k]=1;let c=12+(n-1)*4;while(md.npcs.some(o=>Math.abs(o.c-c)<3))c+=3;md.npcs.push({id:Q.npc,c,r:g2FloorR(md,c),show:()=>g2On()&&g2QNpcShow(Q.npc,Q.field)});}}
+  const n=md.npcs.length;at[k]=1;let c=12+(n-1)*4;while(md.npcs.some(o=>Math.abs(o.c-c)<3)||nearRope(md,c,g2FloorR(md,c)))c+=3;md.npcs.push({id:Q.npc,c,r:g2FloorR(md,c),show:()=>g2On()&&g2QNpcShow(Q.npc,Q.field)});}}
 /* 장 끝 화면에서 Enter → 준비 창(문턱이 있으면) · 준비 퀘스트를 받으면 그 사냥터가 지도에 열린다 */
 {const _qa=qAccept;qAccept=function(qid){_qa(qid);const Q=QUESTS[qid];if(g2On()&&Q&&Q.field){S.g2.fvis=S.g2.fvis||{};S.g2.fvis[Q.field]=1;}};}
 /* 사냥터 입구의 주는 사람: 장 대사·가게 래퍼(q8 녹스 서기·레나 · q7f/q11a 뼈 장인 가게)가 말을 먼저 가로채면 준비 퀘스트를 영영 못 받는다(1부 7·10장, 2부 1·6장 문턱이 막힘)

@@ -15,13 +15,15 @@ function rvPath(list){const path=[];
     for(const b of ch.beats){const w=b.when||{};if(w.map)visit(ch,w.map,prev);if(b.go)visit(ch,b.go.map,b);prev=b;}}
   return path;}
 function rvBusy(m){const L=[...m.portals,...m.npcs];for(const k of ['waypoint','mailbox','lamp','shop'])if(m[k]&&m[k].c!=null)L.push({c:m[k].c,r:m[k].r!=null?m[k].r:(m.start||m.portals[0]||{r:0}).r});
+  /* 편지함은 처음 그릴 때 자리를 잡으므로 여기서 먼저 정한다 */
+  if(m.waypoint&&typeof mailSpotFor==='function'){const b=mailSpotFor(m);if(b&&!L.some(o=>o.c===b.c&&o.r===b.r))L.push(b);}
   for(const ch of CHAPTERS)for(const b of ch.beats){const w=b.when||{};if(w.map===m.id&&w.at)L.push(w.at);}
   return L;}
-/* 서 있을 수 있는 칸 가운데 (c,r)에 가장 가깝고 다른 문 · 사람과 겹치지 않는 칸 */
+/* 서 있을 수 있는 칸 가운데 (c,r)에 가장 가깝고 다른 문 · 사람 · 줄과 겹치지 않는 칸 */
 function rvSpot(m,c,r){const G=m.grid,busy=rvBusy(m);let best=null;
   for(const gap of [5,4,3]){
     for(let y=2;y<m.rows-1;y++)for(let x=2;x<m.cols-2;x++){
-      if(G[y][x]!=='.'||G[y-1][x]!=='.'||!'#='.includes(G[y+1][x]))continue;
+      if(G[y][x]!=='.'||G[y-1][x]!=='.'||!'#='.includes(G[y+1][x])||nearRope(m,x,y))continue;
       if(busy.some(b=>Math.abs(b.c-x)<gap&&Math.abs(b.r-y)<4))continue;
       const score=Math.abs(x-c)+Math.abs(y-r)*5;if(!best||score<best.score)best={c:x,r:y,score};}
     if(best)return best;}

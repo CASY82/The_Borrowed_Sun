@@ -32,6 +32,12 @@ const PORT=9300+Math.floor(Math.random()*400),ROOT=path.resolve(__dirname,'..'),
     /* 위쪽 버튼 · 조작법 */
     await sleep(400);const dom=()=>page.evaluate(()=>[document.getElementById('b-skill').textContent,(document.querySelector('.guide [data-key="claim"]')||{}).textContent,(document.getElementById('b-g2mates')||{}).textContent]);
     assert.deepEqual(await dom(),['스킬 (F7)',g2?undefined:'Home',g2?'동료 (F10)':undefined]);
+    /* 회상 버튼: 키를 바꾸면 글자도 바뀌고, 이야기를 끝내기 전엔 안내만, 끝낸 뒤엔 열고 닫는다 */
+    const rc=()=>page.evaluate(()=>document.getElementById('b-recall').textContent);assert.equal(await rc(),'회상 (N)');
+    await page.evaluate(()=>bindCode('winRecall','F2'));await sleep(400);assert.equal(await rc(),'회상 (F2)');
+    const clickRc=()=>page.evaluate(()=>{document.getElementById('b-recall').click();return S.state;});
+    await page.evaluate(play);assert.equal(await clickRc(),'play');has(await grab(),'회상은 이야기를 끝까지 본 뒤에 열립니다');
+    await page.evaluate(()=>{S.gameClear=true;chs(CHAPTERS[0].id).done=true;});assert.equal(await clickRc(),'recall');has(await grab(),'회상 · 레나의 수첩');assert.equal(await clickRc(),'play');
     /* 비운 키 · 처음 설정으로 */
     await page.evaluate(()=>bindCode('winInv','F6'));has(await grab(hintCode),'시험 Home으로 · 미지정을');
     await page.evaluate(()=>resetKeys());has(await grab(hintCode),'시험 D로 · R을 · N으로 · K 스킬 창');await sleep(400);assert.equal((await dom())[0],'스킬 (K)');
