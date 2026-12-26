@@ -93,9 +93,9 @@ ok(run("(()=>{const f=g2mStats('goram');return f.skcd>=10&&f.grace===6})()"),'�
 run("(()=>{const m=mates.find(m=>m.id==='goram');m.stage=2;m.decayT=0.01;m.ecGraceUsed=false;m.ecSt0=2;g2PartyTick(1/60);globalThis.__gr=m.decayT;})()");ok(run("__gr>5"),'유예 실제 동작 (썩기 직전 +6초)');
 
 /* 그림 */
-const miss=JSON.parse(run("JSON.stringify(Object.keys(ITEMS).filter(id=>/^g2m_(ec|\\w+_0[78]$)/.test(id)))")).filter(id=>{drawCalls=[];run(`for(const k in IC)if(k===${JSON.stringify(id)})delete IC[k];icon(${JSON.stringify(id)})`);return !drawCalls.some(a=>/g2-echo-gear-v1/.test(a[0]?.src||''));});
-assert.deepEqual(miss,[]);ok(true,'새 아이템 18종 그림 (g2-echo-gear-v1.png)');
-ok(fs.existsSync('assets/g2-echo-gear-v1.png'),'그림 파일');
+const miss=JSON.parse(run("JSON.stringify(Object.keys(ITEMS).filter(id=>/^g2m_(ec|\\w+_0[78]$)/.test(id)))")).filter(id=>{drawCalls=[];run(`for(const k in IC)if(k===${JSON.stringify(id)})delete IC[k];icon(${JSON.stringify(id)})`);return !drawCalls.some(a=>/g2-echo-gear-v2/.test(a[0]?.src||''));});
+assert.deepEqual(miss,[]);ok(true,'새 아이템 18종 그림 (g2-echo-gear-v2.png)');
+ok(fs.existsSync('assets/g2-echo-gear-v2.png'),'그림 파일');
 
 /* 저장 */
 const sv=run("JSON.stringify(g2Serialize().ec)");run("g2InitState(JSON.parse(JSON.stringify(g2Serialize())))");ok(run("JSON.stringify(S.g2.ec)")===sv&&run("ecSt().clears")===2,'저장·불러오기: 기록 유지');
