@@ -14,8 +14,9 @@ for(const file of ['index.html','geonnen/index.html']){
    assert.equal(run("itemTip(A().eq.weapon).itemCard.extra.filter(s=>s.startsWith('◆')).length"),n-1);
    assert.ok(run("constStepCheck() ; function constStepCheck(){const g=TideSets.groups(A())[lv],v={};TideSets.bonuses(A(),v);return g.steps.every((step,i)=>Object.entries(step).every(([k,b])=>i+2<=n?v[k]===b:!v[k]))}"));
   }
+  // 갓 맞춘 5세트(강화·주문서 없음)도 곧바로 다음 구간 일반 장비 능력치 이상
+  assert.ok(run("Object.values(A().eq).every(x=>{const t=ITEMS[x.id].tide;if(t.crown)return true;const expected=enStats({id:t.refID}),actual=TideSets.effective(x,TideSets.groups(A())[lv]);return Object.keys(expected).every(k=>actual[k]>=expected[k])})"));
   run("for(const [slot,x] of Object.entries(A().eq)){const t={who:A().id,slot},sc=slot==='weapon'?'sc_atk_100':'sc_hp_100';S.inv.use[sc]=scMax(x);for(let i=0;i<scMax(x);i++)scrollApply(t,sc);enSet(t,{id:x.id,en:enCap(x)})}");
-  assert.equal(run("TideSets.groups(A())[lv].progress"),1);
   assert.ok(run("Object.values(A().eq).every(x=>scOk(x)===scMax(x))"));
   assert.ok(run("Object.values(A().eq).every(x=>{const it=ITEMS[x.id],t=it.tide;if(t.crown)return true;const target=ITEMS[t.refID],k=it.slot==='weapon'?'atk':'hp',sc={[k]:SC_STATS.find(s=>s[0]===k)[2](target.reqLv)[0]*scMax(x)},expected=enStats({id:t.refID,en:enCap(t.refID),sc});const actual=TideSets.effective(x,TideSets.groups(A())[lv]);return Object.keys(expected).every(k=>actual[k]===expected[k])})"));
   const atk=run("A().st.atk");

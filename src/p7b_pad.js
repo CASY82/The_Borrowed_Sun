@@ -4,11 +4,11 @@
   function update(){const pad=$('pad');if(!pad||typeof S==='undefined'||!S||!S.state||!pad.offsetParent)return;const ch=A();if(!ch)return;
     for(const k in SLOT){const b=pad.querySelector('[data-k="'+k+'"]');if(!b)continue;const sl=SLOT[k],sid=ch.keys&&ch.keys[sl],s=sid&&rank(ch,sid)?skDef(ch,sid):null;
       let ic=null;if(s){try{ic=skIcon(s);}catch(_){ic=null;}}
-      if(!s||!ic||!ic.width){if(b.dataset.mode!=='text'){b.dataset.mode='text';b.textContent='스킬'+sl;b.title='';}continue;}
+      if(!s||!ic||!ic.width){const t='스킬'+slotKey(sl);if(b.dataset.mode!=='text'||b.textContent!==t){b.dataset.mode='text';b.textContent=t;b.title='';}continue;}
       let c=b.querySelector('canvas');if(b.dataset.mode!=='icon'||!c){b.dataset.mode='icon';b.innerHTML='';c=document.createElement('canvas');c.width=48;c.height=48;
         c.style.cssText='display:block;width:70%;max-width:36px;margin:0 auto;image-rendering:pixelated;pointer-events:none';b.appendChild(c);const t=document.createElement('span');t.className='k';b.appendChild(t);}
       const x=c.getContext('2d');x.clearRect(0,0,48,48);x.fillStyle='#2a2430';x.fillRect(0,0,48,48);x.imageSmoothingEnabled=ic.width>=48;try{x.drawImage(ic,0,0,48,48);}catch(_){}
-      b.querySelector('.k').textContent=sl+' '+s.name.replace(/\s/g,'').slice(0,3);b.title=s.name;c.style.opacity=ch.cd&&ch.cd[sid]>0?'0.35':'1';}}
+      b.querySelector('.k').textContent=slotKey(sl)+' '+s.name.replace(/\s/g,'').slice(0,3);b.title=s.name;c.style.opacity=ch.cd&&ch.cd[sid]>0?'0.35':'1';}}
   setInterval(()=>{try{update();}catch(_){}},250);})();
 /* 터치 버튼에 「갚기」(R)가 없어 터치로는 브란의 빚을 줄일 길이 없었다 — 칸을 하나 더 붙인다 (길게 누르면 전부 갚기, p9zc) */
 (function(){const grp=document.querySelector('#pad .act');if(!grp||grp.querySelector('[data-k="repay"]'))return;

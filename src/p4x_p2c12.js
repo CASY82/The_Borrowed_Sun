@@ -15,31 +15,46 @@ chapter({id:'p2c12',num:'2부 「긴 밤」 · 12장',title:'우리도 빌렸다
     {id:'p2c12eira',name:'에이라 · 침묵의 관',cols:70,rows:20,theme:'eira_hall',bright:0.18,safe:true,ceil:2,ground:17,start:{c:4,r:16},npcs:[{id:'nogi',c:50,r:16}]}],
   beats:[
     {id:'start',when:{map:'p2c12yard'},card:true,fn:()=>{P.cur='seon';},scene:[
-      ['lena','레나','(솔타르는 사흘간 장례를 치렀다. 사람들의 손등에 찍혀 있던 살구꽃 빚 자국은 깨끗한 빈칸으로 변했다. 미루와 레나, 세온은 이라의 저녁빛이 흘러간 그늘계 길을 따라 다시 녹스로 내려갔다.)']],hint:'마당 한가운데 · 등잔을 든 사람들'},
-    {id:'song',when:{map:'p2c12yard',x:[26,34]},scene:[],hint:'보르스 · 세라핀'},
-    {id:'bors',when:{map:'p2c12yard',talk:'bors'},scene:[]},
-    {id:'down',when:{map:'p2c12yard',talk:'serafin'},scene:[],hint:'바닥의 구멍으로 (오른쪽 끝)'},
-    {id:'thin',when:{map:'p2c12down',x:[40,60]},scene:[],go:{map:'p2c12nox',c:4,r:18}},
+      ['lena','레나','(땅에 묻을 것이 아무것도 남아 있지 않았다. 레나는 그 사실을 기록해야 했다. 결국 이름만 또박또박 적었다. 솔타르는 꼬박 사흘 동안 장례를 치렀다.)']],hint:'마당 한가운데 · 등잔을 든 사람들'},
+    {id:'song',when:{map:'p2c12yard',x:[26,34]},scene:[
+      ['lena','레나','(사람들은 「돌려드립니다」를 불렀다. 등잔을 감싸 쥔 손마다, 살구꽃이 있던 자리에 선명한 하얀 줄이 새겨져 있었다.)']],hint:'보르스 · 세라핀'},
+    {id:'bors',when:{map:'p2c12yard',talk:'bors'},scene:[
+      ['bors','보르스','이 하얀 줄 말입니다. 마음에 들지는 않습니다. 긁어낸 자리에도 똑같이 생겼거든요.']]},
+    {id:'down',when:{map:'p2c12yard',talk:'serafin'},scene:[
+      ['miru','미루','아래로 내려갈 거예요.'],
+      ['lena','레나','갚은 빚은 장부에서 지워져. 하지만 그게 빛이 없어졌다는 뜻은 아니야. 갚은 빛은 어딘가에 가 있어. …나도 같이 갈게.']],hint:'바닥의 구멍으로 (오른쪽 끝)'},
+    {id:'thin',when:{map:'p2c12down',x:[40,60]},scene:[
+      ['lena','레나','(기우였다. 할머니의 저녁빛이 흘러간 길이 그늘계를 가로질러 이어져 있었다. 길가의 수많은 칸에서 글자들이 깨끗이 지워져 있었다.)']],go:{map:'p2c12nox',c:4,r:18}},
     {id:'field',when:{map:'p2c12nox'},scene:[
-      ['miru','미루','보세요! 할머니의 저녁빛이 내려와서 녹스 사람들이 깨어나고 있어요! 그리고 저기… 이렌 바다에 잠들어 있던 열두 살 여자아이예요!']],hint:'레나는 무언가를 찾고 있다 · 들판의 가장자리'},
+      ['lena','레나','(이전에 레나는 녹스를 \'바람도 발소리도 없는 들판\'이라고 기록했다. 그런데 이번에는 소리가 들렸다. 발소리였다. 잠들어 있던 씨앗들이 열려 있었다.)'],
+      ['miru','미루','저녁빛이야. 할머니 빛이야.']],hint:'레나는 무언가를 찾고 있다 · 들판의 가장자리'},
     {id:'ina',when:{map:'p2c12nox',talk:'ina'},scene:[
-      ['ina','이나','(발밑의 그림자 에코를 내려다보며) 내 이름은 이나야. 500년 동안 자다 깨어났어. 너희가 보증해 줘서 내 그림자(에코)가 돌아왔대.']],hint:'들판 한가운데 · 처음 눈을 뜬 장로'},
+      ['ina','이나','이나.'],
+      ['ina','이나','자고 있는데, 아주 멀리서 불렀어. 그다음에는 누가 아주 가까이서 여러 번 불렀어. 내 목소리 같은 목소리로.'],
+      ['lena','레나','(아이의 긴 그림자가 레나의 발끝까지 닿아 있었다. 이나는 그 그림자를 가만히 내려다보더니, 아주 작게 말했다.)'],
+      ['ina','이나','이쪽.']],hint:'들판 한가운데 · 처음 눈을 뜬 장로'},
     {id:'elder',when:{map:'p2c12nox',talk:'elder'},scene:[
-      ['ina','이나','(깨어난 녹스 장로의 옛말을 통역하며) 장로님이 그러시는데… 충격적인 얘기야. \'우리 녹스도 이 해를 공허 너머 다른 세계에서 빌려 왔다\'고 하셔!'],
-      ['lena','레나','뭐라고?! 그럼 녹스는 아르타에 해를 빌려준 게 아니라, 갚을 수 없어서 맡겨 놓은 거였어?! 대체 녹스의 만기는 언제야?!'],
-      ['ina','이나','빌려준 사람들이 꺼지지 않는 등불을 표식으로 남겼대. 그 등이 꺼지면 만기래. 아르타 북쪽 끝… \'에이라\'라는 얼음 땅에 있대.']],go:{map:'p2c12eira',c:4,r:16}},
+      ['aurg','아우르','(장로의 말을 옮기며) 작은 해에게 고맙다고 하신다. 저녁빛을 보내 준 분께도. 천 년 동안 깨어나지 못한 것이, 내려오는 빛이 차가웠기 때문만은 아니라고……. (말이 뚝 멈춘다)'],
+      ['ina','이나','우리도 이 해를 빌렸대. 공허 너머 또 다른 섬에서. 아르타에는 빌려준 게 아니라 맡긴 거래. 산 것들의 하루로 데워 달라고.'],
+      ['aurg','아우르','왜 나한테 말하지 않았습니까. …알았어도 지켰을 겁니다.'],
+      ['ina','이나','지키는 사람이…… 그게 남의 것인 줄 알면, 끝까지 못 지킬까 봐.'],
+      ['miru','미루','그럼 녹스가 갚을 날은 언제래?'],
+      ['ina','이나','언제인지는 모른대. 대신 표가 있대. 해를 빌려준 사람들이 남긴 표. 안 꺼지는 등이래. 그 등이 꺼지면 그날이 만기라고. 그런데 그 등이 녹스에는 없대.'],
+      ['lena','레나','에이라.']],go:{map:'p2c12eira',c:4,r:16}},
     {id:'eira',when:{map:'p2c12eira'},scene:[
-      ['lena','레나','(바로 그 시각, 아르타 최북단 에이라의 얼음 방 \'침묵의 관\'. 천 년 동안 단 한 번도 흔들리지 않았던 \'마지막 등\'이 등지기 녹이의 눈앞에서 툭 꺼져 버렸고, 얼음 관들이 갈라지는 소리가 울려 퍼졌다.)']],hint:'방의 끝 · 마지막 등'},
-    {id:'lamp',when:{map:'p2c12eira',at:{c:62,r:16,label:'마지막 등'}},fn:()=>{chs('p2c12').flags.out=1;MAPS.p2c12eira.bright=0.0;lvKey=-1;S.shake=4;},scene:[],finish:true}],
+      ['nogi','녹이','(얼음 대륙 에이라에게 \'긴 밤\'은 낯선 일이 아니었다. 침묵의 관이 늘어선 얼음의 방 맨 끝, 낮은 단 위에 기름도 심지도 없는 등불 하나가 놓여 있었다. 녹이는 그날 밤도 방으로 들어섰다.)']],hint:'방의 끝 · 마지막 등'},
+    {id:'lamp',when:{map:'p2c12eira',at:{c:62,r:16,label:'마지막 등'}},fn:()=>{chs('p2c12').flags.out=1;MAPS.p2c12eira.bright=0.0;lvKey=-1;S.shake=4;},scene:[
+      ['nogi','녹이','(불은 평소처럼 켜져 있었다. 녹이가 습관처럼 몸을 돌린 순간, 불꽃이 미세하게 흔들렸다. 방 안에는 한 점의 바람도 없었다.)'],
+      ['nogi','녹이','(어둠 속, 등 뒤에서 얼음이 갈라지는 소리가 났다. 하나가 아니었다. 에이라의 마지막 등이 꺼졌다.)']],finish:true}],
   finish:{xp:55000,coin:18000,items:[['hp3',8],['inkvial',12]],sub:'제2부 「긴 밤」 끝 — 에이라의 마지막 등이, 천 년 만에 처음으로 꺼졌다.',info:'다음: 3부 「돌아가는 장부」'},
   post(dt){const st=chs('p2c12');if(!st.done&&st.b.start&&P.cur!=='seon'&&['p2c12yard','p2c12down','p2c12nox','p2c12eira'].includes(M.id))P.cur='seon';if(M.id==='p2c12down'&&S.state==='play')for(const k of ['claim','sk1','sk2','sk3','sk4','repay'])pressed[k]=false;},
   things(cam){
-    if(M.id==='p2c12yard'){for(let i=0;i<40;i++){const x=(10+i*1.1)*TS-cam.x+h2(i,5)*6,y=17*TS-cam.y,h=14+h2(i,6)*6;g.fillStyle=['#3a3040','#4a3a38','#2e3438'][i%3];g.fillRect(Math.round(x),Math.round(y-h),8,h);g.fillStyle='#9a9690';g.fillRect(Math.round(x+1),Math.round(y-h-5),6,5);g.fillStyle='#ffb060';g.fillRect(Math.round(x+3),Math.round(y-h-12+Math.sin(S.time*3+i)),2,4);}}
+    if(M.id==='p2c12yard'){for(let i=0;i<40;i++){const x=(10+i*1.1)*TS-cam.x+h2(i,5)*6,y=17*TS-cam.y,h=14+h2(i,6)*6;StoryArt.person(i,x,y,h+8,.72);g.fillStyle='#ffb060';g.fillRect(Math.round(x+3),Math.round(y-h-12+Math.sin(S.time*3+i)),2,4);}}
     if(M.id==='p2c12down'){g.strokeStyle='rgba(240,240,248,0.45)';for(let c=0;c<M.cols;c+=6){const X=Math.round(c*TS-cam.x)+0.5;g.beginPath();g.moveTo(X,16*TS-cam.y);g.lineTo(X,H);g.stroke();}g.strokeStyle='rgba(255,190,120,0.6)';g.beginPath();g.moveTo(-cam.x,16*TS-cam.y+2);g.lineTo(110*TS-cam.x,16*TS-cam.y+30);g.stroke();}
-    if(M.id==='p2c12nox'){for(let i=0;i<46;i++){const c=3+i*2.5,X=c*TS-cam.x;if(X<-20||X>W+20)continue;const Y=19*TS-cam.y,open=h2(i,8)<0.3;g.fillStyle='rgba(230,226,214,0.55)';if(open){g.beginPath();g.ellipse(Math.round(X-5),Math.round(Y-6),5,7,-0.6,0,7);g.ellipse(Math.round(X+5),Math.round(Y-6),5,7,0.6,0,7);g.fill();g.fillStyle='rgba(255,170,110,0.6)';g.fillRect(Math.round(X-1),Math.round(Y-4),2,2);}else{g.beginPath();g.ellipse(Math.round(X),Math.round(Y-9),9,9,0,0,7);g.fill();}}
+    if(M.id==='p2c12nox'){for(let i=0;i<46;i++){const c=3+i*2.5,X=c*TS-cam.x;if(X<-20||X>W+20)continue;const Y=19*TS-cam.y,open=h2(i,8)<0.3;if(open)StoryArt.seeds(X,Y,21,13);else StoryArt.bud(X,Y,15,22,.7);}
       const ex=116*TS-cam.x;if(ex<W){g.fillStyle='#141416';g.fillRect(Math.round(ex),Math.round(19*TS-cam.y),W,H);}}
-    if(M.id==='p2c12eira'){const out=chs('p2c12').flags.out||chs('p2c12').done;for(let i=0;i<16;i++){const X=(8+i*3.4)*TS-cam.x,Y=17*TS-cam.y;g.fillStyle='rgba(180,210,240,0.35)';g.fillRect(Math.round(X),Math.round(Y-10),30,10);g.fillStyle='rgba(60,80,100,0.6)';g.fillRect(Math.round(X+6),Math.round(Y-8),18,5);g.fillStyle='#6a7a8a';g.fillRect(Math.round(X+14),Math.round(Y-40),1,8);g.fillRect(Math.round(X+12),Math.round(Y-32),5,1);}
-      const LX=62*TS+8-cam.x,LY=12*TS-cam.y;g.fillStyle='rgba(200,220,240,0.5)';g.beginPath();g.arc(Math.round(LX),Math.round(LY),8,0,7);g.fill();if(!out){g.fillStyle='#ffe8a0';g.fillRect(Math.round(LX-1),Math.round(LY-4),3,6);}}},
+    if(M.id==='p2c12eira'){const out=chs('p2c12').flags.out||chs('p2c12').done;for(let i=0;i<16;i++){const X=(8+i*3.4)*TS-cam.x,Y=17*TS-cam.y;StoryArt.ice(X+15,Y,34,18,.8);}
+      const LX=62*TS+8-cam.x,LY=12*TS-cam.y;(out?StoryArt.dark:StoryArt.light)(LX,LY+20,22,43);}},
   lights(cam){if(M.id==='p2c12yard'){for(let i=0;i<40;i+=3)light((10+i*1.1)*TS-cam.x,15*TS-cam.y,28,'rgba(255,170,100,A)');}
     if(M.id==='p2c12eira'&&!(chs('p2c12').flags.out||chs('p2c12').done))light(62*TS+8-cam.x,12*TS-cam.y,140,'rgba(255,240,200,A)');
     if(M.id==='p2c12nox')light(W*0.2,50,160,'rgba(255,190,140,A)');}

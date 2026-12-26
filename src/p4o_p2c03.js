@@ -24,26 +24,42 @@ chapter({id:'p2c3',num:'2부 「긴 밤」 · 3장',title:'빛의 시세',short:
     {id:'p2c3house',name:'살구등 가문의 집',cols:60,rows:20,theme:'salgu_house',bright:0.8,safe:true,ceil:2,ground:17,props:[[8,'shelf'],[22,'pillar'],[38,'pillar'],[50,'lamp']],start:{c:4,r:16},
       npcs:[{id:'ira',c:46,r:16,glow:'255,200,120'},{id:'sguard',c:40,r:16,after:'bell'}],portals:[{c:2,r:16,to:'p2c3city',label:'계단의 도시로'}]}],
   beats:[
-    {id:'start',when:{map:'p2c3gate'},card:true,fn:()=>{P.cur='seon';},scene:[],hint:'줄을 따라 성문의 서기에게'},
+    {id:'start',when:{map:'p2c3gate'},card:true,fn:()=>{P.cur='seon';},scene:[
+      ['miru','미루','(솔타르는 뜨거웠다. 성문 앞에는 끝이 보이지 않는 긴 줄이 늘어서 있었다. 정작 짐을 나르는 사람들의 손등은 빛나지 않았다.)']],hint:'줄을 따라 성문의 서기에게'},
     {id:'gate',when:{map:'p2c3gate',talk:'tclerk'},scene:[
-      ['osa','상회 서기 오사','아가씨, 오셨군요. 이라 님께서 기다리십니다. 동행한 루센 분들은 일단 제 이름으로 표 없이 대기소에 모시겠습니다.']],hint:'성문 안으로 · 계단의 도시'},
-    {id:'market',when:{map:'p2c3city',x:[42,66],cond:()=>P.y/TS<31},scene:[],hint:'시장 한가운데의 시세판'},
+      ['osa','상회 서기 오사','아가씨. 오신다는 기별은 이미 받았습니다. 이라 님께서 기다리고 계십니다. 동행분도 함께요.'],
+      ['miru','미루','저 사람들도 같이 들어가야 해요. 제 배를 타고 온 루센 사람들이에요. 모두 서른두 명. 제가 이름을 걸게요.'],
+      ['osa','상회 서기 오사','지금 아가씨의 이름으로는 서른두 분을 감당하시기에……. 대기소에 모셔 두겠습니다. 표 없이, 제 이름을 걸고요.']],hint:'성문 안으로 · 계단의 도시'},
+    {id:'market',when:{map:'p2c3city',x:[42,66],cond:()=>P.y/TS<31},scene:[
+      ['seon','세온','돈은 안 써?'],
+      ['miru','미루','여긴 안 써요. 돈으로는 빛을 못 사니까요. 여기선 전부 빛으로 셈해요. 생선 한 마리가 몸빛 반나절, 빵 한 덩이도 반나절. 우리 집안이 그렇게 만들었어요.']],hint:'시장 한가운데의 시세판'},
     {id:'board',when:{map:'p2c3city',at:{c:60,r:29,label:'시세판'}},scene:[
-      ['miru','미루','(광장 시세판을 보며) \'등잔 하나 — 몸빛 열하루\'… 계속 오르고 있어! 게다가 사람들은 다 잿빛이 됐는데 도시에는 등잔이 넘쳐나. 해가 없는데 이 빛들은 대체 어디서 오는 거지?'],
-      ['seon','세온','미루, 에코가 성문 들어온 뒤부터 계속 떨고 있어. 저 등잔 빛을 무서워해.']],hint:'언덕 꼭대기 · 살구등 가문의 집'},
+      ['miru','미루','\'등잔 하나 — 몸빛 열하루.\' 해가 없으면 몸빛도 다시 안 차요. 그러니 똑같은 등잔 하나를 사는 데 날짜가 더 많이 드는 거예요. 그런데 이상해요. 등잔이 너무 많아요.'],
+      ['miru','미루','빌려줄 장부원도 없어졌고, 해도 없는데…… 이 많은 빛이 어디서 나와요?'],
+      ['seon','세온','에코가 무서워하고 있어.']],hint:'언덕 꼭대기 · 살구등 가문의 집'},
     {id:'ira',when:{map:'p2c3house',talk:'ira'},scene:[
-      ['ira','이라','(도시 사람들이 다 잿빛인데 홀로 눈부시게 빛나며) 왔구나, 미루. 네 몸빛을 그 아이한테 다 쏟았더구나. 여기 빛병을 줄 테니 이걸로 그 아이를 붙들어 두거라. 상회가 직접 찾은 빛이라 빌린 빛이 아니야. 어디서 왔는지는 묻지 마라.']],hint:'미루의 방 · 왼쪽 서가 옆'},
+      ['ira','이라','왔구나. 테리의 배를 몰고 왔더구나. 선원은 몇이나 살아남았느냐.'],
+      ['miru','미루','아무도 없어요.'],
+      ['ira','이라','이리 가까이 오너라. …누가 네 몸빛을 이 지경이 되도록 가져갔느냐.'],
+      ['miru','미루','아무도 안 가져갔어요. 제가 준 거예요.'],
+      ['ira','이라','상회가 그 아이를 붙잡아 주마. 매일 밤 빛병을 하나씩 내어 주지. 이건 누구에게서도 빌려 온 빛이 아니다. 우리 상회가 찾아낸 빛이다.'],
+      ['miru','미루','어디서 찾았는데요?'],
+      ['ira','이라','살구등의 아이는 셈을 알아야 한다. 그런데 너는 주기만 했구나. 이 빛이 어디서 오는지는 묻지 마라. 그냥 받아라. 할미가 너한테 하는 부탁이다.']],hint:'미루의 방 · 왼쪽 서가 옆'},
     {id:'room',when:{map:'p2c3house',at:{c:10,r:16,label:'미루의 방'}},scene:[
-      ['echo','에코','(구석에서 떨며 자기 목소리로) …아무도 안 빌렸어.'],
-      ['miru','미루','(충격받으며) \'아무도 빌리지 않은 빚\'… 그건 겹빚이잖아! 설마 할머니가…!']]},
-    {id:'bell',when:{map:'p2c3house'},scene:[],hint:'할머니의 방으로!'},
+      ['seon','세온','아까 한 말, 미루한테도 해 줘.'],
+      ['echo','에코','아무도 안 빌렸어.'],
+      ['miru','미루','(아무도 빌린 적이 없는데 모두가 갚아야 하는 것. 일식궁에서 레나가 했던 말이었다.) 할머니는 그런 분이 아니에요. 셈이 안 맞는 거래는 절대…….']]},
+    {id:'bell',when:{map:'p2c3house'},scene:[
+      ['miru','미루','(무거운 종소리가 밤공기를 갈랐다. 언덕 위 의회의 종이 아니었다.)']],hint:'할머니의 방으로!'},
     {id:'east',when:{map:'p2c3house',talk:'sguard'},scene:[
-      ['sguard','호위병','(경종이 울리며 뛰어 들어온다) 이라 님! 동쪽 성벽입니다! 표를 못 갚고 사라졌던 \'검은 해안\'의 그늘이 성벽 바로 아래까지 밀려왔습니다!']],finish:true}],
+      ['sguard','호위병','동쪽 성벽입니다! 성벽 밖 마을들에서 사람들이 몰려오고 있습니다. 다들 등잔을 들고 있는데 불빛이 안 보입니다!'],
+      ['sguard','호위병','그 뒤로 그늘이 오고 있습니다. 검은 해안의 그늘입니다! 어제까지만 해도 감나무 마을 너머에 있었는데, 지금은…… 성벽 아래까지 왔습니다!'],
+      ['miru','미루','(미루는 놓치지 않았다. 할머니의 손등이 아주 잠깐 흔들렸다가, 아무 일도 없었다는 듯 고요하게 다시 빛나는 것을.)']],finish:true}],
   finish:{xp:26000,coin:9000,items:[['hp3',5],['inkvial',6]],sub:'동쪽 성벽의 경종이 울렸다. 검은 해안의 그늘이 성벽 아래까지 왔다.',info:'솔타르 시장 상인에게서 물건을 살 수 있다'},
   things(cam){
     if(M.id==='p2c3gate')VillageDetails.queue(cam);
-    if(M.id==='p2c3house'){const X=46*TS-cam.x,Y=17*TS-cam.y;g.fillStyle='#3a2a1a';g.fillRect(Math.round(X+14),Math.round(Y-14),18,3);g.fillStyle='rgba(255,255,255,0.85)';g.fillRect(Math.round(X+20),Math.round(Y-20),5,6);
-      g.fillStyle='#4a3020';g.fillRect(Math.round(10*TS-cam.x-10),Math.round(Y-8),26,8);g.fillStyle='#5a3a24';g.fillRect(Math.round(10*TS-cam.x+22),Math.round(Y-14),8,14);g.fillStyle='#3a2a1a';g.fillRect(Math.round(10*TS-cam.x+24),Math.round(Y-22),1,8);g.fillRect(Math.round(10*TS-cam.x+22),Math.round(Y-20),5,1);}},
+    if(M.id==='p2c3house'){const X=46*TS-cam.x,Y=17*TS-cam.y;StoryArt.table(X+22,Y,32,25);
+      StoryArt.bed(10*TS-cam.x,Y,36,33);StoryArt.dark(12*TS-cam.x,Y,12,22);}},
   lights(cam){if(M.id==='p2c3gate'||M.id==='p2c3city'){for(let i=0;i<14;i++){const c=6+i*(M.cols/14);light(c*TS-cam.x,(M.id==='p2c3city'?(c>96?12:c>70?20:c>40?28:34):15)*TS-cam.y,50,'rgba(255,110,60,A)');}}
     if(M.id==='p2c3house')light(46*TS+20-cam.x,16*TS-cam.y,60,'rgba(255,240,210,A)');}
 });

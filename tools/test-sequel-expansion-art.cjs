@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const files=['g2-world-a-v1.png','g2-world-b-v1.png','g2-item-icons-v1.png','g2-skill-icons-v1.png','g2-terrain-v1.png'];
+const files=['g2-world-a-v1.png','g2-world-b-v1.png','g2-item-icons-v1.png','g2-skills-v2.png','g2-terrain-v1.png'];
 for(const f of files){const d=fs.readFileSync('assets/'+f);assert.equal(d.subarray(1,4).toString(),'PNG');assert.ok(d.readUInt32BE(16)>=768);}
 const images=[],draws=[],old={ready:Promise.resolve(),errors:[],hasBackground:id=>id==='eira_hall',background:(ctx,id)=>draws.push('old:'+id)};
 const item={g2_glove0:{},g2_myth_hand:{},g2m_orb_01:{kind:'orb'},g2m_hcoat_01:{kind:'heavy',mslot:'mc'},hp1:{}};

@@ -20,13 +20,14 @@ for(const file of ['index.html','geonnen/index.html']){
   return [list.length,attacks];
  })`)});
  console.log(file,counts);
- assert.equal(counts.reduce((n,a)=>n+a[0],0),sequel?168:341);
+ assert.equal(counts.reduce((n,a)=>n+a[0],0),sequel?210:381);
  run("ITEMS.practice={...ITEMS.hook0,stats:{atk:1000},legend:true,element:'fire'};A().eq={weapon:'practice'};Math.random=()=>0;const dummy=()=>({d:{element:'wind',lv:1},hp:99999,x:0,y:0,w:10,h:10});const test=(k,el)=>SE.scope({type:k,el},()=>Elements.damage(dummy(),100,A()))");
- assert.equal(counts.reduce((n,a)=>n+a[1],0),sequel?56:133);
+ assert.equal(counts.reduce((n,a)=>n+a[1],0),sequel?65:137);
  if(sequel){
-  assert.equal(run("test('basic','sun')"),153);
-  assert.equal(run("SE.scope({type:'basic',el:'sun',aw:true},()=>Elements.damage(dummy(),100,A()))"),132);
-  assert.equal(run("SE.spec(A(),skDef(A(),'pull'))"),null);
+  assert.equal(run("test('basic','sun')"),175);
+  assert.equal(run("SE.scope({type:'basic',el:'sun',aw:true},()=>Elements.damage(dummy(),100,A()))"),175);
+  assert.equal(run("SE.spec(A(),skDef(A(),'pull')).el"),'bind');
+  assert.equal(run("SE.spec(A(),skDef(A(),'lend'))"),null);
   assert.equal(run("SE.bonus({d:{},id:'ina',stage:3},'water','fire')"),1.15);
  }else{
   assert.equal(run("test('sniper','sun')"),475);

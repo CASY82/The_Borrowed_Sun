@@ -32,4 +32,4 @@ const _buy_r=buy;buy=function(id){S._noRoll=true;try{_buy_r(id);}finally{S._noRo
 /* 정예·보스 드롭은 더 좋은 확률 */
 const _dropLoot_r=dropLoot;dropLoot=function(e){const n0=drops.length;_dropLoot_r(e);const rq=e.elite?1:(e.boss||e.fboss||e.rboss||(e.gb))?2:0;for(const d of drops.slice(n0))d.rq=rq;};
 /* 판매가: 추가 능력치 1개 +50%, 2개 +100% */
-const _sellEquip_r=sellEquip;sellEquip=function(idx){const x=S.inv.equip[idx],q=(x&&x.q)||0;if(!q)return _sellEquip_r(idx);const c0=S.coins;_sellEquip_r(idx);const got=S.coins-c0;S.coins+=Math.round(got*0.5*q);};
+const _sellEquip_r=sellEquip;sellEquip=function(idx){const x=S.inv.equip[idx],q=(x&&x.q)||0;if(!q||ITEMS[iid(x)].starter)return _sellEquip_r(idx);const c0=S.coins;_sellEquip_r(idx);const got=S.coins-c0;S.coins+=Math.round(got*0.5*q);};

@@ -8,7 +8,7 @@ function audit(){
  const check=(ok,why)=>{if(!ok)throw Error(why)};
  for(const ch of heroes){
   P.cur=ch.id;ch.spFree=500;S.aw[ch.id]={1:'done',2:'done',3:'done'};
-  const list=SKILLS[ch.id];
+  const list=SKILLS[ch.id].filter(s=>!/^aw[45]$/.test(s.tab));/* 4·5차는 책으로만 열려 선행이 없다 (test-awaken45) */
   for(const s of list){
    total++;ch.sk={};
    const parents=new Set();
@@ -58,6 +58,6 @@ for(const sequel of [false,true]){
  const f=sequel?'geonnen/index.html':'index.html';
  eval(harness.replace("'index.html'",JSON.stringify(f))+`
  const res=vm.runInContext((sequel?'g2NewGame();':'reset();')+'('+audit.toString()+')()',c);
- assert0.equal(res.total,sequel?168:341);assert0.equal(res.ults,sequel?9:18);console.log(f,res);
+ assert0.equal(res.total,sequel?190:341);assert0.equal(res.ults,sequel?9:18);console.log(f,res);
  `);
 }

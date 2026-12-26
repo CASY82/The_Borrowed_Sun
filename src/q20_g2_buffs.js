@@ -7,7 +7,8 @@ const G2_BUFF_DUR={lend:l=>20+l*5,again:l=>30+l*3};
   return r;};}
 for(const s of DAWN_SKILLS){if(s.id==='lend'){const d0=s.desc;s.desc=l=>d0(l).replace('6초',fmtDur(G2_BUFF_DUR.lend(l)));}
   if(s.id==='again'){const d0=s.desc;s.desc=l=>d0(l).replace(/^[\d.]+초/,fmtDur(G2_BUFF_DUR.again(l)));}}
-BUFF_BAR_EXTRA.push(()=>{if(!g2On())return [];const o=[],ch=C.seon;
+BUFF_BAR_EXTRA.push(()=>{if(!g2On())return [];const o=[],ch=C.seon,D=S.g2.dshield;
+  if(D&&D.sid==='veil'&&D.t>0&&D.amt>0)o.push({k:'g2veil',name:'빛 껍질 · 남은 '+Math.round(D.amt),t:D.t,T:D.T,s:skDef(ch,'veil')});
   if(S.g2.againT>0){const s=skDef(ch,'again');o.push({k:'g2again',name:'또 와 · 건넴 비용 0',t:S.g2.againT,T:S.g2.againT0||S.g2.againT,s});}
   for(const m of mates)if(m.lendT>0&&!m.down){const s=skDef(ch,'lend');o.push({k:'g2lend_'+m.id,name:'손등 맞대기 · '+m.d.name+' 피해 +'+Math.round((m.lendP||0)*100)+'%',t:m.lendT,T:m.lendT0||m.lendT,s});}
   return o;});

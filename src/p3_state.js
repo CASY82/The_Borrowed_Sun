@@ -28,7 +28,9 @@ function reset(){
 }
 const A=()=>C[P.cur];
 const other=()=>P.cur==='seon'?'bran':'seon';
-const rank=(ch,id)=>(ch.sk&&ch.sk[id])||0;
+/* 4·5차 각성 칸은 SP(ch.sk)가 아니라 읽은 책(S.awb)에서 단계를 읽는다 — p9zzzzzo_awaken45 가 채운다 */
+let AWB_RANK=null;
+const rank=(ch,id)=>(ch.sk&&ch.sk[id])||(AWB_RANK&&AWB_RANK(ch,id))||0;
 /* 레벨 곡선: Lv1~52는 예전 그대로(장 보상·세이브 보존), 53~60 이음, 61~250 새 곡선 (기획서 2.2) */
 const LV_MAX=250,XP_MIN_PER_LV=12;
 const XP_OLD=L=>Math.round(18*Math.pow(L,1.65)+24);

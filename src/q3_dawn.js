@@ -1,10 +1,10 @@
-/* ===== 2탄 M1 · 새벽 — 약하지만 죽지 않는 지휘자 (기획서 v1.5 7-1 · 7-2 · 7-3 · 7-5) =====
-   새벽의 몸은 엔진 호환을 위해 C.seon 칸을 쓴다(12-1). 기본 공격 35% · HP 80%, D = 받기, R = 건네기, Q·3~5 = 고르기, W F G T = 명령. */
-const G2_DAWN={atkMult:0.35,hpMult:0.8};
+/* ===== 2탄 M1 · 새벽 — 제 손으로 싸우며 동료를 돕는 사람 (기획서 v1.5 7-1 · 7-2 · 7-3 · 7-5, 2026-12-22 스킬 다시 설계) =====
+   새벽의 몸은 엔진 호환을 위해 C.seon 칸을 쓴다(12-1). 주는 피해 50%(제 장비·기술을 갖추면 동료 두셋 몫 — tools/mparty-ttk.cjs 로 잰다) · HP 80%, D = 받기, R = 건네기, Q·3~5 = 고르기, W F G T = 명령. */
+const G2_DAWN={atkMult:0.5,hpMult:0.8};
 {const _cl=calc;calc=function(ch){const r=_cl(ch);if(g2On()&&ch===C.seon&&ch.st){ch.st.hpMax=Math.max(1,Math.round(ch.st.hpMax*G2_DAWN.hpMult),40+16*S.lv);/* 새벽 HP 바닥: AP를 안 찍어도 같은 레벨 몹 두세 대는 버틴다 */ch.hp=Math.min(ch.hp,ch.st.hpMax);}return r;};}
 {const _hm=hitMob;hitMob=function(e,mult,kb,tag){return _hm(e,g2On()?mult*G2_DAWN.atkMult:mult,kb,tag);};}
 /* 2탄 지휘 키 — 비어 있는 기본 키에만 묶는다(저장된 키 지도를 덮지 않음, 4-3) */
-const G2_KEYS={Digit3:'mate1',Digit4:'mate2',Digit5:'mate3',KeyW:'cmdOrder',KeyF:'cmdFocus',KeyG:'cmdRally',KeyT:'cmdHold'};
+const G2_KEYS={Digit3:'mate1',Digit4:'mate2',Digit5:'mate3',KeyW:'cmdOrder',KeyF:'cmdFocus',KeyG:'cmdRally',KeyT:'cmdHold',Tab:'slotPage'};
 function g2BindKeys(){for(const code in G2_KEYS){const a=G2_KEYS[code];if(!codesFor(a).length&&!KEYMAP[code])KEYMAP[code]=a;}}
 KEY_ACTIONS.push(['지휘 (건넨 해)',[['mate1','동료 칸 1 고르기'],['mate2','동료 칸 2 고르기'],['mate3','동료 칸 3 고르기'],['cmdOrder','지금 써'],['cmdFocus','집중'],['cmdRally','모여 (길게: 곁에 있어)'],['cmdHold','대기']]]);
 g2BindKeys();{const _lk=loadKeys;loadKeys=function(){_lk();g2BindKeys();};}

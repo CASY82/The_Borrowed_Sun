@@ -13,10 +13,10 @@ const ITEMS={
   coat1:{name:'등대지기 외투',type:'equip',slot:'coat',who:'any',icon:'coat',color:['#8ad6c2','#4f968a','#2e5f5a'],stats:{def:10,hp:40,int:2},price:1200,reqLv:6,desc:'소금기 밴 청록 외투'},
   boots1:{name:'가죽 장화',type:'equip',slot:'boots',who:'any',icon:'boot',color:['#b07a4c','#7a4e2c','#4a2e18'],stats:{def:3,dex:2,speed:6},price:420,reqLv:4,desc:'발이 가벼워진다'},
   ring1:{name:'놋쇠 반지',type:'equip',slot:'ring',who:'any',icon:'ring',color:['#ffe08a','#c89a3a','#7a5a1a'],stats:{luk:3,int:1},price:500,reqLv:5,desc:'배급소에서 쓰던 표식 반지'},
-  hook0:{name:'등실 갈고리',type:'equip',slot:'weapon',who:'seon',icon:'hook',stats:{atk:10},price:0,desc:'등실 벽에 걸려 있던 쇠갈고리'},
+  hook0:{name:'등실 갈고리',type:'equip',slot:'weapon',who:'seon',icon:'hook',stats:{atk:10},starter:true,price:0,desc:'등실 벽에 걸려 있던 쇠갈고리'},
   hook1:{name:'쇠 갈고리',type:'equip',slot:'weapon',who:'seon',icon:'hook',stats:{atk:18,dex:1},price:900,reqLv:5,desc:'날을 새로 세운 갈고리'},
   hook2:{name:'빛 두른 갈고리',type:'equip',slot:'weapon',who:'seon',icon:'hook',stats:{atk:28,int:3},price:2600,reqLv:10,desc:'끝에 등불빛이 맺힌다'},
-  chain0:{name:'추심관의 사슬',type:'equip',slot:'weapon',who:'bran',icon:'chain',stats:{atk:13},price:0,desc:'오래 쓴 거둠 사슬'},
+  chain0:{name:'추심관의 사슬',type:'equip',slot:'weapon',who:'bran',icon:'chain',stats:{atk:13},starter:true,price:0,desc:'오래 쓴 거둠 사슬'},
   chain1:{name:'무거운 사슬 추',type:'equip',slot:'weapon',who:'bran',icon:'chain',stats:{atk:22,str:2},price:1000,reqLv:5,desc:'끝에 추를 단 사슬'}
 };
 const SHOP=['hp1','mp1','hp2','mp2','hat1','boots1','ring1','hook1','chain1'];
@@ -35,17 +35,17 @@ const MOBS={
 /* ====================== 퀘스트 ====================== */
 const QUESTS={
   q1:{name:'넬의 부탁',npc:'nel',need:{type:'harvest',mob:'any',n:8},reward:{xp:160,coin:300,items:[['hp1',10]]},
-     start:'녹틸이 언덕길을 타고 마을까지 내려와. 여덟 마리만 처치해 줄래? 처치하면 빛과 보상이 나오고, 떨어진 아이템은 가까이 가면 주울 수 있어.',
-     prog:'아직이야? 언덕길에 녹틸이 많아.',done:'고마워. 이건 배급소에서 겨우 받아 온 약초 차야. 가져가.'},
+     start:'오빠, 녹틸이 언덕길을 타고 마을까지 내려왔어! 여덟 마리만 쫓아 줄래? 쓰러뜨리면 빛과 보상이 나오고, 떨어진 건 가까이 가면 주울 수 있어.',
+     prog:'조심해, 오빠. 언덕길에 녹틸이 아직 많아.',done:'고마워, 오빠! 이건 배급소에서 겨우 받아 온 약초 차야. 가져가.'},
   q2:{name:'언덕의 횃대',npc:'nel',pre:'q1',need:{type:'torch',n:3},reward:{xp:420,coin:500,sp:1,items:[['hat1',1]]},
-     start:'언덕길과 그을린 비탈에 꺼진 횃대가 세 곳 있어. 불을 붙이면 루센이 조금은 밝아질 거야. 횃대 앞에서 ↑.',
+     start:'언덕길과 그을린 비탈에 꺼진 횃대가 세 곳 있어. 불을 붙이면 루센이 조금은 밝아질 거야. 횃대 앞에서 '+KT.up+'.',
      prog:'횃대는 언덕 높은 곳에 있어. 줄을 타고 올라가 봐.',done:'창밖이 밝아졌어. 이 털모자 써. 바람이 차.'},
   q3:{name:'추심관의 셈',npc:'bran',need:{type:'item',item:'soot',n:10},reward:{xp:520,coin:700,items:[['ring1',1]]},
      start:'그을린 비탈의 녹틸은 그을음을 품고 있다. 그을음 주머니 열 개. 셈은 정확하게.',
      prog:'열 개다. 아홉은 열이 아니야.',done:'정확하군. 배급소 표식 반지다. 운이 좀 붙을 거다.'},
   q4:{name:'꺼진 등대',npc:'nel',pre:'q1',need:{type:'lamp',n:1},reward:{xp:900,coin:1000,sp:1,items:[['mp2',5]]},
-     start:'등대 아래에 커다란 녹틸이 버티고 있대. 그걸 거두고 등대 꼭대기에서 빛을 빌려야 해.',
-     prog:'등대는 그을린 비탈 너머야.',done:'등대가… 켜졌어. 루센에 새벽이 왔어.'}
+     start:'오늘 밤에 아버지 배가 들어온단 말이야. 어선단 전부 다 같이. 그런데 등대가 꺼졌어…! 등대 아래에 커다란 녹틸이 버티고 있대. 그걸 쫓고 꼭대기에 불을 켜야 해.',
+     prog:'등대는 그을린 비탈 너머야.',done:'오빠가 우리 아버지를 살렸어! 어선 열여덟 척을 전부 다!'}
 };
 
 /* ====================== 맵 ====================== */

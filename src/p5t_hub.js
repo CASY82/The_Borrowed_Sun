@@ -6,7 +6,7 @@ MAPS.town.portals.push({c:7,r:17,to:'p3c12lusen',label:'첫 등대',hidden:()=>!
 MAPS.p3c12lusen.npcs.push({id:'echo',c:54,r:8,show:cleared});
 const goramHome=MAPS.gordin.npcs.find(n=>n.id==='goram');
 const goramStoryShow=goramHome.show;goramHome.show=()=>goramStoryShow()||cleared();
-for(const m of ['p3c12eira','p3c12first','gordin'])addEntry(m,{c:3,r:MAPS[m].rows-4,to:'town',label:'뱃길 · 루센 마을로',hidden:()=>!cleared()});
+for(const m of ['p3c12eira','p3c12first','gordin'])addEntry(m,{c:m==='gordin'?20:3,r:MAPS[m].rows-4,to:'town',label:'뱃길 · 루센 마을로',hidden:()=>!cleared()});
 const _respawn_h=respawn;respawn=function(){_respawn_h();if(cleared()&&M.id!=='town'){loadMap('town',null);}};
 /* 바르트: 엔딩 후 고레벨 소모품 · 귀환 쪽지 */
 const HUB_SHOP=()=>['hp2','mp2','hp3','mp3'].concat(S.lv>=60?['hp4']:[],S.lv>=70?['mp4']:[],S.lv>=110?['hp5']:[],S.lv>=190?['hp6']:[],['ret1']);
@@ -33,7 +33,7 @@ function ferryList(){const L=[];for(const F of FIELDS){const lo=F.lv[0];let ok=F
 function awLv2(){return Math.max(awLvOf('seon'),awLvOf('bran'));}
 function ferryOpen(page){const L=ferryList(),per=5,pages=Math.ceil(L.length/per);page=Math.min(page,pages-1);const ch=L.slice(page*per,page*per+per).map(o=>({label:o.label,fn:()=>{if(S.coins<o.fare){toast('광닢이 모자라다');return;}S.coins-=o.fare;goMap(o.to);}}));
   if(pages>1)ch.push({label:'다음 ▶',fn:()=>later(0.05,()=>ferryOpen((page+1)%pages))});ch.push({label:'그만두기',fn:()=>{}});
-  talk('ina','이나',[page?'('+(page+1)+'/'+pages+') 어디로 갈까?':'배는 아직 남아. 어디로 데려다줄까?'],ch);}
+  talk('ina','이나',[page?'어디로 갈까? ('+(page+1)+'/'+pages+')':'배는 아직 남아. 어디로 데려다줄까?'],ch);}
 /* 각성 시험 장소 */
 regTheme('aw_pillar_t','firstisle',{});
 buildMap({id:'aw_pillar',name:'처음 · 기둥 앞',cols:80,rows:20,theme:'firstisle',bright:0.7,ground:17,props:[[10,'ruin'],[40,'pillar'],[70,'ruin']],portals:[{c:2,r:16,to:'town',label:'뱃길 · 루센 마을로'}],start:{c:4,r:16}});
@@ -55,7 +55,7 @@ Object.assign(QUESTS,{
   ep02:EP({name:'덧붙인 장 2 · 남은 배',npc:'ina',pre:'ep01',blurb:'아래불 끓는 계단 녹틸 50',need:{type:'harvest',map:'hf_lavastair',n:50},
     start:['아래불 쪽 계단이 끓어. 녹틸이 몰렸대. 데려다줄게. 쉰 마리만.'],prog:'아래불 · 끓는 계단에서 녹틸 50마리',done:['배는 그러라고 남은 거야.'],reward:{xp:{k:0.2},coin:10000,items:[]}}),
   ep03:EP({name:'덧붙인 장 3 · 빌리는 법만',npc:'miru',pre:'ep02',preLv:70,blurb:'2차 각성 시험 시작',need:{type:'cond',n:1,fn:()=>['aw2s','aw2b'].some(q=>S.quests[q])},
-    start:['넌 아직 빌리는 법만 알지.','K 스킬 창의 각성 트리에서 2차 시험을 받아 봐.'],prog:'2차 각성 시험 하나를 시작하자 (K 스킬 창)',done:['그래. 돌려주는 법도 배우는 거야.'],reward:{xp:{k:0.2},coin:0,items:[['whet',5]]}}),
+    start:['넌 아직 빌리는 법만 알지.',KT.winSkill+' 스킬 창의 각성 트리에서 2차 시험을 받아 봐.'],prog:'2차 각성 시험 하나를 시작하자 ('+KT.winSkill+' 스킬 창)',done:['그래. 돌려주는 법도 배우는 거야.'],reward:{xp:{k:0.2},coin:0,items:[['whet',5]]}}),
   ep04:EP({name:'덧붙인 장 4 · 남쪽 섬의 첫 축제',npc:'ina',pre:'ep03',blurb:'홍로섬 첫 의뢰',need:{type:'cond',n:1,fn:()=>!!(S.quests.hr01&&S.quests.hr01.st==='done')},
     start:['남쪽 홍로섬에서 처음으로 축제를 연대. 가 볼래?'],prog:'홍로섬에 가서 축제지기 아라의 첫 의뢰를 끝내자',done:['다녀왔구나. 불빛이 여기까지 보였어.'],reward:{xp:{k:0.25},coin:0,items:[['bond',1]]}}),
   ep05:EP({name:'덧붙인 장 5 · 쇠에 새긴 빛',npc:'goram',pre:'ep04',blurb:'장비 하나를 +5까지',need:{type:'enhance',to:5,n:1},
@@ -64,7 +64,7 @@ Object.assign(QUESTS,{
     steps:[{need:{type:'visit',map:'p3c12eira'},prog:'에이라 남쪽 끝에 가자'},{need:{type:'talk',npc:'lena'},prog:'레나와 이야기하자',say:['수첩의 빈 장을 넘겨 봐. 쓸 것이 아직 많아.']}],
     start:['에이라로 와 줄래요?'],prog:'',done:['빈 장이 남아 있다는 건 좋은 일이에요.'],reward:{xp:{k:0.25},coin:0,items:[],title:'덧붙인 장'}}),
   ep07:EP({name:'덧붙인 장 7 · 건네주러',npc:'miru',pre:'ep06',preLv:100,blurb:'3차 각성 시험 시작',need:{type:'cond',n:1,fn:()=>['aw3s','aw3b'].some(q=>S.quests[q])},
-    start:['빌려주러가 아니라, 건네주러.','3차 시험을 받아 봐.'],prog:'3차 각성 시험 하나를 시작하자 (K 스킬 창)',done:['제때에.'],reward:{xp:{k:0.25},coin:30000,items:[]}}),
+    start:['빌려주러가 아니라, 건네주러.','3차 시험을 받아 봐.'],prog:'3차 각성 시험 하나를 시작하자 ('+KT.winSkill+' 스킬 창)',done:['제때에.'],reward:{xp:{k:0.25},coin:30000,items:[]}}),
   ep08:EP({name:'덧붙인 장 8 · 거꾸로 가는 시계',npc:'ina',pre:'ep07',open:()=>awLv2()>=2,blurb:'아스텔',need:{type:'cond',n:1,fn:()=>!!(S.quests.as05&&S.quests.as05.st==='done')},
     start:['셈틀 북쪽 시계가 거꾸로 간대. 뱃사람들 이야기야.'],prog:'아스텔에서 다섯 번째 의뢰까지 끝내자',done:['정말 거꾸로 가더라?'],reward:{xp:{k:0.3},coin:0,items:[['whet',10]]}}),
   ep09:EP({name:'덧붙인 장 9 · 처음 듣는 소리',npc:'echo',pre:'ep08',open:()=>awLv2()>=3,blurb:'녹스 밤시장',need:{type:'cond',n:1,fn:()=>!!(S.quests.nx01&&S.quests.nx01.st==='done')},

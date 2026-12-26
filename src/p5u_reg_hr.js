@@ -35,8 +35,9 @@ regField({id:'hr_lane',name:'연등 골목',theme:'hr_lane',type:'A',region:'hr'
 regField({id:'hr_reed',name:'갈대불 둑',theme:'hr_reed',type:'C',region:'hr',lv:[68,76],mobs:['hr_c','hr_c','hr_b'],props:['rock','lamp'],portals:HRB,seed:42});
 regField({id:'hr_port',name:'물등 포구',theme:'hr_port',type:'C',region:'hr',lv:[74,86],mobs:['hr_d','hr_e','hr_d'],props:['lamp','ship'],portals:HRB,seed:43,bright:0.4});
 regField({id:'hr_hill',name:'불꽃놀이 언덕',theme:'hr_hill',type:'B',region:'hr',lv:[84,92],mobs:['hr_f','hr_f','hr_b'],props:['lamp'],portals:HRB,seed:44,bright:0.35});
-for(let f=1;f<=10;f++){const rest=f===5;const mobs=rest||f===10?[]:f<=4?['hr_g','hr_g','hr_g','hr_g','hr_h','hr_h','hr_h','hr_h']:['hr_h','hr_h','hr_h','hr_h','hr_h','hr_h','hr_h','hr_h'];
-  const m=regFloor({id:'hr_k'+f,name:'등잔 가마 '+f+'층',theme:'hr_kiln',region:'hr',tower:'hr',floor:f,lv:[94,105],mobs,safe:rest||f===10,elite:f>=6&&f<=9,
+/* 4층 마지막 자리는 짙은 가마 불씨: 등잔 조각 다섯(hr12)이 여기서만 나온다 */
+for(let f=1;f<=10;f++){const rest=f===5;const mobs=rest||f===10?[]:f===4?['hr_h','hr_h','hr_h','hr_h','hr_g','hr_g','hr_g','hr_g']:f<=4?['hr_g','hr_g','hr_g','hr_g','hr_h','hr_h','hr_h','hr_h']:['hr_h','hr_h','hr_h','hr_h','hr_h','hr_h','hr_h','hr_h'];
+  const m=regFloor({id:'hr_k'+f,name:'등잔 가마 '+f+'층',theme:'hr_kiln',region:'hr',tower:'hr',floor:f,lv:[94,105],mobs,safe:rest||f===10,elite:f===4||f>=6&&f<=9,
     down:f===1?'hr_town':'hr_k'+(f-1),downLabel:f===1?'연등 나루로':'아래층',up:f<10?'hr_k'+(f+1):null,upLabel:'위층 ('+(f+1)+'층)',npcs:[]});m.towerStart='hr_k1';m.heat=rest||f===10?0:f<=4?90:75;}
 const _loadMap_hr=loadMap;loadMap=function(id,from){_loadMap_hr(id,from);S.heatT=M.heat||0;if(M.id==='hr_k5'){for(const k in C)C[k].hp=C[k].st.hpMax;toast('노을이 가마 온도를 낮춰 준다',2);}
   if(id==='hr_k10'&&!enemies.some(e=>e.d.id==='hr_boss'&&!e.gone))later(1.5,()=>{if(M.id==='hr_k10')regBossSpawn('hr_k10','hr_boss',22,18);});};
@@ -69,7 +70,7 @@ const HQ=(o)=>Object.assign({region:'hr'},o);
 Object.assign(QUESTS,{
   hr01:HQ({kind:'chain',name:'첫 축제',npc:'hr_ara',preClear:true,blurb:'큰 등 시계',steps:[{need:{type:'visit',map:'hr_town'},prog:'홍로섬에 오자'},{need:{type:'talk',npc:'hr_noeul'},prog:'등잔 장인 노을에게 축제 등잔을 물어보자',say:['축제 등잔? 가마부터 데워야 해. 아라에게 그렇게 전해.']}],
     start:['홍로섬은 해를 빌려 쓰던 섬이라 축제가 없었어요.','올해 처음 열어요. 노을 아저씨에게 등잔 이야기를 물어봐 줄래요?'],prog:'',done:['그럼 첫날은 골목에 불부터 켜요. 빌리지 않은 불로.'],reward:{xp:{k:0.15},coin:3000,items:[]}}),
-  hr02:HQ({kind:'chain',name:'골목의 연등',npc:'hr_ara',pre:'hr01',blurb:'연등 골목 연등 6개',need:{type:'light',map:'hr_lane',n:6},start:['연등 골목의 연등 여섯 개를 켜 줘요. ↑로 켜요.'],prog:'연등 골목 연등 6개 켜기',done:['골목이 밝아요!'],reward:{xp:{k:0.2},coin:0,items:[['mp2',10]]}}),
+  hr02:HQ({kind:'chain',name:'골목의 연등',npc:'hr_ara',pre:'hr01',blurb:'연등 골목 연등 6개',need:{type:'light',map:'hr_lane',n:6},start:['연등 골목의 연등 여섯 개를 켜 줘요. '+KT.up+'로 켜요.'],prog:'연등 골목 연등 6개 켜기',done:['골목이 밝아요!'],reward:{xp:{k:0.2},coin:0,items:[['mp2',10]]}}),
   hr03:HQ({kind:'chain',name:'갈대불 엮기',npc:'hr_yeoul',pre:'hr02',blurb:'붉은 갈대 30',need:{type:'item',item:'hr_reed',n:30},start:['갈대불로 등을 엮을 거야. 붉은 갈대 서른 단만.'],prog:'붉은 갈대 30',done:['고맙구나. 이 외투는 갈대로 엮었지.'],reward:{xp:{k:0.2},coin:0,items:[['coatt17',1]]}}),
   hr04:HQ({kind:'chain',name:'식은 가마',npc:'hr_noeul',pre:'hr03',blurb:'등잔 가마 4층',need:{type:'floor',dungeon:'hr',n:4},start:['가마를 다시 데우려면 안쪽까지 들어가야 해. 4층까지.'],prog:'등잔 가마 4층',done:['온기가 돌기 시작했어.'],reward:{xp:{k:0.25},coin:0,items:[['whet',5]]}}),
   hr05:HQ({kind:'chain',name:'물등 길',npc:'hr_geo',pre:'hr04',blurb:'물등 포구 녹틸 80',need:{type:'harvest',map:'hr_port',n:80},start:['물등을 띄울 길에 꽃불 박쥐가 몰려. 팔십 마리만.'],prog:'물등 포구 녹틸 80',done:['이제 띄울 수 있겠다.'],reward:{xp:{k:0.25},coin:8000,items:[]}}),

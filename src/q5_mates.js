@@ -44,7 +44,7 @@ function g2mOff(mid,slot){const eq=g2Meq(mid);if(!eq[slot])return;if(S.inv.mate.
 function g2mGive(mid,id){/* 합류 지급: 칸이 비면 바로 입힌다 */const it=ITEMS[id];if(!it)return;const eq=g2Meq(mid);if(!eq[it.mslot]&&!g2mOk(mid,id)){eq[it.mslot]=id;}else addItem(id,1);}
 {const _ai=addItem;addItem=function(id,n){const it=ITEMS[id];if(!it||it.type!=='mgear')return _ai(id,n);S.inv.mate=S.inv.mate||[];n=n||1;
   for(let i=0;i<n;i++){if(S.inv.mate.length>=48){toast('동료 가방이 가득 찼다 (48칸)',1.6);return false;}S.inv.mate.push(id);}
-  if(!S.g2.mgHint){S.g2.mgHint=1;hint('g2mgear','동료 장비를 얻었다 — H 동료 관리 창 「장비」 탭에서 입힌다 (동료 가방)');}return true;};}
+  if(!S.g2.mgHint){S.g2.mgHint=1;hint('g2mgear','동료 장비를 얻었다 — '+KT.g2Mates+' 동료 관리 창 「장비」 탭에서 입힌다 (동료 가방)');}return true;};}
 {const _mc=mateCalc;mateCalc=function(m){const f=m.d.guest?{hp:0}:g2mStats(m.id);m.hpMul=(m.hpMul0||1)*(1+(f.hp||0)/100);_mc(m);};}
 {const _md=mateDmg;mateDmg=function(m,mult,e){const f=m.d.guest?{atk:0}:g2mStats(m.id);let v=_md(m,mult,e)*(1+(f.atk||0)/100);if(S.g2.beatT>S.time)v*=1.15;if(e&&e.g2mark2>S.time)v*=1.2;return Math.max(1,Math.round(v));};}
 {const _hm=hurtMate;hurtMate=function(m,d,fx){const f=m.d.guest?{def:0}:g2mStats(m.id);let dd=d*(1-(f.def||0)/100);const arm=m.armorT>S.time;if(arm)dd*=g2TV('goram','armor',0.6);if(G2_ATK&&G2_ATK.g2weak>S.time)dd*=0.8;
@@ -65,7 +65,7 @@ function g2mGive(mid,id){/* 합류 지급: 칸이 비면 바로 입힌다 */cons
 /* 상점 (8-6 「상점」: 그 단계 일반 무기·옷, 굴림 없음) — 말 걸면 고르는 말로 산다 */
 function g2MateShop(tier,who){const L=[];for(const k of ['orb','ledger','tidebow','hammer'])L.push('g2m_'+k+'_0'+tier);L.push('g2m_lcoat_0'+tier,'g2m_hcoat_0'+tier,'g2m_kp_0'+tier);
   const ch=L.map(id=>({label:ITEMS[id].name+' · '+ITEMS[id].price+' 광닢',fn:()=>{if(S.coins<ITEMS[id].price){toast('광닢이 모자라다',1.4);}else if(addItem(id,1)){S.coins-=ITEMS[id].price;toast(ITEMS[id].name+' · 동료 가방',1.6);save();}g2MateShop(tier,who);}}));
-  ch.push({label:'그만두기',fn:()=>{}});talk(who||'','동료 장비',['(가진 광닢 '+S.coins+') 동료 장비는 H 동료 관리 창 「장비」 탭에서 입힌다.'],ch);}
+  ch.push({label:'그만두기',fn:()=>{}});talk(who||'','동료 장비',['(가진 광닢 '+S.coins+') 동료 장비는 '+KT.g2Mates+' 동료 관리 창 「장비」 탭에서 입힌다.'],ch);}
 
 /* ---------- 고유 기술 (3-2): 미루 몸빛 덮개 · 테사 막 −30% · 이나·에코 따라 하기 · 고람 불을 나누자 · 손님 ---------- */
 function g2SkSpend(m){m.stage--;m.decayT=G2C.decay;const f=m.d.guest?{}:g2mStats(m.id);m.skillCd=m.d.skill.cd*(1-(f.skcd||0)/100);mateSay(m,m.d.say.skill);S.g2.stats.skills++;}
@@ -109,7 +109,20 @@ function g2Fixed(){const ch=chOf(M.id);return !!(ch&&ch.g2&&ch.g2party&&!chDone(
 function g2PartyToggle(id){if(g2Fixed()){toast('이 장에서는 함께 가야 한다',1.6);return;}if(S.g2.combatT>0){toast('싸움이 끝나면 바꿀 수 있다',1.4);return;}
   const p=(S.g2.party||[]).slice();const i=p.indexOf(id);if(i>=0){if(p.length<=1){toast('한 명은 함께 가야 한다',1.4);return;}p.splice(i,1);}else{if(p.length>=(S.g2.cap||1)){toast('편성 칸 '+(S.g2.cap||1)+'칸이 가득 찼다 · 한 명을 먼저 빼라',1.8);return;}p.push(id);}
   S.g2.party=p;g2SyncParty(g2WantParty());for(const m of mates)if(Math.abs(m.x-P.x)>300||m.x==null)mateTele(m);save();}
-{const _in=g2InitState;g2InitState=function(o){_in(o);o=o||{};const sl=(o.party&&o.party.slots)||['miru'];
+/* ---------- 동료 창에서 되살리기 (2026-12-24) — 멀리 쓰러져 R 길게가 닿지 않는 동료를 새벽 곁으로 부른다 ----------
+   값: 광 최대치의 30%(모자라면 광은 두고 엷음 +30) → HP 30%. 싸움 중에는 파티가 함께 쓰는 45초 대기. 앞에서 R 길게(광 16% → HP 40%, 대기 없음)가 늘 더 싸다. */
+const G2_RISE={cost:0.30,fade:30,hp:0.30,cd:45,bench:10};
+/* 싸움 중인가: 보스에게서 잠깐 물러나 combatT가 0이 되어도, 맞은 보스가 살아 있으면 싸움이다 */
+function g2RiseFight(){return S.g2.combatT>0||!!S.bossActive||enemies.some(e=>!e.gone&&(e.boss||e.gb||e.g2boss||e.fboss)&&e.hp<e.hpMax);}
+function g2RiseWhy(){if(S.state==='dead')return '새벽이 쓰러져 있다';if(S.g2.fade>=100)return '엷어져서 되살릴 수 없다 · 잠시 건네지 말고 쉬자';
+  if(S.g2.riseCd>0&&g2RiseFight())return '싸움 중 · '+Math.ceil(S.g2.riseCd)+'초 뒤에';return null;}
+function g2WinRise(id){const m=mates.find(o=>o.id===id);if(!m||!m.down)return false;const why=g2RiseWhy();if(why){toast(why,1.6);return false;}
+  const ch=C.seon,c=Lmx(ch)*G2_RISE.cost;if(ch.L>=c)ch.L-=c;else S.g2.fade=Math.min(100,S.g2.fade+G2_RISE.fade);
+  S.g2.lastGive=S.time;S.g2.riseCd=G2_RISE.cd;mateTele(m);mateRise(m,G2_RISE.hp);g2fx.push({k:'beam',to:m,t:0.3,T:0.3});g2Banner(m.d.name+' · 곁으로 돌아왔다');if(S.g2.fade>=100)g2FadeIn();return true;}
+{const _pt=g2PartyTick;g2PartyTick=function(dt){_pt(dt);const G=S.g2;G.riseCd=Math.max(0,(G.riseCd||0)-dt);
+  /* 편성에서 빠진 동료는 updateMate가 돌지 않아 쓰러진 채로 남는다 → 쉬는 동안 10초 뒤 저절로 일어난다 */
+  for(const id in G2_MSTORE){const m=G2_MSTORE[id];if(!m.down||mates.includes(m))continue;m.benchT=(m.benchT||0)+dt;if(m.benchT>=G2_RISE.bench){m.benchT=0;m.down=false;m.revive=0;m.stage=0;m.hp=Math.max(1,Math.round(m.hpMax*G2_RISE.hp));}}};}
+{const _in=g2InitState;g2InitState=function(o){_in(o);S.g2.riseCd=0;o=o||{};const sl=(o.party&&o.party.slots)||['miru'];
   S.g2.rost=o.rost||Array.from(new Set(['miru'].concat(sl)));S.g2.cap=o.cap||Math.max(1,sl.length);S.g2.meq=o.meq||{};S.g2.mwTab=0;S.g2.mwSel=0;S.g2.warmT=0;S.g2.beatT=0;
   if(S.inv&&!S.inv.mate)S.inv.mate=[];};}
 {const _sz=g2Serialize;g2Serialize=function(){const o=_sz();Object.assign(o,{rost:S.g2.rost,cap:S.g2.cap,meq:S.g2.meq,mgHint:S.g2.mgHint});return o;};}
@@ -129,11 +142,11 @@ G2_KEYS.KeyH='g2Mates';g2BindKeys();(KEY_ACTIONS.find(g=>g[0]==='지휘 (건넨 
     const b=document.createElement('button');b.dataset.k=k;b.textContent=n;b.type='button';act.appendChild(b);
     b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(_){}b.classList.add('on');press(k);});
     for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{b.classList.remove('on');release(k);});}
-  const kb=document.getElementById('b-keys');if(kb&&kb.parentNode&&!document.getElementById('b-g2mates')){const b=document.createElement('button');b.id='b-g2mates';b.type='button';b.textContent='동료 (H)';
+  const kb=document.getElementById('b-keys');if(kb&&kb.parentNode&&!document.getElementById('b-g2mates')){const b=document.createElement('button');b.id='b-g2mates';b.type='button';b.innerHTML='동료 (<span data-key="g2Mates">H</span>)';
     b.addEventListener('click',e=>{if(e&&e.currentTarget&&e.currentTarget.blur)e.currentTarget.blur();if(g2On())toggleWin('g2mates');});kb.parentNode.insertBefore(b,kb);}}catch(_){}})();
 {const _rh=renderHUD;renderHUD=function(){_rh();if(g2On()&&S.win==='g2mates'&&(S.state==='play'||S.state==='pause'))try{drawG2Mates();}catch(e){console.error(e);}};}
 function g2Rost(){return (S.g2.rost||['miru']).filter(id=>MATES[id]&&!MATES[id].guest);}
-function drawG2Mates(){const x=90,y=34,w=600,h=460,G=S.g2;panel(x,y,w,h,'동료 관리 (H)');const tabs=['편성','장비','기술','행동 설정'];
+function drawG2Mates(){const x=90,y=34,w=600,h=460,G=S.g2;panel(x,y,w,h,'동료 관리 ('+KT.g2Mates+')');const tabs=['편성','장비','기술','행동 설정'];
   tabs.forEach((t,i)=>btn(x+14+i*96,y+38,90,24,t,()=>{G.mwTab=i;},G.mwTab===i));
   const R=g2Rost(),fixed=g2Fixed(),fight=G.combatT>0;
   if(G.mwTab===0){/* 편성 칸 */for(let i=0;i<3;i++){const sx=x+14+i*192,sy=y+72,open=i<(G.cap||1),id=(G.party||[])[i];
@@ -142,9 +155,14 @@ function drawG2Mates(){const x=90,y=34,w=600,h=460,G=S.g2;panel(x,y,w,h,'동료 
       if(id&&MATES[id]){txt((i+1)+'칸 · '+MATES[id].name,sx+10,sy+22,13,'#3a2a10','left','800');txt(G2_ROLE[MATES[id].role]+' · '+MATES[id].skill.name,sx+10,sy+42,11,'#7a6a50','left','600');}
       else txt((i+1)+'칸 · 비어 있음',sx+10,sy+31,12,'#8a7a60','left','700');}
     if(fixed)txt('이 장에서는 함께 가야 한다 — 편성이 정해져 있다',x+w/2,y+142,12,'#a8501a','center','800');else if(fight)txt('싸움이 끝나면 바꿀 수 있다',x+w/2,y+142,12,'#a8501a','center','800');
-    R.forEach((id,i)=>{const d=MATES[id],cy=y+154+i*58,inP=(G.party||[]).includes(id);rr(x+14,cy,w-28,52,6,inP?'#fff2d0':'#fffaf0','#c8b48a');
+    /* 장이 정한 편성에는 아직 로스터에 없는 동료도 있다 — 쓰러지면 여기서 살릴 수 있게 함께 보인다 */
+    const why=g2RiseWhy(),lowL=C.seon.L<Lmx(C.seon)*G2_RISE.cost;
+    R.concat(mates.filter(m=>!m.d.guest&&!R.includes(m.id)).map(m=>m.id)).forEach((id,i)=>{const d=MATES[id],cy=y+154+i*58,inP=(G.party||[]).includes(id),m=mates.find(o=>o.id===id),dn=m&&m.down,off=!m&&G2_MSTORE[id]&&G2_MSTORE[id].down;rr(x+14,cy,w-28,52,6,inP?'#fff2d0':'#fffaf0','#c8b48a');
       txt(d.name,x+26,cy+20,14,'#3a2a10','left','900');txt(G2_ROLE[d.role]+' · 성향 '+G2_AI[(G.ai||{})[id]||'balanced'],x+130,cy+20,11,'#7a6a50','left','700');
-      txtFit(d.skill.name+' — '+(G2_SKDESC[id]||''),x+26,cy+40,w-160,11,'#5a4a30','500');
+      if(dn){txt('꺼짐',x+300,cy+20,12,'#c0402a','left','900');
+        txtFit(why||((lowL?'광이 모자라다 · 엷음 +'+G2_RISE.fade:'광 '+Math.round(G2_RISE.cost*100)+'%')+' → HP '+Math.round(G2_RISE.hp*100)+'%로 곁에 온다'+(lowL?'':' · 앞에서 '+KT.repay+' 길게가 더 싸다')),x+26,cy+40,w-256,11,why?'#a8501a':'#5a4a30','600');
+        btn(x+w-204,cy+14,88,24,'되살리기',()=>g2WinRise(id),false,!!why);}
+      else{if(off)txt('꺼짐 · 쉬는 중, 곧 일어난다',x+300,cy+20,11,'#a8501a','left','700');txtFit(d.skill.name+' — '+(G2_SKDESC[id]||''),x+26,cy+40,w-160,11,'#5a4a30','500');}
       btn(x+w-108,cy+14,84,24,inP?'빼기':'넣기',()=>g2PartyToggle(id),inP,fixed||fight);});
     txt('편성에서 빠진 동료도 레벨은 같이 오르고, 장비는 그대로 입고 있다.',x+w/2,y+h-16,11,'#7a6a50','center','500');}
   else if(G.mwTab===1){const id=R[Math.min(G.mwSel,R.length-1)]||'miru',d=MATES[id],eq=g2Meq(id),f=g2mStats(id);

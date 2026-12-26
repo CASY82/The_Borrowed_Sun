@@ -38,11 +38,12 @@ run(`for(const id of G2_CH){const st=chs(id);st.done=true;for(const b of g2ChDef
 const T=(x)=>run(x);const results=[];const ok=(name,cond,info)=>{assert.ok(cond,name+' · '+(info||''));results.push('✓ '+name+(info?' ('+info+')':''));};
 /* 1. 칸 수와 틀 */
 const cnt=JSON.parse(T(`JSON.stringify((()=>{const o={};for(const s of SKILLS.seon){if(!ROWS[s.tab])continue;const k=s.tab+'/'+s.branch;o[k]=(o[k]||0)+1;}return o;})())`));
-ok('각성마다 50칸 (빌드 3×10 · 방어 7 · 패시브 7 · 동료 6)',['aw1','aw2','aw3'].every(t=>cnt[t+'/atk0']===10&&cnt[t+'/atk1']===10&&cnt[t+'/atk2']===10&&cnt[t+'/def']===7&&cnt[t+'/pas']===7&&cnt[t+'/sum']===6),JSON.stringify(cnt));
-ok('1탄과 같은 줄 레벨',T('JSON.stringify(ROWS)')==='{"aw1":[30,33,36,39,42],"aw2":[70,74,78,82,86],"aw3":[100,110,120,135,150]}');
+ok('각성마다 54칸 (빌드 3×10 · 방어 7 · 패시브 7 · 동료 버프 10)',['aw1','aw2','aw3'].every(t=>cnt[t+'/atk0']===10&&cnt[t+'/atk1']===10&&cnt[t+'/atk2']===10&&cnt[t+'/def']===7&&cnt[t+'/pas']===7&&cnt[t+'/sum']===10),JSON.stringify(cnt));
+ok('1탄과 같은 줄 레벨',T('JSON.stringify({aw1:ROWS.aw1,aw2:ROWS.aw2,aw3:ROWS.aw3})')==='{"aw1":[30,33,36,39,42],"aw2":[70,74,78,82,86],"aw3":[100,110,120,135,150]}');
 ok('칸 자리 겹치지 않음 · 선행은 같은 줄기 안, 위 줄',T(`(()=>{for(const t of ['aw1','aw2','aw3'])for(const b of ['atk0','atk1','atk2','def','pas','sum']){const L=SKILLS.seon.filter(s=>s.tab===t&&s.branch===b),pos=new Set();
   for(const s of L){const k=s.row+'.'+s.col;if(pos.has(k))return t+b+k;pos.add(k);for(const p of s.pre){const q=L.find(o=>o.id===p);if(!q||q.row>=s.row)return s.id+'<'+p;}}
   const root=L.filter(s=>!s.pre.length);if(root.length!==1)return t+b+' roots '+root.length;}return 'ok';})()`)==='ok');
+ok('동료를 돕는 칸은 「동료 버프」 탭에만 · 공격·방어·패시브는 새벽 고유',T(`SKILLS.seon.filter(s=>/^aw[123]$/.test(s.tab)&&s.branch!=='sum').every(s=>!(AWX[s.id]&&AWX[s.id].pk==='mate')&&!/동료/.test(s.desc(10)))`),T(`SKILLS.seon.filter(s=>ROWS[s.tab]&&s.branch!=='sum'&&/동료/.test(s.desc(10))).map(s=>s.id).join()`));
 ok('모든 칸에 설명·아이콘',T(`SKILLS.seon.filter(s=>ROWS[s.tab]).every(s=>s.name&&typeof s.desc(1)==='string'&&s.desc(1).length>4&&skIcon(s))`));
 ok('각성 이름',T("AW_NAME.seon.join('/')")==='/벌어진 원/매듭지기/건넨 해');
 /* 2. 잠금 · 시험 */
@@ -65,7 +66,7 @@ T("C.seon.spFree=200;S.lv=60;addSP('d1b0_core')");ok('빌드 하나 배우면 �
 ok('선행 줄',/선행/.test(T("canLearn(C.seon,skDef(C.seon,'d1b0_ult'))")));
 /* 4. 모든 액티브 시전 (각성 단계 강제로 열고) */
 T("S.lv=250;awSt().seon={1:'done',2:'done',3:'done'};loadMap('g2f_dock',null);P.x=60*TS;P.y=23*TS-P.h;for(const e of enemies)e.gone=true;");
-const acts=JSON.parse(T(`JSON.stringify(SKILLS.seon.filter(s=>ROWS[s.tab]&&s.active).map(s=>s.id))`));
+const acts=JSON.parse(T(`JSON.stringify(SKILLS.seon.filter(s=>/^aw[123]$/.test(s.tab)&&s.active).map(s=>s.id))`));
 ok('액티브 수 (각성마다 빌드 15 · 방어 2 · 동료 4)',acts.length===63,''+acts.length);
 const fails=[];let dealt=0;
 for(const id of acts){const r=T(`(()=>{for(const e of enemies)e.gone=true;enemies.length=0;for(let i=0;i<4;i++){const e=mkMob('g_icedrop',Math.round(P.x/TS)+2+i,22,null);e.hpMax=e.hp=1e7;e.mak=0;enemies.push(e);}
@@ -76,11 +77,14 @@ ok('각성 액티브 전부 오류 없이 시전',!fails.length,fails.join(' | '
 const dmgN=T(`SKILLS.seon.filter(s=>ROWS[s.tab]&&s.active&&AWP[s.id]&&AWP[s.id].f&&AWP[s.id].m>0).length`);ok('피해 스킬은 동료 없이 새벽 혼자 쳐도 맞음',dealt>=dmgN,dealt+' 맞음 / 피해 스킬 '+dmgN);
 /* 5. 새벽다움 */
 const ratio=T(`(()=>{const s=skDef(C.seon,'d1b0_core');const a=skMult(C.seon,s,100);const o=S.g2;S.g2=null;let b;try{b=skMult(C.seon,s,100);}finally{S.g2=o;}return a/b;})()`);
-ok('새벽 각성 피해 ×0.6',Math.abs(ratio-0.6)<1e-6,ratio.toFixed(3));
-T("for(const m of mates){m.stage=1;m.down=false;}S.g2.sel=0;");T("awEffect(C.seon,'d1b0_ult',5)");ok('궁극기 · 동료 전원 빛 +1단',T("mates.every(m=>m.stage===2)"));
+ok('새벽 각성 피해 깎이지 않음 (×1)',Math.abs(ratio-1)<1e-6,ratio.toFixed(3));
+T("for(const m of mates){m.stage=1;m.down=false;}S.g2.sel=0;");T("C.seon.buf={};awEffect(C.seon,'d1b0_ult',5)");ok('궁극기 · 타오름(10초 새벽 피해 +25%) · 동료 빛은 그대로',T("C.seon.buf.dawnUp.p===25&&C.seon.buf.dawnUp.t===10&&mates.every(m=>m.stage===1)"));
+const hv=up=>T(`(()=>{for(const e of enemies)e.gone=true;enemies.length=0;const e=mkMob('g_icedrop',Math.round(P.x/TS)+2,22,null);e.hpMax=e.hp=1e7;e.mak=0;enemies.push(e);C.seon.buf.dawnUp=${up?'{sid:"d1b0_ult",t:5,p:25}':'null'};const R=Math.random;Math.random=()=>0.99;hitMob(e,10,0);Math.random=R;return 1e7-e.hp;})()`);
+{const a=hv(true),b=hv(false);ok('타오름 · 새벽 피해 실제로 +25%',Math.abs(a/b-1.25)<0.05,(a/b).toFixed(3));}
+T("delete C.seon.buf.dawnUp");
 T("mates[0].decayT=1;S.g2.sel=0;awEffect(C.seon,'d1b0_core',5)");ok('각성 스킬 · 고른 동료 빛 다시 차오름',T('mates[0].decayT')===T('G2C.decay'));
-T("S.g2.beatT=0;awEffect(C.seon,'d2b0_act',5)");ok('박자 고리 · 렌즈 박자 켜짐',T('S.g2.beatT>S.time'));
-T("for(const m of mates)m.shield=null;awEffect(C.seon,'d1d_in',10)");ok('원 안으로 · 동료 보호막',T("mates.every(m=>m.shield&&Math.abs(m.shield.amt-Math.round(m.hpMax*0.09))<=1)"));
+T("awEffect(C.seon,'d2b0_act',5)");ok('박자 고리 · 타오름 6초 +30%',T('C.seon.buf.dawnUp.p===30'));
+T("for(const m of mates)m.shield=null;awEffect(C.seon,'d1d_in',10)");ok('원 안으로 · 새벽만 감싼다',T("mates.every(m=>!m.shield)&&C.seon.buf.awAura.sid==='d1d_in'&&C.seon.buf.awAura.dr===25"));
 /* 동료 쪽 패시브 */
 const md=n=>T(`(()=>{const e=mkMob('g_icedrop',70,22,null);const R=Math.random;Math.random=()=>0.5;S.g2.beatT=0;const v=mateDmg(mates[1],1,e);Math.random=R;return v;})()`);
 const base=md();T("C.seon.sk.d1p_hunt=10");const up=md();ok('함께 사냥 · 동료 피해 +10%',Math.abs(up/base-1.1)<0.03,(up/base).toFixed(3));T("C.seon.sk.d1p_hunt=0");

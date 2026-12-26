@@ -13,26 +13,41 @@ chapter({id:'p3c10',num:'3부 「공허」 · 10장',title:'죽은 섬들',short
     {id:'p3c10pass',name:'공허 · 란을 지나며',cols:60,rows:18,theme:'void',bright:0.25,safe:true,ground:14,start:{c:30,r:13}},
     {id:'p3c10end',name:'멈춘 해 아래의 섬',cols:80,rows:20,theme:'firstisle',bright:0.55,safe:true,ground:17,props:[[10,'ruin'],[18,'pillar'],[60,'pillar'],[70,'ruin']],start:{c:4,r:16}}],
   beats:[
-    {id:'start',when:{map:'p3c10knot'},card:true,fn:()=>{P.cur='seon';},scene:[],hint:'가장 바깥 원의 사람 앞으로'},
-    {id:'knot',when:{map:'p3c10knot',x:[20,28]},scene:[],hint:'원의 한가운데'},
+    {id:'start',when:{map:'p3c10knot'},card:true,fn:()=>{P.cur='seon';},scene:[
+      ['seon','세온','(다음 섬은 조용했다. 사람 모양을 한 재들이 둥글게 서 있었고, 손과 손이 까만 끈으로 이어져 있었다. 한가운데는 비어 있었다.)']],hint:'가장 바깥 원의 사람 앞으로'},
+    {id:'knot',when:{map:'p3c10knot',x:[20,28]},scene:[
+      ['miru','미루','매듭장부야. 솔타르에서 쓰는 내 장부랑 똑같아. 누가 누구를 걸었는지만 적어서, 줄이 다 이어져서. …만기는, 모두가 함께 꺼지는 날.'],
+      ['goram','고람','한 사람이 무너지면 다 무너진다. …여기서는 아무도 못 버텼군.']],hint:'원의 한가운데'},
     {id:'center',when:{map:'p3c10knot',at:{c:40,r:16,label:'원의 한가운데'}},scene:[
-      ['miru','미루','(사람 모양 재가 원으로 서 있는 매듭섬을 보며) 내 매듭장부랑 똑같아… 기둥 없이 서로만 걸고 버티다가 한가운데 사람이 먼저 무너지니까 다 같이 재가 된 거야…']],hint:'다음 섬'},
-    {id:'cradle',when:{map:'p3c10cradle',x:[10,18]},scene:[],hint:'다른 것보다 조금 더 깊은 요람 (섬 안쪽)'},
+      ['seon','세온','우리한테는 기둥이 있었어요. 이라 할머니요. 진짜로 있는 빛 한 줄이요.'],
+      ['seon','세온','여기는 그게 없었던 거예요. 서로를 걸기만 했어요. 정작 빛을 내주는 사람은 아무도 없었어요. 매듭만 남고 빛은 없었던 거예요.'],
+      ['miru','미루','다들 가운데를 보고 있네. 누가 서 주기를 기다렸나 봐. 나 말고 누가.']],hint:'다음 섬'},
+    {id:'cradle',when:{map:'p3c10cradle',x:[10,18]},scene:[
+      ['miru','미루','(요람섬은 온통 희었다. 요람이 수천 개였고, 다 비어 있었다.) \'담보.\' 앞에는 이름 자리야. 만기는…… 아이들이 자라는 날.'],
+      ['seon','세온','아이들은 다 어디로 갔어요?']],hint:'다른 것보다 조금 더 깊은 요람 (섬 안쪽)'},
     {id:'seed',when:{map:'p3c10cradle',at:{c:100,r:16,label:'깊은 요람'}},scene:[
-      ['ina','이나','(수천 개의 빈 요람이 놓인 요람섬에서) 여기 사람들은 빚 대신 아이를 볼모로 걸었어… 세온처럼.'],
-      ['seon','세온','(등불이 다 꺼진 거대한 섬 \'란\'을 지나며) 녹스에 해를 빌려준 란도 결국 망해 버렸어. 그런데 란의 장부에도 채권자가 적혀 있대요… 이름이 아니라 한 단어, \'처음\'.']],hint:'다음 섬'},
-    {id:'ran',when:{map:'p3c10pass',x:[40,50]},scene:[],go:{map:'p3c10end',c:4,r:16}},
-    {id:'end',when:{map:'p3c10end',x:[20,30]},scene:[],hint:'섬의 한가운데 · 빈 자리'},
+      ['ina','이나','(깊은 요람에서 좁쌀만 한 맑은 구슬을 집어 들었다. 꺼진 작은 해였다.)'],
+      ['goram','고람','아이들을 걸었구나. …아니군. 아이들한테서 떼어 낸 걸 걸었어.'],
+      ['seon','세온','나도 이렇게 됐을 거예요. 미루가 없었으면요.'],
+      ['miru','미루','내가 있었잖아.'],
+      ['miru','미루','(이나가 작은 해를 요람에 도로 뉘었다. 미루는 머리맡의 글자를 수첩에 옮겨 적었다.) 읽을 줄 아는 사람이 어딘가 있겠지. 그 사람이 불러 주면 되니까.']],hint:'다음 섬'},
+    {id:'ran',when:{map:'p3c10pass',x:[40,50]},scene:[
+      ['seon','세온','(란은 컸다. 거리마다, 탑마다, 다리마다 등이 서 있었다. 다 꺼져 있었다. 해는 멈추지 않았다.)'],
+      ['ina','이나','(항구의 돌벽을 읽으며) \'빌린 자, 란. 빌려준 자…….\' 이름이 아니야. 맨 앞. 맨 먼저……. \'처음\'이라고 돼 있어. \'빌린 것, 해. 만기…….\''],
+      ['echo','에코','없음.']],go:{map:'p3c10end',c:4,r:16}},
+    {id:'end',when:{map:'p3c10end',x:[20,30]},scene:[
+      ['seon','세온','(열흘 동안 세온은 작아졌고, 많은 것을 잊어버렸다. 하나만 남았다. 미루가 날마다 불러 준 이름이었다. 해가 멈췄다.)']],hint:'섬의 한가운데 · 빈 자리'},
     {id:'first',when:{map:'p3c10end',at:{c:40,r:16,label:'빈 한가운데'}},scene:[
-      ['seon','세온','(열흘 뒤, 해가 더 이상 가지 않고 멈춰 선 작은 폐허 섬에 닿았다. 빚의 사슬의 끝, \'처음\'이었다.)']],finish:true}],
+      ['seon','세온','여기예요. 더 안 가요. 여기가 끝이에요.'],
+      ['miru','미루','(수첩에 두 글자를 적었다. \'처음.\' 천 년도 넘게 이어져 온 빚의 맨 끝이었다.)']],finish:true}],
   finish:{xp:100000,coin:28000,items:[['hp3',6],['inkvial',10]],sub:'해가 멈춘 작은 폐허의 섬. 빌려준 자의 이름은 「처음」. 사슬의 끝이었다.',info:'다음: 첫 세계'},
   post(dt){const st=chs('p3c10');if(!st.done&&st.b.start&&['p3c10knot','p3c10cradle','p3c10pass','p3c10end'].includes(M.id)&&P.cur!=='seon')P.cur='seon';if((M.id==='p3c10knot'||M.id==='p3c10pass')&&S.state==='play')for(const k of ['claim','sk1','sk2','sk3','sk4','repay'])pressed[k]=false;},
   things(cam){
-    if(M.id==='p3c10knot'){const cx=40*TS-cam.x,cy=17*TS-cam.y;for(let ring=1;ring<=3;ring++){const n=6+ring*4;for(let i=0;i<n;i++){const a=i/n*Math.PI-0.0,x=cx+Math.cos(a)*ring*90*(i%2?1:-1)*0.5+((i%2)?ring*40:-ring*40),X=cx+(i-(n-1)/2)*(ring*14);g.fillStyle='rgba(150,150,150,0.75)';g.fillRect(Math.round(X),Math.round(cy-20-ring),6,20);g.fillRect(Math.round(X+1),Math.round(cy-26-ring),4,5);g.fillStyle='#000';g.fillRect(Math.round(X-4),Math.round(cy-1),14,2);}}}
+    if(M.id==='p3c10knot'){const cx=40*TS-cam.x,cy=17*TS-cam.y;for(let ring=1;ring<=3;ring++){const n=6+ring*4;for(let i=0;i<n;i++){const a=i/n*Math.PI-0.0,x=cx+Math.cos(a)*ring*90*(i%2?1:-1)*0.5+((i%2)?ring*40:-ring*40),X=cx+(i-(n-1)/2)*(ring*14);StoryArt.person(i,X,cy-ring,26,.65);}}}
     if(M.id==='p3c10cradle'){for(let i=0;i<70;i++){const X=(3+i*1.65)*TS-cam.x,Y=17*TS-cam.y;if(X<-10||X>W+10)continue;g.fillStyle='#f4f0e8';g.beginPath();g.ellipse(Math.round(X),Math.round(Y-3),9,5,0,0,Math.PI);g.fill();g.strokeStyle='#bab4aa';g.beginPath();g.ellipse(Math.round(X),Math.round(Y-4),9,4,0,0,7);g.stroke();}}
-    if(M.id==='p3c10pass'){boneShip(cam,30*TS-cam.x,14*TS-cam.y,2.4);g.fillStyle='#08080c';g.beginPath();g.ellipse(W*0.3,H*0.45,W*0.4,H*0.3,0,0,7);g.fill();for(let i=0;i<30;i++){g.fillStyle='#1a1a22';g.fillRect(Math.round(W*0.0+i*14),Math.round(H*0.25+h2(i,3)*40),6,30+h2(i,4)*30);}
+    if(M.id==='p3c10pass'){boneShip(cam,30*TS-cam.x,14*TS-cam.y,2.4);StoryArt.city(W*.35,H*.55,W*.88,H*.53,.75);
       g.strokeStyle='rgba(200,200,210,0.3)';g.beginPath();g.arc(W*0.12,H*0.55,30,0,7);g.stroke();g.fillStyle='#ff6a3a';g.beginPath();g.arc(W*0.8,H*0.2,5,0,7);g.fill();}
-    if(M.id==='p3c10end'){const X=40*TS-cam.x,Y=17*TS-cam.y;g.strokeStyle='rgba(255,200,140,0.5)';g.beginPath();g.ellipse(Math.round(X),Math.round(Y-2),80,8,0,0,7);g.stroke();for(let i=0;i<9;i++){const a=i/9*6.283,x=X+Math.cos(a)*200;if(Math.abs(Math.sin(a))<0.2)continue;g.fillStyle='#5a4a3a';g.fillRect(Math.round(x-6),Math.round(Y-10),12,10);}
+    if(M.id==='p3c10end'){const X=40*TS-cam.x,Y=17*TS-cam.y;g.strokeStyle='rgba(255,200,140,0.5)';g.beginPath();g.ellipse(Math.round(X),Math.round(Y-2),80,8,0,0,7);g.stroke();for(let i=0;i<9;i++){const a=i/9*6.283,x=X+Math.cos(a)*200;if(Math.abs(Math.sin(a))<0.2)continue;StoryArt.altar(x,Y,14,18);}
       g.fillStyle='#ff9a5a';g.beginPath();g.arc(Math.round(X),Math.round(4*TS-cam.y),14,0,7);g.fill();}},
   lights(cam){if(M.id==='p3c10end')light(40*TS-cam.x,4*TS-cam.y,240,'rgba(255,170,100,A)');if(['p3c10knot','p3c10cradle','p3c10pass'].includes(M.id))light(P.x+5-cam.x,P.y-cam.y,90,'rgba(255,210,110,A)');}
 });

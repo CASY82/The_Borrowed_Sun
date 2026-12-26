@@ -12,16 +12,28 @@ g2Chapter({id:'g1c9',num:'1부 「늦은 해」 · 9장',title:'다 건네고',s
     plats:[[60,70,13]],props:[[6,'pillar'],[16,'lamp'],[64,'lamp'],[74,'pillar']],start:{c:5,r:15},
     npcs:[{id:'bran',c:62,r:15,before:'funeral'},{id:'yor',c:28,r:15},{id:'eiramourner',c:36,r:15},{id:'lena',c:44,r:15},{id:'dawn',c:54,r:15,showIf:()=>!(chs('g1c9').flags.gone>S.time)}]}],
   beats:[
-    {id:'start',when:{map:'g1c9lamp'},card:true,scene:[],hint:'미루 시점 · 등 앞의 브란에게'},
+    {id:'start',when:{map:'g1c9lamp'},card:true,scene:[
+      ['miru','미루','(브란은 사흘을 더 살았다. 마을 사람들이 하나둘 언덕을 올라왔고, 브란은 한 사람 한 사람의 손을 잡았다. "브란이 요르에게 건넨다." 미루는 그 한마디에 알았다.)'],
+      ['dawn','새벽','다 건네고 가려는 거지.'],
+      ['miru','미루','평생 남의 빛이 어디로 가는지 세던 사람이잖아. 자기 빛이 어디로 갈지 모르는 채로는 눈을 못 감는 거야.']],hint:'미루 시점 · 등 앞의 브란에게'},
     {id:'last',when:{map:'g1c9lamp',talk:'bran'},scene:[
-      ['miru','미루','(사흘 동안 브란은 에이라 주민 모두에게 빛을 건넸다. 마지막으로 미루, 레나, 새벽, 이나에게 따뜻한 빛을 감싸 주고 눈을 감았다. 에이라 풍습대로 가슴에 올린 심지는 끝내 타지 않았다. 남기고 간 빛이 하나도 없다는 뜻이었다.)']],flash:0.6},
-    {id:'funeral',when:{map:'g1c9lamp',x:[18,26]},scene:[],
-      hint:'참석자 앞에서 R 길게 — 요르 · 에이라 사람 · 레나 · 새벽 차례로'},
+      ['bran','브란','미루야. 하나만 물어봐도 되겠니. …마지막에 무슨 말을 했니?'],
+      ['miru','미루','브란 아저씨한테……. 고맙다고 전해 달랬어요. 끝까지 받으러 와 줘서.'],
+      ['bran','브란','바보 같은 녀석. 결국 받지도 못했는데.'],
+      ['bran','브란','브란이 미루에게 건넨다.'],
+      ['miru','미루','(브란이 길게 숨을 내쉬었다. 미루는 다음 숨을 기다렸다. 다음 숨은 오지 않았다.)']],flash:0.6},
+    {id:'funeral',when:{map:'g1c9lamp',x:[18,26]},scene:[
+      ['lena','레나','(밤새 브란의 가슴 위에 심지를 올려 두었지만 불이 붙지 않았다.) 남은 빛이 하나도 없으니까 안 타는 거야. 다 건넸으니까.']],
+      hint:'참석자 앞에서 '+KT.repay+' 길게 — 요르 · 에이라 사람 · 레나 · 새벽 차례로'},
     {id:'buried',when:{map:'g1c9lamp',cond:()=>g9Rit().rit>=G9_ATT.length},scene:[
-      ['yor','어부 요르','(고개를 숙이며) …다 건네고 가셨습니다.'],
-      ['lena','레나','이제 마지막 등의 보증인 자리는 내가 맡을게, 미루.']]},
+      ['yor','어부 요르','다 건네고 가셨습니다!'],
+      ['miru','미루','(얼음을 자르는 여자가 그 말을 따라 했다. 다른 이들도 따라 했다. 얼음 벌판 위로 그 말이 멀리 갔다.)'],
+      ['lena','레나','(등의 장부에 브란의 이름을 적었다.) 그 손은 없어졌으니까. 이제 적어도 돼. …등 곁에 남은 보증인은 나 하나야. 꽃담이 돌아올 때까지 내가 할게. 너는 갈 데가 있잖아. 그러니까 내가 남는 거야.']]},
     {id:'blink',when:{map:'g1c9lamp'},shake:0.6,scene:[
-      ['miru','미루','(갑자기 하늘의 해가 크게 두 번 깜빡이자) 어?! 새벽이 방금 눈앞에서 1초 동안 사라졌어! 해가 어딘가에 붙잡히고 있어!']],
+      ['miru','미루','(해가 꺼졌다. 새벽이 앉아 있던 얼음 위에 털장갑 한 쌍만 남아 있었다. 숨 한 번 쉴 만큼이었다.) 새벽!'],
+      ['dawn','새벽','바다 밑에 있었어. 아주 잠깐. 그 소리가 나는 데에…….'],
+      ['ina','이나','해가 약해져서 어두워지는 건 있었어도 이런 건 없었어. 해는 저렇게 깜빡이지 않아!'],
+      ['echo','에코','누가 해를 끌어당겨. 해가 안 가려고 버텨. 그래서 깜빡여.']],
       fn:()=>{chs('g1c9').flags.gone=S.time+1.2;S.flash=1;},finish:true}],
   finish:{coin:1800,items:[['hp2',6],['mp2',4]],sub:'다 건네고 가셨습니다.',info:'동료 신뢰 2단계 · 미루 시점'},
   guide(st){const a=g9Next();if(a)return {c:a.c,label:a.nm,hold:true};if(!st.b.last)return {c:62,label:'브란'};return null;},
@@ -50,21 +62,38 @@ g2Chapter({id:'g1c10',num:'1부 「늦은 해」 · 10장',title:'고임의 겨�
       portals:[{c:2,r:15,to:'g1c10gold',label:'금테 거리로'}]}],
   beats:[
     {id:'start',when:{map:'g1c10gold'},card:true,scene:[
-      ['tesa','테사','(자기 집 창고에서 터진 고임을 보며) 할아버지 집안 창고마저… 숫자만 1,359개 적혀 있고 건넬 사람 이름은 하나도 없었어. 세라핀 감독관님 말씀이 맞았어요. 셈이 두려움을 부르고, 두려움이 쌓음을 불렀어요!']],
-      hint:'테사 시점 · 손님 세라핀 — R 건네기 · T 대기(그 자리에 세워 둔다)'},
-    {id:'n1',when:{map:'g1c10gold',x:[22,30]},scene:[],fn:()=>{chs('g1c10').flags.n1=1;g10Spawn(36);},
-      hint:'양면 고임 — 세라핀에게 빛을 건네고(R), 고임 반대편으로 데려가 T 대기 → 테사는 이쪽에서 R 길게. 두 면이 2초 안에 함께 풀려야 한다'},
-    {id:'n1done',when:{map:'g1c10gold',cond:()=>chs('g1c10').flags.n1&&!live().some(e=>e.kind==='g_store20')},scene:[],toast:'첫째 밤 · 돈마의 마루',hint:'둘째 밤 — 거리 가운데 창고'},
-    {id:'n2',when:{map:'g1c10gold',x:[62,72]},card:false,scene:[],fn:()=>{chs('g1c10').flags.n2=1;g10Spawn(76);}},
-    {id:'n2done',when:{map:'g1c10gold',cond:()=>chs('g1c10').flags.n2&&!live().some(e=>e.kind==='g_store20')},scene:[],hint:'오른쪽 · 케달에게'},
-    {id:'kedal',when:{map:'g1c10gold',talk:'kedal'},scene:[],toast:'케달 저택 창고 (오른쪽)'},
+      ['tesa','테사','(테사는 숫자를 세었다. 그것이 테사가 가장 잘하는 일이었다. 여름이 끝날 무렵, 카논의 고임은 모두 서른한 개였다.)']],
+      hint:'테사 시점 · 손님 세라핀 — '+KT.repay+' 건네기 · '+KT.cmdHold+' 대기(그 자리에 세워 둔다)'},
+    {id:'n1',when:{map:'g1c10gold',x:[22,30]},scene:[
+      ['serafin','세라핀','양쪽에서 잡아야 해. 나는 반대편에 설게. 네가 이름을 불러.']],fn:()=>{chs('g1c10').flags.n1=1;g10Spawn(36);},
+      hint:'양면 고임 — 세라핀에게 빛을 건네고('+KT.repay+'), 고임 반대편으로 데려가 '+KT.cmdHold+' 대기 → 테사는 이쪽에서 '+KT.repay+' 길게. 두 면이 2초 안에 함께 풀려야 한다'},
+    {id:'n1done',when:{map:'g1c10gold',cond:()=>chs('g1c10').flags.n1&&!live().some(e=>e.kind==='g_store20')},scene:[
+      ['tesa','테사','(남에게 주려고 모은 빛도 고여서 썩었다. 그날 테사는 장부에 칸을 하나 더 그었다. \'건넨 빛.\')']],toast:'첫째 밤 · 돈마의 마루',hint:'둘째 밤 — 거리 가운데 창고'},
+    {id:'n2',when:{map:'g1c10gold',x:[62,72]},card:false,scene:[
+      ['tesa','테사','(미루의 편지가 왔다. \'새벽이 칸에 하나만 더 적어 주세요. 브란 아저씨에게서 받았다고.\' 테사는 숫자를 적지 않았다.)']],fn:()=>{chs('g1c10').flags.n2=1;g10Spawn(76);}},
+    {id:'n2done',when:{map:'g1c10gold',cond:()=>chs('g1c10').flags.n2&&!live().some(e=>e.kind==='g_store20')},scene:[
+      ['tesa','테사','(그날 밤 고임은 서른여섯 개가 되었다. 그중 하나는 테사가 태어난 집 지하에 있었다.)']],hint:'오른쪽 · 케달에게'},
+    {id:'kedal',when:{map:'g1c10gold',talk:'kedal'},scene:[
+      ['kedal','케달','왔구나. 네 장부에 내 이름을 올리러 왔느냐? 나는 감추지 않았다. 창고 문마다 숫자를 써 붙였고, 긴 밤이 오면 카논 전체에 다 내놓겠다고 적어 두었어.'],
+      ['tesa','테사','누구한테요? 카논 전체한테는 건넬 수가 없어요. 카논에는 받을 손이 없으니까요. 주려고 둔 빛도, 건네기 전까지는 그냥 둔 빛이에요.'],
+      ['kedal','케달','(장갑을 벗자 열 손가락의 끝마디가 호박색으로 굳어 있었다.) 등잔들이 녹아 붙어서 세어지지가 않더구나. 손으로 떼어 보려다가 이렇게 됐다.'],
+      ['tesa','테사','왜 말 안 하셨어요?'],
+      ['kedal','케달','네가 우리 집 성을 말하지 않는 것과 같은 까닭이지. 우리는 남에게 약한 데를 보이지 않는 집이다.']],toast:'케달 저택 창고 (오른쪽)'},
     {id:'cellar',when:{map:'g1c10cellar',x:[8,20]},scene:[
-      ['serafin','세라핀','일단 잉크골 사람들을 불러서 서로 이름을 부르며 빛을 건네자! 그게 고임을 푸는 유일한 법이야.']],hint:'B02 — 세라핀을 오른쪽 문 앞에 세워 두고(T), 테사는 왼쪽에서 R 길게. 문 숫자 대신 이름이 건네질 때마다 고임이 줄어든다'},
+      ['tesa','테사','(문 안쪽은 방 전체가 하나의 호박 덩어리였다. 문에는 숫자만 적혀 있었다. 1,359.) 오벌린! 장부청으로 뛰어가서 장부님하고 잉크골 사람들을 불러 주세요.']],hint:'B02 — 세라핀을 오른쪽 문 앞에 세워 두고('+KT.cmdHold+'), 테사는 왼쪽에서 '+KT.repay+' 길게. 문 숫자 대신 이름이 건네질 때마다 고임이 줄어든다'},
     {id:'boss',when:{map:'g1c10cellar',x:[4,66]},boss:{mob:'g_goldheart',c:35,r:15},
-      after:[],flash:0.8,toast:'금테 창고의 고임이 풀렸다'},
+      after:[
+      ['tesa','테사','(열두 번째 이름에서 무릎이 꺾였다. 그때, 딱딱한 손끝이 어깨에 닿았다.)'],
+      ['kedal','케달','케달이……. 테사에게 건넨다.'],
+      ['tesa','테사','(스물네 해 만에 아버지가 딸에게 처음으로 건넨 것이었다.) 테사가…… 겔다에게 건넨다.'],
+      ['serafin','세라핀','세라핀이 케달에게 건넨다.'],
+      ['tesa','테사','(스물일곱 칸을 따라 손과 손이 이어졌다. 심장을 다 풀어내는 데는 밤을 새워야 했다.)']],flash:0.8,toast:'금테 창고의 고임이 풀렸다'},
     {id:'ledger',when:{map:'g1c10cellar'},scene:[
-      ['tesa','테사','(고임을 간신히 가라앉힌 직후, 대서고에서 책장이 저절로 넘어가는 소리가 들렸다. 테사가 달려가 본 옛 대원장 마지막 장에는 아무도 쓰지 않은 새 글씨가 선명히 떠올라 있었다. \'빌린 자: 란.\')']],finish:true}],
-  finish:{coin:2400,items:[['hp3',4],['mp2',6]],sub:'빌린 자: 란 · 빌린 것: 해 · 갚을 날: (빈칸)',info:'양면 고임 · 대기(T) · 사냥터 G04 · 이름 정표 「테사의 금테 단추」'},
+      ['oberlin','오벌린','나리께서…… 아니, 케달 님께서 창고 문의 숫자를 지우고 새로 적으셨습니다. 저희 이름을요. 제 이름은 두 번이나 틀리셨습니다.'],
+      ['serafin','세라핀','소리가 들려. 글씨 쓰는 소리.'],
+      ['tesa','테사','(대원장의 새 장 맨 윗줄에 아직 마르지 않은 글자가 떠오르고 있었다.) \'빌린 것: 해. 갚을 날…….\' 비어 있어요. \'빌린 자…… 란.\''],
+      ['serafin','세라핀','대원장은 누가 빌릴 때만 스스로 써.']],finish:true}],
+  finish:{coin:2400,items:[['hp3',4],['mp2',6]],sub:'빌린 자: 란 · 빌린 것: 해 · 갚을 날: (빈칸)',info:'양면 고임 · 대기('+KT.cmdHold+') · 사냥터 G04 · 이름 정표 「테사의 금테 단추」'},
   g2after(){g2Join('tesa');},
   post(dt){if(S.state!=='play')return;g10Channel(dt);if(M.id!=='g1c10cellar')return;const f=chs('g1c10').flags,e=enemies.find(o=>o.kind==='g_goldheart'&&!o.gone);if(!e)return;e.g2boss=true;if(e.gb){e.x=e.gb.home;e.vx=0;}
     if(!e.onTwo)e.onTwo=o=>{f.names=(f.names||0)+1;const NM=['테사가 오벌린에게 건넨다.','테사가 미아에게 건넨다.','테사가 바름에게 건넨다.','테사가 돈마에게 건넨다.','케달이…'];
@@ -73,8 +102,8 @@ g2Chapter({id:'g1c10',num:'1부 「늦은 해」 · 10장',title:'고임의 겨�
     f.swell=(f.swell||0)+dt;if(f.swell>14&&live().filter(o=>o.kind==='g_drop20').length<6){f.swell=0;g2Banner('부푸는 소리…');later(2,()=>{if(e.gone)return;for(const dc of [-8,8,0]){const a=mkMob('g_drop20',Math.round((e.x+e.w/2)/TS)+dc,dc?15:11,null);a.temp=true;a.hpShow=3;enemies.push(a);}});}},
   guide(st){const m=g10Ser(),e=g10Two();if(!e||!m)return st.b.n1done&&!st.b.n2?{c:67,label:'둘째 창고'}:st.b.n2done&&!st.b.kedal?{c:104,label:'케달'}:null;
     const ec=Math.round((e.x+e.w/2)/TS),pc=Math.round((P.x+P.w/2)/TS),far=M.id==='g1c10cellar'?G10_DOOR.R:ec+7;
-    const held=m.hold&&Math.abs(m.hold.x/TS-far)<5&&m.stage>=1;if(!held)return {c:far,label:'세라핀 대기 (T)',mate:{id:'serafin',c:far}};
-    const T=e.two;return {c:ec-Math.ceil(e.w/TS/2)-2,label:'왼쪽에서 R 길게',hold:T.L>20||T.R<=0};},
+    const held=m.hold&&Math.abs(m.hold.x/TS-far)<5&&m.stage>=1;if(!held)return {c:far,label:'세라핀 대기 ('+KT.cmdHold+')',mate:{id:'serafin',c:far}};
+    const T=e.two;return {c:ec-Math.ceil(e.w/TS/2)-2,label:'왼쪽에서 '+KT.repay+' 길게',hold:T.L>20||T.R<=0};},
   hud(){const e=g10Two();if(!e||!e.two)return;const T=e.two;const W=120;
     rr(480-W-6,60,W,10,3,'#262c38');rr(480-W-6,60,W*T.L/T.max,10,3,T.L>0?'#ffc860':'#5a5040');rr(486,60,W,10,3,'#262c38');rr(486,60,W*T.R/T.max,10,3,T.R>0?'#ffc860':'#5a5040');
     otxt('왼쪽 면 '+Math.ceil(T.L)+' · 오른쪽 면 '+Math.ceil(T.R)+(chs('g1c10').flags.names?' · 이름 '+chs('g1c10').flags.names+'/5':''),480,88,13,'#ffe2a6','#000000','center','800');}});

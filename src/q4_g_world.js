@@ -14,13 +14,13 @@ g2Mob('g_drop8',{name:'고임 방울',lv:8,vk:'g_drop',s:1,spd:26,mak:40,drops:[
 g2Mob('g_store',{name:'창고 고임',lv:10,K:1.5,vk:'g_store',s:1.4,spd:20,mak:240,elite:true,drops:[['hp2',0.5]]});
 defMob('g_heart',{name:'창고 심장',lv:12,hp:11120,atk:80,xp:1500,coin:[800,1000],vk:'g_heart2',s:2.1,spd:30,charge:190,summon:'g_drop',mak:300,drops:[['hp2',1]]});
 {const _mk=mkMob;mkMob=function(kind,c,r,sp){const e=_mk(kind,c,r,sp);const d=MOBS[kind];if(d&&d.mak){e.mak=e.makMax=d.mak;}if(d&&d.elite)e.elite=true;return e;};}
-/* ---------- 고임 막 (7-8): 건네지 않은 공격은 튕긴다. 빛 단계 동료의 공격 · 새벽의 길게 건네기 · 건넴 줄만 막을 깎는다 ---------- */
+/* ---------- 고임 막 (7-8): 건네지 않은 공격은 튕긴다. 빛 단계 동료의 공격 · 새벽의 길게 건네기 · 새벽의 빛 스킬만 막을 깎는다(맨손 기본 공격은 튕긴다) ---------- */
 function g2MakHit(e,amt,src){if(!(e.mak>0)||e.gone)return;e.mak=Math.max(0,e.mak-amt);e.makT=S.time;e.hpShow=4;
   if(S.time-(e.makFt||0)>0.25){e.makFt=S.time;floats.push({x:e.x+e.w/2,y:e.y-10,t:'막 −'+Math.round(amt),life:0.7,col:'#ffc860'});}
   if(e.mak<=0){burst(e.x+e.w/2,e.y+e.h/2,'#ffe0a0',22,90);floats.push({x:e.x+e.w/2,y:e.y-18,t:'막이 풀렸다',life:1.2,col:'#fff2c8'});}}
 function g2Bounce(e){if(S.time-(e.bnT||0)>0.6){e.bnT=S.time;floats.push({x:e.x+e.w/2,y:e.y-8,t:'튕김',life:0.6,col:'#c8b89a'});}}
 {const _hb=hitMobBy;hitMobBy=function(e,dmg,src,kb){if(e&&e.mak>0){if(src&&src.stage>=1)g2MakHit(e,(e.gb?1:6)*src.stage,src);else g2Bounce(e);if(src&&src.id){e.g2dmg=e.g2dmg||{};e.g2dmg[src.id]=(e.g2dmg[src.id]||0)+dmg*0.3;}return;}return _hb(e,dmg,src,kb);};}
-{const _hm=hitMob;hitMob=function(e,mult,kb,tag){if(g2On()&&e&&e.mak>0){g2Bounce(e);e.g2mark=S.time+2;return;}return _hm(e,mult,kb,tag);};}
+{const _hm=hitMob;hitMob=function(e,mult,kb,tag){if(g2On()&&e&&e.mak>0){const sk=!tag&&SkillElements.current();if(sk&&sk.owner===C.seon)g2MakHit(e,e.gb?1:8,'dawn');else g2Bounce(e);e.g2mark=S.time+2;return;}return _hm(e,mult,kb,tag);};}
 G2_HOLD.push({near:()=>!!g2MakNear(),tick:()=>{const e=g2MakNear();const ch=C.seon,c=Lmx(ch)*G2C.holdCost*g2GiveCostMul();if(ch.L>=c)ch.L-=c;else S.g2.fade=Math.min(100,S.g2.fade+G2C.fadeHold);
   g2MakHit(e,(e.gb?3:10)+g2Rank('noon')*0.3,'dawn');S.g2.lastGive=S.time;g2fx.push({k:'beam',to:e,t:0.3,T:0.3});}});
 function g2MakNear(){let b=null,bd=110;for(const e of live())if(e.mak>0){const d=Math.hypot(e.x+e.w/2-P.x-P.w/2,e.y+e.h/2-P.y-P.h/2);if(d<bd){bd=d;b=e;}}return b;}
@@ -98,9 +98,9 @@ function g2AiMenu(after){const L=mates.map(m=>({label:m.d.name+' · '+G2_AI[g2Ai
 /* ---------- 새로 시작 · 이어하기 · 저장 ---------- */
 {const _in=g2InitState;g2InitState=function(o){_in(o);o=o||{};Object.assign(S.g2,{party:o.party&&o.party.slots||['miru'],knotMax:o.knotMax||1,ai:o.ai||{},pov:'dawn',home:o.home||null,lastCh:o.lastCh||null,againT:0});
   S.g2.knots=Math.min(S.g2.knots,S.g2.knotMax);};}
-ITEMS.g2_glove0={name:'등대 견습 장갑',type:'equip',slot:'weapon',who:'seon',icon:'pouch',stats:{atk:10},price:0,desc:'미루가 줄여 준 낡은 장갑. 손등에 빛이 모인다'};
+ITEMS.g2_glove0={name:'등대 견습 장갑',type:'equip',slot:'weapon',who:'seon',icon:'pouch',stats:{atk:10},starter:true,price:0,desc:'미루가 줄여 준 낡은 장갑. 손등에 빛이 모인다'};
 function g2NewGame(){reset();for(const k in G2_MSTORE)delete G2_MSTORE[k];mates=[];g2InitState();S.lv=1;S.xp=0;S.coins=80;S.inv.use={hp1:8,mp1:4};S.state='play';
-  const c=C.seon;c.sk={};c.keys={A:null,S:null,X:null,C:null,A2:null,S2:null,X2:null,C2:null};c.spFree=0;c.eq={weapon:'g2_glove0'};c.name='새벽';S.skSel='give1';
+  const c=C.seon;c.sk={palm:1};c.keys=G2_KEYS0();c.spFree=0;c.eq={weapon:'g2_glove0'};c.name='새벽';S.skSel='palm';S.skTab='atk';
   for(const id in C)calc(C[id]);c.hp=c.st.hpMax;c.L=Lmx(c);g2GoChapter(G2_CH[0]);}
 function g2Serialize(){const c=C.seon;const roster={};for(const m of mates)G2_MSTORE[m.id]=m;for(const id in G2_MSTORE){const m=G2_MSTORE[id];roster[id]={hp:m.hp};}
   const map=MAPS[S.map]?S.map:null;

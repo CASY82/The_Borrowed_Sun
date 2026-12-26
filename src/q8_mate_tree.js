@@ -7,7 +7,7 @@ const G2_TREE={
     [{n:'넓은 덮개',d:'몸빛 덮개 보호막 20% → 28%',fx:{shield:1.4}},{n:'따뜻한 구슬',d:'회복 구슬 회복량 +50%',fx:{heal:1}}],
     [{n:'덮개가 풀리면',d:'보호막이 깨질 때 그 동료 HP 10% 회복',fx:{shieldHeal:1}},{n:'먼저 일으키기',d:'미루가 쓰러진 동료를 일으키는 시간 6초 → 3.5초',fx:{revive:1}}],
     [{n:'살구빛 걸음',d:'덮개를 두른 동료 이동 속도 +20%',fx:{coverSpd:1}},{n:'매듭 같이 묶기',d:'싸우는 중 매듭 보충 20초 → 14초',fx:{knot:1}}],
-    [{n:'다시 덮기',d:'몸빛 덮개 재사용 −30%',fx:{cd:0.7}},{n:'매일 밤 부르기',d:'새벽의 받기(D) 광 +15%',fx:{recv:1}}]],
+    [{n:'다시 덮기',d:'몸빛 덮개 재사용 −30%',fx:{cd:0.7}},{n:'매일 밤 부르기',d:'새벽의 받기('+KT.claim+') 광 +15%',fx:{recv:1}}]],
   tesa:[
     [{n:'두 장 읽기',d:'이름 읽기가 곁의 적 하나에도 (최대 2)',fx:{two:1}},{n:'깊이 읽기',d:'이름 읽기 막 −30% → −45%',fx:{cut:0.45}}],
     [{n:'셈 표시',d:'읽힌 적이 받는 피해 더 +12%',fx:{mark2:1}},{n:'장부 던지기',d:'기본 공격이 뒤의 적 하나를 꿰뚫음 (50%)',fx:{pierce:1}}],
@@ -44,7 +44,7 @@ function g2TreeOpen(mid){const T=G2_TREE[mid];if(!T)return 0;let n=0;for(let i=0
  S.g2.side=o.side||{};S.g2.dshield=null;S.g2.guardT=0;};}
 {const _sz=g2Serialize;g2Serialize=function(){const o=_sz();o.mtree=S.g2.mtree;o.side=S.g2.side;return o;};}
 /* 단계가 새로 열리면 알려 준다 */
-{const _gx=gainXP;gainXP=function(n){const lv=S.lv;_gx(n);if(g2On()&&S.lv>lv&&G2MT_LV.some(l=>lv<l&&S.lv>=l))hint('g2tree'+S.lv,'동료 기술 단계가 열렸다 — H 동료 관리 창 「기술」에서 둘 중 하나를 고른다');};}
+{const _gx=gainXP;gainXP=function(n,...a){const lv=S.lv;_gx(n,...a);if(g2On()&&S.lv>lv&&G2MT_LV.some(l=>lv<l&&S.lv>=l))hint('g2tree'+S.lv,'동료 기술 단계가 열렸다 — '+KT.g2Mates+' 동료 관리 창 「기술」에서 둘 중 하나를 고른다');};}
 
 /* ---------- 「기술」 탭 ---------- */
 function g2DrawTreeTab(x,y,w,h,R){const G=S.g2,ids=R.filter(id=>G2_TREE[id]);if(!ids.length)return;const id=ids[Math.min(G.mwSel,ids.length-1)]||ids[0],d=MATES[id],T=G2_TREE[id],p=g2TreeOf(id),fight=G.combatT>0;
@@ -140,7 +140,7 @@ function g2SerafinMark(m,e){const L=[e].concat(live().filter(o=>o!==e&&Math.abs(
   m.stage++;m.decayT=G2C.decay;S.g2.stats.gives++;g2fx.push({k:'lensB',to:m,t:0.7,T:0.7});floats.push({x:m.x+5,y:m.y-20,t:'렌즈 한 줌 · 빛 '+m.stage+'단',life:1,col:'#ffe08a'});return true;};}
 {const _cf=g2CmdFocus;g2CmdFocus=function(){_cf();const F=S.g2.focus;if(F&&F.e&&g2Rank('exec')){F.e.g2exec=S.time+6;g2fx.push({k:'seal',x0:P.x+P.w/2,y0:P.y+6,e:F.e,t:0.6,T:0.6,col:'#ffb070'});}};}
 function g2SideLearn(k){S.g2.side=S.g2.side||{};if(S.g2.side[k])return;S.g2.side[k]=1;C.seon.spFree+=1;const nm=k==='lens'?'렌즈 한 줌':'집행 표식';
-  g2Banner('새 기술 「'+nm+'」 · SP +1');hint('g2side'+k,'새벽 스킬 창(K) 「매듭」 탭에서 「'+nm+'」을 배울 수 있다');save();}
+  g2Banner('새 기술 「'+nm+'」 · SP +1');hint('g2side'+k,'새벽 스킬 창('+KT.winSkill+') 「동료 버프」 탭에서 「'+nm+'」을 배울 수 있다');save();}
 MAPS.g1c6irene.npcs.push({id:'noxlens',c:30,r:19});MAPS.g1c8hall.npcs.push({id:'bran2',c:24,r:15,show:()=>bDone('g1c8','ledger')&&!bDone('g1c8','fall')});
 MAPS.g1c11eira.npcs.push({id:'lena2',c:28,r:15,show:()=>!(S.g2.side||{}).exec});
 defLook('noxlens',{hs:'bob',hair:['#c8ccd8','#9aa0b0','#5a6070'],coat:['#2a3448','#1e2638','#121826'],scarf:['#8ae0ff','#5ab0d0','#2a7090']});

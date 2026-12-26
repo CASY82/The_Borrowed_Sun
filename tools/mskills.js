@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),{spawn}=require('child_process'),assert=r
 const PORT=9765+Math.floor(Math.random()*300),ROOT=path.resolve(__dirname,'..'),OUT=process.argv[2]||null;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const srv=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.1'],{cwd:ROOT,stdio:'ignore'});await sleep(800);
   const browser=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
-  try{const page=await browser.newPage({viewport:{width:1280,height:760}});const errs=[];page.on('pageerror',e=>errs.push(e.message));page.on('console',m=>{if(m.type()==='error')errs.push(m.text());});
+  try{const page=await browser.newPage({viewport:{width:1280,height:760},deviceScaleFactor:2});const errs=[];page.on('pageerror',e=>errs.push(e.message));page.on('console',m=>{if(m.type()==='error')errs.push(m.text());});
     const shot=async n=>{if(OUT)await page.screenshot({path:path.join(OUT,n+'.png')});};
     await page.goto('http://127.0.0.1:'+PORT+'/geonnen/index.html');await page.waitForFunction(()=>window.__bs&&window.GameArt);await page.evaluate(()=>GameArt.ready);
     await page.evaluate(()=>{localStorage.clear();localStorage.setItem('borrowed-sun-geonnen-1_legacy',JSON.stringify({v:1,unlock:{at:'2026-12-10',src:'local',sig:null}}));});
@@ -21,11 +21,12 @@ const PORT=9765+Math.floor(Math.random()*300),ROOT=path.resolve(__dirname,'..'),
     await page.evaluate(()=>{mateSkill(mates.find(m=>m.id==='haze'),true);const s=mates.find(m=>m.id==='serafin');s.tgt=live()[0];mateSkill(s,true);});await sleep(500);await shot('sk-06-guests');
     await setup(['miru','tesa','ina'],"__bs.S.win='g2mates';__bs.S.g2.mwTab=2;__bs.S.g2.mwSel=0;for(const e of enemies)e.gone=true;__bs.S.g2.combatT=0;g2TreePick('miru',0,0);g2TreePick('miru',2,1)");await sleep(400);await shot('sk-07-tree-miru');
     await page.evaluate(()=>{__bs.S.g2.mwSel=3;__bs.S.g2.combatT=0;g2TreePick('goram',0,1);g2TreePick('goram',1,0);g2TreePick('goram',3,1);});await sleep(300);await shot('sk-08-tree-goram');
-    await page.evaluate(()=>{const S=__bs.S;S.g2.side={lens:1,exec:1};Object.assign(C.seon.sk,{give1:8,pull:3,chaing:5,twolamp:2,lend:1,share:6,lens:2,thread:4,exec:1,circle:1,noon:5,knot:4,warmhand:3,step2:2});S.win='skill';S.skPage='base';S.skTab='atk';S.skSel='lend';});await sleep(400);await shot('sk-09-dawn-tree-give');
-    await page.evaluate(()=>{__bs.S.skTab='def';__bs.S.skSel='lens';});await sleep(300);await shot('sk-10-dawn-tree-knot');
-    await page.evaluate(()=>{__bs.S.skTab='pas';__bs.S.skSel='carry';});await sleep(300);await shot('sk-11-dawn-tree-palm');
+    await page.evaluate(()=>{const S=__bs.S;S.g2.side={lens:1,exec:1};Object.assign(C.seon.sk,{palm:8,push:3,dayray:5,pull:3,circle:2,sunrise:1,veil:6,step2:2,fadeout:3,thread:4,refill:1,hookm:3,noon:5,warmhand:3,keen:2,knot:4,give1:8,chaing:5,lend:1,share:6,lens:2,exec:1});S.win='skill';S.skPage='base';S.skTab='atk';S.skSel='sunrise';});await sleep(400);await shot('sk-09-dawn-tree-atk');
+    await page.evaluate(()=>{__bs.S.skTab='def';__bs.S.skSel='noshade';});await sleep(300);await shot('sk-10-dawn-tree-def');
+    await page.evaluate(()=>{__bs.S.skTab='pas';__bs.S.skSel='dayself';});await sleep(300);await shot('sk-11-dawn-tree-pas');
+    await page.evaluate(()=>{__bs.S.skTab='sum';__bs.S.skSel='lend';});await sleep(300);await shot('sk-11b-dawn-tree-mates');
     await page.evaluate(()=>{const S=__bs.S;S.lv=120;S.aw=S.aw||{};S.aw.seon={1:'done',2:'done',3:'done'};S.aw.bran=S.aw.bran||{};S.aw.prog=S.aw.prog||{};C.seon.spFree=99;Object.assign(C.seon.sk,{d1b0_core:5,d1b0_act:3,d1b0_boost:2,d1b0_act2:1,d1b0_mas:2});S.win='skill';S.skPage='aw';S.skStage='aw1';S.skBranch='atk';S.skSel='d1b0_act';});await sleep(400);await shot('sk-12-awaken1-build');
-    await page.evaluate(()=>{Object.assign(C.seon.sk,{d1d_in:3,d1d_tog:2});__bs.S.skBranch='def';__bs.S.skSel='d1d_tog';});await sleep(300);await shot('sk-13-awaken1-def');
+    await page.evaluate(()=>{Object.assign(C.seon.sk,{d1d_in:3,d1d_shell:2});__bs.S.skBranch='def';__bs.S.skSel='d1d_shell';});await sleep(300);await shot('sk-13-awaken1-def');
     await page.evaluate(()=>{Object.assign(C.seon.sk,{dm2_call:2,dm2_strike:1});__bs.S.skStage='aw2';__bs.S.skBranch='sum';__bs.S.skSel='dm2_strike';});await sleep(300);await shot('sk-14-awaken2-mates');
     await page.evaluate(()=>{__bs.S.skStage='aw3';__bs.S.skBranch='atk';__bs.S.skSel=null;});await sleep(300);await shot('sk-15-awaken3-build');
     await page.evaluate(()=>{const S=__bs.S;S.aw.seon={};S.skStage='aw1';S.skBranch='atk';});await sleep(300);await shot('sk-16-awaken1-trial');

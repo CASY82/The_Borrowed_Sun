@@ -19,17 +19,31 @@ chapter({id:'p3c2',num:'3부 「공허」 · 2장',title:'북쪽 항로',short:'
       spawns:[[30,17,'icewisp'],[44,20,'frostkin'],[58,15,'icewisp'],[74,20,'frostkin'],[92,16,'frostkin'],[112,14,'icewisp'],[130,11,'icewisp'],[146,17,'frostkin'],[164,20,'frostkin']]},
     {id:'p3c2hall',name:'에이라 · 침묵의 관',cols:80,rows:22,theme:'eira_hall',bright:0.12,safe:true,ceil:2,ground:19,start:{c:4,r:18}}],
   beats:[
-    {id:'start',when:{map:'p3c2ship'},card:true,fn:()=>{P.cur='bran';},scene:[],hint:'뱃전 · 심연 쪽을 보는 이나'},
-    {id:'abyss',when:{map:'p3c2ship',x:[20,30]},scene:[],hint:'엿새째 밤 · 돛대 옆 기름등'},
+    {id:'start',when:{map:'p3c2ship'},card:true,fn:()=>{P.cur='bran';},scene:[
+      ['miru','미루','(에이라로 가는 배는 한 척뿐이었다. 이름은 「미안한 셈」. 그림자까지 세어 일곱이 배에 올랐다.)']],hint:'뱃전 · 심연 쪽을 보는 이나'},
+    {id:'abyss',when:{map:'p3c2ship',x:[20,30]},scene:[
+      ['ina','이나','저 밑에 아직 자는 사람들이 있어. 산호 속에. 나랑 같이 잠든 사람들. 엄마랑, 동생이랑. 나는 너희가 보증을 서 줘서 깼잖아. 그럼 엄마랑 동생은 누가 서 줘?'],
+      ['miru','미루','그럼 돌아가면 적자. 살구등 장부에. 맨 첫 장에.']],hint:'엿새째 밤 · 돛대 옆 기름등'},
     {id:'shadow',when:{map:'p3c2ship',at:{c:34,r:15,label:'돛대 옆 기름등'}},scene:[
-      ['echo','에코','(북쪽을 가리키며 3년 만에 입을 연다) 누가… 이름을… 불러.'],
-      ['seon','세온','나도 들었어요! 녹스에서 오던 그 검은 곳에서 들렸던 목소리예요!']],hint:'여드레째 아침 · 이물에서 에이라를 보자'},
+      ['ina','이나','(기름등이 멎었다. 그림자는 멎지 않았다. 북쪽을 가리키고 있었다.) 에코.'],
+      ['echo','에코','누가. …이름을. …불러.'],
+      ['ina','이나','북쪽에서 누가 이름을 부른대.'],
+      ['seon','세온','나도 들었어요. 없어졌던 나흘 동안.']],hint:'여드레째 아침 · 이물에서 에이라를 보자'},
     {id:'cliff',when:{map:'p3c2ship',x:[58,64]},scene:[
-      ['miru','미루','(여드레 만에 닿은 에이라의 서쪽 만에는 거대한 갈비뼈 모양의 \'뼈배\'들이 얼음에 박혀 있었다. 등지기 녹이를 따라 들어간 \'침묵의 관\'에는 녹스처럼 씨앗 모양으로 얼음관에 잠든 수천 명의 사람들과, 방 끝에 검게 꺼져 버린 둥근 렌즈 모양의 \'마지막 등\'이 놓여 있었다.)']],go:{map:'p3c2ice',c:4,r:20},hint:'말뚝의 늙은 남자'},
-    {id:'nogi',when:{map:'p3c2ice',talk:'nogi'},scene:[],hint:'사흘 길 · 얼음 언덕의 구멍 (동쪽 끝)'},
-    {id:'hall',when:{map:'p3c2hall'},scene:[],hint:'방의 끝 · 낮은 단'},
+      ['lena','레나','(장부 속에서 에이라는 언제나 빈칸이었다. 항해 여드레째 아침, 레나는 그 빈칸을 보았다. 얼음 만에 거대한 갈비뼈들이 솟아 있었다.)'],
+      ['captain','선장','뼈배야. 만에 저런 게 가득 박혀 있어. 셈이 안 맞거든. 우리보다 훨씬 먼저 온 배들이야. 먼저 온 사람한테는 셈을 묻는 게 아니야.']],go:{map:'p3c2ice',c:4,r:20},hint:'말뚝의 늙은 남자'},
+    {id:'nogi',when:{map:'p3c2ice',talk:'nogi'},scene:[
+      ['nogi','녹이','녹이라고 합니다. 등을 지키던 사람입니다.'],
+      ['lena','레나','(\'지키던.\' 레나는 그 말을 놓치지 않았다.)'],
+      ['nogi','녹이','여섯 해가 되었습니다. 얼음 갈라지는 소리는 지금도 납니다. 하루에 한 번. 어떤 날은 두 번.'],
+      ['miru','미루','꺼져 있는데도요? 날마다 들어가세요?'],
+      ['nogi','녹이','(녹이는 대답하지 않았다. 앞장서서 걸었다.)']],hint:'사흘 길 · 얼음 언덕의 구멍 (동쪽 끝)'},
+    {id:'hall',when:{map:'p3c2hall'},scene:[
+      ['ina','이나','(얼음의 방에는 관이 끝없이 늘어서 있었다. 그 안의 사람들은 무릎을 끌어안고 접혀 있었다.) …씨앗이야. 녹스랑 똑같아.']],hint:'방의 끝 · 낮은 단'},
     {id:'lamp',when:{map:'p3c2hall',at:{c:74,r:18,label:'꺼진 등'}},scene:[
-      ['nogi','녹이','3년 전 불이 꺼진 뒤로 얼음 관들에 매일 금이 가고 있습니다. …보시다시피 불은 없습니다.']],finish:true}],
+      ['nogi','녹이','(낮은 단 앞에 멈춰 섰다. 평생 해 온 대로 등을 살폈다. 불꽃은 없었다.)'],
+      ['seon','세온','첫 등대의 렌즈랑 똑같아요.'],
+      ['miru','미루','(천 년 동안 불꽃이 서 있던 자리가 까맣게 비어 있었다.)']],finish:true}],
   finish:{xp:65000,coin:19000,items:[['hp3',6],['inkvial',10]],sub:'천 년 동안 서 있던 불꽃의 자리가 검게 비어 있었다.',info:'다음: 마지막 등'},
   post(dt){const st=chs('p3c2');if(!st.done&&st.b.start&&['p3c2ship','p3c2ice','p3c2hall'].includes(M.id)&&P.cur!=='bran')P.cur='bran';},
   things(cam){
@@ -39,9 +53,9 @@ chapter({id:'p3c2',num:'3부 「공허」 · 2장',title:'북쪽 항로',short:'
       const X=34*TS+8-cam.x,Y=11*TS-cam.y;g.fillStyle='#ffb060';g.fillRect(Math.round(X-1),Math.round(Y),3,4);}
     if(M.id==='p3c2ice'){for(let i=0;i<6;i++){const X=(160+i*3)*TS-cam.x;if(X>W+40)continue;g.strokeStyle='rgba(230,230,220,0.7)';g.lineWidth=2;g.beginPath();g.arc(Math.round(X),Math.round(21*TS-cam.y),26,Math.PI,Math.PI*1.65);g.stroke();g.lineWidth=1;}
       const X=176*TS-cam.x,Y=21*TS-cam.y;g.fillStyle='#0a1420';g.beginPath();g.ellipse(Math.round(X),Math.round(Y),14,18,0,Math.PI,0);g.fill();}
-    if(M.id==='p3c2hall'){for(let row=0;row<3;row++)for(let i=0;i<22;i++){const X=(6+i*3)*TS-cam.x,Y=(19-row*5)*TS-cam.y;if(X<-30||X>W+30)continue;g.fillStyle='rgba(170,200,230,0.32)';g.fillRect(Math.round(X),Math.round(Y-12),36,12);g.fillStyle='rgba(50,70,90,0.55)';g.fillRect(Math.round(X+8),Math.round(Y-9),18,6);g.fillStyle='#6a7a8a';g.fillRect(Math.round(X+17),Math.round(Y-20),1,6);
+    if(M.id==='p3c2hall'){for(let row=0;row<3;row++)for(let i=0;i<22;i++){const X=(6+i*3)*TS-cam.x,Y=(19-row*5)*TS-cam.y;if(X<-30||X>W+30)continue;StoryArt.ice(X+18,Y,40,20,.8);
         if(h2(i,row)<0.2){g.strokeStyle='rgba(255,255,255,0.7)';g.beginPath();g.moveTo(Math.round(X+4),Math.round(Y-12));g.lineTo(Math.round(X+12),Math.round(Y-4));g.lineTo(Math.round(X+20),Math.round(Y-10));g.stroke();}}
-      const LX=74*TS+8-cam.x,LY=16*TS-cam.y;g.fillStyle='#22303e';g.fillRect(Math.round(LX-10),Math.round(LY+6),20,4);g.fillStyle='rgba(200,220,240,0.35)';g.beginPath();g.arc(Math.round(LX),Math.round(LY),8,0,7);g.fill();g.fillStyle='#000';g.fillRect(Math.round(LX-1),Math.round(LY-3),3,6);
+      const LX=74*TS+8-cam.x,LY=16*TS-cam.y;StoryArt.dark(LX,LY+10,20,38);
       g.fillStyle='#000';g.fillRect(Math.round(77*TS-cam.x),Math.round(19*TS-cam.y),W,H);}},
   lights(cam){if(M.id==='p3c2ship')light(34*TS+8-cam.x,11*TS-cam.y,70,'rgba(255,200,130,A)');if(M.id==='p3c2hall'||M.id==='p3c2ice')light(P.x+5-cam.x,P.y-6-cam.y,90,'rgba(255,210,150,A)');}
 });

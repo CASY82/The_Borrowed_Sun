@@ -6,6 +6,8 @@ const _reset5=reset;reset=function(){_reset5();S.ch={};};
 function chs(id){if(!S.ch)S.ch={};return S.ch[id]||(S.ch[id]={started:false,b:{},done:false,flags:{}});}
 function chDone(id){if(id==='c8')return !!(S.c8&&S.c8.done);if(id==='c7')return !!(S.c7&&S.c7.done);return !!(S.ch&&S.ch[id]&&S.ch[id].done);}
 function bDone(ch,b){return !!chs(ch).b[b];}
+/* 끝냈거나, 뒤 장으로 넘어간 장. 완료 저장에 박자 기록이 없어도 지나간 것으로 본다 */
+function chPassed(id){return chDone(id)||CHAPTERS.some(c=>c.prev===id&&S.ch&&S.ch[c.id]&&(S.ch[c.id].started||chPassed(c.id)));}
 /* 레벨 상한 */
 const _gainXP0=gainXP;
 (function(){/* gainXP 안의 60 상한을 99로 */})();
@@ -34,7 +36,7 @@ function buildMap(d){const m=mkMap(d.id,d.name,d.cols,d.rows,d.theme);m.bright=d
   if(!d.noWalls){solid(m,0,0,0,d.rows-1);solid(m,d.cols-1,0,d.cols-1,d.rows-1);}if(d.ceil)solid(m,0,0,d.cols-1,d.ceil-1);
   const gr=d.ground!=null?d.ground:d.rows-3;solid(m,1,gr,d.cols-2,d.rows-1);
   for(const s of d.solids||[])solid(m,s[0],s[1],s[2],s[3]);for(const p of d.plats||[])plat(m,p[0],p[1],p[2]);for(const c of d.climbs||[])climb(m,c[0],c[1],c[2],c[3]);
-  m.portals=(d.portals||[]).map(p=>Object.assign({},p,{hidden:p.need||p.needCh?()=>!((p.need?bDone(d.chap,p.need):true)&&(p.needCh?chDone(p.needCh):true)):p.hidden}));
+  m.portals=(d.portals||[]).map(p=>Object.assign({},p,{hidden:p.need||p.needCh?()=>!((p.need?bDone(d.chap,p.need)||chPassed(d.chap):true)&&(p.needCh?chDone(p.needCh):true)):p.hidden}));
   m.npcs=(d.npcs||[]).map(n=>Object.assign({},n,{show:n.after||n.before||n.showIf?()=>(!n.after||bDone(d.chap,n.after))&&(!n.before||!bDone(d.chap,n.before))&&(!n.showIf||n.showIf()):n.show}));
   m.spawns=(d.spawns||[]).map(([c,r,mob])=>({c,r,mob}));m.props=d.props||[];m.marks2=d.marks||[];if(d.start)m.start=d.start;if(d.guards)m.guards=d.guards;if(d.ink)m.ink=d.ink;
   Object.assign(m,d.extra||{});MAPS[d.id]=m;return m;}
@@ -147,15 +149,15 @@ function propDraw(px,kind,X,Y,T){const a=T.accent||'#ffd27a',dk=T.tiles.bodyDk,m
   else if(kind==='ship'){px(md,X-30,Y-18,80,14);px(dk,X-26,Y-6,72,6);px(dk,X+8,Y-70,3,52);px(lt,X+11,Y-64,26,30);}
   else if(kind==='door'){px(dk,X-4,Y-48,24,48);px(a,X+2,Y-40,12,10);}
   else if(kind==='fire'){px(dk,X,Y-6,16,6);const f=Math.floor(S.time*8)%3;px('#ff8a3a',X+3,Y-14-f,10,8+f);px('#ffe08a',X+5,Y-10-f,6,5);}}
-function engDeco(x,px){const T=THEMES[M.theme];if(!T)return;for(const [c,kind,r] of M.props||[]){let gy=(r!=null?r+1:0)*TS;if(r==null){for(let rr=1;rr<M.rows;rr++)if(M.grid[rr][c]==='#'&&M.grid[rr-1][c]!=='#'){gy=rr*TS;break;}}if(kind!=='fire'&&!VillageDetails.prop(x,kind,c*TS,gy)&&!VillageArt.prop(x,kind,c*TS,gy)&&!SceneryArt.prop(x,kind,c*TS,gy))propDraw(px,kind,c*TS,gy,T);}
-  if(T.grass)for(let r=1;r<M.rows;r++)for(let c=0;c<M.cols;c++){if((M.grid[r][c]==='#'||M.grid[r][c]==='=')&&M.grid[r-1][c]==='.'){for(let i=0;i<TS;i+=3)if(h2(c*5+i,r)<0.4)px(T.grass,c*TS+i,r*TS-2-(h2(c+i,r)*3|0),1,2+(h2(c+i,r)*3|0));}}}
+function engDeco(x,px){const T=THEMES[M.theme];for(const [c,kind,r] of M.props||[]){let gy=(r!=null?r+1:0)*TS;if(r==null){for(let rr=1;rr<M.rows;rr++)if(M.grid[rr][c]==='#'&&M.grid[rr-1][c]!=='#'){gy=rr*TS;break;}}if(kind!=='fire'&&!VillageDetails.prop(x,kind,c*TS,gy)&&!VillageArt.prop(x,kind,c*TS,gy)&&!SceneryArt.prop(x,kind,c*TS,gy)&&T)propDraw(px,kind,c*TS,gy,T);}
+  if(T?.grass)for(let r=1;r<M.rows;r++)for(let c=0;c<M.cols;c++){if((M.grid[r][c]==='#'||M.grid[r][c]==='=')&&M.grid[r-1][c]==='.'){for(let i=0;i<TS;i+=3)if(h2(c*5+i,r)<0.4)px(T.grass,c*TS+i,r*TS-2-(h2(c+i,r)*3|0),1,2+(h2(c+i,r)*3|0));}}}
 function engThings(cam){const T=THEMES[M.theme];if(!T)return;
   for(const [c,kind,r] of M.props||[]){if(kind!=='fire')continue;let gy=(r!=null?r+1:0)*TS;if(r==null){for(let rr=1;rr<M.rows;rr++)if(M.grid[rr][c]==='#'&&M.grid[rr-1][c]!=='#'){gy=rr*TS;break;}}
     const X=c*TS-cam.x,Y=gy-cam.y,f=Math.floor(S.time*8)%3;if(SceneryArt.prop(g,'fire',X,Y))continue;g.fillStyle='#3a2a1e';g.fillRect(X,Y-6,16,6);g.fillStyle='#ff8a3a';g.fillRect(X+3,Y-14-f,10,8+f);g.fillStyle='#ffe08a';g.fillRect(X+5,Y-10-f,6,5);}
   const ch=chOf(M.id);if(!ch)return;if(ch.things)ch.things(cam);for(const bt of ch.beats){const w=bt.when||{};if(!w.at||(w.map&&w.map!==M.id)||!beatReady(ch,bt))continue;const X=w.at.c*TS+8-cam.x,Y=w.at.r*TS-cam.y,a=0.6+0.4*Math.sin(S.time*5);
     g.fillStyle=`rgba(255,240,190,${a})`;g.fillRect(Math.round(X-1),Math.round(Y-6),3,8);g.fillRect(Math.round(X-4),Math.round(Y-3),9,2);}}
 function engLabels(cam){const ch=chOf(M.id);if(!ch)return;for(const bt of ch.beats){const w=bt.when||{};if(!w.at||(w.map&&w.map!==M.id)||!beatReady(ch,bt))continue;
-  if(Math.hypot(w.at.c*TS-P.x,w.at.r*TS-P.y)<90)otxt('↑ '+(w.at.label||'살펴보기'),(w.at.c*TS+8-cam.x)*2,(w.at.r*TS-cam.y)*2-24,13,'#fff0c8','#201008','center','800');}}
+  if(Math.hypot(w.at.c*TS-P.x,w.at.r*TS-P.y)<90)otxt(KT.up+' '+(w.at.label||'살펴보기'),(w.at.c*TS+8-cam.x)*2,(w.at.r*TS-cam.y)*2-24,13,'#fff0c8','#201008','center','800');}}
 function engLights(cam){const T=THEMES[M.theme];if(!T)return;for(const [c,kind,r] of M.props||[]){if(kind!=='lamp'&&kind!=='fire'&&kind!=='crystal')continue;let gy=(r!=null?r+1:0)*TS;if(r==null){for(let rr=1;rr<M.rows;rr++)if(M.grid[rr][c]==='#'&&M.grid[rr-1][c]!=='#'){gy=rr*TS;break;}}
   light(c*TS+8-cam.x,gy-30-cam.y,kind==='fire'?90:60,T.lightCol||'rgba(255,200,130,A)');}
   const ch=chOf(M.id);if(ch&&ch.lights)ch.lights(cam);}

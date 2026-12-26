@@ -65,7 +65,7 @@ const SKILLS={
     SK({id:'interest',tab:'pas',row:1,col:1,ic:'percent',name:'이자 계산',pre:['ledger'],desc:l=>'빚 1당 모든 피해 +'+(l*0.1).toFixed(1)+'%'}),
     SK({id:'heavy',tab:'pas',row:2,col:0,ic:'weight',name:'무거운 사슬',pre:['reap'],desc:l=>'기본 공격 피해 +'+(l*5)+'%'}),
     SK({id:'credit',tab:'pas',row:3,col:2,ic:'card',name:'신용 한도',pre:['interest'],desc:l=>'빚 한도 +'+(l*2)}),
-    SK({id:'settle',tab:'pas',row:4,col:1,ic:'scale',name:'청산',pre:['heavy','credit'],desc:l=>'R 갚기 +'+(l*2)+' · 갚은 뒤 5초 동안 피해 +'+(10+l*2)+'%'})]
+    SK({id:'settle',tab:'pas',row:4,col:1,ic:'scale',name:'청산',pre:['heavy','credit'],desc:l=>KT.repay+' 갚기 +'+(l*2)+' · 갚은 뒤 5초 동안 피해 +'+(10+l*2)+'%'})]
 };
 const SUPPORT_SYNERGIES={ward:{syn:[['salt',4],['mend',3]],effect:'방패 흡수량'},mend:{syn:[['ward',3],['wick',2]],effect:'회복량'},beacon:{syn:[['mend',2],['salt',2]],effect:'지속시간'},guard:{syn:[['iron',4],['steady',3]],effect:'추가 방어'},intim:{syn:[['guard',3],['ledger',2]],effect:'기절시간'},collat:{syn:[['iron',3],['reap',2]],effect:'회복량'}};
 for(const list of Object.values(SKILLS))for(const s of list){const extra=SUPPORT_SYNERGIES[s.id];if(extra){s.syn=extra.syn;s.synEffect=extra.effect;}}
@@ -229,10 +229,13 @@ function skIcon(s){const key=s.ic+s.tab;if(SKI[key])return SKI[key];const c=mkC(
 
 /* ====================== 스킬 창 ====================== */
 let skillDetailPage=0,skillDetailKey="";
+/* 일반 · 1차 · 2차 … 각성 갈아타기. 4·5차가 붙어도 제목 옆 한 줄에 들어간다 */
+function skillStageTabs(x,y){const stages=[['base','일반'],...AW_TABS],stage=S.skPage==='aw'?(S.skStage||'aw1'):'base',six=stages.length>4,step=six?80:104;
+  stages.forEach(([id,label],i)=>btn(x+(six?138:180)+i*step,y+3,step-6,26,label,()=>{S.skPage=id==='base'?'base':'aw';S.skStage=id;S.skTab=id==='base'?'atk':id;S.skBranch='atk';S.skSel=null;},stage===id));
+  return stage;}
 function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스킬 · '+ch.name);
   btn(x+526,y+38,120,26,'스킬 초기화',resetSkills);
-  const stages=[['base','일반'],...AW_TABS],stage=S.skPage==='aw'?(S.skStage||'aw1'):'base';
-  stages.forEach(([id,label],i)=>btn(x+180+i*104,y+3,98,26,label,()=>{S.skPage=id==='base'?'base':'aw';S.skStage=id;S.skTab=id==='base'?'atk':id;S.skBranch='atk';S.skSel=null;},stage===id));
+  const stage=skillStageTabs(x,y);
   if(S.skPage==='aw')S.skTab=stage;else if(!TABS.some(t=>t[0]===S.skTab))S.skTab='atk';
   const branch=S.skPage==='aw'?(S.skBranch||'atk'):S.skTab;
   TABS.forEach(([k,nm],i)=>{const bx=x+14+i*94,on=branch===k;rr(bx,y+38,90,26,6,on?skTabCol(k):'#d8ccb0','#7a5a2a');txt(skTabLabel(k),bx+45,y+56,13,on?'#ffffff':'#4a3a20','center','800');hit(bx,y+38,90,26,()=>{if(S.skPage==='aw')S.skBranch=k;else S.skTab=k;S.skSel=null;});});
@@ -250,6 +253,7 @@ function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스�
     u.globalAlpha=lockHard&&!r?0.35:1;u.imageSmoothingEnabled=false;u.drawImage(skIcon(s),cx-19,cy-19,38,38);u.globalAlpha=1;
     if(!s.active){rr(cx-23,cy-23,15,11,3,'rgba(20,30,10,0.85)');txt('P',cx-15.5,cy-14,9,'#c8f0a0','center','900');}
     const kb=SLOT_KEYS.find(k=>ch.keys[k]===s.id);if(kb){const kl=slotKey(kb);u.font='900 10px '+F;const kw=Math.max(15,u.measureText(kl).width+6);rr(cx-23,cy-23,kw,13,3,'rgba(10,12,20,0.9)');txt(kl,cx-23+kw/2,cy-13,10,'#ffffff','center','900');}
+    else{const k2=slotPageOpen()&&SLOT_KEYS.find(k=>ch.keys[k+'2']===s.id);if(k2){/* 지금 안 쓰는 묶음에 있는 스킬 */const kl='묶음'+(S.slotPage?1:2)+' '+slotKey(k2);u.font='800 9px '+F;const kw=u.measureText(kl).width+6;rr(cx-23,cy-23,kw,13,3,'rgba(80,60,110,0.92)');txt(kl,cx-23+kw/2,cy-13,9,'#e8dcff','center','800');}}
     rr(cx+8,cy+10,20,16,4,r?'#1a1208':'rgba(26,18,8,0.6)','#c8a050');txt(String(r),cx+18,cy+23,11,r?'#ffe08a':'#8a7a62','center','900');
     hit(cx-23,cy-23,46,46,()=>{if(S.skSel===s.id&&avail)addSP(s.id);else S.skSel=s.id;},[s.name+' '+r+'/'+s.max,why?why:'한 번 더 누르면 +1']);}
   /* 상세 */
@@ -257,7 +261,7 @@ function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스�
   let s=S.skSel&&skDef(ch,S.skSel);if(!s||!list.includes(s))s=list[0];S.skSel=s.id;const r=rank(ch,s.id),why=canLearn(ch,s);
   rr(dx+12,y+84,52,52,8,TABCOL[s.tab][2]);u.drawImage(skIcon(s),dx+16,y+88,44,44);
   txtFit(s.name,dx+74,y+104,dw-86,16,'#3a2a10','900');
-  txtFit((s.active?'액티브':'패시브')+' · '+TABS.concat(AW_TABS).find(t=>t[0]===s.tab)[1]+(s.path?' · 「'+s.path+'」 줄기':s.branch?' · '+TABS.find(t=>t[0]===s.branch)[1]:'')+' · 레벨 '+r+' / '+s.max,dx+14,y+151,dw-28,12,'#7a6a50','700');
+  txtFit((s.active?'액티브':'패시브')+' · '+TABS.concat(AW_TABS).find(t=>t[0]===s.tab)[1]+(s.path?' · 「'+s.path+'」':s.branch?' · '+TABS.find(t=>t[0]===s.branch)[1]:'')+' · 레벨 '+r+'/'+s.max,dx+14,y+151,dw-28,12,'#7a6a50','700');
   const detail=[];const line=(t,col,b)=>{for(const l of wrap(t,dw-28,12))detail.push([l,col||'#3a2a10',b||'600']);};
   const elementInfo=SkillElements.text(ch,s);if(elementInfo)line(elementInfo,'#275c91','800');
   line('필요 레벨 '+skReq(s)+(s.pre.concat(s.xpre||[]).length?' · 선행: '+s.pre.concat(s.xpre||[]).map(p=>skDef(ch,p).name+(rank(ch,p)?' ✓':'')).join(', '):''),S.lv>=skReq(s)?'#5a7a3a':'#a8432a','700');
@@ -273,7 +277,7 @@ function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스�
   detail.slice(skillDetailPage*pageSize,(skillDetailPage+1)*pageSize).forEach(([t,col,b],i)=>txt(t,dx+14,y+170+i*18,12,col,'left',b));
   if(pages>1){btn(dx+14,y+306,46,20,'이전',()=>{skillDetailPage--;},false,!skillDetailPage);txt((skillDetailPage+1)+' / '+pages,dx+dw/2,y+321,11,'#7a6a50','center');btn(dx+dw-60,y+306,46,20,'다음',()=>{skillDetailPage++;},false,skillDetailPage===pages-1);}
   // Keep key binding and learning controls in their own fixed footer.
-  if(s.active&&r){txt('스킬 단축키',dx+14,y+h-92,11,'#7a6a50','left','800');btn(dx+dw-78,y+h-108,64,22,'키 설정',()=>toggleWin('keys'));
+  if(s.active&&r){txt('스킬 단축키',dx+14,y+h-92,11,'#7a6a50','left','800');if(slotPageOpen())btn(dx+dw-150,y+h-108,68,22,'묶음 '+(S.slotPage?2:1)+' ⇄',()=>swapSlotPage(),!!S.slotPage);btn(dx+dw-78,y+h-108,64,22,'키 설정',()=>toggleWin('keys'));
     const keyW=(dw-40)/4;SLOT_KEYS.forEach((k,i)=>{const bx=dx+14+i*(keyW+4);btn(bx,y+h-82,keyW,24,'',()=>bindKey(s.id,k),ch.keys[k]===s.id);txtFit(slotKey(k),bx+5,y+h-65,keyW-10,12,'#3a220a','700');});}
   const by=y+h-48;btn(dx+14,by,100,28,r?'+1 올리기':'배우기',()=>addSP(s.id),false,!!why);if(why){txtFit(why,dx+122,by+19,dw-136,11,'#a8432a','700');hit(dx+122,by,dw-136,28,null,why);}
 }
