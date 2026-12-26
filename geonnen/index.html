@@ -5662,7 +5662,7 @@ function drawDrops(cam){for(const d of drops){const ic=icon(d.id);const bob=d.on
   if(ic.width===16)draw(g,ic,dx,dy);else{const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=true;g.drawImage(ic,dx,dy,16,16);g.imageSmoothingEnabled=sm;}g.globalAlpha=1;}}
 function drawWorldThings(cam){
   drawCh4Things(cam);
-  for(const pt of visPortals()){const X=pt.c*TS+8-cam.x,Y=(pt.r+1)*TS-cam.y;const lock=pt.needBoss&&!S.bossDone;
+  for(const pt of visPortals()){const X=pt.c*TS+8-cam.x,Y=(pt.r+1)*TS-cam.y;const lock=pt.needBoss&&!S.bossDone||!!(pt.locked&&pt.locked());
     if(SceneryArt.interact(g,lock?'locked':'portal',X,Y,38,46))continue;
     for(let i=0;i<14;i++){const a=S.time*3+i*0.45,rr=6+(i%4)*2;const xx=X+Math.cos(a)*rr,yy=Y-16+Math.sin(a)*rr*1.6;g.fillStyle=lock?(i%2?'#7a5a6a':'#3a2a34'):(i%3?'#8fe4ff':'#e8fbff');g.fillRect(Math.round(xx),Math.round(yy),2,2);}
     g.fillStyle=lock?'rgba(120,80,100,0.25)':'rgba(140,220,255,0.25)';g.beginPath();g.ellipse(X,Y-16,9,15,0,0,7);g.fill();}

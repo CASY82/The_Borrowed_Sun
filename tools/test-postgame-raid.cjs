@@ -7,8 +7,10 @@ function boot(){const ctx=new Proxy({measureText:()=>({width:12}),getImageData:(
 const run=boot();run('S.state="play";chs("p3c12").done=true;loadMap("town")');
 assert.equal(run("MAPS.town.portals.some(p=>p.to==='raid_cradle'&&!p.hidden())"),true);
 run("loadMap('raid_cradle','town')");assert.equal(run("raidRun.seals.filter(Boolean).length"),0);
+assert.equal(run("MAPS.raid_cradle.portals.find(p=>p.to==='raid_circuit').locked()"),true);
+run("useThing({k:'portal',p:MAPS.raid_cradle.portals.find(p=>p.to==='raid_circuit')})");assert.ok(!run('S.fadeTo'),'닫힌 홀은 들어가지 않는다');
 for(let i=0;i<3;i++)run(`useThing({k:'raidSeal',i:${i},x:${[18,40,62][i]}*TS,y:21*TS})`);
-assert.equal(run("MAPS.raid_cradle.portals.some(p=>p.to==='raid_circuit'&&!p.hidden())"),true);
+assert.equal(run("MAPS.raid_cradle.portals.some(p=>p.to==='raid_circuit'&&!p.locked())"),true);
 run("loadMap('raid_circuit','raid_cradle');S.fade=0;S.fadeTo=null;updateTQ(1/60)");
 assert.equal(run("enemies.filter(e=>e.kind==='post_raid'&&!e.gone).length"),1);
 assert.equal(run('S.bossActive'),true);
