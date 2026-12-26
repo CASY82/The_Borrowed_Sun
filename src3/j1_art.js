@@ -13,17 +13,17 @@ const JArt=(()=>{
   prop2:'scare wallbit handwall babysun anvil shelf cog icecoffin nameslab mural shoes way lampdead lamp crate fire tent naru board stash chest chestopen jarstall shrine chair cave stairup stairdown pillarlight gatering deadsun sunmachine ladder kilnsite bigkiln thedoor',
   house:'lighthouse house',
   skills:'ember_flick hammer_swing ash_handful coal_furrow bellows anvil_drop pot_burst giant_steps bone_hand roll_sun ash_quilt rub_hands watch_chair brick_wall name_call vent tuck_in clay_coat take_turns ring_watch callus bank_ember hammer_habit dry_wood steady_breath fine_ash know_cold old_ash spread_fire own_fire',
-  quests:'q_dust q_wood q_page q_sunash q_shell q_bread q_cushion q_rub q_faggot q_bowl q_shard q_plate q_clay q_potato q_oldash q_calc q_roster q_paperlamp q_glaze q_skyroot q_mud q_cradlewood q_soup s_net s_feather s_salt s_ice s_tag s_lens s_potsherd s_oar s_ear s_glass s_shoe s_rib s_fruit'
+  quests:'q_dust q_wood q_page q_sunash q_shell q_bread q_cushion q_rub q_faggot q_bowl q_shard q_plate q_clay q_potato q_oldash q_calc q_paperlamp q_glaze q_skyroot q_mud q_cradlewood q_soup s_net s_feather s_salt s_ice s_tag s_lens s_potsherd s_oar s_ear s_glass s_shoe s_rib s_fruit'
  };
  const ref={};
  for(const [name,ids] of Object.entries(lists))ids.split(' ').forEach((id,i)=>ref[id]=[name,i]);
- ref.handwall2=ref.handwall;ref.dlamp=ref.lamp;ref.atk=['base',0];
+ ref.q_roster=['stones',12];ref.handwall2=ref.handwall;ref.dlamp=ref.lamp;ref.atk=['base',0];
  function cached(key,w,h,paint){
    if(cache.has(key))return cache.get(key);
    const c=mkCanvas(w,h),g=c.getContext('2d');paint(g,c);cache.set(key,c);return c;
  }
  function tile(name,i){
-   const im=sheets[name],n=({words:4,house:4,arms:7,armor:7,runes:5})[name]||6;
+   const im=sheets[name],n=({stones:4,company:7,tiers:5,words:4,house:4,arms:7,armor:7,runes:5})[name]||6;
    if(!im||!(i>=0))return null;
    const d=im.width/n,y=Math.floor(i/n)*d;
    if(y>=im.height)return null;
@@ -40,6 +40,11 @@ const JArt=(()=>{
  const merc=(id,i)=>icon(['merc',4*['pori','seori','dura','ina','jaetu','haje'].indexOf(id)+i],24);
  const skill=id=>icon(ref[id],44);
  const pieces=SETS.flatMap((s,i)=>s.p.map((_,j)=>i+','+j));
+ // 기존 일곱 단계 사이에 추가된 각 갈래의 5번째, 8번째 모양.
+ function equipment(n,t){
+   if(t===4||t===7)return ['tiers',10*Math.floor(n/5)+(t===7?5:0)+n%5];
+   return [n<5?'arms':'armor',7*(n%5)+ART_T[t]];
+ }
  function item(it){
    const b=it.b,t=it.t||0,[w,h]=sizeOf(it);
    const n='hammer poker staff shield pot head body gloves belt boots amulet ring charm1 charm2 charm3'.split(' ').indexOf(b);
@@ -47,15 +52,20 @@ const JArt=(()=>{
    if(b==='potion')p=['base',it.k==='life'?19+t:it.k==='mana'?24+t:({mix:29,sock:30,towel:31,home:32})[it.k]];
    else if(it.rw!=null)p=['words',it.rw];
    else if(it.uq!=null)p=['unique',it.uq];
-   else if(it.set)p=['sets',pieces.indexOf(it.set.join())];
-   else if(n>=0&&n<10)p=[n<5?'arms':'armor',7*(n%5)+Math.min(t,6)];
-   else if(n===10||n===11)p=n===11&&t>=3?['base',11]:['arms',35+(n-10)*4+Math.min(3,t)];
+   else if(it.set){
+     const i=pieces.indexOf(it.set.join());
+     p=i<23?['sets',i]:['company',i-23];
+   }
+   else if(n>=0&&n<10)p=equipment(n,t);
+   else if(n===10||n===11)p=n===11&&t>=3?['stones',13]:['arms',35+(n-10)*4+Math.min(3,t)];
    else p=['base',n];
    return icon(p,26*w,26*h);
  }
  function small(d){
-   if(d.gold)return icon(['base',33]);
-   if(d.gem)return icon(['base',15+'rbac'.indexOf(d.gem[0])]);
+   if(d.gold)return icon(['scroll',35]);
+   if(d.scr)return icon(['scroll',d.scr==='re'?30:SCID.indexOf(d.scr)]);
+   if(EN_MATN[d.mat])return icon(['scroll',31+['whet','shard','bond','glow'].indexOf(d.mat)]);
+   if(d.gem)return icon(['stones',4*Number(d.gem[1]||0)+'rbac'.indexOf(d.gem[0])]);
    if(d.rune!=null)return icon(['runes',+d.rune]);
    if(d.mat)return icon(['unique',({fine:31,old:32,clay:33})[d.mat]]);
    return QITEM[d.qi]?icon(ref[d.qi]):null;
@@ -86,9 +96,9 @@ const JArt=(()=>{
      g.drawImage(src,4,4-bob,d,d);
      if(gear){
        const draw=(pair,x,y,size)=>{const a=cutout(pair);if(a)g.drawImage(a,x,y-bob,size,size);};
-       if(L.off)draw(['arms',(L.off==='pot'?28:21)+L.ot],7,25,19);
-       if(L.wp&&!(an==='atk'&&L.wp==='hammer'))draw(['arms',7*['hammer','poker','staff'].indexOf(L.wp)+L.wt],27,15,26);
-       if(L.helm&&an==='idle')draw(['armor',L.ht],13,0,26);
+       if(L.off)draw(equipment(L.off==='pot'?4:3,L.ot),7,25,19);
+       if(L.wp&&!(an==='atk'&&L.wp==='hammer'))draw(equipment(['hammer','poker','staff'].indexOf(L.wp),L.wt),27,15,26);
+       if(L.helm&&an==='idle')draw(equipment(5,L.ht),13,0,26);
      }
    });
  }

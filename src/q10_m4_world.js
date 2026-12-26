@@ -34,6 +34,8 @@ G2_NGLY.kkotdam=['hour','shield','arrow','heart','loop','tie','star','heart'];
 /* ---------- 용병 장비 4~6단계 (란 · 매듭섬 · 메아리) ---------- */
 Object.assign(G2M_TIER,{4:{lv:30,nm:'란',atk:38,hp:40,def:11,price:16000},5:{lv:40,nm:'매듭섬',atk:52,hp:54,def:14,price:30000},6:{lv:50,nm:'메아리',atk:68,hp:70,def:18,price:52000}});
 Object.assign(G2M_SETNM,{4:'란 렌즈지기',5:'매듭섬 그물',6:'소리배'});
+Object.assign(G2M_SETFX,{4:{2:[{atk:6},'공격 +6%'],3:[{decayUp:2},'빛이 썩는 시간 +2초']},5:{2:[{def:5},'받는 피해 −5%'],3:[{hold:20},'쓰러질 피해에 HP 20%로 버팀 (60초마다)']},
+  6:{2:[{atk:8},'공격 +8%'],3:[{echoHit:60},'기본 공격 4번째마다 메아리 — 피해 +60%']}});
 for(const t of [4,5,6]){const T=G2M_TIER[t],tt='0'+t;
   for(const k in G2M_WK)ITEMS['g2m_'+k+'_'+tt]={name:T.nm+' '+G2M_WK[k].nm,type:'mgear',who:'mate',mslot:'mw',kind:k,tier:t,reqLv:T.lv,stats:{atk:T.atk},price:Math.round(T.price*1.5),desc:G2M_WK[k].nm+' — '+({miru:'미루',tesa:'테사',ina:'이나·에코',goram:'고람',kkotdam:'꽃담'})[G2M_WK[k].who]+' 전용'};
   ITEMS['g2m_lcoat_'+tt]={name:T.nm+' 가벼운 옷',type:'mgear',who:'mate',mslot:'mc',kind:'light',tier:t,reqLv:T.lv,stats:{hp:T.hp,def:T.def},price:T.price,desc:'가벼운 옷 — 미루·테사·이나·꽃담'};
@@ -42,6 +44,7 @@ for(const t of [4,5,6]){const T=G2M_TIER[t],tt='0'+t;
 ITEMS.g2m_ex_kkot1={name:'꽃담의 첫 쪽지',type:'mgear',who:'mate',mslot:'mk',kind:'ex',owner:'kkotdam',tier:4,reqLv:30,stats:{atk:16,hp:16,skcd:8},price:0,desc:'이름 정표 · 2부 2장 — "돌려주러 올게요. 봄이 오면."'};
 ITEMS.g2m_ex_miru2={name:'미루의 매듭장부',type:'mgear',who:'mate',mslot:'mk',kind:'ex',owner:'miru',tier:5,reqLv:42,stats:{atk:14,hp:30,skcd:10},price:0,desc:'이름 정표 · 2부 8장 — 누가 누구에게 이름을 걸었는지만 적는 장부'};
 ITEMS.g2m_ex_tesa3={name:'테사의 「건넬 빛」 칸',type:'mgear',who:'mate',mslot:'mk',kind:'ex',owner:'tesa',tier:5,reqLv:40,stats:{atk:22,hp:18,skcd:10},price:0,desc:'이름 정표 · 2부 7장 — 괄호를 지운 칸'};
+g2mSetDesc([4,5,6]);
 /* 꽃담이 로스터에 있으면 렌즈 날도 판다 (q5 g2MateShop과 같은 말 고르기 가게) */
 function g2MateShop(tier,who){const ks=['orb','ledger','tidebow','hammer'];if((S.g2.rost||[]).includes('kkotdam'))ks.push('lensblade');const L=ks.map(k=>'g2m_'+k+'_0'+tier);L.push('g2m_lcoat_0'+tier,'g2m_hcoat_0'+tier,'g2m_kp_0'+tier);
   const ch=L.filter(id=>ITEMS[id]).map(id=>({label:ITEMS[id].name+' · '+ITEMS[id].price+' 광닢',fn:()=>{if(S.coins<ITEMS[id].price){toast('광닢이 모자라다',1.4);}else if(addItem(id,1)){S.coins-=ITEMS[id].price;toast(ITEMS[id].name+' · 동료 가방',1.6);save();}g2MateShop(tier,who);}}));

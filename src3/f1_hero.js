@@ -10,8 +10,8 @@ function pat(){const h=G.hero;if(h.dead||h.act)return;const mx=P.F.pat2?2:1;if(h
 function drink(col,merc){const h=G.hero;if(h.dead)return;const it=S.belt[col];if(!it){toast('비어 있다',1);return;}if((h.potT||0)>G.t)return;if(it.k==='mix'&&(h.mixT||0)>G.t){toast('쑥떡은 조금 뒤에',1);return;}
   if(merc){const m=G.merc;if(!m||m.dead||it.k!=='life')return;m.potv=(m.potv||0)+POT.life[it.t][3]*2;m.pott=4;}
   else if(!usePotion(it))return;h.potT=G.t+.5;const k=it.k;for(let r=0;r<4;r++)S.belt[r*4+col]=r<3?S.belt[(r+1)*4+col]:null;const e=S.bag.find(q=>q.it.b==='potion'&&q.it.k===k);if(e){for(let r=0;r<beltRows();r++)if(!S.belt[r*4+col]){S.belt[r*4+col]=e.it;bagDel(e.it);break;}}snd('drink');refreshUI();}
-function usePotion(it){const h=G.hero,mu=1+P.M.potP/100+(h.bf.step?h.bf.step.pot/100:0);if(it.k==='life'||it.k==='mana'){const v=POT[it.k][it.t][3]*mu,q=h['po'+it.k]||{v:0,t:0};q.v=Math.min(q.v+v,v*2);q.t=4;h['po'+it.k]=q;if(P.F.noodle)buff('noodle',2,{manaReg:100});return true;}
-  if(it.k==='mix'){h.mixT=G.t+12;heal(P.life*.35,1);h.mp=Math.min(P.mana,h.mp+P.mana*.35);return true;}if(it.k==='sock'){h.st.chill=0;buff('sockb',120,{resC:25});return true;}if(it.k==='towel'){h.st.burn=h.st.rot=0;buff('towel',120,{resF:20,resA:20});return true;}
+function usePotion(it){const h=G.hero,mu=1+P.M.potP/100+(h.bf.step?h.bf.step.pot/100:0);if(it.k==='life'||it.k==='mana'){const v=POT[it.k][it.t][3]*mu,q=h['po'+it.k]||{v:0,t:0};q.v=Math.min(q.v+v,v*2);q.t=4;h['po'+it.k]=q;if(it.k==='life')mercShare();if(P.F.noodle)buff('noodle',2,{manaReg:100});return true;}
+  if(it.k==='mix'){h.mixT=G.t+12;heal(P.life*.35,1);h.mp=Math.min(P.mana,h.mp+P.mana*.35);mercShare();return true;}if(it.k==='sock'){h.st.chill=0;buff('sockb',120,{resC:25});return true;}if(it.k==='towel'){h.st.burn=h.st.rot=0;buff('towel',120,{resF:20,resA:20});return true;}
   if(it.k==='home'){goHome();return true;}return false;}
 function goHome(){const h=G.hero;if(G.m.kind==='dungeon'&&G.m.dgn.id==='d_door'){toast('여기서는 돌아갈 수 없다');return;}h.act={k:'home',t:0,T:1.5};h.an='cast';G.zones.push({x:h.x,y:h.y,r:1,k:'light',t:0,T:1.6,tk:99,n:0});}
 /* 쓰러짐 */
@@ -34,7 +34,7 @@ function cast(id,t){const h=G.hero;if(h.dead||h.act||h.stag>0||h.st.stun>0||G.cu
 const mulBank=()=>{const h=G.hero;if(h.bank>0){h.bank--;h.sureUse=1;return 1.3;}return 1;};
 /* 옆으로 휘두르기: 앞쪽, 키 높이 안 */
 const inSwing=(h,m,a,rg)=>{const f=Math.cos(a)<0?-1:1,dx=(m.x-h.x)*f,dy=m.y-h.y;return dx>-.35&&dx<rg+m.r&&dy>-2.2&&dy<1.9+(m.boss?1.5:0);};
-function release(A){const h=G.hero,id=A.id,l=sl(id),s=SK[id],o={syn:id==='atk'?0:syn(id)},a=h.a,fa=Math.cos(h.a)<0?Math.PI:0,v=k=>skV(id,l,k);if(id!=='atk'&&s.tab==='atk'&&id!=='bellows')o.mul=mulBank();
+function release(A){const h=G.hero,id=A.id,l=sl(id),s=SK[id],o={syn:id==='atk'?0:syn(id),basic:id==='atk'},a=h.a,fa=Math.cos(h.a)<0?Math.PI:0,v=k=>skV(id,l,k);if(id!=='atk'&&s.tab==='atk'&&id!=='bellows')o.mul=mulBank();
   let ch=1;for(const q of G.allies)if(q.kind==='chair'&&P.F.chairaura&&dist(q,h)<4)ch=1.2;if(h.bf.morn)ch*=1.1;if(P.F.turnset&&G.merc&&!G.merc.dead&&dist(h,G.merc)<6)ch*=1.25;o.mul=(o.mul||1)*ch;if(h.sure>0&&(id==='atk'||s.tab==='atk'))later(.01,()=>{h.sure--;});
   switch(id){
   case 'atk':case 'hammer_swing':{const pct=id==='atk'?100:v('dmg'),big=id!=='atk',rg=P.wrg+.15+(big?.2:0);h.sw=(h.sw||0)+(big?1:0);const th=big&&h.sw%3===0;let n=0;
@@ -98,21 +98,25 @@ function heroMove(dt,k){const h=G.hero,I=G.inp;let mx=0;if(h.st.root>0){h.an='id
 function updAllies(dt){for(const a of G.allies)if(a.kind==='chair'){a.t-=dt;if(a.flash>0)a.flash-=dt;if(a.t<=0)a.dead=true;}G.allies=G.allies.filter(a=>a.kind==='hero'||a.kind==='merc'||!a.dead);for(const w of (G.walls||[]).slice()){w.t-=dt;if(w.flash>0)w.flash-=dt;if(w.t<=0||w.hp<=0)dropWall(w);}}
 /* ===== 길동무 ===== */
 const mercW={hammer:1.45,poker:1,staff:.55,gloves:1};
-function mercStats(){const c=S.merc.cur,D=MERC[c],E=S.merc.eq[c]=S.merc.eq[c]||{},L=S.lv;const M={};for(const k in E){const it=E[k];if(!it||L<it.rq)continue;const m=itemMods(it).M;for(const q in m)M[q]=(M[q]||0)+m[q];}const g=k=>M[k]||0;const wp=E.weapon;
+function mercStats(){const c=S.merc.cur,D=MERC[c],E=S.merc.eq[c]=S.merc.eq[c]||{},L=S.lv;const M={};for(const k in E){const it=E[k];if(!it||L<it.rq)continue;const m=itemMods(it).M;for(const q in m)M[q]=(M[q]||0)+m[q];}
+  const F={},sc=mercSets();for(const i in sc)for(const n in SETS[i].b)if(sc[i]>=n){const b=SETS[i].b[n];for(const q in b[0])M[q]=(M[q]||0)+b[0][q];for(const q in b[2]||{})F[q]=(F[q]||0)+b[2][q];}
+  const g=k=>M[k]||0;const wp=E.weapon;
   const std=80+14*L+.1*L*L,par=1+S.par.lv*.005,mp=1+P.M.mercP/100;let df=0;for(const k in E)if(E[k])df+=itemDef(E[k]);
-  let base=WPN(L)*D.w*(.5+.012*L+.0007*L*L)*1.25;if(wp&&wp.lo){const w=(wp.lo+wp.hi)/2,e=wp.em;base*=.7+.55*Math.max(w/(WPN(L)*1.2),e/WPN(L))*(1+g('wpnP')/100)/1.15;}base*=(1+(g('allP')+Math.max(g('fireP'),g('ashP'),g('wpSkP')))/100)*par*mp*1.6;
-  return {mhp:Math.round((std*D.hp+g('life')*2)*(1+g('lifeP')/100)*par*mp*(1+Math.min(1.5,df/(60+10*L)))),atk:base,mf:g('mf')/2,M};}
+  let base=WPN(L)*D.w*(.5+.012*L+.0007*L*L)*1.25;if(wp&&wp.lo){const w=(wp.lo+wp.hi)/2*enM(wp)+g('atkF'),e=wp.em*enM(wp)+g('atkF');base*=.7+.55*Math.max(w/(WPN(L)*1.2),e/WPN(L))*(1+g('wpnP')/100)/1.15;}base*=(1+(g('allP')+g('skD')+Math.max(g('fireP'),g('ashP'),g('wpSkP')))/100)*par*mp*1.6;
+  return {mhp:Math.round((std*D.hp+g('life')*2)*(1+g('lifeP')/100)*par*mp*(1+Math.min(1.5,df/(60+10*L)))),atk:base,mf:g('mf')/2,M,F,sets:sc};}
+/* 「한솥밥」 넷: 새벽이 먹을 때 길동무도 */
+function mercShare(){const m=G.merc;if(!m||m.dead||!m.F.mshare)return;m.hp=Math.min(m.mhp,m.hp+m.mhp*m.F.mshare/100);text(m.x,m.y,'같이 먹자','#9ee08a');}
 function mkMerc(){const c=S.merc.cur;if(!c){G.merc=null;return;}const h=G.hero,s=mercStats(),p=nearFree(G.m,h.x-1.2*(h.face||1),h.y);const lk=lookOf(c==='ina'?'ina_i':c==='haje'?'haje_y':c+'_l');const D=MERC[c];lk.pr=null;lk.wp=D.wt==='gloves'?null:D.wt;if(c==='jaetu')lk.s=1.35;lk.key='merc'+(lk.wp||'');
-  const old=G.merc&&G.merc.c===c?G.merc:null;G.merc=Object.assign({kind:'merc',c,x:p.x,y:p.y,r:.3,a:0,an:'idle',af:0,st:{},cds:[0,3,5,0],hp:s.mhp},old?{hp:Math.min(old.hp,s.mhp),dead:old.dead,rev:old.rev,downT:old.downT}:{},s,{look:lk,x:p.x,y:p.y});if(S.merc.down&&!old){G.merc.dead=true;G.merc.downT=0;}G.merc.on=false;G.allies=G.allies.filter(a=>a.kind!=='merc');G.allies.push(G.merc);}
+  const old=G.merc&&G.merc.c===c?G.merc:null;G.merc=Object.assign({kind:'merc',c,x:p.x,y:p.y,r:.3,a:0,an:'idle',af:0,st:{},cds:[0,3,5,0],hp:s.mhp},old?{hp:Math.min(old.hp,s.mhp),dead:old.dead,rev:old.rev,downT:old.downT,holdT:old.holdT}:{},s,{look:lk,x:p.x,y:p.y});if(S.merc.down&&!old){G.merc.dead=true;G.merc.downT=0;}G.merc.on=false;G.allies=G.allies.filter(a=>a.kind!=='merc');G.allies.push(G.merc);}
 function mercRefresh(){if(!G.merc)return;const s=mercStats(),r=G.merc.hp/G.merc.mhp;Object.assign(G.merc,s);G.merc.hp=Math.min(G.merc.mhp,Math.max(1,G.merc.mhp*r));}
 function mercFall(){const m=G.merc;m.hp=0;m.dead=true;m.rev=0;m.downT=0;m.an='sit';S.merc.down=true;log(MERC[m.c].n+'이(가) 무릎을 꿇었다. 「손 비벼 대기」를 곁에서 여섯 번, 또는 30초쯤 싸움을 멈추면 일어난다.'.replace('이(가)',josa(MERC[m.c].n,'이','가').slice(MERC[m.c].n.length)));}
 function mercRise(r){const m=G.merc;m.dead=false;m.hp=m.mhp*r;S.merc.down=false;m.an='idle';text(m.x,m.y,'다시 섰다','#9ee08a',1);}
 const mL=i=>{const need=[1,15,30,50][i];return S.lv<need?0:Math.min(15,1+Math.floor((S.lv-need)/4));};const m3=(l,a,b,c)=>l<=8?LERP(a,b,(l-1)/7):LERP(b,c,(l-8)/7);
-function mHit(q,pct,ty){const m=G.merc;const c=R()<.08+(G.hero.bf.mcrit?.05:0);hurtMob(q,m.atk*pct/100*R.range(.9,1.1)*(c?1.6:1),ty,{src:'m',crit:c});}
+function mHit(q,pct,ty){const m=G.merc;const c=R()<.08+(m.F.mcrit||0)/100+(G.hero.bf.mcrit?.05:0);hurtMob(q,m.atk*pct/100*R.range(.9,1.1)*(c?1.6:1),ty,{src:'m',crit:c});}
 function updMerc(dt){const m=G.merc,h=G.hero;if(!m)return;fall(G.m,m,dt);if(m.flash>0)m.flash-=dt;if(m.pott>0){const d=Math.min(dt,m.pott),v=m.potv*d/m.pott;m.potv-=v;m.pott-=d;if(!m.dead)m.hp=Math.min(m.mhp,m.hp+v);}
   if(m.dead){m.an='sit';m.af=0;if(!h.fight&&!G.boss){m.downT=(m.downT||0)+dt;if(m.downT>30)mercRise(.3);}return;}
-  if(m.brace>0)m.brace-=dt;const l4=mL(3);const near=dist(m,h)<6;if(l4&&near&&!h.dead){const id='aura_'+m.c;const A={dura:{defP:m3(l4,25,40,60),dr:m3(l4,4,6,8)},seori:{crit:m3(l4,4,6,8)},ina:{manaReg:m3(l4,25,40,55),cdr:m3(l4,3,4,6)},haje:{resAll:m3(l4,8,12,16)},pori:{mf:m3(l4,15,25,35)+m.mf,gold:m3(l4,20,35,50)},jaetu:{fireP:m3(l4,10,15,20),ashP:m3(l4,10,15,20)}}[m.c];if(!h.bf[id])buff(id,3,A);else h.bf[id].t=3;}
-  m.hp=Math.min(m.mhp,m.hp+m.mhp*(h.fight?.01:.05)*dt);for(let i=0;i<4;i++)m.cds[i]-=dt;const d=dist(m,h);m.offT=Math.abs(m.y-h.y)>2&&h.on?(m.offT||0)+dt:0;if(d>16||m.offT>4&&!h.fight){const p=nearFree(G.m,h.x-h.face,h.y);m.x=p.x;m.y=p.y;m.on=false;m.offT=0;}
+  if(m.brace>0)m.brace-=dt;const l4=mL(3);const near=dist(m,h)<6;if(l4&&near&&!h.dead){const id='aura_'+m.c;const A={dura:{defP:m3(l4,25,40,60),dr:m3(l4,4,6,8)},seori:{crit:m3(l4,4,6,8)},ina:{manaReg:m3(l4,25,40,55),cdr:m3(l4,3,4,6)},haje:{resAll:m3(l4,8,12,16)},pori:{mf:m3(l4,15,25,35)+m.mf,gold:m3(l4,20,35,50)},jaetu:{fireP:m3(l4,10,15,20),ashP:m3(l4,10,15,20)}}[m.c];const au=m.F.maura||0;if(!h.bf[id]||h.bf[id].au!==au){if(au)for(const k in A)A[k]*=1+au/100;buff(id,3,A,{au});}else h.bf[id].t=3;}
+  m.hp=Math.min(m.mhp,m.hp+m.mhp*(h.fight?.01:.05)*dt);for(let i=0;i<4;i++)m.cds[i]-=i?dt/(1-(m.F.mcdr||0)/100):dt;const d=dist(m,h);m.offT=Math.abs(m.y-h.y)>2&&h.on?(m.offT||0)+dt:0;if(d>16||m.offT>4&&!h.fight){const p=nearFree(G.m,h.x-h.face,h.y);m.x=p.x;m.y=p.y;m.on=false;m.offT=0;}
   if(m.act){m.act.t+=dt;m.af=CL(m.act.t/m.act.T,0,.99);if(!m.act.done&&m.act.t>m.act.T*.45){m.act.done=true;m.act.f();}if(m.act.t>=m.act.T)m.act=null;return;}
   /* 표적 */
   let tg=null,bs=1e9;const lead=S.merc.st===0?9:S.merc.st===2?5:7;if(!h.dead)for(const q of G.mobs){if(q.dead||q.hid||q.asleepBoss||q.inv>0)continue;const dh=dist(q,h);if(dh>lead+3)continue;if(!q.ag&&!(S.merc.st===0&&dh<6))continue;let s=dist(q,m)-(q.tg===h?3:0)-(q.hurtBy==='h'?2:0);if(s<bs){bs=s;tg=q;}}

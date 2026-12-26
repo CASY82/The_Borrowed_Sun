@@ -12,7 +12,7 @@ const TYC={phys:'#f3ead8',fire:'#ffb050',ash:'#cfc8c0',cold:'#a9dcf5'};
 const nearMobs=(x,y,r)=>G.mobs.filter(m=>!m.dead&&!m.hid&&(m.x-x)*(m.x-x)+(m.y-y)*(m.y-y)<(r+m.r)*(r+m.r));
 /* 새벽이 주는 피해 한 번 */
 function heroRoll(ty,pct,o){o=o||{};const M=P.M,h=G.hero,wp=ty==='phys';let b=wp?R.range(P.lo,P.hi):P.em*R.range(.9,1.1);
-  let inc=M.allP+(wp?M.wpSkP:ty==='fire'?M.fireP:ty==='ash'?M.ashP+(M.per*(h.ash||0)/10):0)+(o.proj?M.projP:0)+(h.orb||0)*3;
+  let inc=M.allP+(o.basic?0:M.skD)+(wp?M.wpSkP:ty==='fire'?M.fireP:ty==='ash'?M.ashP+(M.per*(h.ash||0)/10):0)+(o.proj?M.projP:0)+(h.orb||0)*3;
   if(h.bf.trophy)inc+=h.bf.trophy.n*3;let d=b*pct/100*(1+(wp?P.str:P.ene)/200)*(1+inc/100)*(1+(o.syn||0)/100)*(1+M.pdmg/100)*(o.mul||1)*(1.15+.013*S.lv);
   let cr=P.crit;if(h.sure>0&&!o.dot)cr=100;const crit=!o.dot&&!o.nocrit&&R()*100<cr;if(crit)d*=P.critD/100;return {d,crit,ty};}
 function hitChance(m){const df=(10+7*m.lv);return CL(P.ar/(P.ar+df)*2*S.lv/(S.lv+m.lv),.4,.95);}
@@ -83,7 +83,7 @@ function hurtHero(d,ty,src,o){o=o||{};const h=G.hero;if(h.dead||h.inv>0||G.cut)r
   if(h.hp<=0){if(P.F.cheat&&(h.chT||0)<G.t){h.chT=G.t+120;h.hp=P.life*.25;h.inv=1.2;text(h.x,h.y,'아직','#ffe27a',1);}else if(P.F.rabbit&&G.merc&&!G.merc.dead&&(h.rbT||0)<G.t){h.rbT=G.t+90;h.hp=P.life*.4;h.inv=1.2;text(h.x,h.y,'귀 한쪽을 다시 꿰맸다','#ffe27a',1);}else heroFall();}
   return d;}
 function heroSt(k,t,v){const h=G.hero;if(k==='chill'&&P.F.nochill||k==='burn'&&P.F.noburn||k==='rot'&&P.F.norot||k==='stun'&&(P.F.ears||h.kimm>G.t))return;if(k==='chill')t*=1-Math.min(.6,P.M.unch/100);h.st[k]=Math.max(h.st[k]||0,t);if(v!=null)h[k+'D']=v;}
-function hurtMerc(d,src){const m=G.merc;if(!m||m.dead)return;if(src&&src.st&&src.st.weak>0)d*=1-src.weakV/100;if(P.F.mercdr)d*=.75;if(P.F.turnset)d*=.85;if(m.brace>0)d*=.5;if(G.hero.bf.turns)d*=.4;if(m.guardHit){m.guardHit=0;return;}m.hp-=d*.55;m.flash=.1;m.hurtT=G.t;if(m.hp<=0)mercFall();}
+function hurtMerc(d,src){const m=G.merc;if(!m||m.dead)return;if(src&&src.st&&src.st.weak>0)d*=1-src.weakV/100;if(P.F.mercdr)d*=.75;if(P.F.turnset)d*=.85;if(m.F.mdr)d*=1-m.F.mdr/100;if(m.brace>0)d*=.5;if(G.hero.bf.turns)d*=.4;if(m.guardHit){m.guardHit=0;return;}m.hp-=d*.55;m.flash=.1;m.hurtT=G.t;if(m.hp<=0){if(m.F.mhold&&(m.holdT||0)<=G.t){m.holdT=G.t+60;m.hp=m.mhp*m.F.mhold/100;text(m.x,m.y,'뒤는 네가 봐','#ffe27a',1);}else mercFall();}}
 /* 편(새벽·길동무·의자·모닥불)이 맞음 */
 function hurtAlly(a,d,ty,src,o){if(a.kind==='hero')return hurtHero(d,ty,src,o);if(a.kind==='merc')return hurtMerc(d,src);if(a.hp!=null){a.hp-=d;a.flash=.1;if(a.hp<=0&&!a.dead){a.dead=true;a.onDead&&a.onDead();}}}
 /* 예고 있는 공격: circle(r) cone(r,a,w=반각) line(len,w,a) ring(r,r2) */
@@ -124,16 +124,16 @@ function dropAt(x,y,d){const a=R()*TAU,r=R.range(.3,1.2);let px=CL(x+Math.cos(a)
 function loot(x,y,lv,tb,mul){const T=DROPT[tb];mul=mul||1;const qk=tb===5?'b':tb===2||tb===4||tb==='chest'?'r':tb===1?'e':'n';
   if(R()<T[0])dropAt(x,y,{gold:Math.round(goldOf(lv)*T[1]*(1+P.gold/100)*(G.goldMul||1))});
   let n=T[2]>=1?T[2]:R()<T[2]?1:0;for(let i=0;i<n;i++){const q=R();dropAt(x,y,{it:mkPotion(q<.06?'mix':q<.56?'life':'mana',lv)});}
-  n=T[3]>=1?T[4]:R()<Math.min(.9,T[3]*mul)?1:0;for(let i=0;i<n;i++){const q=rollQ(qk,0);const it=genItem(lv,q);if(P.F.sockluck&&it.q==='normal'&&!it.soc&&BASE[it.b].soc&&R()<.35)it.soc=1;dropAt(x,y,{it});}
-  if(R()<T[5]*mul)dropAt(x,y,{rune:rollRune(lv)});if(R()<T[6]*mul){const g=lv<25?0:lv<50?(R()<.35?1:0):R()<.35?2:1;dropAt(x,y,{gem:R.pick(['r','b','a','c'])+g});}if(R()<T[7]*mul)dropAt(x,y,{it:genCharm(lv)});if(R()<T[9]*mul)dropAt(x,y,{mat:T[8]});if((tb===2||tb===4)&&R()<.5)dropAt(x,y,{mat:'fine',n:2});if(tb===5){dropAt(x,y,{mat:'old',n:2});}}
+  n=T[3]>=1?T[4]:R()<Math.min(.9,T[3]*mul)?1:0;for(let i=0;i<n;i++){const q=rollQ(qk,0);const it=genItem(lv,q);if(q==='set'&&R()<.5){const ms=genMercSet(lv);if(ms)dropAt(x,y,{it:ms});}if(P.F.sockluck&&it.q==='normal'&&!it.soc&&BASE[it.b].soc&&R()<.35)it.soc=1;dropAt(x,y,{it});}
+  if(R()<T[5]*mul)dropAt(x,y,{rune:rollRune(lv)});if(R()<T[6]*mul){const g=lv<25?0:lv<50?(R()<.35?1:0):R()<.35?2:1;dropAt(x,y,{gem:R.pick(['r','b','a','c'])+g});}if(R()<T[7]*mul)dropAt(x,y,{it:genCharm(lv)});if(R()<T[9]*mul)dropAt(x,y,{mat:T[8]});if((tb===2||tb===4)&&R()<.5)dropAt(x,y,{mat:'fine',n:2});if(tb===5){dropAt(x,y,{mat:'old',n:2});}lootWork(x,y,lv,tb,mul);}
 function dropFrom(m){const tb=m.boss?5:m.rank;loot(m.x,m.y,m.lv,tb,(m.dropM||1)*(G.dropMul||1));
   if(m.rank===2&&!S.q._firstRare&&S.lv<=8){S.q._firstRare={s:9};dropAt(m.x,m.y,{it:genItem(Math.max(3,m.lv),'rare',{b:P.str>=P.ene?'poker':'staff'})});}
-  if(m.boss){const id=m.def.id;if(!S.bossK[id])dropAt(m.x,m.y,{it:genItem(m.lv,R()<.5?'unique':'set')});const nm=(m.def.drop||'').match(/(신발|장갑|머리|투구|모자|허리띠|무기|망치|꼬챙이|등잔대|방패|화로|목걸이|반지|몸|갑옷|옷)[^·(]*·희귀/);if(nm){const b={신발:'boots',장갑:'gloves',머리:'head',투구:'head',모자:'head',허리띠:'belt',무기:'poker',망치:'hammer',꼬챙이:'poker',등잔대:'staff',방패:'shield',화로:'pot',목걸이:'amulet',반지:'ring',몸:'body',갑옷:'body',옷:'body'}[nm[1]];const it=genItem(m.lv,'rare',{b});it.n=m.def.drop.split('(')[0].trim();dropAt(m.x,m.y,{it});}}}
-const MATN={fine:'고운 재',old:'묵은 재',clay:'첫 가마 흙'};
-const dropName=d=>d.gold?fmt(d.gold)+' 단추':d.it?d.it.n:d.rune!=null?'글돌 「'+RN[d.rune][0]+'」':d.gem?GEMG[d.gem[1]]+' '+GEMN[d.gem[0]]+' 열석':d.mat?MATN[d.mat]+(d.n>1?' '+d.n:''):d.qi?d.qi:'';
-const dropCol=d=>d.gold?'#d8c48a':d.it?(d.it.b==='potion'?'#d8a0a0':d.it.q==='normal'&&(d.it.soc||d.it.sup)?'#e4e4e0':QC[d.it.q]):d.rune!=null?'#ff9a48':d.gem?GEMC[d.gem[0]]:d.mat?'#b9aea2':'#ffe9b8';
-const dropShown=d=>{if(d.gold||d.rune!=null||d.gem||d.mat||d.qi)return true;const it=d.it;if(it.b==='potion')return S.opt.filt<2;if(S.opt.filt>=1&&it.q==='normal'&&!it.soc)return false;if(S.opt.filt>=2&&(it.q==='normal'||it.q==='magic')&&BASE[it.b].sl!=='charm')return false;return true;};
+  if(m.boss){const id=m.def.id;if(!S.bossK[id]){dropAt(m.x,m.y,{it:genItem(m.lv,R()<.5?'unique':'set')});const ms=R()<.35&&genMercSet(m.lv);if(ms)dropAt(m.x,m.y,{it:ms});}const nm=(m.def.drop||'').match(/(신발|장갑|머리|투구|모자|허리띠|무기|망치|꼬챙이|등잔대|방패|화로|목걸이|반지|몸|갑옷|옷)[^·(]*·희귀/);if(nm){const b={신발:'boots',장갑:'gloves',머리:'head',투구:'head',모자:'head',허리띠:'belt',무기:'poker',망치:'hammer',꼬챙이:'poker',등잔대:'staff',방패:'shield',화로:'pot',목걸이:'amulet',반지:'ring',몸:'body',갑옷:'body',옷:'body'}[nm[1]];const it=genItem(m.lv,'rare',{b});it.n=m.def.drop.split('(')[0].trim();dropAt(m.x,m.y,{it});}}}
+const MATN={fine:'고운 재',old:'묵은 재',clay:'첫 가마 흙',...EN_MATN};
+const dropName=d=>d.gold?fmt(d.gold)+' 단추':d.it?itN(d.it):d.scr?scName(d.scr):d.rune!=null?'글돌 「'+RN[d.rune][0]+'」':d.gem?GEMG[d.gem[1]]+' '+GEMN[d.gem[0]]+' 열석':d.mat?MATN[d.mat]+(d.n>1?' '+d.n:''):d.qi?d.qi:'';
+const dropCol=d=>d.gold?'#d8c48a':d.it?(d.it.b==='potion'?'#d8a0a0':d.it.q==='normal'&&(d.it.soc||d.it.sup)?'#e4e4e0':QC[d.it.q]):d.scr?scCol(d.scr):d.rune!=null?'#ff9a48':d.gem?GEMC[d.gem[0]]:d.mat?'#b9aea2':'#ffe9b8';
+const dropShown=d=>{if(d.gold||d.rune!=null||d.gem||d.mat||d.scr||d.qi)return true;const it=d.it;if(it.b==='potion')return S.opt.filt<2;if(S.opt.filt>=1&&it.q==='normal'&&!it.soc)return false;if(S.opt.filt>=2&&(it.q==='normal'||it.q==='magic')&&BASE[it.b].sl!=='charm')return false;return true;};
 function takeDrop(d){if(d.gold){S.gold+=d.gold;text(G.hero.x,G.hero.y,'+'+fmt(d.gold),'#d8c48a');snd('gold');}
   else if(d.it){if(d.it.b==='potion'){if(!addPotion(d.it)){toast('가방에 자리가 없다');return false;}}else{if(!bagAdd(d.it)){if((G.fullT||0)<G.t){G.fullT=G.t+2;toast('가방에 자리가 없다. I 키로 가방을 정리하자');snd('no');}return false;}if(d.it.uq!=null)S.uq[d.it.uq]=1;if(d.it.q==='unique'||d.it.q==='set')log(QN[d.it.q]+' <b style="color:'+QC[d.it.q]+'">'+esc(d.it.n)+'</b>');}snd('pick');}
-  else if(d.rune!=null){S.runes[d.rune]=(S.runes[d.rune]||0)+1;log('글돌 <b style="color:#ff9a48">「'+RN[d.rune][0]+'」</b>');snd('rune');}else if(d.gem){S.gems[d.gem]=(S.gems[d.gem]||0)+1;snd('pick');}else if(d.mat){S.mat[d.mat]+=d.n||1;snd('pick');}
+  else if(d.scr){giveScroll(d.scr);log('<b style="color:'+scCol(d.scr)+'">'+scName(d.scr)+'</b>');snd('rune');}else if(d.rune!=null){S.runes[d.rune]=(S.runes[d.rune]||0)+1;log('글돌 <b style="color:#ff9a48">「'+RN[d.rune][0]+'」</b>');snd('rune');}else if(d.gem){S.gems[d.gem]=(S.gems[d.gem]||0)+1;snd('pick');}else if(d.mat){S.mat[d.mat]+=d.n||1;snd('pick');}
   d.dead=true;G.drops=G.drops.filter(q=>!q.dead);refreshUI();return true;}

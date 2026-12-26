@@ -28,8 +28,17 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
     SETS.forEach((s,i)=>s.p.forEach((p,j)=>check('set',p[0],JArt.item({b:p[1],set:[i,j]}))));
     for(const k in {...POT,...POTX})for(let t=0;t<(POT[k]?.length||1);t++)check('potion',k+t,JArt.item({b:'potion',k,t}));
     for(const qi in QITEM)check('quest',qi,JArt.small({qi}));
+    for(const scr of [...SCID,'re'])check('scroll',scr,JArt.small({scr}));
+    for(const key of ['in','ash','all']){
+      const m=worldPic(key),canvas=mkCanvas(1,1);
+      drawMap(canvas,key,false);check('atlas',key,canvas);
+      for(const r of m.regs){
+        const [x,y]=m.P(r).map(Math.floor);
+        if(m.regs[m.own[y*m.w+x]-1]?.id!==r.id)missing.push([key,r.id]);
+      }
+    }
     for(const mat in MATN)check('material',mat,JArt.small({mat}));
-    for(const gem in GEMN)check('gem',gem,JArt.small({gem}));
+    for(const color in GEMN)for(const grade of [0,1,2])check('gem',color+grade,JArt.small({gem:color+grade}));
     RN.forEach((r,rune)=>check('rune',r[0],JArt.small({rune})));
     return {counts,missing,sheets:Object.keys(JArt.sheets).length};
   },props);
@@ -38,6 +47,9 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
   await page.evaluate(()=>{G.cut=null;openPanel('bag');openPanel('skill')});
   await page.waitForTimeout(400);
   if(process.env.SHOTS)await page.screenshot({path:'/tmp/bag.png'});
-  assert.deepEqual(errors,[]);assert.deepEqual(result.missing,[]);assert.equal(result.sheets,17);
+  await page.evaluate(()=>{closeAll();openPanel('map')});
+  await page.waitForTimeout(300);
+  if(process.env.SHOTS)await page.screenshot({path:'/tmp/map.png'});
+  assert.deepEqual(errors,[]);assert.deepEqual(result.missing,[]);assert.equal(result.sheets,23);
  }finally{await browser.close()}
 })();
