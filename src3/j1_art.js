@@ -109,8 +109,10 @@ const JArt=(()=>{
    if(t===4||t===7)return ['tiers',10*Math.floor(n/5)+(t===7?5:0)+n%5];
    return [n<5?'arms':'armor',7*(n%5)+ART_T[t]];
  }
+ const relicPair=i=>i<31?['unique',i]:i<39?['classgear',18+i-31]:i<75?['relics-a',i-39]:['relics-b',i-75];
+ const wordPair=i=>i<16?['words',i]:['verses',i-16];
  function held(it){
-   if(it.uq!=null)return it.uq>=31?['classgear',18+it.uq-31]:['unique',it.uq];
+   if(it.uq!=null)return relicPair(it.uq);
    if(it.b==='shield'||it.b==='pot')return equipment(it.b==='shield'?3:4,it.t||0);
    return weapon(it.b,it.t||0);
  }
@@ -119,8 +121,8 @@ const JArt=(()=>{
    const n='hammer poker staff shield pot head body gloves belt boots amulet ring charm1 charm2 charm3'.split(' ').indexOf(b);
    let p;
    if(b==='potion')p=['base',it.k==='life'?19+t:it.k==='mana'?24+t:({mix:29,sock:30,towel:31,home:32})[it.k]];
-   else if(it.rw!=null)p=['words',it.rw];
-   else if(it.uq!=null)p=it.uq>=31?['classgear',18+it.uq-31]:['unique',it.uq];
+   else if(it.rw!=null)p=wordPair(it.rw);
+   else if(it.uq!=null)p=relicPair(it.uq);
    else if(it.set){
      const i=pieces.indexOf(it.set.join());
      p=i<23?['sets',i]:i<44?['company',i-23]:['classgear',26+i-44];
@@ -131,14 +133,21 @@ const JArt=(()=>{
    else p=['base',n];
    /* 비스듬히 그린 칼과 부지깽이는 긴 칸에 세워 담는다. 등잔대는 본래 서 있다 */
    const upright=w===1&&h===3&&['sword','poker'].includes(b)&&it.rw==null;
-   return icon(p,26*w,26*h,upright?-Math.PI/4:0);
+   const base=icon(p,26*w,26*h,upright?-Math.PI/4:0);
+   if(!it.echo||!base)return base;
+   const seal=icon(['relics-b',32],16);
+   if(!seal)return base;
+   return cached('echo/'+p+'/'+w+'/'+h,26*w,26*h,(g,c)=>{
+    g.drawImage(base,0,0);g.drawImage(seal,0,0);c.url=c.toDataURL();
+   });
  }
  function small(d){
    if(d.gold)return icon(['scroll',35]);
    if(d.scr)return icon(['scroll',d.scr==='re'?30:SCID.indexOf(d.scr)]);
    if(EN_MATN[d.mat])return icon(['scroll',31+['whet','shard','bond','glow'].indexOf(d.mat)]);
    if(d.gem)return icon(['stones',4*Number(d.gem[1]||0)+'rbac'.indexOf(d.gem[0])]);
-   if(d.rune!=null)return icon(['runes',+d.rune]);
+   if(d.word!=null)return icon(wordPair(d.word));
+   if(d.rune!=null)return icon(+d.rune<20?['runes',+d.rune]:['relics-b',12+Number(d.rune)]);
    if(d.mat)return icon(['unique',({fine:31,old:32,clay:33})[d.mat]]);
    return QITEM[d.qi]?icon(ref[d.qi]):null;
  }
