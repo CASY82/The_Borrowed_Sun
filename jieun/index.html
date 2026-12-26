@@ -203,10 +203,13 @@ const OLDREG={
 const OLDLINK=[['r_lusen',-1,'r_kanon',1],['r_lusen',1,'r_iren',-1],['r_lusen',0,'r_bella',-1],['r_lusen',0,'r_yoram',-1],['r_bella',1,'r_salt',-1],['r_salt',1,'r_kanon',-1],['r_kanon',0,'r_iren',0],['r_iren',1,'r_eira',-1],
  ['r_kanon',0,'r_tiel',-1],['r_kanon',0,'r_black',-1],['r_black',0,'r_nox',0],['r_eira',0,'r_nox',-1],['r_eira',0,'r_on',1],['r_eira',1,'r_ran',-1],
  /* 새 땅 */['r_salt',0,'r_wheat',0],['r_black',1,'r_wheat',1],['r_yoram',1,'r_ribs',-1],['r_iren',0,'r_ribs',1],['r_nox',1,'r_root',1],['r_ran',1,'r_root',-1]];
-/* 지도 창에서 지역이 놓이는 자리. 원 안은 2탄 지도(q14)의 배치를 넓혀 쓰고, 새 땅은 빈 바다에 붙인다. 재의 바다는 처음(온)의 서쪽 문 너머 */
-const ATLAS={in:{w:380,h:262,f:.78,at:{r_on:[32,128],r_ran:[106,46],r_nox:[272,36],r_lusen:[150,186],r_kanon:[222,120],r_iren:[332,98],r_eira:[340,192],r_salt:[250,184],r_bella:[200,222],r_yoram:[138,124],
-   /* 1탄의 작은 땅 */r_tiel:[212,74],r_black:[290,142],/* 새 땅 */r_root:[192,24],r_ribs:[270,86],r_wheat:[300,236]},
-  /* 휘어 가는 뱃길 */via:{'r_eira>r_on':[[250,258],[96,254]],'r_eira>r_ran':[[374,120],[340,10],[180,4]],'r_iren>r_lusen':[[262,150]],'r_kanon>r_salt':[],'r_ribs>r_yoram':[[196,96]]}},
+/* 지도 창에서 지역이 놓이는 자리. 원 안: 가운데 아르타 본토, 북쪽 에이라 얼음 대륙, 그 사이와 남쪽이 속바다. 새 땅은 이야기에 맞는 땅에 붙인다. 재의 바다는 처음(온)의 서쪽 문 너머.
+   land: 한 덩이로 이어 그리는 지역들 · more: 땅만 넓히는 덩이 [지역, dx, dy, 반지름] · name: 큰 땅과 바다 이름 */
+const ATLAS={in:{w:380,h:276,f:.78,at:{r_on:[32,124],r_ran:[92,44],r_nox:[338,42],r_root:[348,98],r_eira:[212,36],r_lusen:[108,176],r_bella:[158,192],r_salt:[208,184],r_kanon:[190,130],r_tiel:[236,100],r_black:[290,130],r_wheat:[262,186],r_iren:[326,212],r_yoram:[58,222],r_ribs:[226,254]},
+   land:[['r_lusen','r_bella','r_salt','r_kanon','r_tiel','r_black','r_wheat'],['r_eira'],['r_nox','r_root'],['r_ran'],['r_on'],['r_iren'],['r_yoram'],['r_ribs']],
+   more:[['r_eira',-44,4,17],['r_eira',40,-4,18],['r_eira',-20,14,12],['r_lusen',32,-20,16],['r_lusen',-14,-22,9],['r_kanon',30,28,14],['r_kanon',-22,8,13],['r_tiel',26,14,13],['r_wheat',8,-30,15],['r_salt',-14,16,12],['r_bella',14,-20,10]],
+   name:[['아르타 본토',152,158],['에이라 얼음 대륙',212,10],['녹스',366,14],['속바다',118,96],['속바다',150,248]],
+  /* 휘어 가는 뱃길 */via:{'r_eira>r_on':[[130,84]],'r_ran>r_root':[[150,2],[300,2],[378,30]],'r_iren>r_lusen':[[256,218],[150,238]],'r_eira>r_iren':[[296,86],[338,150]],'r_ribs>r_yoram':[[140,270]]}},
  ash:{w:224,h:224}};
 const ISOLD=id=>!!OLDREG[id];
 /* 이어 붙인 땅: 너비, 칸 → 자리, 0.5칸마다 높이, 발판 */
@@ -376,13 +379,18 @@ function wayTo(from,to){if(from===to)return null;const open=questDone('m112'),C=
 const hopsTo=(from,to)=>{let n=0,k=from;while(k!==to&&n<40){const l=wayTo(k,to);if(!l)return 99;k=l.to;n++;}return n;};
 /* ===== 큰 지도 그림(지도 창): 원래 두 장의 땅 모양 ===== */
 const PIC={};function worldPic(key){if(PIC[key])return PIC[key];if(key==='all')return PIC.all=allPic();const A=ATLAS[key],w=A.w,h=A.h,inn=key==='in',f=A.f||1,S0=inn?11:47,regs=W.regions.filter(r=>r.om===key),c=mkCanvas(w,h),g=c.getContext('2d'),im=g.createImageData(w,h),own=new Uint8Array(w*h);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const e=!inn&&(x<4||y<4||x>w-5||y>h-5);let b=-1,bd=1e9;if(!e)for(let k=0;k<regs.length;k++){const r=regs[k],d0=hyp(x-r.ox,(y-r.oy)*(inn?1.12:1))/(r.r*f*(inn?1.08:1));if(d0>1.42||d0-.28>bd)continue;const d=d0+(fbm(x*.09,y*.09,(k+1)*5+S0)-.5)*.55;if(d<bd){bd=d;b=k;}}const i=y*w+x;own[i]=b>=0&&bd<1.12?b+1:0;
-    let a=e?[15,12,18]:inn?[30,62,92]:[52,48,50];if(own[i]){a=mix(hex(regs[b].palette[0]),hex(regs[b].palette[1]),fbm(x*.12,y*.12,S0+90)*.8);a=mix(a,[20,16,24],.12);if(inn&&bd>1.02)a=mix(a,[236,222,180],.5);}else if(!e){a=mix(a,[20,16,24],fbm(x*.08,y*.08,S0)*.5);if(inn&&hash2(x>>1,y,S0)>.985)a=mix(a,[150,196,214],.45);}
+  /* 원 안: 같은 땅(land)에 든 지역의 덩이를 더해 대륙 하나로 잇는다. 땅 안에서는 가까운 지역의 빛깔을 칠한다 */
+  const LN=inn?A.land.map(L=>{const B=[];for(const id of L){const k=regs.findIndex(r=>r.id===id),r=regs[k];B.push([k,r.ox,r.oy,r.r*f]);}for(const [id,dx,dy,q] of A.more)if(L.includes(id)){const k=regs.findIndex(r=>r.id===id);B.push([k,regs[k].ox+dx,regs[k].oy+dy,q]);}return B;}):[];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const e=!inn&&(x<4||y<4||x>w-5||y>h-5),i=y*w+x;let b=-1,bd=1e9,c2=-1,cd=1e9,edge=0;
+    if(inn){let F=0;const j=(fbm(x*.07,y*.07,61)-.5)*.3+(fbm(x*.2,y*.2,62)-.5)*.16;for(const B of LN){let v=0,q=-1,qd=1e9,z=-1,zd=1e9;for(const [k,X,Y,R0] of B){const d=hyp(x-X,(y-Y)*1.1)/R0;if(d>3.4)continue;v+=Math.exp(-d*d*.55);const n=d+(fbm(x*.09,y*.09,(k+1)*5+S0)-.5)*.6;if(n<qd){if(q!==k){z=q;zd=qd;}qd=n;q=k;}else if(n<zd&&k!==q){zd=n;z=k;}}v+=j;if(v>F){F=v;b=q;bd=qd;c2=z;cd=zd;}}if(F<.47)b=-1;edge=F<.53;}
+    else if(!e)for(let k=0;k<regs.length;k++){const r=regs[k],d0=hyp(x-r.ox,y-r.oy)/r.r;if(d0>1.42||d0-.28>bd)continue;const d=d0+(fbm(x*.09,y*.09,(k+1)*5+S0)-.5)*.55;if(d<bd){bd=d;b=k;}}
+    own[i]=b>=0&&(inn||bd<1.12)?b+1:0;const land=k=>mix(hex(regs[k].palette[0]),hex(regs[k].palette[1]),fbm(x*.12,y*.12,S0+90)*.8);
+    let a=e?[15,12,18]:inn?[30,62,92]:[52,48,50];if(own[i]){a=land(b);/* 지역 사이는 서로 스며든다 */if(c2>=0&&cd-bd<.3&&hash2(x,y,S0)>.5+(cd-bd)*1.7)a=mix(a,land(c2),.7);a=mix(a,[20,16,24],.12);if(edge)a=mix(a,[236,222,180],.5);}else if(!e){a=mix(a,[20,16,24],fbm(x*.08,y*.08,S0)*.5);if(inn&&hash2(x>>1,y,S0)>.985)a=mix(a,[150,196,214],.45);}
     im.data[i*4]=a[0];im.data[i*4+1]=a[1];im.data[i*4+2]=a[2];im.data[i*4+3]=255;}
   g.putImageData(im,0,0);return PIC[key]={c,own,regs,w,h,P:o=>[o.ox,o.oy]};}
 /* 온 세상 한 장: 오른쪽이 원 안, 왼쪽 바깥이 재의 바다 */
-const ALLK={ash:[4,34,.8],in:[200,4,.92]};
-function allPic(){const w=554,h=250,c=mkCanvas(w,h),g=c.getContext('2d');g.fillStyle='#0f0c12';g.fillRect(0,0,w,h);const own=new Uint8Array(w*h),regs=[];g.imageSmoothingEnabled=false;for(const k of ['ash','in']){const m=worldPic(k),[X,Y,f]=ALLK[k],n=regs.length;g.drawImage(m.c,X,Y,m.w*f,m.h*f);regs.push(...m.regs);for(let y=0;y<Math.floor(m.h*f);y++)for(let x=0;x<Math.floor(m.w*f);x++){const o=m.own[Math.floor(y/f)*m.w+Math.floor(x/f)];if(o&&y+Y<h&&x+X<w)own[(y+Y)*w+x+X]=o+n;}}
+const ALLK={ash:[4,34,.8],in:[200,4,.88]};
+function allPic(){const w=540,h=250,c=mkCanvas(w,h),g=c.getContext('2d');g.fillStyle='#0f0c12';g.fillRect(0,0,w,h);const own=new Uint8Array(w*h),regs=[];g.imageSmoothingEnabled=false;for(const k of ['ash','in']){const m=worldPic(k),[X,Y,f]=ALLK[k],n=regs.length;g.drawImage(m.c,X,Y,m.w*f,m.h*f);regs.push(...m.regs);for(let y=0;y<Math.floor(m.h*f);y++)for(let x=0;x<Math.floor(m.w*f);x++){const o=m.own[Math.floor(y/f)*m.w+Math.floor(x/f)];if(o&&y+Y<h&&x+X<w)own[(y+Y)*w+x+X]=o+n;}}
   return {c,own,regs,w,h,P:o=>{const [X,Y,f]=ALLK[o.om];return [X+o.ox*f,Y+o.oy*f];}};}
 /* 지역 지도의 자리 → 큰 지도의 점(지도 창의 흰 점) */
 function onBig(map,x){const L=SITES[map];if(!L)return null;let a=null,b=null;for(const s of L){if(s.X<=x)a=s;else{b=s;break;}}if(!a)a=b;if(!b)b=a;const u=a===b?0:(x-a.X)/(b.X-a.X);return {om:REG[map].om,ox:LERP(a.ax,b.ax,u),oy:LERP(a.ay,b.ay,u)};}
@@ -2094,6 +2102,7 @@ function drawMap(c,key,tr){const m=worldPic(key),k=Math.max(2,Math.round(1000/m.
   g.setLineDash([7,6]);g.lineWidth=3;for(const r of m.regs)for(const l of LINKS[r.id])if(l.to>r.id&&on(REG[l.to])){const b=REG[l.to],A=P(r),B=P(b),V=(ATLAS.in.via[r.id+'>'+l.to]||(ATLAS.in.via[l.to+'>'+r.id]||[]).slice().reverse()).map(q=>P({om:'in',ox:q[0],oy:q[1]}));g.strokeStyle=was(r.id)||was(b.id)?'#ffe9c0b0':'#ffe9c040';g.beginPath();g.moveTo(A[0]*k,A[1]*k);/* 굽은 뱃길은 부드럽게 */V.forEach((q,i)=>{const n=V[i+1]||null;if(n)g.quadraticCurveTo(q[0]*k,q[1]*k,(q[0]+n[0])/2*k,(q[1]+n[1])/2*k);else g.quadraticCurveTo(q[0]*k,q[1]*k,B[0]*k,B[1]*k);});if(!V.length)g.lineTo(B[0]*k,B[1]*k);g.stroke();}g.setLineDash([]);
   /* 글자가 겹치지 않게: 중요한 이름부터 자리를 잡고, 자리가 없으면 위아래로 비킨다 */
   const used=[],lab=(s,x,y,c,z,sub,sc)=>{g.font='700 '+z+'px "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';const w=g.measureText(s).width/2+3,h=sub?z+14:z+2;for(const dy of [0,-h,h,-h*2,h*2]){const X=x*k,Y=y*k+dy,b=[X-w,Y-z,X+w,Y-z+h];if(b[1]<0||used.some(u=>b[0]<u[2]&&b[2]>u[0]&&b[1]<u[3]&&b[3]>u[1]))continue;used.push(b);tx(s,x,Y/k,c,z);if(sub)tx(sub,x,(Y+13)/k,sc,11);return;}};
+  /* 대륙과 바다 이름 */if(key!=='ash')for(const [s,x,y] of ATLAS.in.name){const q=P({om:'in',ox:x,oy:y}),z=all?14:18;lab([...s].join('\u2009'),q[0],q[1],s==='속바다'?'#7fa9c4':'#fff6dc',z);}
   const N=W.narus.map(n=>PLACE[n.place]).filter(p=>on(p)&&(S.naru[p.id]||was(p.map)));for(const p of N){const z=(TOWN[p.id]?14:10)-(all?3:0),q=P(p);bx(q[0],q[1],S.naru[p.id]?'#7fd0e0':'#5a5a5e',z);used.push([q[0]*k-z/2-2,q[1]*k-z/2-2,q[0]*k+z/2+2,q[1]*k+z/2+2]);}
   /* 온 세상 지도에는 지역 이름만 */if(!all){const DL=W.dungeons.filter(d=>d.entrance.om===key&&d.id!=='d_door'&&seen(d.entrance.map,d.entrance.x)).map(d=>[d,d.entrance]);for(const [d,e] of DL)bx(e.ox,e.oy,'#d8a0e0',9);for(const p of W.discoveries)if(p.om===key&&S.find[p.id])bx(p.ox,p.oy,'#c9b48a',5);
   for(const p of N)lab(p.name,p.ox,p.oy-10/k,'#fff',TOWN[p.id]?16:13);

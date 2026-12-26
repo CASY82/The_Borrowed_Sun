@@ -156,13 +156,18 @@ function wayTo(from,to){if(from===to)return null;const open=questDone('m112'),C=
 const hopsTo=(from,to)=>{let n=0,k=from;while(k!==to&&n<40){const l=wayTo(k,to);if(!l)return 99;k=l.to;n++;}return n;};
 /* ===== 큰 지도 그림(지도 창): 원래 두 장의 땅 모양 ===== */
 const PIC={};function worldPic(key){if(PIC[key])return PIC[key];if(key==='all')return PIC.all=allPic();const A=ATLAS[key],w=A.w,h=A.h,inn=key==='in',f=A.f||1,S0=inn?11:47,regs=W.regions.filter(r=>r.om===key),c=mkCanvas(w,h),g=c.getContext('2d'),im=g.createImageData(w,h),own=new Uint8Array(w*h);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const e=!inn&&(x<4||y<4||x>w-5||y>h-5);let b=-1,bd=1e9;if(!e)for(let k=0;k<regs.length;k++){const r=regs[k],d0=hyp(x-r.ox,(y-r.oy)*(inn?1.12:1))/(r.r*f*(inn?1.08:1));if(d0>1.42||d0-.28>bd)continue;const d=d0+(fbm(x*.09,y*.09,(k+1)*5+S0)-.5)*.55;if(d<bd){bd=d;b=k;}}const i=y*w+x;own[i]=b>=0&&bd<1.12?b+1:0;
-    let a=e?[15,12,18]:inn?[30,62,92]:[52,48,50];if(own[i]){a=mix(hex(regs[b].palette[0]),hex(regs[b].palette[1]),fbm(x*.12,y*.12,S0+90)*.8);a=mix(a,[20,16,24],.12);if(inn&&bd>1.02)a=mix(a,[236,222,180],.5);}else if(!e){a=mix(a,[20,16,24],fbm(x*.08,y*.08,S0)*.5);if(inn&&hash2(x>>1,y,S0)>.985)a=mix(a,[150,196,214],.45);}
+  /* 원 안: 같은 땅(land)에 든 지역의 덩이를 더해 대륙 하나로 잇는다. 땅 안에서는 가까운 지역의 빛깔을 칠한다 */
+  const LN=inn?A.land.map(L=>{const B=[];for(const id of L){const k=regs.findIndex(r=>r.id===id),r=regs[k];B.push([k,r.ox,r.oy,r.r*f]);}for(const [id,dx,dy,q] of A.more)if(L.includes(id)){const k=regs.findIndex(r=>r.id===id);B.push([k,regs[k].ox+dx,regs[k].oy+dy,q]);}return B;}):[];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const e=!inn&&(x<4||y<4||x>w-5||y>h-5),i=y*w+x;let b=-1,bd=1e9,c2=-1,cd=1e9,edge=0;
+    if(inn){let F=0;const j=(fbm(x*.07,y*.07,61)-.5)*.3+(fbm(x*.2,y*.2,62)-.5)*.16;for(const B of LN){let v=0,q=-1,qd=1e9,z=-1,zd=1e9;for(const [k,X,Y,R0] of B){const d=hyp(x-X,(y-Y)*1.1)/R0;if(d>3.4)continue;v+=Math.exp(-d*d*.55);const n=d+(fbm(x*.09,y*.09,(k+1)*5+S0)-.5)*.6;if(n<qd){if(q!==k){z=q;zd=qd;}qd=n;q=k;}else if(n<zd&&k!==q){zd=n;z=k;}}v+=j;if(v>F){F=v;b=q;bd=qd;c2=z;cd=zd;}}if(F<.47)b=-1;edge=F<.53;}
+    else if(!e)for(let k=0;k<regs.length;k++){const r=regs[k],d0=hyp(x-r.ox,y-r.oy)/r.r;if(d0>1.42||d0-.28>bd)continue;const d=d0+(fbm(x*.09,y*.09,(k+1)*5+S0)-.5)*.55;if(d<bd){bd=d;b=k;}}
+    own[i]=b>=0&&(inn||bd<1.12)?b+1:0;const land=k=>mix(hex(regs[k].palette[0]),hex(regs[k].palette[1]),fbm(x*.12,y*.12,S0+90)*.8);
+    let a=e?[15,12,18]:inn?[30,62,92]:[52,48,50];if(own[i]){a=land(b);/* 지역 사이는 서로 스며든다 */if(c2>=0&&cd-bd<.3&&hash2(x,y,S0)>.5+(cd-bd)*1.7)a=mix(a,land(c2),.7);a=mix(a,[20,16,24],.12);if(edge)a=mix(a,[236,222,180],.5);}else if(!e){a=mix(a,[20,16,24],fbm(x*.08,y*.08,S0)*.5);if(inn&&hash2(x>>1,y,S0)>.985)a=mix(a,[150,196,214],.45);}
     im.data[i*4]=a[0];im.data[i*4+1]=a[1];im.data[i*4+2]=a[2];im.data[i*4+3]=255;}
   g.putImageData(im,0,0);return PIC[key]={c,own,regs,w,h,P:o=>[o.ox,o.oy]};}
 /* 온 세상 한 장: 오른쪽이 원 안, 왼쪽 바깥이 재의 바다 */
-const ALLK={ash:[4,34,.8],in:[200,4,.92]};
-function allPic(){const w=554,h=250,c=mkCanvas(w,h),g=c.getContext('2d');g.fillStyle='#0f0c12';g.fillRect(0,0,w,h);const own=new Uint8Array(w*h),regs=[];g.imageSmoothingEnabled=false;for(const k of ['ash','in']){const m=worldPic(k),[X,Y,f]=ALLK[k],n=regs.length;g.drawImage(m.c,X,Y,m.w*f,m.h*f);regs.push(...m.regs);for(let y=0;y<Math.floor(m.h*f);y++)for(let x=0;x<Math.floor(m.w*f);x++){const o=m.own[Math.floor(y/f)*m.w+Math.floor(x/f)];if(o&&y+Y<h&&x+X<w)own[(y+Y)*w+x+X]=o+n;}}
+const ALLK={ash:[4,34,.8],in:[200,4,.88]};
+function allPic(){const w=540,h=250,c=mkCanvas(w,h),g=c.getContext('2d');g.fillStyle='#0f0c12';g.fillRect(0,0,w,h);const own=new Uint8Array(w*h),regs=[];g.imageSmoothingEnabled=false;for(const k of ['ash','in']){const m=worldPic(k),[X,Y,f]=ALLK[k],n=regs.length;g.drawImage(m.c,X,Y,m.w*f,m.h*f);regs.push(...m.regs);for(let y=0;y<Math.floor(m.h*f);y++)for(let x=0;x<Math.floor(m.w*f);x++){const o=m.own[Math.floor(y/f)*m.w+Math.floor(x/f)];if(o&&y+Y<h&&x+X<w)own[(y+Y)*w+x+X]=o+n;}}
   return {c,own,regs,w,h,P:o=>{const [X,Y,f]=ALLK[o.om];return [X+o.ox*f,Y+o.oy*f];}};}
 /* 지역 지도의 자리 → 큰 지도의 점(지도 창의 흰 점) */
 function onBig(map,x){const L=SITES[map];if(!L)return null;let a=null,b=null;for(const s of L){if(s.X<=x)a=s;else{b=s;break;}}if(!a)a=b;if(!b)b=a;const u=a===b?0:(x-a.X)/(b.X-a.X);return {om:REG[map].om,ox:LERP(a.ax,b.ax,u),oy:LERP(a.ay,b.ay,u)};}

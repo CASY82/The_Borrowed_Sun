@@ -21,10 +21,13 @@ const OLDREG={
 const OLDLINK=[['r_lusen',-1,'r_kanon',1],['r_lusen',1,'r_iren',-1],['r_lusen',0,'r_bella',-1],['r_lusen',0,'r_yoram',-1],['r_bella',1,'r_salt',-1],['r_salt',1,'r_kanon',-1],['r_kanon',0,'r_iren',0],['r_iren',1,'r_eira',-1],
  ['r_kanon',0,'r_tiel',-1],['r_kanon',0,'r_black',-1],['r_black',0,'r_nox',0],['r_eira',0,'r_nox',-1],['r_eira',0,'r_on',1],['r_eira',1,'r_ran',-1],
  /* 새 땅 */['r_salt',0,'r_wheat',0],['r_black',1,'r_wheat',1],['r_yoram',1,'r_ribs',-1],['r_iren',0,'r_ribs',1],['r_nox',1,'r_root',1],['r_ran',1,'r_root',-1]];
-/* 지도 창에서 지역이 놓이는 자리. 원 안은 2탄 지도(q14)의 배치를 넓혀 쓰고, 새 땅은 빈 바다에 붙인다. 재의 바다는 처음(온)의 서쪽 문 너머 */
-const ATLAS={in:{w:380,h:262,f:.78,at:{r_on:[32,128],r_ran:[106,46],r_nox:[272,36],r_lusen:[150,186],r_kanon:[222,120],r_iren:[332,98],r_eira:[340,192],r_salt:[250,184],r_bella:[200,222],r_yoram:[138,124],
-   /* 1탄의 작은 땅 */r_tiel:[212,74],r_black:[290,142],/* 새 땅 */r_root:[192,24],r_ribs:[270,86],r_wheat:[300,236]},
-  /* 휘어 가는 뱃길 */via:{'r_eira>r_on':[[250,258],[96,254]],'r_eira>r_ran':[[374,120],[340,10],[180,4]],'r_iren>r_lusen':[[262,150]],'r_kanon>r_salt':[],'r_ribs>r_yoram':[[196,96]]}},
+/* 지도 창에서 지역이 놓이는 자리. 원 안: 가운데 아르타 본토, 북쪽 에이라 얼음 대륙, 그 사이와 남쪽이 속바다. 새 땅은 이야기에 맞는 땅에 붙인다. 재의 바다는 처음(온)의 서쪽 문 너머.
+   land: 한 덩이로 이어 그리는 지역들 · more: 땅만 넓히는 덩이 [지역, dx, dy, 반지름] · name: 큰 땅과 바다 이름 */
+const ATLAS={in:{w:380,h:276,f:.78,at:{r_on:[32,124],r_ran:[92,44],r_nox:[338,42],r_root:[348,98],r_eira:[212,36],r_lusen:[108,176],r_bella:[158,192],r_salt:[208,184],r_kanon:[190,130],r_tiel:[236,100],r_black:[290,130],r_wheat:[262,186],r_iren:[326,212],r_yoram:[58,222],r_ribs:[226,254]},
+   land:[['r_lusen','r_bella','r_salt','r_kanon','r_tiel','r_black','r_wheat'],['r_eira'],['r_nox','r_root'],['r_ran'],['r_on'],['r_iren'],['r_yoram'],['r_ribs']],
+   more:[['r_eira',-44,4,17],['r_eira',40,-4,18],['r_eira',-20,14,12],['r_lusen',32,-20,16],['r_lusen',-14,-22,9],['r_kanon',30,28,14],['r_kanon',-22,8,13],['r_tiel',26,14,13],['r_wheat',8,-30,15],['r_salt',-14,16,12],['r_bella',14,-20,10]],
+   name:[['아르타 본토',152,158],['에이라 얼음 대륙',212,10],['녹스',366,14],['속바다',118,96],['속바다',150,248]],
+  /* 휘어 가는 뱃길 */via:{'r_eira>r_on':[[130,84]],'r_ran>r_root':[[150,2],[300,2],[378,30]],'r_iren>r_lusen':[[256,218],[150,238]],'r_eira>r_iren':[[296,86],[338,150]],'r_ribs>r_yoram':[[140,270]]}},
  ash:{w:224,h:224}};
 const ISOLD=id=>!!OLDREG[id];
 /* 이어 붙인 땅: 너비, 칸 → 자리, 0.5칸마다 높이, 발판 */
