@@ -22,7 +22,7 @@ function fboss(map){const run=load('geonnen/index.html');run('g2NewGame()');run(
       const L=e.x<120;P.x=L?e.x+e.w+24:e.x-30;P.face=L?-1:1;P.y=e.y+e.h-P.h;P.vx=0;C.seon.hp=C.seon.st.hpMax;for(const m of mates){m.hp=m.hpMax;m.down=false;}
       if(mates.length&&Math.round(t*60)%90===0){S.g2.sel=(S.g2.sel+1)%mates.length;g2GiveShort({quiet:true});}if(Math.round(t*60)%15===0)for(const k of ['A2','S2','A','S','X','C','X2'])if(ch.keys[k]&&rank(ch,ch.keys[k])&&!(ch.cd[ch.keys[k]]>0)){const b=ch.cd[ch.keys[k]]||0;useSkill(k);if((ch.cd[ch.keys[k]]||0)>b)break;}pressed.attack=true;step(1/60);for(const k in pressed)pressed[k]=false;${LOOP}t+=1/60;}
     return MOBS[bid].name+' Lv'+lv+' HP '+hp+' · '+(e.gone||e.hp<=0?Math.round(t)+'초':'>600초 (남은 '+Math.round(e.hp/hp*100)+'%)')+' · 편성 '+(mates.map(m=>m.id).join('/')||'새벽 혼자')+(e.g2dmg?' · 새벽 몫 '+Math.round((e.g2dmg.dawn||0)/Math.max(1,Object.values(e.g2dmg).reduce((a,b)=>a+b,0))*100)+'%':'');})()`);}
-console.log('시험 심장 · 건넴 없음: '+arena(false));
-console.log('시험 심장 · 1.5초마다 건넴: '+arena(true));
-const maps=JSON.parse(load('geonnen/index.html')('JSON.stringify(Object.keys(G2_FBOSS))'));
+if(!process.env.ONLY)console.log('시험 심장 · 건넴 없음: '+arena(false));
+if(!process.env.ONLY)console.log('시험 심장 · 1.5초마다 건넴: '+arena(true));
+const maps=process.env.ONLY?process.env.ONLY.split(','):JSON.parse(load('geonnen/index.html')('JSON.stringify(Object.keys(G2_FBOSS))'));
 for(const map of maps)console.log('사냥터 주인 · '+fboss(map));
