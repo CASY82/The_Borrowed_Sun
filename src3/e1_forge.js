@@ -52,7 +52,7 @@ const SCID=Object.keys(SCS).flatMap(k=>SCP.map(p=>k+'_'+p));/* 주문서 이름�
 const scOf=id=>{const [k,p]=id.split('_');return {k,p:+p};};
 const scName=id=>id==='re'?'되셈 주문서':SCS[scOf(id).k][0]+' 주문서 '+scOf(id).p+'%';
 const scCol=id=>SCC[id==='re'?'re':scOf(id).p];
-const scMax=it=>it.q==='unique'||it.q==='set'?20:10;
+const scMax=it=>it.q==='unique'||it.q==='set'||it.q==='rare'?20:10;
 const scVal=(it,id)=>{const {k,p}=scOf(id),v=SCS[k];return v[Math.min(v.length-1,1+workG(it))][SCP.indexOf(p)];};
 const scPrice=()=>200+60*S.lv;
 const rollScroll=p=>R.pick(Object.keys(SCS))+'_'+p;

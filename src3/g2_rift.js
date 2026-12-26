@@ -37,6 +37,10 @@ function riftClear(b){const r=G.rift;if(!r||r.st!=='boss')return;const n=r.n,ok=
   const xp=gainXp(RIFT.xp(n)*(ok?1:.4));L.push('경험치 +'+shortN(xp)+'.');riftLoot(b.x,b.y,n,ok);r.txt=L.join(' ');snd('level');banner(ok?'악몽의 바닥 '+n+'단계를 재웠다':'늦었지만 재웠다',riftTime(r.t)+(ok&&n===V.best?' · 최고 단계':''));log(L.join(' '));
   const x=b.x+(b.x+5>G.m.w-3?-4.5:4.5);addObj({x,y:gY(G.m,CL(x,2,G.m.w-2)),kind:'thedoor',label:'꿈에서 나가기',light:4,use:riftDoor});saveNow();}
 function riftLoot(x,y,n,ok){const D=d=>dropAt(x+R.range(-1.5,1.5),y,d),il=Math.min(85,RIFT.lv+Math.floor(n/3)),k=ok?1:.4;const it=q=>{const i=genItem(il,q);D({it:i});if(i.q==='set'&&R()<.4){const s=genMercSet(il);if(s)D({it:s});}};
+  if(ok){
+   if(R()<Math.min(.45,.2+n*.005))D({rune:R.pick(dreamRunes)});
+   if(n>=5&&((S.rift.gift||0)<5||R()<Math.min(.18,.05+n*.002)))D({it:fin(mkUnique(R.pick(dreamUniques),il))});
+  }
   const c=Math.max(1,Math.round((3+Math.min(5,Math.floor(n/6)))*k)),mf=1+P.mf/600,u=Math.min(.3,.05+.007*n)*mf,s=Math.min(.3,.07+.008*n)*mf;for(let i=0;i<c;i++){const q=R();it(q<u?'unique':q<u+s?'set':'rare');}
   for(let i=0;i<4;i++)D({gold:Math.round(goldOf(70)*4*(1+.06*n)*k*(1+P.gold/100))});
   const m=(id,q)=>{q=Math.floor(q*k+R());if(q>0)D({mat:id,n:q});};m('whet',3+n*.2);m('shard',1+n*.08);m('old',2+n*.1);m('glow',.4+n*.03);m('bond',.25+n*.02);m('clay',.25+n*.01);
