@@ -1,0 +1,114 @@
+/* 지은 해 전용 이미지. HTML 안의 WebP를 한 번만 풀고, 같은 칸은 다시 사용한다. */
+const JArt=(()=>{
+ const sheets={}, cache=new Map();
+ const ready=Promise.all(Object.entries(JIEUN_ART).map(async ([key,data])=>{
+   const im=new Image(); im.src='data:image/webp;base64,'+data;
+   try{await im.decode();sheets[key]=im;}catch(e){console.warn('그림 읽기 실패',key,e);}
+ }));
+ const lists={
+  people:'dawn darae nell meoru miru jaetu goram dura seori tesa pori serafin rena danu ina haje kkotdam mureu noeul areum aur seon kron bori',
+  folk:'york_l bread_l smith_l granny_l sora_i tide_i smith_i merc_i naru_i salt_g hern_g merc_g naru_g gold_k smith_k merc_k stash_k naru_k oldlady_k tak_e fur_e smith_e merc_e naru_e scribe_n seed_n fruit_n smith_n merc_n boat_m porridge_m jar_m smith_m dol_g smith_g naru_ga',
+  extras:'glass_b coal_t rope_r shell_r farm_w crumb_g',
+  prop1:'rock cinderrock clayrock icerock glassrock glasslump saltpillar heatstone coral reed redreed wheat bush fern mushroom tree wisteria pine burnt skyroot ashmound palm oar driftjar urn sunpiece potbits whitecol whitebit bonepost standbone ribs cradle lens seedpod drift',
+  prop2:'scare wallbit handwall babysun anvil shelf cog icecoffin nameslab mural shoes way lampdead lamp crate fire tent naru board stash chest chestopen jarstall shrine chair cave stairup stairdown pillarlight gatering deadsun sunmachine ladder kilnsite bigkiln thedoor',
+  house:'lighthouse house',
+  skills:'ember_flick hammer_swing ash_handful coal_furrow bellows anvil_drop pot_burst giant_steps bone_hand roll_sun ash_quilt rub_hands watch_chair brick_wall name_call vent tuck_in clay_coat take_turns ring_watch callus bank_ember hammer_habit dry_wood steady_breath fine_ash know_cold old_ash spread_fire own_fire',
+  quests:'q_dust q_wood q_page q_sunash q_shell q_bread q_cushion q_rub q_faggot q_bowl q_shard q_plate q_clay q_potato q_oldash q_calc q_roster q_paperlamp q_glaze q_skyroot q_mud q_cradlewood q_soup s_net s_feather s_salt s_ice s_tag s_lens s_potsherd s_oar s_ear s_glass s_shoe s_rib s_fruit'
+ };
+ const ref={};
+ for(const [name,ids] of Object.entries(lists))ids.split(' ').forEach((id,i)=>ref[id]=[name,i]);
+ ref.handwall2=ref.handwall;ref.dlamp=ref.lamp;ref.atk=['base',0];
+ function cached(key,w,h,paint){
+   if(cache.has(key))return cache.get(key);
+   const c=mkCanvas(w,h),g=c.getContext('2d');paint(g,c);cache.set(key,c);return c;
+ }
+ function tile(name,i){
+   const im=sheets[name],n=({words:4,house:4,arms:7,armor:7,runes:5})[name]||6;
+   if(!im||!(i>=0))return null;
+   const d=im.width/n,y=Math.floor(i/n)*d;
+   if(y>=im.height)return null;
+   return cached(name+'/'+i,d,d,g=>g.drawImage(im,i%n*d,y,d,d,0,0,d,d));
+ }
+ function icon(pair,w=26,h=w){
+   if(!pair)return null;
+   const src=tile(...pair);if(!src)return null;
+   return cached('icon/'+pair+'/'+w+'/'+h,w,h,(g,c)=>{
+     const a=Math.min(w,h);
+     g.drawImage(src,(w-a)/2,(h-a)/2,a,a);c.url=c.toDataURL();
+   });
+ }
+ const merc=(id,i)=>icon(['merc',4*['pori','seori','dura','ina','jaetu','haje'].indexOf(id)+i],24);
+ const skill=id=>icon(ref[id],44);
+ const pieces=SETS.flatMap((s,i)=>s.p.map((_,j)=>i+','+j));
+ function item(it){
+   const b=it.b,t=it.t||0,[w,h]=sizeOf(it);
+   const n='hammer poker staff shield pot head body gloves belt boots amulet ring charm1 charm2 charm3'.split(' ').indexOf(b);
+   let p;
+   if(b==='potion')p=['base',it.k==='life'?19+t:it.k==='mana'?24+t:({mix:29,sock:30,towel:31,home:32})[it.k]];
+   else if(it.rw!=null)p=['words',it.rw];
+   else if(it.uq!=null)p=['unique',it.uq];
+   else if(it.set)p=['sets',pieces.indexOf(it.set.join())];
+   else if(n>=0&&n<10)p=[n<5?'arms':'armor',7*(n%5)+Math.min(t,6)];
+   else if(n===10||n===11)p=n===11&&t>=3?['base',11]:['arms',35+(n-10)*4+Math.min(3,t)];
+   else p=['base',n];
+   return icon(p,26*w,26*h);
+ }
+ function small(d){
+   if(d.gold)return icon(['base',33]);
+   if(d.gem)return icon(['base',15+'rbac'.indexOf(d.gem[0])]);
+   if(d.rune!=null)return icon(['runes',+d.rune]);
+   if(d.mat)return icon(['unique',({fine:31,old:32,clay:33})[d.mat]]);
+   return QITEM[d.qi]?icon(ref[d.qi]):null;
+ }
+ function tag(d){const c=d.merc?merc(d.merc,d.i):small(d);return c?'<img width="20" height="20" style="vertical-align:middle;margin-right:4px" alt="" src="'+c.url+'">':'';}
+ function cutout(pair){
+   const src=tile(...pair);if(!src)return null;
+   return cached('cut/'+pair,64,64,g=>{
+     g.drawImage(src,0,0);
+     const data=g.getImageData(0,0,64,64),a=data.data;
+     for(let i=0;i<a.length;i+=4)if(Math.max(a[i],a[i+1],a[i+2])<38)a[i+3]=0;
+     g.putImageData(data,0,0);
+   });
+ }
+ function human(L,an,f,face=false){
+   let p=ref[L.id];if(!p)return null;
+   const k=Math.max(0,Math.min(7,Math.floor((f||0)*8)));
+   if(!face&&L.id==='dawn'){
+     const i=({walk:6+(k>>1),atk:k<4?12:13,cast:k<4?14:15,hurt:16,sit:17})[an];
+     if(i!=null)p=['extras',i];
+   }
+   const src=tile(...p);if(!src)return null;
+   const s=L.s||1,d=Math.round(48*s),bob=!face&&((an==='idle'&&k>=4)||(an==='walk'&&k%4<2))?1:0;
+   const gear=!face&&L.id==='dawn'&&['idle','walk','atk'].includes(an);
+   return cached('human/'+(gear?L.key+an:'')+'/'+p+'/'+s+'/'+face+'/'+bob,face?84:d+8,face?84:d+8,(g,c)=>{
+     if(face){g.drawImage(src,-33,-6,150,150);return;}
+     c.ax=c.width/2;c.ay=d;
+     g.drawImage(src,4,4-bob,d,d);
+     if(gear){
+       const draw=(pair,x,y,size)=>{const a=cutout(pair);if(a)g.drawImage(a,x,y-bob,size,size);};
+       if(L.off)draw(['arms',(L.off==='pot'?28:21)+L.ot],7,25,19);
+       if(L.wp&&!(an==='atk'&&L.wp==='hammer'))draw(['arms',7*['hammer','poker','staff'].indexOf(L.wp)+L.wt],27,15,26);
+       if(L.helm&&an==='idle')draw(['armor',L.ht],13,0,26);
+     }
+   });
+ }
+ function prop(o){
+   const k=o.kind,p=k==='house'?['house',({'#a4503c':1,'#c98f86':2,'#7d4a38':3,'#c9a44c':1,'#e4ecf0':4,'#4a2430':6,'#4d4a4d':3,'#7a4632':7})[o.roof]||1]:ref[k];
+   if(!p)return null;
+   if(k==='house'&&p[1]!==4)p[1]=[p[1],p[1]===2?1:2,p[1]===7?3:7][o.v%3]||p[1];
+   const src=tile(...p);if(!src)return null;
+   const dim=PROP_DIM[k],s=k==='house'?1.13:PROP_SC[k]||1;
+   const a=dim?dim[0]:/^(palm|burnt|whitecol|board|shrine|naru|wallbit|shelf|mural|jarstall)$/.test(k)?58:36;
+   const w=Math.round(a*s),h=dim?Math.round(Math.max(a,dim[3])*s):w;
+   return cached('prop/'+p+'/'+w+'/'+h,w,h,(g,c)=>{c.ax=w/2;c.ay=h*.84;g.imageSmoothingEnabled=false;g.drawImage(src,0,0,w,h);});
+ }
+ function sky(m,pn,cx){
+   const im=sheets.sky;if(!im)return false;
+   const i=({r_lusen:0,r_yoram:1,r_iren:1,r_salt:2,r_kanon:3,r_bella:5,r_eira:4,r_on:4,r_nox:5,r_ran:3,r_tiel:4,r_root:5,r_wheat:4,a_gama:7})[m.key]??6;
+   const w=Math.max(VW+40,VH*2),h=w/2;
+   CX.drawImage(im,i%2*512+3,(i>>1)*256+3,506,250,(VW-w)/2-18*Math.sin(cx*.001),(VH-h)*.45,w,h);
+   CX.fillStyle=['#43162255','#78382855','#100e30b8','#38182a26'][pn];CX.fillRect(0,0,VW,VH);
+   return true;
+ }
+ return {ready,merc,skill,item,human,prop,small,tag,sky,sheets,ref};
+})();

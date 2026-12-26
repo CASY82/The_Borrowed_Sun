@@ -60,7 +60,7 @@ function human(P,L,an,f){const s=L.s||1;P.sc=s;const w=(L.wide||1),br=Math.sin(f
   if(L.helm){P.ball(hx-.3,0,hd+2.4,5.2,L.helm,.78);}
 }
 const FR={idle:4,walk:8,atk:6,cast:4,sit:1,hurt:1};
-function humanSprite(L,dir,an,f){const n=FR[an]||1,k=Math.min(n-1,Math.floor(f*n)),s=L.s||1,W=Math.ceil(46*s+8),H=Math.ceil(50*s+8);
+function humanSprite(L,dir,an,f){const sprite=JArt.human(L,an,f);if(sprite)return sprite;const n=FR[an]||1,k=Math.min(n-1,Math.floor(f*n)),s=L.s||1,W=Math.ceil(46*s+8),H=Math.ceil(50*s+8);
   return art('H'+L.id+(L.key||'')+(L.s||'')+'|'+dir+an+k,W,H,W/2,H-9*s,P=>{P.yaw=dir*Math.PI/4;human(P,L,an,(k+(an==='walk'?0:.5))/n);});}
 /* 얼굴 그림(대화창) */
-function portrait(L,big){const s=3.1;return art('F'+L.id+(L.key||'')+(L.s||''),84,84,42,46+27*s*CZ*.98,P=>{P.yaw=.62;human(P,Object.assign({},L,{s}),'idle',0);});}
+function portrait(L,big){const sprite=JArt.human(L,null,0,true);if(sprite)return sprite;const s=3.1;return art('F'+L.id+(L.key||'')+(L.s||''),84,84,42,46+27*s*CZ*.98,P=>{P.yaw=.62;human(P,Object.assign({},L,{s}),'idle',0);});}

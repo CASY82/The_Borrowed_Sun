@@ -84,4 +84,4 @@ function title(){const T=$('title');T.hidden=false;T.innerHTML='';const I=el('di
   else{const k=el('div','lk','<p>「건넨 해」(2탄)를 끝까지 마친 사람만 들어올 수 있습니다.</p><p class="dim">이 브라우저에서 2탄 3부 12장을 마쳤다면 저절로 열립니다. 다른 기기에서 마쳤다면 2탄의 「저장 내보내기」 파일을 올려 주세요. 파일은 확인만 하고 2탄 저장은 건드리지 않습니다.</p>');k.append(row(btn('2탄 저장 파일로 열기',()=>pickFile(say(unlockFromText)),'go'),btn('다시 확인',()=>title())));k.lastChild.style.justifyContent='center';D.append(k);}
   D.append(err);I.append(D);T.append(I);}
 function boot(){CV=$('cv');CX=CV.getContext('2d',{alpha:false});OV=$('ov');OX=OV.getContext('2d');LM=mkCanvas(4,4);LX=LM.getContext('2d');bindInput();resize();if(matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches)setTouch();title();requestAnimationFrame(frame);}
-boot();
+JArt.ready.then(boot);
