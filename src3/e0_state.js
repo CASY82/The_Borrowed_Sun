@@ -99,8 +99,8 @@ function calc(){const M={},F={};const add=(k,v)=>{M[k]=(M[k]||0)+v;};const h=G.h
   P.ashMax=100+m.ashMax;P.mf=Math.min(300,m.mf);P.gold=m.gold;
   if(h){h.mhp=P.life;h.mmp=P.mana;h.hp=Math.min(h.hp,P.life);h.mp=Math.min(h.mp,P.mana);h.ash=Math.min(h.ash||0,P.ashMax);
     const lk=Object.assign({id:'me_'+S.cls},LOOK[S.cls]);if(wp){lk.wp=wp.b;lk.wc=QC[wp.q]==='#c9c9c4'?'#8a8f98':QC[wp.q];}if(of){lk.off=of.b==='shield'?'shield':'pot';}if(S.eq.head)lk.helm=['#b9a58a','#8a6a50','#54697a','#7a5a48','#8a4f3a','#d8cdb6','#c97a4a'][lookT(S.eq.head)];if(S.eq.body)lk.tp=['#3f6069','#5a6a5a','#7a5a40','#6a7a86','#9a6a4a','#6a5470','#a8553a'][lookT(S.eq.body)];
-    lk.wt=wp?.t||0;lk.ot=of?.t||0;lk.ht=S.eq.head?.t||0;
-    lk.key=[lk.wt,lk.ot,lk.ht,lk.wp,lk.wc,lk.off,lk.helm,lk.tp].join();h.look=lk;}
+    if(wp)lk.wt=JArt.held(wp);if(of)lk.ot=JArt.held(of);
+    lk.key=[lk.wp,lk.wt,lk.ot,lk.wc,lk.off,lk.helm,lk.tp].join();h.look=lk;}
   G.dirty=false;}
 /* 무리 배율 셈: 옵션 요약 피해 */
 const shownDps=(id)=>{if(id==='atk'){return (P.lo+P.hi)/2*(1+(P.wk==='bow'?P.dex:P.str)/200)*(1+(P.M.allP+P.M.wpSkP)/100)*(1.15+.013*S.lv)*(1+P.crit/100*(P.critD/100-1))/P.wsp*(1+P.ias/100);}return 0;};

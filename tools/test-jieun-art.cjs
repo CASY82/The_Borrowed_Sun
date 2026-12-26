@@ -22,14 +22,17 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
     }
     for(const cls of CLS)for(const an of Object.keys(FR))check('hero',cls+an,JArt.human({id:'me_'+cls},an,0));
     for(const id of ['atk',...Object.keys(SK)])check('skill',id,JArt.skill(id));
+    for(const cl of CLS)for(const w of CLASS[cl].wp)for(let t=0;t<BASE[w].n.length;t++)for(const [an,f] of [['idle',0],['walk',.2],['walk',.4],['walk',.6],['walk',.9],['atk',.1],['atk',.7],['cast',.3],['spin',.1],['spin',.4],['roll',.5],['hurt',0],['sit',0]])check('hero',[cl,w,t,an].join(),JArt.human({id:'me_'+cl,key:w+t,wp:w,wt:JArt.held({b:w,t}),off:'shield',ot:JArt.held({b:'shield',t})},an,f));
+    const MATPAIR=['fine','old','clay'].map(mat=>JArt.small({mat}).url);UQ.forEach((u,i)=>{if(MATPAIR.includes(JArt.item(mkUnique(i,70)).url))missing.push(['unique-재료 그림',u[0]]);});
+    for(let i=0;i<4;i++){const it=genItem(60,'set');check('drop',it.n,JArt.item(it));}
     for(const id in MERC)MERC[id].sk.forEach(([name],i)=>check('merc',name,JArt.merc(id,i)));
     RW.forEach((r,rw)=>check('words',r[0],JArt.item({b:r[2][0],rw})));
     for(const id in NPC)check('npc',id,JArt.human(lookOf(id),'idle',0));
     for(const id in LOOK)check('portrait',id,JArt.human({id},null,0,true));
     for(const kind of props)check('prop',kind,JArt.prop({kind}));
     for(const b in BASE)BASE[b].n.forEach((n,t)=>check('base',n,JArt.item({b,t})));
-    UQ.forEach((u,uq)=>check('unique',u[0],JArt.item({b:u[1],uq})));
-    SETS.forEach((s,i)=>s.p.forEach((p,j)=>check('set',p[0],JArt.item({b:p[1],set:[i,j]}))));
+    UQ.forEach((u,uq)=>check('unique',u[0],JArt.item(mkUnique(uq,70))));
+    SETS.forEach((s,i)=>s.p.forEach((p,j)=>check('set',p[0],JArt.item(mkSet(i,j,70)))));
     for(const k in {...POT,...POTX})for(let t=0;t<(POT[k]?.length||1);t++)check('potion',k+t,JArt.item({b:'potion',k,t}));
     for(const qi in QITEM)check('quest',qi,JArt.small({qi}));
     for(const scr of [...SCID,'re'])check('scroll',scr,JArt.small({scr}));
@@ -54,6 +57,6 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
   await page.evaluate(()=>{closeAll();openPanel('map')});
   await page.waitForTimeout(300);
   if(process.env.SHOTS)await page.screenshot({path:'/tmp/map.png'});
-  assert.deepEqual(errors,[]);assert.deepEqual(result.missing,[]);assert.equal(result.sheets,30);
+  assert.deepEqual(errors,[]);assert.deepEqual(result.missing,[]);assert.equal(result.sheets,32);
  }finally{await browser.close()}
 })();

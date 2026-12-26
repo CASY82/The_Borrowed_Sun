@@ -26,18 +26,37 @@ const JArt=(()=>{
    const c=mkCanvas(w,h),g=c.getContext('2d');paint(g,c);cache.set(key,c);return c;
  }
  function tile(name,i){
-   const im=sheets[name],n=({war:4,arc:4,mag:4,stones:4,company:7,tiers:5,words:4,house:4,arms:7,armor:7,runes:5})[name]||6;
+   const im=sheets[name],n=({hero:11,war:4,arc:4,mag:4,stones:4,company:7,tiers:5,words:4,house:4,arms:7,armor:7,runes:5})[name]||6;
    if(!im||!(i>=0))return null;
    const d=im.width/n,y=Math.floor(i/n)*d;
    if(y>=im.height)return null;
    return cached(name+'/'+i,d,d,g=>g.drawImage(im,i%n*d,y,d,d,0,0,d,d));
  }
- function icon(pair,w=26,h=w){
-   if(!pair)return null;
-   const src=tile(...pair);if(!src)return null;
-   return cached('icon/'+pair+'/'+w+'/'+h,w,h,(g,c)=>{
-     const a=Math.min(w,h);
-     g.drawImage(src,(w-a)/2,(h-a)/2,a,a);c.url=c.toDataURL();
+ function cutout(pair){
+   const src=pair&&tile(...pair);if(!src)return null;
+   return cached('cut/'+pair,src.width,src.height,(g,c)=>{
+     const W=c.width,H=c.height;g.drawImage(src,0,0);
+     const data=g.getImageData(0,0,W,H),a=data.data,seen=new Uint8Array(W*H),st=[];
+     const add=(x,y)=>{if(x<0||y<0||x>=W||y>=H)return;const k=y*W+x;if(seen[k])return;seen[k]=1;const i=k*4;if(a[i+3]>0&&Math.max(a[i],a[i+1],a[i+2])>=44)return;a[i+3]=0;st.push(k);};
+     for(let x=0;x<W;x++){add(x,0);add(x,H-1);}for(let y=0;y<H;y++){add(0,y);add(W-1,y);}
+     while(st.length){const k=st.pop(),x=k%W,y=(k-x)/W;add(x-1,y);add(x+1,y);add(x,y-1);add(x,y+1);}
+     /* 고리나 가지 사이에 갇힌 바탕색 */if(pair[0]!=='hero'&&pair[0]!=='blades')for(let i=0;i<a.length;i+=4)if(a[i]<12&&a[i+1]<12&&a[i+2]>=a[i]+9&&a[i+2]<42)a[i+3]=0;
+     g.putImageData(data,0,0);
+     let x0=W,y0=H,x1=0,y1=0;for(let k=0;k<W*H;k++)if(a[k*4+3]>0){const x=k%W,y=(k-x)/W;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
+     c.box=x1<x0?[0,0,W,H]:[x0,y0,x1-x0+1,y1-y0+1];
+   });
+ }
+ function icon(pair,w=26,h=w,rot=0){
+   const src=cutout(pair);if(!src)return null;
+   return cached('icon/'+pair+'/'+w+'/'+h+'/'+rot,w,h,(g,c)=>{
+     let im=src,b=src.box;
+     if(rot){/* 길쭉한 칸에는 비스듬한 무기를 세워 담는다 */
+       const n=Math.ceil(src.width*1.5),r=mkCanvas(n,n),q=r.getContext('2d');q.translate(n/2,n/2);q.rotate(rot);q.drawImage(src,-src.width/2,-src.height/2);
+       const a=q.getImageData(0,0,n,n).data;let x0=n,y0=n,x1=0,y1=0;for(let k=0;k<n*n;k++)if(a[k*4+3]>90){const x=k%n,y=(k-x)/n;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
+       im=r;b=[x0,y0,x1-x0+1,y1-y0+1];
+     }
+     const k=Math.min((w-2)/b[2],(h-2)/b[3]),W=b[2]*k,H=b[3]*k;
+     g.drawImage(im,b[0],b[1],b[2],b[3],(w-W)/2,(h-H)/2,W,H);c.url=c.toDataURL();
    });
  }
  const merc=(id,i)=>icon(['merc',4*['pori','seori','dura','ina','jaetu','haje'].indexOf(id)+i],24);
@@ -52,6 +71,11 @@ const JArt=(()=>{
  function equipment(n,t){
    if(t===4||t===7)return ['tiers',10*Math.floor(n/5)+(t===7?5:0)+n%5];
    return [n<5?'arms':'armor',7*(n%5)+ART_T[t]];
+ }
+ function held(it){
+   if(it.uq!=null)return it.uq>=31?['classgear',18+it.uq-31]:['unique',it.uq];
+   if(it.b==='shield'||it.b==='pot')return equipment(it.b==='shield'?3:4,it.t||0);
+   return weapon(it.b,it.t||0);
  }
  function item(it){
    const b=it.b,t=it.t||0,[w,h]=sizeOf(it);
@@ -68,7 +92,8 @@ const JArt=(()=>{
    else if(n>=0&&n<10)p=equipment(n,t);
    else if(n===10||n===11)p=n===11&&t>=3?['stones',13]:['arms',35+(n-10)*4+Math.min(3,t)];
    else p=['base',n];
-   return icon(p,26*w,26*h);
+   const upright=w===1&&h===3&&['sword','poker','staff'].includes(b)&&it.rw==null;
+   return icon(p,26*w,26*h,upright?Math.PI*.25:0);
  }
  function small(d){
    if(d.gold)return icon(['scroll',35]);
@@ -80,13 +105,35 @@ const JArt=(()=>{
    return QITEM[d.qi]?icon(ref[d.qi]):null;
  }
  function tag(d){const c=d.merc?merc(d.merc,d.i):small(d);return c?'<img width="20" height="20" style="vertical-align:middle;margin-right:4px" alt="" src="'+c.url+'">':'';}
- function cutout(pair){
-   const src=tile(...pair);if(!src)return null;
-   return cached('cut/'+pair,64,64,g=>{
-     g.drawImage(src,0,0);
-     const data=g.getImageData(0,0,64,64),a=data.data;
-     for(let i=0;i<a.length;i+=4)if(Math.max(a[i],a[i+1],a[i+2])<38)a[i+3]=0;
-     g.putImageData(data,0,0);
+ /* 플레이어(전사·궁수·마법사). 칸: 0 서기 1~4 걷기 5 뛰기 6 웅크리기 7 내려치기 8 팔 들기 9 맞음 10 앉기.
+    시트와 HAND(앞손 자리, 96칸 기준)는 tools/gen-jieun-heroes.py 와 짝이다 */
+ const HAND=[[73,66],[73,58],[79,50],[71,56],[57,62],[76,47],[60,80],[57,71],[66,31],[58,66],[66,70]];
+ /* 무기 그림에서 손잡이 자리와 끝이 향하는 쪽, 손에 들었을 때의 크기 */
+ const GRIP={hammer:[49,54,-1.98,.5],poker:[46,17,2.36,.58],staff:[17,48,-1.48,.62],sword:[15,49,-.785,.58],bow:[43,43,.785,.6]};
+ function hero(L,an,k,f){
+   const row=['war','arc','mag'].indexOf(L.id.slice(3)),wp=L.wp,early=f<.42;if(row<0||!sheets.hero)return null;
+   let i=0,ang={bow:.15,staff:-1.4,hammer:-.55}[wp]??-1.05,turn=0,mir=false;
+   if(an==='walk'){i=1+(k>>1);ang={bow:.3,staff:-1.2,hammer:-.45}[wp]??-.75;}
+   else if(an==='atk'){if(wp==='bow'){i=8;ang=-.12;}else{i=early?8:7;ang=early?-2:wp==='staff'?-.5:.12;}}
+   else if(an==='cast'){i=8;ang=wp==='bow'?-.5:-1.35;}
+   else if(an==='spin'){i=8;ang=.1;mir=(k>>1)%2===1;}
+   else if(an==='roll'){i=5;turn=k/8*TAU;}
+   else if(an==='hurt'){i=9;ang=-.3;}
+   else if(an==='sit'){i=10;}
+   const s=L.s||1,d=Math.round(48*s),pad=16,bob=(an==='idle'&&k>=4)?1:0,armed=wp&&L.wt&&!turn&&an!=='sit';
+   const key='hero/'+(armed?L.key:'')+row+'/'+i+'/'+ang+'/'+turn+'/'+mir+'/'+s+'/'+bob+'/'+(wp==='bow'&&an==='atk'?early:0);
+   return cached(key,d+pad*2,d+pad*2,(g,c)=>{
+     const body=tile('hero',row*11+i),u=d/96;c.ax=c.width/2;c.ay=d+pad-3;
+     if(mir){g.translate(c.width,0);g.scale(-1,1);}
+     g.translate(pad,pad-bob);
+     if(turn){const o=d*.56;g.translate(d/2,o);g.rotate(turn);g.translate(-d/2,-o);}
+     const weapon=()=>{const im=cutout(L.wt),q=GRIP[wp];if(!im||!q)return;const z=q[3]*s,H=HAND[i];g.save();g.translate(H[0]*u,H[1]*u);
+       if(wp==='bow'&&an==='atk'&&early){g.strokeStyle='#efe6d2';g.lineWidth=1;g.beginPath();g.moveTo(-13*s,0);g.lineTo(9*s,0);g.stroke();g.fillStyle='#c6ccd4';g.fillRect(8*s,-1,3,2);}
+       g.rotate(ang-q[2]);g.drawImage(im,-q[0]*z,-q[1]*z,64*z,64*z);g.restore();};
+     if(armed&&i===7)weapon();
+     g.drawImage(body,0,0,d,d);
+     if(armed&&L.off&&L.ot){const o=cutout(L.ot),z=L.off==='pot'?17:20,H=i===8?[42,56]:i===7?[34,62]:[44,66];if(o)g.drawImage(o,H[0]*u-z*s/2,H[1]*u-z*s/2,z*s,z*s);}
+     if(armed&&i!==7)weapon();
    });
  }
  function human(L,an,f,face=false){
@@ -94,6 +141,8 @@ const JArt=(()=>{
    let p=CLS.includes(cls)?[cls,0]:ref[L.id];if(!p)return null;
    const k=Math.max(0,Math.min(7,Math.floor((f||0)*8)));
    if(!face&&CLS.includes(cls)){
+     // 다른 무기 종류를 쓰면 손 좌표에 맞춰 장비를 합성하는 동작을 사용한다.
+     if(L.wp&&L.wt&&L.wp!==CLASS[cls].start[0])return hero(L,an,k,f||0);
      p=[cls,({walk:1+[0,1,0,2][k>>1],atk:k<4?4:5,cast:6,hurt:7,sit:8,roll:9,spin:10,jump:11})[an]||0];
    }
    if(!face&&L.id==='dawn'){
@@ -101,6 +150,18 @@ const JArt=(()=>{
      if(i!=null)p=['extras',i];
    }
    const src=tile(...p);if(!src)return null;
+   if(!CLS.includes(cls)){
+   /* 그림이 한 장뿐인 사람은 몸을 기울이고 내딛는 것으로 움직임을 보인다 */
+   const s=L.s||1,d=Math.round(48*s),one=!face&&L.id!=='dawn',step=!face&&an==='walk',bob=!face&&(an==='idle'&&k>=4||step&&k%4<2)?1:0;
+   const rot=!one?0:step?[0,.05,.07,.05,0,-.03,-.05,-.03][k]:an==='atk'?(k<3?-.12:k<6?.2:.08):an==='cast'?-.06:an==='hurt'?-.16:0,fw=one&&an==='atk'?(k<3?-1:k<6?4:2):0;
+   const drop=!face&&p[0]==='extras'&&L.id==='dawn'?(cutout(p).box[1]+cutout(p).box[3]-92)*d/96:0;
+   return cached('human/'+p+'/'+s+'/'+face+'/'+bob+'/'+rot+'/'+fw,face?84:d+16,face?84:d+12,(g,c)=>{
+     if(face){g.drawImage(src,-33,-6,150,150);return;}
+     c.ax=c.width/2;c.ay=d+4;
+     if(rot){g.translate(c.ax,c.ay);g.rotate(rot);g.translate(-c.ax,-c.ay);}
+     g.drawImage(src,8+fw*s,8-bob*(step?2:1)-drop,d,d);
+   });
+ }
    const s=L.s||1,d=Math.round(48*s),bob=!face&&((an==='idle'&&k>=4)||(an==='walk'&&k%4<2))?1:0;
    const gear=!face&&CLS.includes(cls)&&['idle','walk'].includes(an);
    return cached('human/'+(gear?L.key+an:'')+'/'+p+'/'+s+'/'+face+'/'+bob+(an==='roll'?'/roll'+k:''),face?84:d+8,face?84:d+8,(g,c)=>{
@@ -110,9 +171,8 @@ const JArt=(()=>{
      g.drawImage(src,4,4-bob,d,d);
      if(gear){
        const draw=(pair,x,y,size)=>{const a=cutout(pair);if(a)g.drawImage(a,x,y-bob,size,size);};
-       if(L.off)draw(equipment(L.off==='pot'?4:3,L.ot),7,25,19);
-       if(L.wp&&L.wp!==CLASS[cls].start[0])draw(weapon(L.wp,L.wt),27,15,26);
-       if(L.helm&&an==='idle')draw(equipment(5,L.ht),13,0,26);
+       if(L.off&&L.ot)draw(L.ot,7,25,19);
+
      }
    });
  }
@@ -134,5 +194,5 @@ const JArt=(()=>{
    CX.fillStyle=['#43162255','#78382855','#100e30b8','#38182a26'][pn];CX.fillRect(0,0,VW,VH);
    return true;
  }
- return {ready,merc,skill,item,human,prop,small,tag,sky,sheets,ref};
+ return {ready,held,merc,skill,item,human,prop,small,tag,sky,sheets,ref};
 })();
