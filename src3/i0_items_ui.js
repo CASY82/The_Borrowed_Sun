@@ -1,6 +1,6 @@
 /* ===== 물건 그림 · 설명 · 끼우기 · 굽기 · 사고팔기 ===== */
 const ICO=new Map();
-function iconOf(it){const b=it.b,k=b==='potion'?'p'+it.k+it.t:b+it.t+(it.q==='unique'?'u'+it.uq:it.q==='set'?'s':'');let c=ICO.get(k);if(c)return c;const [w,h]=sizeOf(it),W0=w*26,H0=h*26;const U=.7071,Z=.866,P0=new Pix(W0,H0,W0/2,H0/2);const cap=(x,y,x2,y2,r,r2,c,em)=>P0.cap(x*U,-x*U,-y/Z,x2*U,-x2*U,-y2/Z,r,r2,c,em),ball=(x,y,r,c,ky,em,d)=>P0.ball(x*U+(d||0),-x*U+(d||0),-y/Z+(d||0)*.8,r,c,ky,em);
+function iconOf(it){const b=it.b,k=b==='potion'?'p'+it.k+it.t:b+it.t+(it.q==='unique'?'u'+it.uq:it.q==='set'?'s':'');let c=ICO.get(k);if(c)return c;const [w,h]=sizeOf(it),W0=w*26,H0=h*26;const P0=new Pix(W0,H0,W0/2,H0/2);const cap=(x,y,x2,y2,r,r2,c,em)=>P0.cap(x*A1,-x*A2,-y/CZ,x2*A1,-x2*A2,-y2/CZ,r,r2,c,em),ball=(x,y,r,c,ky,em,d)=>P0.ball(x*A1+(d||0)*A2,-x*A2+(d||0)*A1,-y/CZ+(d||0)*SE/CZ,r,c,ky,em);
   const t=it.t||0,M=['#8a8078','#9a8a6a','#8a929c','#6f97a4','#a8664a','#c9b48a','#d98a4a'][t],Wd=['#7a5a3e','#6a4a34','#5a4032','#7a5a4a','#6a3f30','#cdbf9f','#8a4a34'][t],gl=it.q==='unique'?'#ffb050':it.q==='set'?'#7fe08a':null;
   switch(b){case 'hammer':cap(-9,30,5,-16,2.4,2.4,Wd);cap(-10,-22,17,-14,8,8,M);cap(-12,-22,-9,-21,9,9,mix2(M));if(t>4)ball(3,-18,4,'#ff9a48',1,1,6);break;
    case 'poker':cap(-6,33,4,-24,1.9,1.7,M);cap(-7,35,-5,25,2.9,2.9,Wd);cap(4,-24,9,-29,1.8,1.4,M);ball(4,-26,3,'#ff9a48',1,1,4);if(t>2)cap(4,-20,-3,-25,1.7,1.2,M);break;

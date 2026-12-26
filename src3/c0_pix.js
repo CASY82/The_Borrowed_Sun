@@ -3,11 +3,12 @@
 const RAMPS=new Map();
 function ramp(c){if(Array.isArray(c))return c;let r=RAMPS.get(c);if(r)return r;const b=hex(c),D=[34,24,46],L=[255,236,200];
   r=[mix(b,D,.72),mix(b,D,.46),mix(b,D,.2),b,mix(b,L,.24),mix(b,L,.52)].map(a=>a.map(v=>CL(Math.round(v),0,255)));RAMPS.set(c,r);return r;}
-const BAY=[0,.5,.75,.25];const CA=.7071,CB=.3536,CZ=.866;
+const BAY=[0,.5,.75,.25];/* 보는 쪽: 옆에서(살짝 앞으로 돌려) 거의 눈높이로 본다. +x = 화면 오른쪽, +y = 보는 사람 쪽 */
+const A1=.94,A2=.342,SE=.2,CZ=.98,AT=A2/A1;
 class Pix{
   constructor(w,h,ax,ay){this.w=w;this.h=h;this.ax=ax;this.ay=ay;this.d=new Uint8ClampedArray(w*h*4);this.z=new Float32Array(w*h).fill(-1e9);this.yaw=0;this.sc=1;this.noout=null;}
   rot(x,y,z){const c=Math.cos(this.yaw),s=Math.sin(this.yaw),k=this.sc;return [(x*c-y*s)*k,(x*s+y*c)*k,z*k];}
-  pj(p){return [this.ax+(p[0]-p[1])*CA,this.ay+(p[0]+p[1])*CB-p[2]*CZ,(p[0]+p[1])*CA*.866+p[2]*.5];}
+  pj(p){const d=p[0]*A2+p[1]*A1;return [this.ax+p[0]*A1-p[1]*A2,this.ay+d*SE-p[2]*CZ,d*CZ+p[2]*SE];}
   put(x,y,z,c,a){if(x<0||y<0||x>=this.w||y>=this.h)return;const i=y*this.w+x;if(z<this.z[i])return;this.z[i]=z;const j=i*4;this.d[j]=c[0];this.d[j+1]=c[1];this.d[j+2]=c[2];this.d[j+3]=a==null?255:a;}
   tone(R,l,x,y){const v=l*5.2+(BAY[(x&1)+(y&1)*2]-.4)*.5;return R[CL(Math.round(v),0,5)];}
   /* 공: ky 는 세로 눌림 */
@@ -19,23 +20,22 @@ class Pix{
   dot(x,y,z,c,s,bias){const p=this.pj(this.rot(x,y,z));s=s||1;const C=typeof c==='string'?hex(c):c;const x0=Math.round(p[0]-s/2),y0=Math.round(p[1]-s/2);for(let j=0;j<s;j++)for(let i=0;i<s;i++)this.put(x0+i,y0+j,p[2]+(bias==null?1.5:bias),C);return this;}
   /* 세계 축에 맞춘 상자. tex(face,u,v) → 밝기 더하기 */
   box(x0,y0,z0,x1,y1,z1,col,tex){const R=ramp(col),K=this.sc;if(K!==1){x0*=K;y0*=K;z0*=K;x1*=K;y1*=K;z1*=K;const t0=tex;tex=t0&&((f,u,v)=>t0(f,u/K,v/K));}const c=[[x0,y0,z0],[x1,y0,z0],[x0,y1,z0],[x1,y1,z0],[x0,y0,z1],[x1,y0,z1],[x0,y1,z1],[x1,y1,z1]].map(q=>this.pj(q));let a=1e9,b=-1e9,e=1e9,f=-1e9;for(const q of c){a=Math.min(a,q[0]);b=Math.max(b,q[0]);e=Math.min(e,q[1]);f=Math.max(f,q[1]);}
-    for(let j=Math.floor(e);j<=f;j++)for(let i=Math.floor(a);i<=b;i++){const A=(i+.5-this.ax)/CA,Y=j+.5-this.ay;
-      let s=(Y+z1*CZ)/CB,wx=(s+A)/2,wy=(s-A)/2;if(wx>=x0&&wx<=x1&&wy>=y0&&wy<=y1){this.face(R,.74,tex,0,wx-x0,wy-y0,i,j,(wx+wy)*CA*.866+z1*.5);continue;}
-      wx=x1;wy=wx-A;let z=((wx+wy)*CB-Y)/CZ;if(wy>=y0&&wy<=y1&&z>=z0&&z<=z1){this.face(R,.3,tex,1,wy-y0,z-z0,i,j,(wx+wy)*CA*.866+z*.5);continue;}
-      wy=y1;wx=wy+A;z=((wx+wy)*CB-Y)/CZ;if(wx>=x0&&wx<=x1&&z>=z0&&z<=z1)this.face(R,.52,tex,2,wx-x0,z-z0,i,j,(wx+wy)*CA*.866+z*.5);}return this;}
+    for(let j=Math.floor(e);j<=f;j++)for(let i=Math.floor(a);i<=b;i++){const A=i+.5-this.ax,Y=j+.5-this.ay;
+      let d=(Y+z1*CZ)/SE,wx=A*A1+d*A2,wy=d*A1-A*A2;if(wx>=x0&&wx<=x1&&wy>=y0&&wy<=y1){this.face(R,.74,tex,0,wx-x0,wy-y0,i,j,d*CZ+z1*SE);continue;}
+      wx=x1;wy=(x1*A1-A)/A2;d=wx*A2+wy*A1;let z=(d*SE-Y)/CZ;if(wy>=y0&&wy<=y1&&z>=z0&&z<=z1){this.face(R,.3,tex,1,wy-y0,z-z0,i,j,d*CZ+z*SE);continue;}
+      wy=y1;wx=(A+y1*A2)/A1;d=wx*A2+wy*A1;z=(d*SE-Y)/CZ;if(wx>=x0&&wx<=x1&&z>=z0&&z<=z1)this.face(R,.52,tex,2,wx-x0,z-z0,i,j,d*CZ+z*SE);}return this;}
   face(R,l,tex,f,u,v,i,j,z){let q=tex?tex(f,u,v):0;if(q===null)return;if(Array.isArray(q)){this.put(i,j,z,q);return;}this.put(i,j,z,this.tone(R,CL(l+q,0,1),i,j));}
   /* 맞배 지붕: 마루가 x 방향 */
-  roof(x0,y0,x1,y1,z0,h,col,tex){const R=ramp(col),ym=(y0+y1)/2,B=h/(ym-y0);const a=this.pj([x0,y1,z0]),b=this.pj([x1,y0,z0]),t=this.pj([x0,ym,z0+h]),f=this.pj([x1,y1,z0]);
-    for(let j=Math.floor(Math.min(t[1],this.pj([x0,y0,z0])[1]));j<=f[1]+1;j++)for(let i=Math.floor(a[0]);i<=b[0];i++){const A=(i+.5-this.ax)/CA,Y=j+.5-this.ay;
-      let K=z0+B*y1,wy=(Y-CB*A+CZ*K)/(2*CB+CZ*B),wx=A+wy;if(wy>=ym&&wy<=y1&&wx>=x0&&wx<=x1){const z=K-B*wy;this.face(R,.55,tex,2,wx-x0,(y1-wy)*1.4,i,j,(wx+wy)*CA*.866+z*.5);}
-      const den=2*CB-CZ*B;if(Math.abs(den)>.02){K=z0-B*y0;wy=(Y-CB*A+CZ*K)/den;wx=A+wy;if(wy>=y0&&wy<=ym&&wx>=x0&&wx<=x1){const z=K+B*wy;this.face(R,.78,tex,0,wx-x0,(wy-y0)*1.4,i,j,(wx+wy)*CA*.866+z*.5);}}
-      wx=x1-1.5;wy=wx-A;const z=((wx+wy)*CB-Y)/CZ;if(wy>=y0&&wy<=y1&&z>=z0&&z<=z0+h-Math.abs(wy-ym)*B)this.face(R,.26,null,1,wy-y0,z-z0,i,j,(wx+wy)*CA*.866+z*.5);}return this;}
+  roof(x0,y0,x1,y1,z0,h,col,tex){const k=this.sc;if(k!==1){x0*=k;y0*=k;x1*=k;y1*=k;z0*=k;h*=k;const t0=tex;tex=t0&&((f,u,v)=>t0(f,u/k,v/k));}const R=ramp(col),ym=(y0+y1)/2,B=h/(ym-y0);const C=[[x0,y1,z0],[x1,y1,z0],[x0,ym,z0+h],[x1,ym,z0+h],[x1,y0,z0]].map(q=>this.pj(q));let a=1e9,b=-1e9,e=1e9,f=-1e9;for(const q of C){a=Math.min(a,q[0]);b=Math.max(b,q[0]);e=Math.min(e,q[1]);f=Math.max(f,q[1]);}
+    for(let j=Math.floor(e);j<=f+1;j++)for(let i=Math.floor(a);i<=b;i++){const A=i+.5-this.ax,Y=j+.5-this.ay;const K=z0+B*y1;let wy=(Y-A*AT*SE+K*CZ)/(SE/A1+B*CZ),wx=(A+wy*A2)/A1;
+      if(wy>=ym&&wy<=y1&&wx>=x0&&wx<=x1){const z=K-B*wy;this.face(R,.6,tex,2,wx-x0,(y1-wy)*1.4,i,j,(wx*A2+wy*A1)*CZ+z*SE);}
+      wx=x1-1.5;wy=(wx*A1-A)/A2;const d=wx*A2+wy*A1,z=(d*SE-Y)/CZ;if(wy>=y0&&wy<=y1&&z>=z0&&z<=z0+h-Math.abs(wy-ym)*B)this.face(R,.26,null,1,wy-y0,z-z0,i,j,d*CZ+z*SE);}return this;}
   /* 세워진 원기둥·고깔 */
-  cyl(x,y,z0,z1,r0,r1,col,tex){const R=ramp(col),k=this.sc,q=this.rot(x,y,0);z0*=k;z1*=k;r0*=k;r1*=k;const cx=this.ax+(q[0]-q[1])*CA,cy=this.ay+(q[0]+q[1])*CB,dp=(q[0]+q[1])*CA*.866,m=Math.max(r0,r1);
-    for(let j=Math.floor(cy-z1*CZ-r1*.5);j<=cy-z0*CZ+m*.5+1;j++)for(let i=Math.floor(cx-m);i<=cx+m;i++){const ux=i+.5-cx,Y=j+.5;
-      const ty=(Y-(cy-z1*CZ))*2;if(ux*ux+ty*ty<=r1*r1){this.face(R,.72,tex,0,ux,ty,i,j,dp+z1*.5+ty*.4);continue;}
-      let z=(z0+z1)/2,n=0,r=0,ok=true;for(let g=0;g<5;g++){r=r0+(r1-r0)*CL((z-z0)/(z1-z0||1),0,1);const u=ux/r;if(Math.abs(u)>1){ok=false;break;}n=Math.sqrt(1-u*u);z=(cy+.5*r*n-Y)/CZ;}
-      if(!ok||z<z0||z>z1)continue;const u=ux/r;this.face(R,CL(.5-u*.42+n*.1,0,1),tex,1,Math.asin(u)*r,z-z0,i,j,dp+n*r*.866+z*.5);}return this;}
+  cyl(x,y,z0,z1,r0,r1,col,tex){const R=ramp(col),k=this.sc,q=this.rot(x,y,0);z0*=k;z1*=k;r0*=k;r1*=k;const dd=q[0]*A2+q[1]*A1,cx=this.ax+q[0]*A1-q[1]*A2,cy=this.ay+dd*SE,dp=dd*CZ,m=Math.max(r0,r1);
+    for(let j=Math.floor(cy-z1*CZ-r1*SE);j<=cy-z0*CZ+m*SE+1;j++)for(let i=Math.floor(cx-m);i<=cx+m;i++){const ux=i+.5-cx,Y=j+.5;
+      const ty=(Y-(cy-z1*CZ))/SE;if(ux*ux+ty*ty<=r1*r1){this.face(R,.72,tex,0,ux,ty,i,j,dp+z1*SE+ty*.9);continue;}
+      let z=(z0+z1)/2,n=0,r=0,ok=true;for(let g=0;g<5;g++){r=r0+(r1-r0)*CL((z-z0)/(z1-z0||1),0,1);const u=ux/r;if(Math.abs(u)>1){ok=false;break;}n=Math.sqrt(1-u*u);z=(cy+SE*r*n-Y)/CZ;}
+      if(!ok||z<z0||z>z1)continue;const u=ux/r;this.face(R,CL(.5-u*.42+n*.1,0,1),tex,1,Math.asin(u)*r,z-z0,i,j,dp+n*r*CZ+z*SE);}return this;}
   /* 평평한 세모(날개·천) */
   tri(a,b,c,col,l){const R=ramp(col),p=[a,b,c].map(q=>this.pj(this.rot(q[0],q[1],q[2])));const D=(p[1][1]-p[2][1])*(p[0][0]-p[2][0])+(p[2][0]-p[1][0])*(p[0][1]-p[2][1]);if(Math.abs(D)<.01)return this;
     for(let j=Math.floor(Math.min(p[0][1],p[1][1],p[2][1]));j<=Math.max(p[0][1],p[1][1],p[2][1]);j++)for(let i=Math.floor(Math.min(p[0][0],p[1][0],p[2][0]));i<=Math.max(p[0][0],p[1][0],p[2][0]);i++){const x=i+.5,y=j+.5,u=((p[1][1]-p[2][1])*(x-p[2][0])+(p[2][0]-p[1][0])*(y-p[2][1]))/D,v=((p[2][1]-p[0][1])*(x-p[2][0])+(p[0][0]-p[2][0])*(y-p[2][1]))/D,w=1-u-v;if(u<-.02||v<-.02||w<-.02)continue;this.put(i,j,p[0][2]*u+p[1][2]*v+p[2][2]*w,this.tone(R,CL((l==null?.55:l)+(u-.4)*.25,0,1),i,j));}return this;}
