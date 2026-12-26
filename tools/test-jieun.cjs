@@ -127,6 +127,13 @@ const rf=await p.evaluate(()=>{const o={bad:[],look:[]};const mine=JSON.parse(JS
  }finally{fade=F0;startGame(mine);G.run=false;G.cut=null;}return o;}).catch(e=>({err:e.message,bad:[e.message],look:[]}));
 ok('악몽의 바닥: 만렙부터, 열린 단계까지만, 마을마다 입구',rf.low&&rf.cap&&rf.gate,rf.err);ok('악몽의 바닥: 겉모습마다 층이 만들어짐',!rf.look.length,rf.look);ok('악몽의 바닥: 악몽 모두 나오고 재워짐',!rf.bad.length,rf.bad);ok('악몽의 바닥: 이야기 진행·보스 기록에 영향 없음',rf.story&&rf.left&&rf.noLast,[rf.story,rf.left,rf.noLast]);
 ok('악몽의 바닥: 늦으면 안 열림 · 깨면 한 단계 · 빠르면 세 단계 · 다섯 단계 보상',rf.late&&rf.one&&rf.three&&rf.gift,[rf.late,rf.one,rf.three,rf.gift]);ok('악몽의 바닥: 귀향 종이·쓰러짐·계단',rf.paper&&rf.fall&&rf.rise&&rf.stairs,[rf.paper,rf.fall,rf.rise,rf.stairs]);ok('악몽의 바닥: 단계만큼 세지고 필드 적은 그대로',rf.scale&&rf.field,[rf.scale,rf.field]);ok('악몽의 바닥: 저장·창',rf.save&&rf.panel,[rf.save,rf.panel]);
+/* 60대 후반 경험치 */
+const x=await p.evaluate(()=>{const o={},mine=S;o.same=[1,30,60,61].every(L=>NEED(L)===NEED0(L));o.up=true;for(let L=LATE_LV;L<LV_MAX;L++)if(!(NEED(L)/NEED0(L)>=2&&NEED(L)>NEED(L-1)))o.up=false;
+ o.story=W.mainQuests.every(q=>q.lv<=LATE_LV);const raw=(lv,xp,par)=>{const d=JSON.parse(JSON.stringify(newSave('war')));delete d.xpv;d.lv=lv;d.xp=xp;if(par)d.par=par;return d;};
+ o.keep=[40,61,62,66,69].every(L=>{const f=fixSave(raw(L,Math.floor(NEED0(L)*.73)));return f.lv===L&&Math.abs(f.xp/NEED(L)-.73)<1e-4&&fixSave(JSON.parse(JSON.stringify(f))).xp===f.xp;});
+ const z=fixSave(raw(70,0,{lv:12,xp:345678}));o.par=z.lv===70&&z.par.lv===12&&z.par.xp===345678;
+ S=newSave('war');S.lv=66;const b=xpUnit();o.rw=b===NEED0(66)&&NEED(66)>b*2;S.lv=61;o.gear=['unique_weapon_firstfire','unique_ring_morning'].every(k=>gearOf(k,62).rq<=61);S=mine;return o;});
+ok('필요 경험치: 61까지 그대로, 62부터 70까지 늘어남',x.same&&x.up,x);ok('메인 퀘스트 권장 레벨은 모두 62 이하',x.story);ok('늘리기 전 저장: 레벨·채운 비율·정복자 그대로',x.keep&&x.par);ok('퀘스트 보상 경험치는 늘리기 전 값',x.rw);ok('이야기 끝 고유 장비는 받은 자리에서 낄 수 있음',x.gear);
 /* 내보내기·불러오기, 망가진 저장 */
 const s=await p.evaluate(()=>{const o={};const t=JSON.stringify({format:J3_FORMAT,version:1,data:S});const at=importSave(t);o.back=at>0&&JSON.parse(localStorage.getItem(J3_SLOTS[at])).lv===S.lv;try{importSave('{"format":"x"}');o.rej=false;}catch(e){o.rej=true;}const full=JSON.parse(JSON.stringify(S));o.broken=[];for(const k of Object.keys(newSave())){if(k==='v')continue;for(const v of [undefined,null]){const c=JSON.parse(JSON.stringify(full));c[k]=v;try{startGame(c);for(let i=0;i<3;i++)tick(.05);hud(.05);}catch(e){o.broken.push(k+': '+e.message);}}}return o;});
 ok('불러오기',s.back);ok('다른 파일 거절',s.rej);ok('칸이 빠진 저장도 열림',!s.broken.length,s.broken.slice(0,8));

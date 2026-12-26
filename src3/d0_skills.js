@@ -54,6 +54,9 @@ const LV_MAX=70;
 const MH=L=>L<=70?Math.round(12+2*L+.28*L*L+.0005*Math.pow(L,3.96)):MH(70)*Math.pow(1.03,L-70);
 const MD=L=>L<=70?8+1.45*L+.0145*L*L:MD(70)*Math.pow(1.015,L-70);
 const MXP=L=>L<=70?Math.round(6+2.5*L+.42*L*L):MXP(70)*Math.pow(1.035,L-70);
-const NEED=L=>Math.round(MXP(L)*(90+9*L)*Math.min(1,.12+.055*L));/* 처음 열여섯 레벨은 빠르게 */
+const NEED0=L=>Math.round(MXP(L)*(90+9*L)*Math.min(1,.12+.055*L));/* 처음 열여섯 레벨은 빠르게. 퀘스트·현상금 보상도 이 값으로 셈한다 */
+/* 이야기는 62에서 끝난다. 거기서 70까지는 레벨마다 필요 경험치를 크게 늘린다 */
+const LATE_LV=62,LATE_K=[2.2,2.6,3,3.3,3.6,4,4.4,5],lateK=L=>L<LATE_LV?1:LATE_K[Math.min(L-LATE_LV,LATE_K.length-1)];
+const NEED=L=>Math.round(NEED0(L)*lateK(L));
 const PNEED=n=>Math.round(541995*(1+.03*(n-1)));
 const WPN=t=>5+.75*t+.009*t*t;
