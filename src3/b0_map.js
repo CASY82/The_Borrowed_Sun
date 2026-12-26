@@ -138,7 +138,7 @@ function los(m,x1,y1,x2,y2){for(const w of G.walls||[])if(!w.foe&&(x1-w.x)*(x2-w
 /* 저기로 가려면 지금 무엇을 하나: x 로 걷고, 뛰거나 내려간다 */
 function navTo(m,e,tx,ty){const t=floorOf(m,tx,ty-.5),T=t.pf,P0=e.pf,o={x:tx,jump:false,drop:false};if(e.on===false)return e.nv||o;let nv=tx;
   if(T&&T!==P0){if(!T.in)platNet(m);const C=netTo(T);let b=null,bi=null,bs=1e9;const go=(p,i)=>{const s=(C.get(p)||0)*5+Math.abs(CL(e.x,i[1],i[2])-e.x)+Math.abs(CL(tx,p.x0,p.x1)-tx)*.2;if(s<bs){bs=s;b=p;bi=i;}};for(const [p] of C)for(const i of p.in)if(i[0]===P0||!i[0]&&!P0)go(p,i);
-    if(b&&(!P0||(C.get(b)||0)<(C.has(P0)?C.get(P0):99))){const px=CL(e.x,bi[1],bi[2]);o.x=px;if(Math.abs(px-e.x)<.14)o.jump=P0&&P0.y-b.y<1.2?13.5:JUMPV;nv=bi[3]!=null?bi[3]:CL(px,b.x0+.5,b.x1-.5);}
+    if(b&&(!P0||(C.get(b)||0)<(C.has(P0)?C.get(P0):99))){const px=CL(e.x,bi[1],bi[2]);o.x=px;if(Math.abs(px-e.x)<.18)o.jump=P0&&P0.y-b.y<1.2?13.5:JUMPV;nv=bi[3]!=null?bi[3]:CL(px,b.x0+.5,b.x1-.5);}
     else if(P0){/* 여기서는 못 간다: 내려가서 다시 */const x=CL(e.x,T.x0+.6,T.x1-.6);if(T.y>P0.y&&x>P0.x0&&x<P0.x1){o.x=x;o.drop=Math.abs(x-e.x)<.3;}else{o.x=e.x;o.drop=true;}nv=x;}}
   else if(!T&&P0&&Math.abs(tx-e.x)<Math.max(3,(P0.x1-P0.x0)/2))o.drop=true;
   e.nv={x:nv,jump:false,drop:false};return o;}
