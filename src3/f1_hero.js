@@ -12,10 +12,10 @@ function drink(col,merc){const h=G.hero;if(h.dead)return;const it=S.belt[col];if
   else if(!usePotion(it))return;h.potT=G.t+.5;const k=it.k;for(let r=0;r<4;r++)S.belt[r*4+col]=r<3?S.belt[(r+1)*4+col]:null;const e=S.bag.find(q=>q.it.b==='potion'&&q.it.k===k);if(e){for(let r=0;r<beltRows();r++)if(!S.belt[r*4+col]){S.belt[r*4+col]=e.it;bagDel(e.it);break;}}snd('drink');refreshUI();}
 function usePotion(it){const h=G.hero,mu=1+P.M.potP/100+(h.bf.step?h.bf.step.pot/100:0);if(it.k==='life'||it.k==='mana'){const v=POT[it.k][it.t][3]*mu,q=h['po'+it.k]||{v:0,t:0};q.v=Math.min(q.v+v,v*2);q.t=4;h['po'+it.k]=q;if(it.k==='life')mercShare();if(P.F.noodle)buff('noodle',2,{manaReg:100});return true;}
   if(it.k==='mix'){h.mixT=G.t+12;heal(P.life*.35,1);h.mp=Math.min(P.mana,h.mp+P.mana*.35);mercShare();return true;}if(it.k==='sock'){h.st.chill=0;buff('sockb',120,{resC:25});return true;}if(it.k==='towel'){h.st.burn=h.st.rot=0;buff('towel',120,{resF:20,resA:20});return true;}
-  if(it.k==='home'){goHome();return true;}return false;}
+  if(it.k==='home'){if(G.rift){riftQuit();return false;}goHome();return true;}return false;}
 function goHome(){const h=G.hero;if(G.m.kind==='dungeon'&&G.m.dgn.id==='d_door'){toast('여기서는 돌아갈 수 없다');return;}h.act={k:'home',t:0,T:1.5};h.an='cast';G.zones.push({x:h.x,y:h.y,r:1,k:'light',t:0,T:1.6,tk:99,n:0});}
 /* 쓰러짐 */
-function heroFall(){const h=G.hero;h.hp=0;h.dead=true;h.an='sit';h.act=null;snd('fall');for(const k in h.bf)delete h.bf[k];h.st={};h.quilt=0;const g=Math.min(200*S.lv,Math.floor(S.gold*.05));
+function heroFall(){const h=G.hero;h.hp=0;h.dead=true;h.an='sit';h.act=null;snd('fall');for(const k in h.bf)delete h.bf[k];h.st={};h.quilt=0;if(G.rift){G.dirty=true;riftFall();return;}const g=Math.min(200*S.lv,Math.floor(S.gold*.05));
   if(g>0&&G.m.kind==='world'){S.corpse={map:G.m.key,x:h.x,y:h.y,gold:g};S.gold-=g;}else if(g>0){S.gold-=g;const e=G.m.dgn.entrance;S.corpse={map:e.map,x:e.x+3,y:e.y,gold:g};}G.dirty=true;showFall(g);}
 function heroRise(){const t=PLACE[S.town];const h=G.hero;h.dead=false;h.st={};h.inv=2;S.merc.down=false;enterWorld(t.map,t.sv.fire+1.5,t.y);calc();h.hp=P.life;h.mp=P.mana;h.ash=0;h.an='idle';G.zones=[];G.tele=[];G.shots=[];saveNow();}
 /* ===== 시전 ===== */

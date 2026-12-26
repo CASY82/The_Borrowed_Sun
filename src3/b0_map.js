@@ -50,7 +50,7 @@ const SITES={},RW0={},GROUND={},JOIN={};let place2=null;
   const ST={};for(const r in SITES)for(const s of SITES[r])ST[s.id]=s;
   for(const p of [...W.towns,...W.posts]){if(p.map!=='in'&&p.map!=='ash'){for(const n of p.npcs){n.ox=n.x;n.x=20;n.y=BASEY;}continue;}const s=ST[p.id],om=p.map;mv(p,at(s));p.r0=p.r;p.r=s.hw+2;
     /* 사람과 시설을 한 칸씩 고르게 세운다 */
-    const D=[];for(const n of p.npcs){const k=n.x+','+n.y;let e=D.find(q=>q.k===k);if(!e)D.push(e={k,v:n.x+n.y*.2,L:[]});e.L.push(n);}D.sort((a,b)=>a.v-b.v);const SV=p.services.includes('stash')||TOWN[p.id]?['naru','board','fire','stash','gamble']:['tent','fire','naru'];const tot=D.length+SV.length;p.sv={};let j=0;
+    const D=[];for(const n of p.npcs){const k=n.x+','+n.y;let e=D.find(q=>q.k===k);if(!e)D.push(e={k,v:n.x+n.y*.2,L:[]});e.L.push(n);}D.sort((a,b)=>a.v-b.v);const SV=p.services.includes('stash')||TOWN[p.id]?['naru','board','fire','stash','gamble',...(TOWN[p.id]?['rift']:[])]:['tent','fire','naru'];const tot=D.length+SV.length;p.sv={};let j=0;
     for(let i=0;i<tot;i++){const X=s.X-s.hw+5+(i+.5)*(s.hw*2-10)/tot;const want=Math.round((j+.5)*tot/SV.length-.01);if(j<SV.length&&(i>=want||tot-i<=SV.length-j||!D.length))p.sv[SV[j++]]=X;else{const e=D.shift();for(const n of e.L){n.om=om;n.ox=n.x;n.oy=n.y;n.map=p.map;n.x=X;n.y=gAt(p.map,X);}}}}
   for(const f of W.fields){const s=ST[f.id];mv(f,at(s));f.r0=f.r;f.r=s.hw;/* 넓어진 만큼 무리도 늘린다 */if(s.k0)f.count=Math.round(f.count*Math.min(1.6,s.k0)*.9);}
   for(const d of W.dungeons){const e=d.entrance;if(d.id==='d_door'){d.entrance=mv(Object.assign({},e),{map:TOWN.t_lusen.map,x:TOWN.t_lusen.x,y:TOWN.t_lusen.y});}else mv(e,at(ST[d.id]));}
@@ -103,13 +103,13 @@ function buildRegion(id){const r=REG[id],k=KIND[id],w=RW0[id],rng=RNG(hashStr(id
   m.props.sort((a,b)=>a.x-b.x);return m;}
 const HOUSE={t_lusen:['#a4503c','#d8c9a8','plank'],t_iren:['#c98f86','#efe2d3','coral'],t_gordin:['#7d4a38','#b79a82','stone'],t_kanon:['#c9a44c','#b0a79c','tile'],t_eira:['#e4ecf0','#8a7a68','bone'],t_nox:['#4a2430','#9a5a48','earth'],t_geumeum:['#4d4a4d','#8f8a86','stone'],t_gama:['#7a4632','#bd8560','earth']};
 function buildTown(m,p,put,rng){m.safe.push({x:p.x,y:p.y,r:p.r,id:p.id});const st=HOUSE[p.id],a=p.x-p.r+4,b=p.x+p.r-4;let i=0;for(let x=a+2;x<b-1;x+=rng.range(5.6,7.6))put('house',x,{bk:2,roof:st[0],wall:st[1],style:st[2],v:(i++)%3,light:2.6,win:1});
-  put('naru',p.sv.naru,{act:'naru',place:p.id,light:3});put('fire',p.sv.fire,{light:5});put('board',p.sv.board,{act:'board',place:p.id});put('stash',p.sv.stash,{act:'stash'});put('jarstall',p.sv.gamble,{act:'gamble'});
+  put('naru',p.sv.naru,{act:'naru',place:p.id,light:3});put('fire',p.sv.fire,{light:5});put('board',p.sv.board,{act:'board',place:p.id});put('stash',p.sv.stash,{act:'stash'});put('jarstall',p.sv.gamble,{act:'gamble'});put('deadsun',p.sv.rift,{act:'rift',light:4,float:1,bk:1});
   for(let x=a+1,k=0;x<b;x+=5.3,k++)put(k%3===2?'crate':'lamp',x,{bk:1,light:k%3===2?0:3.2});
   if(p.id==='t_lusen'){put('lighthouse',p.x+p.r-1.5,{light:9,bk:2});p.lh=p.x+p.r-1.5;}}
 /* 던전: 방을 옆으로 잇고, 방마다 단의 모양을 달리한다 */
 function buildDungeon(d,floor,seed){const rng=RNG(hashStr(d.id)+floor*977+seed*31),last=floor===d.floors,door=d.id==='d_door',n=door?1:rng.int(d.rooms[0],d.rooms[1]);const rooms=[];let x=2;for(let i=0;i<n;i++){const w=door?DOORW-4:last&&i===n-1?38:rng.int(15,24);rooms.push({x,w,lv:0});x+=w+(door?0:3);}const w=x+2,g=new Float32Array(w*2+1);let y=BASEY;
   const ys=rooms.map((r,i)=>i===0||door?BASEY:y=CL(y+rng.pick([-2.6,-1.4,0,1.4,2.6]),BASEY-5,BASEY+5));for(let i=0;i<g.length;i++){const q=i/2;let a=0;while(a<n-1&&q>rooms[a].x+rooms[a].w+1.5)a++;let v=ys[a];const d0=q-(rooms[a].x+rooms[a].w+1.5);if(a<n-1&&d0>-3)v=LERP(ys[a],ys[a+1],CL((d0+3)/6,0,1));else if(a>0){const e=q-(rooms[a].x-1.5);if(e<3)v=LERP(ys[a-1],ys[a],CL((e+3)/6,0,1));}g[i]=v;}
-  const tone=DTONE[d.id]||DTONE.d_tide;const m=newMap({key:d.id+':'+floor,kind:'dungeon',dgn:d,floor,name:d.name+(d.floors>1?' '+floor+'층':''),w,g,seed:hashStr(d.id)&1023,tone,tk:tone.k,pal:tone.c,rooms});const put=putIn(m,rng);m.put=put;rooms.forEach((r,i)=>r.y=ys[i]);
+  const tone=DTONE[d.look||d.id]||DTONE.d_tide;const m=newMap({key:d.id+':'+floor,kind:'dungeon',dgn:d,floor,name:d.name+(d.floors>1?' '+floor+'층':''),w,g,seed:hashStr(d.id)&1023,tone,tk:tone.k,pal:tone.c,rooms});const put=putIn(m,rng);m.put=put;rooms.forEach((r,i)=>r.y=ys[i]);
   m.entry=0;m.exitRoom=n-1;const C=r=>r.x+r.w/2;m.start={x:door?9:6.5,y:gY(m,door?9:6.5)};if(door)put('thedoor',4.5,{act:'doorout',light:5});else put('stairup',4,{act:'up',light:3.2});
   const E=rooms[n-1];m.bossAt={x:door?33:last?E.x+E.w*.62:E.x+E.w-3.5};m.bossAt.y=gY(m,m.bossAt.x);if(!last)put('stairdown',E.x+E.w-3.5,{act:'down',light:3.2});
   const mid=rooms.map((_,i)=>i).filter(i=>i>0&&!(last&&i===n-1));m.eliteRoom=mid.length?rng.pick(mid):-1;const c2=mid.filter(i=>i!==m.eliteRoom);m.chestRoom=c2.length?rng.pick(c2):-1;

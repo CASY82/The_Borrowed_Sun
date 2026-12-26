@@ -63,7 +63,7 @@ function sleepMob(m,src){if(m.dead)return;m.dead=true;m.deadT=0;m.hp=0;flushDmg(
   if(P.F.orbit&&R()<.05){h.orb=Math.min(6,(h.orb||0)+1);h.orbT=20;}if(P.F.chisel&&m.rank>=2){const n=Math.min(10,(h.bf.trophy?h.bf.trophy.n:0)+1);buff('trophy',60,null,{n});}
   if(m.el){if(m.el.includes('frozen')){const x=m.x,y=m.y,d=m.dmg*1.4;tele('circle',x,y,{r:2.5,T:1,dmg:d,ty:'cold',chill:3});}}
   if(m.pack)for(const q of G.mobs)if(q.pack===m.pack&&!q.dead&&q.el&&q.el.includes('next_turn')&&q!==m&&(q.ntn||0)<6){q.ntn=(q.ntn||0)+1;q.dmg*=1.08;q.spd*=1.04;text(q.x,q.y,'다음 차례','#ff8a6a');}
-  if(!m.noloot)dropFrom(m);mobSpecialDeath(m);onKillQuest(m);fieldKill(m);if(m.boss)bossGone(m);}
+  if(!m.noloot)dropFrom(m);mobSpecialDeath(m);onKillQuest(m);fieldKill(m);if(G.rift)riftKill(m);if(m.boss)bossGone(m);}
 /* 치유·온기 */
 function heal(v,show){const h=G.hero;if(h.dead)return;if(h.st.rot>0)v*=.7;const b=h.hp;h.hp=Math.min(P.life,h.hp+v);if(show&&h.hp-b>1)text(h.x,h.y,'+'+shortN(h.hp-b),'#9ee08a');}
 function buff(id,t,m,ex){const h=G.hero;h.bf[id]=Object.assign({t,T:t,m},ex||{});if(m)G.dirty=true;}
@@ -131,7 +131,7 @@ function loot(x,y,lv,tb,mul){const T=DROPT[tb];mul=mul||1;const qk=tb===5?'b':tb
   let n=T[2]>=1?T[2]:R()<T[2]?1:0;for(let i=0;i<n;i++){const q=R();dropAt(x,y,{it:mkPotion(q<.06?'mix':q<.56?'life':'mana',lv)});}
   n=T[3]>=1?T[4]:R()<Math.min(.9,T[3]*mul)?1:0;for(let i=0;i<n;i++){const q=rollQ(qk,0);const it=genItem(lv,q);if(q==='set'&&R()<.5){const ms=genMercSet(lv);if(ms)dropAt(x,y,{it:ms});}if(P.F.sockluck&&it.q==='normal'&&!it.soc&&BASE[it.b].soc&&R()<.35)it.soc=1;dropAt(x,y,{it});}
   if(R()<T[5]*mul)dropAt(x,y,{rune:rollRune(lv)});if(R()<T[6]*mul){const g=lv<25?0:lv<50?(R()<.35?1:0):R()<.35?2:1;dropAt(x,y,{gem:R.pick(['r','b','a','c'])+g});}if(R()<T[7]*mul)dropAt(x,y,{it:genCharm(lv)});if(R()<T[9]*mul)dropAt(x,y,{mat:T[8]});if((tb===2||tb===4)&&R()<.5)dropAt(x,y,{mat:'fine',n:2});if(tb===5){dropAt(x,y,{mat:'old',n:2});}lootWork(x,y,lv,tb,mul);}
-function dropFrom(m){const tb=m.boss?5:m.rank;loot(m.x,m.y,m.lv,tb,(m.dropM||1)*(G.dropMul||1));
+function dropFrom(m){if(G.rift){riftDrop(m);return;}const tb=m.boss?5:m.rank;loot(m.x,m.y,m.lv,tb,(m.dropM||1)*(G.dropMul||1));
   if(m.rank===2&&!S.q._firstRare&&S.lv<=8){S.q._firstRare={s:9};dropAt(m.x,m.y,{it:genItem(Math.max(3,m.lv),'rare',{b:CLASS[S.cls].wp[0]})});}
   if(m.boss){const id=m.def.id;if(!S.bossK[id]){dropAt(m.x,m.y,{it:genItem(m.lv,R()<.5?'unique':'set')});const ms=R()<.35&&genMercSet(m.lv);if(ms)dropAt(m.x,m.y,{it:ms});}const nm=(m.def.drop||'').match(/(신발|장갑|머리|투구|모자|허리띠|무기|망치|꼬챙이|등잔대|방패|화로|목걸이|반지|몸|갑옷|옷)[^·(]*·희귀/);if(nm){const b={신발:'boots',장갑:'gloves',머리:'head',투구:'head',모자:'head',허리띠:'belt',무기:CLASS[S.cls].wp[0],망치:S.cls==='war'?'hammer':CLASS[S.cls].wp[0],꼬챙이:S.cls==='arc'?'bow':'poker',등잔대:S.cls==='mag'?'staff':CLASS[S.cls].wp[0],방패:S.cls==='arc'?'gloves':'shield',화로:S.cls==='mag'?'pot':S.cls==='war'?'shield':'gloves',목걸이:'amulet',반지:'ring',몸:'body',갑옷:'body',옷:'body'}[nm[1]];const it=genItem(m.lv,'rare',{b});it.n=m.def.drop.split('(')[0].trim();dropAt(m.x,m.y,{it});}}}
 const MATN={fine:'고운 재',old:'묵은 재',clay:'첫 가마 흙',...EN_MATN};

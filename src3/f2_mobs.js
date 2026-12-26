@@ -8,7 +8,7 @@ function mkMob(id,lv,x,y,rank,o){o=o||{};const d=MOB[id],rk=RANKM[rank||0],L=lv+
     r:FSIZE[d.family]||.36,sc:rank===2||rank===4?1.25:rank===1||rank===3?1.08:1,name:d.name,st:{},a:R()<.5?0:Math.PI,fly:d.family==='flyer',on:false,vy:0,an:'idle',af:R(),cd:R.range(.3,1.4),act:null,el:null,spd:2.6*d.spd,rng:d.range,deadT:0,spawnT:0};
   m.mhp=MH(L)*d.hp*rk[0];m.dmg=MD(L)*d.dmg*rk[1]*(.21+.21*Math.exp(-L/9)+.0004*Math.min(L,70));/* 무리 하나에 생기 3할쯤 잃는 세기 */const f=FAMR[d.resistFam]||[0,0,0,0],b=rank===2||rank===4?10:0;m.res={phys:f[0]+b,fire:f[1]+b,ash:f[2]+b,cold:f[3]+b};
   if(o.el)m.el=o.el;if(m.el){for(const e of m.el){if(e==='full')m.mhp*=1.6;if(e==='hurried'){m.spd*=1.4;m.as=1.3;}if(e==='heavy')m.dmg*=1.35;}}
-  Object.assign(m,o);m.hp=m.mhp;if(m.ai==='stealth'||m.ai==='burrow')m.hid=m.ai==='stealth';if(m.ai==='sleeper')m.zz=true;return m;}
+  Object.assign(m,o);if(G.rift)riftScale(m);m.hp=m.mhp;if(m.ai==='stealth'||m.ai==='burrow')m.hid=m.ai==='stealth';if(m.ai==='sleeper')m.zz=true;return m;}
 const spawnMob=(...a)=>{const m=mkMob(...a);m.x=CL(m.x,1.4,G.m.w-1.4);settle(G.m,m);if(m.fly){m.y-=R.range(1,2.4);m.on=false;m.pf=null;}m.home={x:m.x,y:m.y};G.mobs.push(m);return m;};
 let PACK=1;
 /* 무리 하나 */
@@ -54,7 +54,7 @@ const AI={
  summon(m,tg,d,dt){const ad={rocking_cradle:['folded_light',2],seed_talker:['late_echo',3],scarecrow:['soot_gull',3]}[m.id];if(m.id==='scarecrow'&&d>1.8&&d<9){const h=G.hero,look=angD(h.a,ang(h,m))<1.1;if(!look){m.scr=(m.scr||0)+dt;if(m.scr>.6){m.scr=0;const a=ang(m,tg),n=m.rank===4?2:1;for(let i=0;i<n*4;i++)moveBody(G.m,m,Math.cos(a)*.25,Math.sin(a)*.25,.25);}}}
    if(m.cd<=0&&d<9){const n=G.mobs.filter(q=>q.mom===m&&!q.dead).length;m.cd=d<1.9?atkT(m):7;if(d<1.9){melee(m,tg);return 1;}if(n<4&&ad)mAct(m,.9,.6,()=>{for(let i=0;i<ad[1];i++)spawnMob(ad[0],m.lv,m.x+R.range(-1.5,1.5),m.y+R.range(-1.5,1.5),0,{mom:m,noloot:true,xp:.05,mhp0:1,ag:true,dream:m.id==='seed_talker'});for(const q of G.mobs)if(q.mom===m&&q.dream){q.hp=q.mhp=1;}});return 1;}return m.spd<=0||d<5?2:0;},
  blink(m,tg,d,dt){return AI.ranged(m,tg,d,dt);},
- leech(m,tg,d,dt){if(d<2+m.r){m.a=ang(m,tg);m.an='atk';m.af=(m.af+dt)%1;m.lk=(m.lk||0)+dt;if(m.lk>.5){m.lk=0;hurtAlly(tg,mdm(m)*.32,'ash',m,{dot:0,drain:.02,contact:1});m.hp=Math.min(m.mhp,m.hp+m.mhp*.02);}G.link=G.link||[];G.link.push([m,tg]);return d>1.2?0:1;}},
+ leech(m,tg,d,dt){if(d<2+m.r){m.a=ang(m,tg);m.an='atk';m.af=(m.af+dt)%1;m.lk=(m.lk||0)+dt;if(m.lk>.5){m.lk=0;hurtAlly(tg,mdm(m)*.32,'ash',m,{dot:0,drain:.02*(m.lkM||1),contact:1});m.hp=Math.min(m.mhp,m.hp+m.mhp*.02*(m.lkM||1));}G.link=G.link||[];G.link.push([m,tg]);return d>1.2?0:1;}},
  push(m,tg,d){if(m.cd<=0&&d<3){m.cd=atkT(m)*1.7;const a=ang(m,tg),n=m.rank===4?2:1;m.a=a;for(let i=0;i<n;i++)tele('line',m.x,m.y,{len:3.2,w:1.1,a,T:.8+i*.55,dmg:mdm(m)*1.2,src:m,push:4,melee:1});mAct(m,1,.8,()=>{});return 1;}},
  burrow(m,tg,d,dt){if(m.cd<=0&&d<8&&!m.act){m.cd=atkT(m)*2.2;m.hid=true;spark(m.x,m.y,4,'#8c8a88',8,1.5);const T=.9;m.act={t:0,T,done:true,f:()=>{},end:()=>{const x=tg.x,y=floorY(G.m,tg.x,tg.y);tele('circle',x,y,{r:1.5,T:.65,dmg:mdm(m)*1.35,src:m,keep:1,on:()=>{if(m.dead)return;if(!inSafe(x,y)){m.x=x;m.y=y;m.on=false;m.vy=0;}m.hid=false;if(m.rank===4&&m.id==='ash_eel')zone({from:'e',k:'ember0',x:m.x,y:m.y,r:1.4,T:5,dmg:mdm(m)*.25,ty:'fire',src:m});}});m.act={t:0,T:.7,done:true,f:()=>{},end:()=>{m.hid=false;}};}};return 1;}if(d<m.rng+m.r+.2&&m.cd<=.8&&m.cd>.6){melee(m,tg,{k:.8});m.cd+=.6;return 1;}},
  aura(m,tg,d,dt){m.au=(m.au||0)+dt;if(m.au>.5){m.au=0;for(const a of G.allies)if(!a.dead&&dist(a,m)<m.rng){hurtAlly(a,mdm(m)*.22,'ash',m,{dot:1});if(a.kind==='hero'){if(m.id==='yellow_smoke'){m.stay=(m.stay||0)+.5;if(m.stay>=3)heroSt('slow',1);}if(m.id==='sweet_fog')G.hero.nomp=.7;}}else if(a.kind==='hero')m.stay=0;}if(d<1)return 2;},
@@ -65,7 +65,7 @@ const nearLight=(x,y)=>{const L=G.fires||[];for(const f of L)if(hyp(f.x-x,f.y-y)
 function lobAt(m,x,y,r,T,ty){x=CL(x,1,G.m.w-1);y=floorY(G.m,x,y);const d=hyp(x-m.x,y-m.y),t=.45+d*.05;G.fx.push({k:'lob',x:m.x,y:m.y,x2:x,y2:y,t:0,T:t,c:ty==='fire'?'#ff9a48':'#a59c92',s:3});tele('circle',x,y,{r,T:t,dmg:mdm(m),ty,src:m,keep:1,on:()=>zone({from:'e',k:'ember0',x,y,r,T,dmg:mdm(m)*.22,ty,src:m})});}
 /* 정예의 능력 */
 function elTick(m,dt,tg,d){const E=m.el;m.eT=m.eT||{};const cd=(k,t)=>{if((m.eT[k]||0)<=G.t){m.eT[k]=G.t+t;return true;}return false;};
-  if(E.includes('footprint')&&(m.ftD=(m.ftD||0)+dt)>.7){m.ftD=0;zone({from:'e',k:'ash0',x:m.x,y:m.y,r:.7,T:3,dmg:MD(m.lv)*.3,ty:'ash',src:m});}
+  if(E.includes('footprint')&&(m.ftD=(m.ftD||0)+dt)>.7){m.ftD=0;zone({from:'e',k:'ash0',x:m.x,y:m.y,r:.7,T:3,dmg:MD(m.lv)*.3*(m.dk||1),ty:'ash',src:m});}
   if(m.rank===3&&!E.includes('footprint'))return;
   if(E.includes('ash_quilted')&&cd('q',12)){m.quilt=m.mhp*.2;m.quT=4;}if(m.quT>0&&(m.quT-=dt)<=0)m.quilt=0;
   if(m.rank<2)return;if(E.includes('open_palm')&&d<6.5&&d>2&&cd('p',9)){tele('circle',m.x,m.y,{r:6,T:.7,dmg:0,src:m,fx:0,c:'#d8b0a0',on:()=>{const h=G.hero;if(!m.dead&&dist(h,m)<6&&!P.F.noknock){const a=ang(h,m);for(let i=0;i<8;i++)moveBody(G.m,h,(Math.cos(a)<0?-1:1)*.25,0);}}});}
