@@ -18,12 +18,13 @@ GameArt.background=(ctx,id,cam,mw,mh,bright)=>{if((id!=='raid_shore'&&id!=='raid
 for(const [id,base] of [['raid_shore','firstisle'],['raid_ring','origin']])defTheme(id,THEMES[base]);
 buildMap({id:'raid_cradle',name:'요람섬 · 돌아온 해의 나루',cols:80,rows:24,theme:'raid_shore',bright:0.78,safe:true,ground:21,
   props:[[8,'ship'],[18,'pillar'],[40,'pillar'],[62,'pillar'],[73,'ruin']],npcs:[{id:'goram',c:10,r:20}],start:{c:5,r:20},
-  portals:[{c:2,r:20,to:'town',label:'루센으로 돌아가기'},{c:76,r:20,to:'raid_circuit',label:'순환의 홀 · 레이드',hidden:()=>!raidRun.seals.every(Boolean)}]});
+  portals:[{c:2,r:20,to:'town',label:'루센으로 돌아가기'},{c:76,r:20,to:'raid_circuit',label:'순환의 홀 · 레이드',locked:()=>!raidRun.seals.every(Boolean)}]});
 buildMap({id:'raid_circuit',name:'요람섬 · 순환의 홀',cols:64,rows:24,theme:'raid_ring',bright:0.65,ground:21,
   props:[[6,'ruin'],[20,'pillar'],[32,'crystal'],[44,'pillar'],[58,'ruin']],start:{c:5,r:20},
   portals:[{c:2,r:20,to:'raid_cradle',label:'나루로 돌아가기'}]});
 addEntry('town',{c:58,r:17,to:'raid_cradle',label:'요람섬 · 레이드',hidden:()=>!chDone('p3c12')});
 let raidRun={seals:[false,false,false],phase:0,pending:false,boss:null,warning:null,clock:0,done:false};
+function raidLeft(){return raidRun.seals.filter(v=>!v).length;}
 function raidState(){return S.raid||(S.raid={clears:0,week:'',best:0,pending:[]});}
 function raidWeek(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 function raidClaim(){const R=raidState();R.pending=R.pending||[];const rest=[];for(const id of R.pending)if(!addItem(id,1))rest.push(id);R.pending=rest;if(rest.length)toast('장비 가방을 비우면 고람에게서 받을 수 있습니다',3);save();}
@@ -35,6 +36,7 @@ const _raidNear=nearThings;nearThings=function(){const old=_raidNear();if(M.id!=
   RAID_SEALS.forEach((c,i)=>{if(raidRun.seals[i])return;const x=c*TS+8,y=21*TS-14,d=Math.hypot(x-cx,y-cy);if(d<dist){dist=d;best={k:'raidSeal',i,x,y};}});return best;};
 const _raidUse=useThing;useThing=function(it){if(it.k==='raidSeal'){raidRun.seals[it.i]=true;S.flash=.12;burst(it.x,it.y,'#ffe0a0',24,65);
     toast('빈 요람의 빛 '+raidRun.seals.filter(Boolean).length+'/3'+(raidRun.seals.every(Boolean)?' · 순환의 홀 입구가 열렸다':''),2.6);return;}
+  if(it.k==='portal'&&it.p.to==='raid_circuit'&&it.p.locked()){toast('홀이 아직 닫혀 있다 · 빛나는 돌기둥 '+raidLeft()+'개를 더 건드리자',2.6);return;}
   if(it.k==='portal'&&M.id==='raid_circuit'&&S.bossActive){toast('순환의 매듭을 풀거나 전투를 마친 뒤 돌아갈 수 있다',2.4);return;}
   return _raidUse(it);};
 const _raidTalk=npcTalk;npcTalk=function(id){if(M.id!=='raid_cradle'||id!=='goram')return _raidTalk(id);
@@ -75,6 +77,23 @@ REG_TICKS.push(dt=>{if(M.id!=='raid_circuit'||S.state!=='play')return;
 const _raidWorld=renderWorld;renderWorld=function(){_raidWorld();if(M.id!=='raid_circuit'||!raidRun.warning)return;
   const h=raidRun.warning,x=h.x-S.cam.x-h.w/2,y=21*TS-S.cam.y;g.fillStyle=`rgba(255,110,70,${.18+.13*Math.sin(S.time*12)})`;
   g.fillRect(Math.round(x),Math.round(y-5),h.w,5);g.fillStyle='#ffe1a6';for(let i=0;i<h.w;i+=16)g.fillRect(Math.round(x+i),Math.round(y-6),8,2);};
+/* 건드릴 돌기둥은 빛기둥과 떠 있는 빛으로, 이미 건드린 곳은 작은 불씨로 보인다. */
+const _raidSealWorld=renderWorld;renderWorld=function(){_raidSealWorld();if(M.id!=='raid_cradle')return;
+  RAID_SEALS.forEach((c,i)=>{const x=Math.round(c*TS+8-S.cam.x),y=Math.round(21*TS-S.cam.y);if(x<-40||x>W+40)return;
+    if(raidRun.seals[i]){g.fillStyle='#ffcf7a';g.fillRect(x-1,y-60,3,3);return;}
+    const p=.5+.5*Math.sin(S.time*3+i),oy=y-64+Math.round(Math.sin(S.time*2+i)*2);
+    g.save();g.globalCompositeOperation='lighter';
+    const beam=g.createLinearGradient(0,y-130,0,y);beam.addColorStop(0,'rgba(255,214,130,0)');beam.addColorStop(1,`rgba(255,214,130,${.28+.16*p})`);g.fillStyle=beam;g.fillRect(x-9,y-130,18,130);
+    const glow=g.createRadialGradient(x,oy,1,x,oy,22);glow.addColorStop(0,`rgba(255,236,180,${.7+.3*p})`);glow.addColorStop(1,'rgba(255,200,110,0)');g.fillStyle=glow;g.fillRect(x-22,oy-22,44,44);g.restore();
+    g.fillStyle='#ffd980';g.fillRect(x-4,oy-2,9,5);g.fillRect(x-2,oy-4,5,9);g.fillStyle='#fffbe8';g.fillRect(x-1,oy-2,3,5);});};
+const _raidLabels=drawWorldLabels;drawWorldLabels=function(cam){_raidLabels(cam);if(M.id!=='raid_cradle')return;
+  RAID_SEALS.forEach((c,i)=>{if(!raidRun.seals[i]&&Math.abs(c*TS+8-P.x-P.w/2)<60)otxt(KT.up+' 빛 건드리기',(c*TS+8-cam.x)*2,(21*TS-cam.y)*2-160,13,'#ffe7a8','#201008','center','800');});};
+const _raidMinimap=drawMinimap;drawMinimap=function(){const bottom=_raidMinimap();if(M.id!=='raid_cradle')return bottom;const sc=Math.min(150/M.cols,70/M.rows);
+  RAID_SEALS.forEach((c,i)=>{if(!raidRun.seals[i]){u.fillStyle='#ffd25a';u.fillRect(8+c*sc-1,28+20*sc-3,3,5);}});return bottom;};
+/* 다음에 갈 곳: 남은 돌기둥 가운데 가장 가까운 곳, 다 건드렸으면 홀 입구 */
+function raidNextText(){const n=raidLeft();if(!n)return '홀 입구가 열렸다 · 오른쪽 끝 문에서 '+KT.up;const cx=P.x+P.w/2;
+  const x=RAID_SEALS.filter((c,i)=>!raidRun.seals[i]).map(c=>c*TS+8).sort((a,b)=>Math.abs(a-cx)-Math.abs(b-cx))[0];
+  return (Math.abs(x-cx)<24?'여기':x<cx?'← 왼쪽':'오른쪽 →')+' · 빛나는 돌기둥 앞에서 '+KT.up;}
 const _raidHUD=drawCh4HUD;drawCh4HUD=function(){_raidHUD();if(M.id==='raid_cradle'){
-  txt('요람섬 · 빈 자리의 빛 '+raidRun.seals.filter(Boolean).length+'/3',UW/2,70,14,'#fff0c8','center','900');}
+  txt('돌기둥의 빛 '+(3-raidLeft())+'/3 · '+raidNextText(),UW/2,70,14,'#fff0c8','center','900');}
   else if(M.id==='raid_circuit')txt('순환의 홀 · '+Math.round(raidRun.clock)+'초'+(raidRun.done?' · 매듭을 풀었다':''),UW/2,70,14,'#fff0c8','center','900');};

@@ -9,7 +9,7 @@ const PORT=9765+Math.floor(Math.random()*300),ROOT=path.resolve(__dirname,'..'),
     await page.evaluate(()=>{localStorage.clear();newGame();const S=__bs.S;S.state='play';S.talk=null;chs('p3c12').done=true;S.lv=130;S.cur=S.cur||'seon';});await sleep(300);
     await page.evaluate(()=>{loadMap('raid_cradle','town');P.x=12*TS;npcTalk('goram');const T=__bs.S.talk;T.i=T.lines.length-1;T.ch=999;});await sleep(500);await shot('r1-goram-pick');
     for(const [k,i] of [['knot',2],['ledger',3],['mask',4],['gear',5]]){
-      await page.evaluate(k=>{const S=__bs.S;S.talk=null;S.state='play';raidState().pick=k;loadMap('raid_cradle','town');for(let i=0;i<3;i++)useThing({k:'raidSeal',i,x:0,y:0});loadMap('raid_circuit','raid_cradle');S.fade=0;S.fadeTo=null;P.x=22*TS;},k);
+      await page.evaluate(k=>{const S=__bs.S;S.talk=null;S.state='play';raidState().pick=k;raidState().pickWeek=raidWeek();loadMap('raid_cradle','town');for(let i=0;i<3;i++)useThing({k:'raidSeal',i,x:0,y:0});loadMap('raid_circuit','raid_cradle');S.fade=0;S.fadeTo=null;P.x=22*TS;},k);
       await sleep(900);
       await page.evaluate(k=>{const S=__bs.S,e=raidRun.boss;e.hp=e.hpMax*.5;P.inv=99;if(k==='ledger'){raidFx.next=0;raidFx.next2=0;}if(k==='mask'){raidFx.next=0;}if(k==='gear'){raidFx.next=0;}if(k==='knot'){raidRun.lastWarn=-99;raidFx.next2=0;}},k);
       await sleep(k==='mask'?2600:700);assert.equal(await page.evaluate(()=>raidRun.boss&&raidRun.boss.rb),k);await shot('r'+i+'-'+k);}
