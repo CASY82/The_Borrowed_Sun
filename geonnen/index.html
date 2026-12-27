@@ -1313,6 +1313,8 @@ let skillDetailPage=0,skillDetailKey="";
 function skillStageTabs(x,y){const stages=[['base','일반'],...AW_TABS],stage=S.skPage==='aw'?(S.skStage||'aw1'):'base',six=stages.length>4,step=six?80:104;
   stages.forEach(([id,label],i)=>btn(x+(six?138:180)+i*step,y+3,step-6,26,label,()=>{S.skPage=id==='base'?'base':'aw';S.skStage=id;S.skTab=id==='base'?'atk':id;S.skBranch='atk';S.skSel=null;},stage===id));
   return stage;}
+/* 선행 → 다음 스킬 선이 지나는 점. 두 줄 넘게 내려가는 선은 선행 바로 아래에서 꺾어 사이 칸을 피한다. 겹쳐 보이는 선은 tools/test-skill-wires.cjs 가 잡는다 */
+function skillWire(a,b,rh){if(a.cx===b.cx)return [[a.cx,a.cy+22],[b.cx,b.cy-22]];const my=a.cy+rh/2;return [[a.cx,a.cy+22],[a.cx,my],[b.cx,my],[b.cx,b.cy-22]];}
 function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스킬 · '+ch.name);
   btn(x+526,y+38,120,26,'스킬 초기화',resetSkills);
   const stage=skillStageTabs(x,y);
@@ -1324,8 +1326,7 @@ function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스�
   const gx=x+56,gy=y+82,cw=92,rh=70,list=SKILLS[ch.id].filter(s=>s.tab===S.skTab&&(S.skPage!=='aw'||s.branch===branch));rr(x+12,y+72,360,h-84,8,'#2a2420');
   (ROWS[S.skTab]||ROW_LV).forEach((lv,r)=>{txt('Lv'+lv,x+20,gy+r*rh+28,11,S.lv>=lv?'#ffd27a':'#7a6a58','left','800');});
   const pos=s=>({cx:gx+s.col*cw+50,cy:gy+s.row*rh+22});
-  for(const s of list)for(const p of s.pre.filter(id=>list.some(n=>n.id===id))){const a=pos(skDef(ch,p)),b=pos(s);const ok=rank(ch,p)>0&&!missingPrerequisite(ch,skDef(ch,p));u.strokeStyle=ok?'#ffd27a':'#6a5a48';u.lineWidth=3;u.beginPath();u.moveTo(a.cx,a.cy+22);
-    if(a.cx===b.cx)u.lineTo(b.cx,b.cy-22);else{u.lineTo(a.cx,(a.cy+b.cy)/2);u.lineTo(b.cx,(a.cy+b.cy)/2);u.lineTo(b.cx,b.cy-22);}u.stroke();
+  for(const s of list)for(const p of s.pre.filter(id=>list.some(n=>n.id===id))){const a=pos(skDef(ch,p)),b=pos(s);const ok=rank(ch,p)>0&&!missingPrerequisite(ch,skDef(ch,p));u.strokeStyle=ok?'#ffd27a':'#6a5a48';u.lineWidth=3;u.beginPath();skillWire(a,b,rh).forEach(([px,py],i)=>i?u.lineTo(px,py):u.moveTo(px,py));u.stroke();
     u.fillStyle=ok?'#ffd27a':'#6a5a48';u.beginPath();u.moveTo(b.cx-6,b.cy-28);u.lineTo(b.cx+6,b.cy-28);u.lineTo(b.cx,b.cy-21);u.fill();u.lineWidth=1;}
   for(const s of list){const {cx,cy}=pos(s),r=rank(ch,s.id),why=canLearn(ch,s),sel=S.skSel===s.id;const avail=!why;
     const lockHard=!awOpen(ch,s.tab)||S.lv<skReq(s)||!!missingPrerequisite(ch,s);
@@ -6216,7 +6217,7 @@ const GameAudio=(()=>{
  document.addEventListener('pointerdown',unlock,{capture:true});document.addEventListener('keydown',unlock,{capture:true});document.addEventListener('visibilitychange',()=>{next=0;mix();});setInterval(()=>{try{tick();}catch(_){}},150);
  const controls=document.createElement('details');controls.className='audio-settings';controls.innerHTML='<summary>소리 설정</summary><div><button type="button" id="audio-mute">전체 음소거</button><label>효과음 <input id="audio-sfx" aria-label="효과음 볼륨" type="range" min="0" max="100"></label><label>배경음악 <input id="audio-music" aria-label="배경음악 볼륨" type="range" min="0" max="100"></label><button type="button" id="audio-test">효과음 듣기</button></div>';
  document.querySelector('.wrap').append(controls);const mute=document.getElementById('audio-mute');function label(){mute.textContent=settings.muted?'소리 켜기':'전체 음소거';mute.setAttribute('aria-pressed',String(settings.muted));}label();mute.onclick=()=>{unlock();set('muted',!settings.muted);label();};for(const k of ['sfx','music']){const el=document.getElementById('audio-'+k);el.value=Math.round(settings[k]*100);el.oninput=()=>{unlock();set(k,Number(el.value)/100);};}document.getElementById('audio-test').onclick=()=>{unlock();play('quest');};
- return {play,set,settings,playRecipe,score,extMusic:()=>{ext=true;},music:()=>ctx?{ctx,bus:musicBus,on:()=>active()&&!settings.muted&&settings.music>0}:null,ok:()=>!!ctx&&ctx.state==='running'&&!settings.muted&&settings.sfx>0&&active()};
+ return {play,set,settings,playRecipe,score,skillOutput:()=>ctx?{ctx,bus:sfxBus}:null,extMusic:()=>{ext=true;},music:()=>ctx?{ctx,bus:musicBus,on:()=>active()&&!settings.muted&&settings.music>0}:null,ok:()=>!!ctx&&ctx.state==='running'&&!settings.muted&&settings.sfx>0&&active()};
 })();
 const _attackAudio=startAttack;startAttack=function(...args){const result=_attackAudio(...args);GameAudio.play(P.cur==='bran'?'chain':'attack');return result;};
 const _skillAudio=useSkill;useSkill=function(slot){const ch=A(),id=ch.keys[slot],before=ch.cd[id]||0,result=_skillAudio(slot);if(id&&(ch.cd[id]||0)>before)GameAudio.play(ch.id==='bran'?'chain':'light');return result;};
@@ -7535,10 +7536,11 @@ const AW_IDENTITY={
 };
 // Preserve level rows, prerequisites and branch selection. Each later awakening
 // changes the horizontal flow for attack, defence and passive trees alike.
+// 가운데 세 줄은 한 순서로 통째로 옮긴다. 줄마다 다르게 섞으면 선이 겹쳐, 필요 없는 스킬이 선행처럼 보인다.
 for(const who of ['seon','bran'])for(const s of SKILLS[who]){
  if(s.tab!=='aw2'&&s.tab!=='aw3')continue;
  const stage=s.tab,source=s.col;
- const order=stage==='aw2'?(s.row%2?[1,2,0]:[2,1,0]):(s.row%2?[2,0,1]:[1,0,2]);
+ const order=stage==='aw2'?[2,1,0]:s.row===0?[1,0,2]:s.row===4?[1,2,0]:[0,1,2];
  s.col=order[source];
 }
 (()=>{
@@ -13577,13 +13579,13 @@ const DAWN_SKILLS=[
   /* 동료 버프 — 동료를 돕는 기술은 모두 여기. 「렌즈 한 줌」·「집행 표식」은 사이드 이야기를 마쳐야 열린다 */
   SK({id:'give1',tab:'sum',row:0,col:0,ic:'hand',sh:'한 결',name:'한 결 건넴',active:true,cost:0,cd:3,max:20,syn:[['chaing',3],['lend',2]],synEffect:'건넴 사거리',
     desc:l=>'고른 동료에게 '+(400+l*5)+'px 밖에서도 건넴 1회(빛 +1단) · 광 비용 −'+(30+l)+'%'}),
-  SK({id:'share',tab:'sum',row:0,col:2,ic:'chainx',sh:'나눔',name:'몸빛 나눔',active:true,cost:14,cd:10,max:20,syn:[['remain',2]],synEffect:'보호막',
+  SK({id:'share',tab:'sum',row:0,col:1,ic:'chainx',sh:'나눔',name:'몸빛 나눔',active:true,cost:14,cd:10,max:20,syn:[['remain',2]],synEffect:'보호막',
     desc:l=>'고른 동료에게 새벽 최대 HP의 '+Math.round(25+l*0.75)+'% 보호막 5초'}),
   SK({id:'chaing',tab:'sum',row:1,col:0,ic:'chain',sh:'줄',name:'건넴 줄',active:true,cost:0,cd:12,max:20,pre:['give1'],syn:[['give1',3]],synEffect:'광 비용 절감',
     desc:l=>'빛이 동료에서 동료로 튀며 최대 3명 +1단 · 광 비용 건넴 '+(1.5-l*0.01).toFixed(2)+'회분'}),
   SK({id:'carry',tab:'sum',row:1,col:1,ic:'tower',name:'멀리 닿는 빛',max:20,pre:['give1'],
     desc:l=>'건넴 사거리 +'+(l*8)+'px · 동료 빛이 썩기까지 +'+(l*2)+'%'}),
-  SK({id:'lens',tab:'sum',row:0,col:1,ic:'eye',sh:'렌즈',name:'렌즈 한 줌',active:true,cost:0,cd:30,max:20,g2side:'lens',
+  SK({id:'lens',tab:'sum',row:0,col:2,ic:'eye',sh:'렌즈',name:'렌즈 한 줌',active:true,cost:0,cd:30,max:20,g2side:'lens',
     desc:l=>'고른 동료 빛 +1단 — 광을 쓰지 않고 엷어지지도 않는다 · 600px · 재사용 '+(30-l*0.5).toFixed(1)+'초'}),
   SK({id:'lend',tab:'sum',row:2,col:0,ic:'tflame',sh:'맞대기',name:'손등 맞대기',active:true,cost:18,cd:14,max:20,pre:['chaing'],syn:[['chaing',4],['give1',2]],synEffect:'동료 피해',
     desc:l=>'고른 동료와 손등을 맞대 6초 — 그 동료가 주는 피해 +'+(20+l*1.5).toFixed(1)+'% · 공격 빈도 +'+(10+l)+'%'}),
@@ -13593,7 +13595,7 @@ const DAWN_SKILLS=[
     desc:l=>KT.cmdFocus+' 집중으로 가리킨 적에 표식 6초 — 동료가 주는 피해 +'+(10+l*0.5).toFixed(1)+'%'}),
   SK({id:'echo',tab:'sum',row:3,col:1,ic:'shout',name:'되울림',max:20,pre:['remain'],
     desc:l=>'동료 고유 기술의 '+Math.round(5+l)+'%가 0.6초 뒤 위력 50%로 한 번 더'}),
-  SK({id:'again',tab:'sum',row:4,col:1,ic:'bell',sh:'또 와',name:'또 와',active:true,cost:50,cd:120,max:20,pre:['lend','echo'],syn:[['lend',2],['chaing',2]],synEffect:'지속시간',
+  SK({id:'again',tab:'sum',row:4,col:0,ic:'bell',sh:'또 와',name:'또 와',active:true,cost:50,cd:120,max:20,pre:['lend','echo'],syn:[['lend',2],['chaing',2]],synEffect:'지속시간',
     desc:l=>(10+l*0.25).toFixed(1)+'초 동안 건넴 비용 0 · 엷음 증가 0 · 동료 빛 단계가 썩지 않음'})];
 const G2_SKID=new Set(DAWN_SKILLS.map(s=>s.id));
 const G2_BASE={giveRange:G2C.giveRange,decay:G2C.decay,recvCd:G2C.recvCd,reviveT:G2C.reviveT};
