@@ -44,14 +44,14 @@ function genItem(il,q,o){o=o||{};il=CL(Math.round(il),1,85);let b=o.b||pickBase(
   if(q==='set'){const L=[];SETS.forEach((s,i)=>s.p.forEach((p,j)=>{if(!s.merc&&s.req<=il&&(!o.b||p[1]===o.b))L.push([[i,j],uw(s.req)*(s.p.some(q=>ownW(q[1])<1)?.5:1)]);}));if(L.length){const a=pickW(L);return fin(mkSet(a[0],a[1],il));}q='rare';}
   if((b==='amulet'||b==='ring')&&q==='normal')q='magic';const it=mkBase(b,o.t!=null?o.t:rollTier(il),il);if(BASE[b].n.length<TIER_LV.length)it.t=R.int(0,BASE[b].n.length-1),it.n=BASE[b].n[it.t];return fin(setQ(it,q));}
 function fin(it){if(S)it.id=S.id++;return it;}
-const genCharm=il=>{const b=pickW([['charm1',5],['charm2',3],['charm3',2]]);const it=mkBase(b,0,CL(il,1,70));it.n=BASE[b].n[0];return fin(setQ(it,R()<.12?'rare':'magic'));};
+const genCharm=il=>{const b=pickW([['charm1',5],['charm2',3],['charm3',2]]);return rollCharm(b,il);};
 const GOODS=k=>({b:'potion',k,t:0,q:'normal'});
 function mkPotion(k,lv){let t=0;if(POT[k])for(let i=0;i<5;i++)if(POT[k][i][1]<=lv)t=i;return fin({b:'potion',k,t,q:'normal',n:POT[k]?POT[k][t][0]:POTX[k][0]});}
 const sizeOf=it=>it.b==='potion'?[1,1]:[BASE[it.b].w,BASE[it.b].h];
 /* 가방 */
 function gridOcc(L,W0,H0,skip){const g=new Uint8Array(W0*H0);for(const e of L){if(e===skip)continue;const [w,h]=sizeOf(e.it);for(let y=0;y<h;y++)for(let x=0;x<w;x++)g[(e.y+y)*W0+e.x+x]=1;}return g;}
 function fitAt(L,W0,H0,it,x,y,skip){const [w,h]=sizeOf(it);if(x<0||y<0||x+w>W0||y+h>H0)return false;const g=gridOcc(L,W0,H0,skip);for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(g[(y+j)*W0+x+i])return false;return true;}
-function findFit(L,W0,H0,it){const [w,h]=sizeOf(it),g=gridOcc(L,W0,H0);const ch=isEq(it)&&it.b!=='potion'&&BASE[it.b].sl==='charm';for(let p=ch?0:1;p<2;p++)for(let x=0;x+w<=W0;x++)for(let y=!p?CHARM_ROW:0;y+h<=H0;y++){let ok=true;for(let j=0;j<h&&ok;j++)for(let i=0;i<w;i++)if(g[(y+j)*W0+x+i]){ok=false;break;}if(ok)return {x,y};}return null;}
+function findFit(L,W0,H0,it){const [w,h]=sizeOf(it),g=gridOcc(L,W0,H0);const ch=isEq(it)&&it.b!=='potion'&&BASE[it.b].sl==='charm';for(let p=ch?0:1;p<2;p++)for(let x=0;x+w<=W0;x++)for(let y=!p?Math.min(CHARM_ROW,H0-h):0;y+h<=H0;y++){let ok=true;for(let j=0;j<h&&ok;j++)for(let i=0;i<w;i++)if(g[(y+j)*W0+x+i]){ok=false;break;}if(ok)return {x,y};}return null;}
 function bagAdd(it){const p=findFit(S.bag,BAGW,BAGH,it);if(!p)return false;S.bag.push({it,x:p.x,y:p.y});G.dirty=true;return true;}
 function bagDel(it){const i=S.bag.findIndex(e=>e.it===it);if(i>=0){S.bag.splice(i,1);G.dirty=true;return true;}return false;}
 function sortGrid(L,W0,H0){const old=L.slice(),its=L.map(e=>e.it).sort((a,b)=>{const p=sizeOf(a),q=sizeOf(b);return q[1]*10+q[0]-p[1]*10-p[0]||(a.b<b.b?-1:1);});L.length=0;for(const it of its){const p=findFit(L,W0,H0,it);if(!p){L.length=0;L.push(...old);return false;}L.push({it,x:p.x,y:p.y});}return true;}
@@ -65,7 +65,7 @@ function addPotion(it){const n=beltRows()*4;const col=it.k==='life'?0:it.k==='ma
 const emptyM=()=>new Proxy({},{get:(t,k)=>k in t?t[k]:typeof k==='string'?0:undefined});
 function sockMods(it,add,fl){const B=BASE[it.b],k=B.sl==='weapon'?'w':B.sl==='off'?'o':'a';for(const s of it.in||[]){if(s[0]==='g'){const g=GEMV[s[1]][k];add(g[0],g[1+ +s[2]]);}else{const r=RN[+s.slice(1)],o=r[k==='w'?2:k==='a'?3:4];for(const q in o)add(q==='defF'?'def0':q,o[q]);}}
   if(it.rw!=null){const w=RW[it.rw];for(const q in w[4])add(q,w[4][q]);if(w[5])for(const q in w[5])fl[q]=(fl[q]||0)+w[5][q];}if(it.uq!=null){const f=UQ[it.uq][5];for(const q in f)fl[q]=(fl[q]||0)+f[q];}}
-function itemMods(it){const M={},F={};const add=(k,v)=>{M[k]=(M[k]||0)+v;};for(const a of it.af||[])add(a[0],a[1]);for(const k in it.sc||{})add(k,it.sc[k]);if(it.en&&isJewel(it)){const j=enJewel(it);add('life',j.life);add('mana',j.mana);}if(it.echo){add(BASE[it.b].sl==='weapon'?'wpnP':'defL',20);add('resAll',-5);}sockMods(it,add,F);return {M,F};}
+function itemMods(it){const M={},F={};const add=(k,v)=>{M[k]=(M[k]||0)+v;};for(const a of it.af||[])add(a[0],a[1]);for(const k in it.sc||{})add(k,it.sc[k]);if(it.en&&isJewel(it)){const j=enJewel(it);add('life',j.life);add('mana',j.mana);}if(it.echo){add(BASE[it.b].sl==='weapon'?'wpnP':'defL',20);add('resAll',-5);}if(it.school&&it.school===S.cls)add(({atk:'skAtk',def:'skDef',pas:'skPas'})[it.branch]||'skAll',it.plus);sockMods(it,add,F);return {M,F};}
 const itemDef=it=>{const m=itemMods(it).M;return Math.round((it.df||0)*enM(it)*(1+(m.defL||0)/100)+(m.def0||0));};
 const P={M:emptyM(),F:{}};
 function sl(id){const b=S.sk[id]||0;if(!b)return 0;const M=P.M,t=SK[id].tab;return Math.min(35,b+M.skAll+(t==='atk'?M.skAtk:t==='def'?M.skDef:M.skPas)+M['sk:'+id]);}
@@ -81,7 +81,7 @@ function calc(){const M={},F={};const add=(k,v)=>{M[k]=(M[k]||0)+v;};const h=G.h
   let xs=0;for(let pass=0;pass<2;pass++){for(const k in S.eq){const it=S.eq[k];if(!it||S.lv<it.rq)continue;if(!pass){const m=itemMods(it).M;xs+=(m.str||0)+(m.all||0);}}if(!pass)P.xs=Math.floor(xs);}
   const wp=S.eq.weapon&&usable(S.eq.weapon)?S.eq.weapon:null;let def=0;P.off=[];
   for(const k in S.eq){const it=S.eq[k];if(!it)continue;if(!usable(it)){P.off.push(k);continue;}const m=itemMods(it);for(const q in m.M)add(q,m.M[q]);for(const q in m.F)F[q]=(F[q]||0)+m.F[q];def+=itemDef(it);}
-  for(const e of S.bag)if(isEq(e.it)&&e.it.b!=='potion'&&BASE[e.it.b].sl==='charm'&&e.y+BASE[e.it.b].h>CHARM_ROW&&e.y>=CHARM_ROW-(BASE[e.it.b].h>2?1:0)&&S.lv>=e.it.rq){const m=itemMods(e.it);for(const q in m.M)add(q,m.M[q]);for(const q in m.F)F[q]=(F[q]||0)+m.F[q];}
+  for(const e of activeCharms()){const m=itemMods(e.it);for(const q in m.M)add(q,m.M[q]);for(const q in m.F)F[q]=(F[q]||0)+m.F[q];}
   const sc=setCount();P.sets=sc;for(const i in sc)for(const n in SETS[i].b)if(sc[i]>=n){const b=SETS[i].b[n];for(const q in b[0])add(q,b[0][q]);if(b[2])for(const q in b[2])F[q]=(F[q]||0)+b[2][q];}
   for(const b in PBOARD)PBOARD[b].it.forEach((x,i)=>{const n=S.par.pts[b][i];if(n)for(const q in x[1])add(q,x[1][q]*n);});
   P.M=new Proxy(M,{get:(t,k)=>k in t?t[k]:0});P.F=F;
@@ -113,7 +113,7 @@ function toClass(o,cls,name){const C=CLASS[cls],n=newSave(cls,name);let used=0;f
 const guessCls=o=>{const s=o.st||{};return (s.ene||0)>=(s.str||0)?'mag':'war';};
 /* 경험 */
 const xpUnit=()=>S.lv<LV_MAX?NEED0(S.lv):PNEED(S.par.lv+1);/* 보상 경험치의 바탕 */
-function gainXp(v,ml){if(ml!=null){const d=S.lv-ml;v*=d>5?Math.max(.1,1-.12*(d-5)):d<0?Math.min(1.1,1-d*.02):1;}v=Math.round(v*(G.xpMul||1)*((G.hero&&G.hero.bf.rest)?1.1:1));
+function gainXp(v,ml){if(ml!=null){const d=S.lv-ml;v*=d>5?Math.max(.1,1-.12*(d-5)):d<0?Math.min(1.1,1-d*.02):1;}v=Math.round(v*(1+(P.M?.sunXp||0)/100)*(G.xpMul||1)*((G.hero&&G.hero.bf.rest)?1.1:1));
   if(S.lv<LV_MAX){S.xp+=v;let up=false;while(S.lv<LV_MAX&&S.xp>=NEED(S.lv)){S.xp-=NEED(S.lv);S.lv++;S.sp+=SP_LV;S.pp+=5;up=true;}if(S.lv>=LV_MAX&&S.xp>0){S.par.xp+=S.xp;S.xp=0;}if(up)onLevel();}
   else{S.par.xp+=v;let up=false;while(S.par.xp>=PNEED(S.par.lv+1)){S.par.xp-=PNEED(S.par.lv+1);S.par.lv++;up=true;}if(up)onLevel(true);}return v;}
 const parFree=b=>{const i=PB_ORDER.indexOf(b),n=S.par.lv;return Math.floor(n/4)+(n%4>i?1:0)-S.par.pts[b].reduce((a,c)=>a+c,0);};

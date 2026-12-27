@@ -47,14 +47,14 @@ const BP={
  w_frost:[['하얀 아침',m=>{text(m.x,m.y,'화톳불 곁으로!','#ff9a48',1);safeBlast(m,3,BIG(m)*1.15,spots(m,2,3,7,1.7),'cold',{chill:4});return 3.4;}],['이삭 창',m=>{bCone(m,8,.7,1.1,BIG(m),{ty:'cold'});return 1.6;}],['허수아비 여덟',m=>{summon(m,'scarecrow',4);return 1.4;}]]};
 function updBoss(m,dt){const h=G.hero;if(m.hp<=0)return;if(m.calm){m.an='idle';m.af=(m.af+dt*.3)%1;return;}const d0=dist(m,h);if(m.clone&&m.clone.dead){m.gone=true;return;}
   if(!m.ag){if(m.hp<m.mhp)m.hp=Math.min(m.mhp,m.hp+m.mhp*.003*dt);m.an='idle';m.af=(m.af+dt*.4)%1;if(d0<9&&!h.dead&&!h.safe)startBoss(m);return;}
-  if(h.dead||h.safe||d0>24){m.reT=(m.reT||0)+dt;if(m.reT>4){m.ag=false;m.reT=0;/* 깎은 만큼은 남는다. 떨어져 있으면 천천히 아문다 */m.x=m.home.x;m.y=m.home.y;m.on=false;if(G.boss===m)G.boss=null;for(const q of G.mobs)if(q.mom===m)q.gone=true;}return;}m.reT=0;
+  if(h.dead||h.safe||d0>24&&!G.rift?.sun){m.reT=(m.reT||0)+dt;if(m.reT>4){m.ag=false;m.reT=0;/* 깎은 만큼은 남는다. 떨어져 있으면 천천히 아문다 */m.x=m.home.x;m.y=m.home.y;m.on=false;if(G.boss===m)G.boss=null;for(const q of G.mobs)if(q.mom===m)q.gone=true;}return;}m.reT=0;
   if(!m.clone&&G.boss!==m&&!(G.boss&&!G.boss.dead))startBoss(m);/* 멀리서 먼저 맞아 깬 경우 */
   if(m.vulnT<=0)m.vuln=0;if(m.thank>0){m.thank-=dt;if(m.thank<=0){m.vuln=1.5;m.vulnT=4;text(m.x,m.y,'손이 떨린다','#ffe27a',1);}}
   const ph=m.hp<m.mhp*.33?2:m.hp<m.mhp*.66?1:0;if(ph>m.ph){m.ph=ph;text(m.x,m.y,ph===2?'마지막까지 버틴다':'달라졌다','#ff8a6a',1);shake(5);snd('roar');m.cd=.6;}
   if(m.pause>0){m.pause-=dt;m.an='idle';return;}if(m.st.stun>0||m.st.sleep>0){m.an='idle';return;}
   m.bt-=dt;const tg=pickTg(m)||h;m.tg=tg;
   if(m.act){const A=m.act;A.t+=dt;if(A.k==='dash'){moveBody(G.m,m,(Math.cos(A.a)<0?-1:1)*A.v*dt,0);m.an='walk';if(A.t>=A.T){m.act=null;if(A.end)A.end();}return;}m.af=CL(A.t/A.T,0,.99);if(A.t>=A.T)m.act=null;return;}
-  m.cd-=dt*(m.st.chill>0?.85:1);if(m.cd<=0&&!m.clone){const L=(BP[m.id]||BP.b_beodeul).filter(p=>(p[2]||0)<=m.ph);const p=L[m.pi%L.length];m.pi++;if(R()<.25)m.pi++;G.fx.push({k:'txt',x:m.x,y:m.y-.6,s:p[0],c:'#ffd9a0',t:0,T:1.3,z:58,big:1});snd('roar');const T=p[1](m);if(!m.act){m.act={t:0,T:Math.min(T,2),k:'cast'};m.an='atk';}m.cd=Math.max(.7,T+1.7-m.ph*.45);return;}
+  m.cd-=dt*(m.st.chill>0?.85:1);if(m.cd<=0&&!m.clone){const L=(SUN_BP[m.sunBoss]||BP[m.id]||BP.b_beodeul).filter(p=>(p[2]||0)<=m.ph);const p=L[m.pi%L.length];m.pi++;if(m.sunBoss==null&&R()<.25)m.pi++;G.fx.push({k:'txt',x:m.x,y:m.y-.6,s:p[0],c:'#ffd9a0',t:0,T:1.3,z:58,big:1});snd('roar');const T=p[1](m);if(!m.act){m.act={t:0,T:Math.min(T,2),k:'cast'};m.an='atk';}m.cd=Math.max(.7,T+1.7-m.ph*.45);return;}
   const d=dist(m,tg);if(d<m.rng+m.r&&m.bt<=0){m.bt=1.7;const a=ang(m,tg);m.a=a;m.act={t:0,T:.6,k:'hit'};m.an='atk';tele('cone',m.x,m.y,{r:m.r+1.7,a,w:.8,T:.45,dmg:MD(m.lv)*1.3*(m.dk||1),src:m,melee:1});return;}
   if(m.spd>0&&d>m.r+1)chase(m,tg.x,tg.y,dt,m.spd*(1+m.ph*.12)*(m.st.slow>0?.8:1));else{m.a=ang(m,tg);m.an='idle';m.af=(m.af+dt*.5)%1;}}
 function startBoss(m){G.mobs=G.mobs.filter(q=>q===m||q.dead||q.boss||q.mom===m||dist(q,m)>20);/* 싸움터를 비운다 */m.ag=true;m.cd=1.6;m.onHurt=(d,o)=>{if(m.thank>0&&o.src==='h'&&!o.dot&&(m.tkT||0)<G.t){m.tkT=G.t+.4;hurtHero(MID(m)*.7,'ash',m,{dot:1});}};if(!m.clone){G.boss=m;banner(m.name,m.def.kind==='world'?'들판의 큰 사윔':'Lv '+m.lv);snd('roar');}}

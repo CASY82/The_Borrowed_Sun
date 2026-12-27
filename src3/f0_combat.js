@@ -73,12 +73,14 @@ function hurtHero(d,ty,src,o){o=o||{};const h=G.hero;if(h.dead||h.inv>0||G.cut)r
   if(src&&src.st&&src.st.weak>0)d*=1-src.weakV/100;if(h.guardHit&&!o.dot){h.guardHit=0;G.fx.push({k:'txt',x:h.x,y:h.y,s:'내가 볼게',c:'#ffe27a',t:0,T:.8,z:30});return 0;}
   if(!o.dot){let dg=P.M.dodge;for(const k in h.bf)if(h.bf[k].dodge)dg+=h.bf[k].dodge;if(dg&&R()*100<Math.min(65,dg)*(o.big?.6:1)){text(h.x,h.y,'피함','#cfe0f0');return 0;}}
   if(!o.dot&&!o.big&&ty==='phys'&&P.block&&R()*100<P.block){d*=.3;text(h.x,h.y,'막음','#c9d8e8');snd('block');if(P.F.blockms)buff('blk',2,{ms:20});if(P.F.knob&&(h.knT||0)<G.t){h.knT=G.t+4;h.inv=.5;}}
-  if(ty==='phys'){const ml=src&&src.lv||G.areaLv;d*=1-Math.min(.75,P.def/(P.def+60+10*ml));d=Math.max(d*.35,d-P.dr);}else d*=1-P.res[ty]/100;
+  if(ty==='phys'){const ml=src&&src.lv||G.areaLv;d*=1-Math.min(.75,(h.sunder>G.t?.5:1)*P.def/(P.def+60+10*ml));d=Math.max(d*.35,d-P.dr);}else d*=1-P.res[ty]/100;
   let red=Math.floor(h.ash/10)*1+(P.wk==='hammer'?18:P.wk==='sword'?15:P.wk==='poker'&&S.cls!=='mag'?10:P.wk==='bow'?4:0)+(P.M.red||0);/* 붙어 싸우는 무기는 맷집이 있다 */for(const k in h.bf)if(h.bf[k].dr)red+=h.bf[k].dr;if(P.F.clayset&&h.bf.clay)red+=12;if(P.F.still&&h.stillT>1)red+=15;if(P.F.ash100&&h.ash>=100)red+=12;if(P.F.turnset&&G.merc&&!G.merc.dead&&dist(h,G.merc)<6)red+=15;if(P.F.lowdef&&h.hp<P.life*.35)red+=15;d*=1-Math.min(65,red)/100;
   d=Math.max(1,d);if(o.cap!==0)d=Math.min(d,P.life*(o.dot?.12:.45));
   const tt=h.bf.turns;if(tt&&G.merc&&!G.merc.dead){const s=d*tt.v/100;d-=s;hurtMerc(s*.4,src);}
   if(h.quilt>0){const a=Math.min(h.quilt,d*.6);h.quilt-=a;d-=a;if(h.quilt<=0)spark(h.x,h.y,14,'#a8a49c',8);}
   const vl=h.bf.veil;if(vl){const s=Math.min(d*vl.v/100,h.mp/.6);h.mp-=s*.6;d-=s;}
+  if(src?.sunBoss===0&&!src.dead)src.hp=Math.min(src.mhp,src.hp+Math.min(src.mhp*.01,d*2));
+  if(src?.sunBoss===1&&ty==='phys'){h.sunder=G.t+5;text(h.x,h.y,'방어 효율 절반 · 5초','#ff8055',1);}
   h.hp-=d;if(h.bf.stand&&h.hp<1)h.hp=1;h.hurtT=G.t;if(!o.dot){h.flash=.12;text(h.x,h.y,shortN(d),'#ff7a6a');snd('hurt');if(d>P.life*.1&&(h.fhT||0)<G.t){h.fhT=G.t+1.5;h.stag=.35/(1+P.M.fhr/100);}
     if(P.F.bellproc&&R()*100<P.F.bellproc){ring(h.x,h.y,4,'#a9dcf5');for(const q of nearMobs(h.x,h.y,4))hurtMob(q,heroRoll('cold',250,{sec:1}).d,'cold',{src:'h'});}
     if(P.F.autovent&&h.hp<P.life*.5&&(h.avT||0)<G.t&&h.hp>0){h.avT=G.t+8;doVent(Math.max(1,sl('vent')));}}
@@ -131,7 +133,7 @@ function loot(x,y,lv,tb,mul){const T=DROPT[tb];mul=mul||1;const qk=tb===5?'b':tb
   let n=T[2]>=1?T[2]:R()<T[2]?1:0;for(let i=0;i<n;i++){const q=R();dropAt(x,y,{it:mkPotion(q<.06?'mix':q<.56?'life':'mana',lv)});}
   n=T[3]>=1?T[4]:R()<Math.min(.9,T[3]*mul)?1:0;for(let i=0;i<n;i++){const q=rollQ(qk,0);const it=genItem(lv,q);if(q==='set'&&R()<.5){const ms=genMercSet(lv);if(ms)dropAt(x,y,{it:ms});}if(P.F.sockluck&&it.q==='normal'&&!it.soc&&BASE[it.b].soc&&R()<.35)it.soc=1;dropAt(x,y,{it});}
   if(R()<T[5]*mul)dropAt(x,y,{rune:rollRune(lv)});if(R()<T[6]*mul){const g=lv<25?0:lv<50?(R()<.35?1:0):R()<.35?2:1;dropAt(x,y,{gem:R.pick(['r','b','a','c'])+g});}if(R()<T[7]*mul)dropAt(x,y,{it:genCharm(lv)});if(R()<T[9]*mul)dropAt(x,y,{mat:T[8]});if((tb===2||tb===4)&&R()<.5)dropAt(x,y,{mat:'fine',n:2});if(tb===5){dropAt(x,y,{mat:'old',n:2});}lootWork(x,y,lv,tb,mul);}
-function dropFrom(m){if(G.rift){riftDrop(m);return;}const tb=m.boss?5:m.rank;loot(m.x,m.y,m.lv,tb,(m.dropM||1)*(G.dropMul||1));
+function dropFrom(m){sunDrop(m);if(G.rift){riftDrop(m);return;}const tb=m.boss?5:m.rank;loot(m.x,m.y,m.lv,tb,(m.dropM||1)*(G.dropMul||1));
   if(m.rank===2&&!S.q._firstRare&&S.lv<=8){S.q._firstRare={s:9};dropAt(m.x,m.y,{it:genItem(Math.max(3,m.lv),'rare',{b:CLASS[S.cls].wp[0]})});}
   if(m.boss){const id=m.def.id;if(!S.bossK[id]){dropAt(m.x,m.y,{it:genItem(m.lv,R()<.5?'unique':'set')});const ms=R()<.35&&genMercSet(m.lv);if(ms)dropAt(m.x,m.y,{it:ms});}const nm=(m.def.drop||'').match(/(신발|장갑|머리|투구|모자|허리띠|무기|망치|꼬챙이|등잔대|방패|화로|목걸이|반지|몸|갑옷|옷)[^·(]*·희귀/);if(nm){const b={신발:'boots',장갑:'gloves',머리:'head',투구:'head',모자:'head',허리띠:'belt',무기:CLASS[S.cls].wp[0],망치:S.cls==='war'?'hammer':CLASS[S.cls].wp[0],꼬챙이:S.cls==='arc'?'bow':'poker',등잔대:S.cls==='mag'?'staff':CLASS[S.cls].wp[0],방패:S.cls==='arc'?'gloves':'shield',화로:S.cls==='mag'?'pot':S.cls==='war'?'shield':'gloves',목걸이:'amulet',반지:'ring',몸:'body',갑옷:'body',옷:'body'}[nm[1]];const it=genItem(m.lv,'rare',{b});it.n=m.def.drop.split('(')[0].trim();dropAt(m.x,m.y,{it});}}}
 const MATN={fine:'고운 재',old:'묵은 재',clay:'첫 가마 흙',...EN_MATN};

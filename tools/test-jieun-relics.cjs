@@ -9,10 +9,10 @@ const path=require('node:path');
    await JArt.ready;
    fade=f=>f();startGame(null,'war','검사');G.run=false;G.cut=null;S.lv=70;calc();
    const check=(v,m)=>{if(!v)throw Error(m);};
-   check(UQ.length===107&&RN.length===24&&RW.length===52,'count');
+   check(sunStart===107&&RN.length===24&&RW.length===52,'count');
    check(dreamUniques.length===8&&dreamRunes.length===4,'exclusive');
    const images=new Set();
-   for(let i=39;i<UQ.length;i++){
+   for(let i=39;i<sunStart;i++){
     const it=mkUnique(i,70);
     images.add(JArt.item(it).url);
     check(it.n===UQ[i][0]&&!itemHTML(it,false).includes('undefined'),it.n);
