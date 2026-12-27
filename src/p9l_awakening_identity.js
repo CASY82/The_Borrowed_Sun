@@ -5,10 +5,11 @@ const AW_IDENTITY={
 };
 // Preserve level rows, prerequisites and branch selection. Each later awakening
 // changes the horizontal flow for attack, defence and passive trees alike.
+// 가운데 세 줄은 한 순서로 통째로 옮긴다. 줄마다 다르게 섞으면 선이 겹쳐, 필요 없는 스킬이 선행처럼 보인다.
 for(const who of ['seon','bran'])for(const s of SKILLS[who]){
  if(s.tab!=='aw2'&&s.tab!=='aw3')continue;
  const stage=s.tab,source=s.col;
- const order=stage==='aw2'?(s.row%2?[1,2,0]:[2,1,0]):(s.row%2?[2,0,1]:[1,0,2]);
+ const order=stage==='aw2'?[2,1,0]:s.row===0?[1,0,2]:s.row===4?[1,2,0]:[0,1,2];
  s.col=order[source];
 }
 (()=>{

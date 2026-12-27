@@ -46,13 +46,13 @@ const DAWN_SKILLS=[
   /* 동료 버프 — 동료를 돕는 기술은 모두 여기. 「렌즈 한 줌」·「집행 표식」은 사이드 이야기를 마쳐야 열린다 */
   SK({id:'give1',tab:'sum',row:0,col:0,ic:'hand',sh:'한 결',name:'한 결 건넴',active:true,cost:0,cd:3,max:20,syn:[['chaing',3],['lend',2]],synEffect:'건넴 사거리',
     desc:l=>'고른 동료에게 '+(400+l*5)+'px 밖에서도 건넴 1회(빛 +1단) · 광 비용 −'+(30+l)+'%'}),
-  SK({id:'share',tab:'sum',row:0,col:2,ic:'chainx',sh:'나눔',name:'몸빛 나눔',active:true,cost:14,cd:10,max:20,syn:[['remain',2]],synEffect:'보호막',
+  SK({id:'share',tab:'sum',row:0,col:1,ic:'chainx',sh:'나눔',name:'몸빛 나눔',active:true,cost:14,cd:10,max:20,syn:[['remain',2]],synEffect:'보호막',
     desc:l=>'고른 동료에게 새벽 최대 HP의 '+Math.round(25+l*0.75)+'% 보호막 5초'}),
   SK({id:'chaing',tab:'sum',row:1,col:0,ic:'chain',sh:'줄',name:'건넴 줄',active:true,cost:0,cd:12,max:20,pre:['give1'],syn:[['give1',3]],synEffect:'광 비용 절감',
     desc:l=>'빛이 동료에서 동료로 튀며 최대 3명 +1단 · 광 비용 건넴 '+(1.5-l*0.01).toFixed(2)+'회분'}),
   SK({id:'carry',tab:'sum',row:1,col:1,ic:'tower',name:'멀리 닿는 빛',max:20,pre:['give1'],
     desc:l=>'건넴 사거리 +'+(l*8)+'px · 동료 빛이 썩기까지 +'+(l*2)+'%'}),
-  SK({id:'lens',tab:'sum',row:0,col:1,ic:'eye',sh:'렌즈',name:'렌즈 한 줌',active:true,cost:0,cd:30,max:20,g2side:'lens',
+  SK({id:'lens',tab:'sum',row:0,col:2,ic:'eye',sh:'렌즈',name:'렌즈 한 줌',active:true,cost:0,cd:30,max:20,g2side:'lens',
     desc:l=>'고른 동료 빛 +1단 — 광을 쓰지 않고 엷어지지도 않는다 · 600px · 재사용 '+(30-l*0.5).toFixed(1)+'초'}),
   SK({id:'lend',tab:'sum',row:2,col:0,ic:'tflame',sh:'맞대기',name:'손등 맞대기',active:true,cost:18,cd:14,max:20,pre:['chaing'],syn:[['chaing',4],['give1',2]],synEffect:'동료 피해',
     desc:l=>'고른 동료와 손등을 맞대 6초 — 그 동료가 주는 피해 +'+(20+l*1.5).toFixed(1)+'% · 공격 빈도 +'+(10+l)+'%'}),
@@ -62,7 +62,7 @@ const DAWN_SKILLS=[
     desc:l=>KT.cmdFocus+' 집중으로 가리킨 적에 표식 6초 — 동료가 주는 피해 +'+(10+l*0.5).toFixed(1)+'%'}),
   SK({id:'echo',tab:'sum',row:3,col:1,ic:'shout',name:'되울림',max:20,pre:['remain'],
     desc:l=>'동료 고유 기술의 '+Math.round(5+l)+'%가 0.6초 뒤 위력 50%로 한 번 더'}),
-  SK({id:'again',tab:'sum',row:4,col:1,ic:'bell',sh:'또 와',name:'또 와',active:true,cost:50,cd:120,max:20,pre:['lend','echo'],syn:[['lend',2],['chaing',2]],synEffect:'지속시간',
+  SK({id:'again',tab:'sum',row:4,col:0,ic:'bell',sh:'또 와',name:'또 와',active:true,cost:50,cd:120,max:20,pre:['lend','echo'],syn:[['lend',2],['chaing',2]],synEffect:'지속시간',
     desc:l=>(10+l*0.25).toFixed(1)+'초 동안 건넴 비용 0 · 엷음 증가 0 · 동료 빛 단계가 썩지 않음'})];
 const G2_SKID=new Set(DAWN_SKILLS.map(s=>s.id));
 const G2_BASE={giveRange:G2C.giveRange,decay:G2C.decay,recvCd:G2C.recvCd,reviveT:G2C.reviveT};
