@@ -53,7 +53,7 @@ function hurtPlayer(d,fx,unavoidable=false,evasionChecked=false){if(P.inv>0||P.d
 function roll(ch,mult){const st=ch.st;let v=rnd(st.min,st.max)*mult;const crit=Math.random()*100<st.crit;if(crit)v*=1.5;return {v:Math.max(1,Math.round(v)),crit};}
 function hitMob(e,mult,kb,tag){if(e.gone)return;const ch=SkillElements.current()?.owner||A();
   if(e.state==='bound'){defeatEnemy(e);return;}
-  const r=tag==='weaponProc'||tag==='weaponBurn'?{v:Math.max(1,Math.round(mult)),crit:false}:roll(ch,mult*(P.tagBuff>0?1.2:1)*(ch.id==='bran'?(1+ch.D*rank(ch,'interest')*0.001)*(ch.buf.settle?1+ch.buf.settle.pct/100:1):1));if(tag!=='dot'&&tag!=='myth')r.v=Elements.damage(e,r.v,ch,tag);
+  const r=tag==='weaponProc'||tag==='weaponBurn'?{v:Math.max(1,Math.round(mult)),crit:false}:roll(ch,mult*(P.tagBuff>0?1.2:1)*(ch.id==='bran'?(typeof DEBT_HI==='function'&&ch.D>=DEBT_HI(ch)?1+rank(ch,'interest')*0.005:1)*(ch.buf.settle?1+ch.buf.settle.pct/100:1):1));if(tag!=='dot'&&tag!=='myth')r.v=Elements.damage(e,r.v,ch,tag);
   e.hp-=r.v;e.flash=0.1;e.hpShow=4;S.hs=Math.max(S.hs,0.04);
   dmgs.push({x:e.x+e.w/2,y:e.y-6,v:r.v,crit:r.crit,life:1.1,vy:-34,kind:'deal',stack:(e.dmgStack=(e.dmgStack||0)+1)});
   if(e.d.pack)for(const o of enemies)if(o!==e&&!o.gone&&o.d.vk===e.d.vk&&Math.abs(o.x-e.x)<150)o.hpShow=Math.max(o.hpShow,3);

@@ -1,0 +1,40 @@
+/* 원소 특징: 화염 중첩 · 태양 연계 폭발 · 물 취약 · 바람 끌어당김+기절 · 속박 묶기+조이기 · 타격 강타 · 먹물 독 · 그림자 따라 때리기 · 브란 빚 구간 (1탄·2탄) */
+const h=require('./lib-headless.cjs');let bad=0;const ok=(n,v)=>{console.log((v?'ok  ':'FAIL')+' '+n);if(!v)bad++;};
+for(const g of [1,2]){const r=h(g,{storage:h.unlock()}),T=(n,x)=>ok(g+'탄 '+n,r(x));
+ r(`toast=()=>{};save=()=>{};hurtPlayer=()=>{};${g===1?'newGame()':'g2NewGame();mates=[];S.g2.party=[]'};S.state='play';S.talk=null;S.win=null;S.lv=200;S.awpv={seon:3,bran:3};
+ S.aw={seon:{1:'done',2:'done',3:'done'},bran:{1:'done',2:'done',3:'done'}};
+ const KIND=Object.keys(MOBS).find(k=>MOBS[k].lv>=5&&MOBS[k].hp>20&&!MOBS[k].boss&&!MOBS[k].pack&&!MOBS[k].mak&&!MOBS[k].elite);
+ roll=(f=>function(ch,m){const c=ch.st.crit;ch.st.crit=VULN_NOW?c:0;try{return f(ch,m);}finally{ch.st.crit=c;}})(roll);
+ const foe=(dx,o)=>{const e=mkMob(KIND,5,5,null);e.x=P.x+dx;e.y=P.y+P.h-e.h;e.hp=e.hpMax=1e9;Object.assign(e,o||{});enemies.push(e);return e;};
+ const prep=(who,sk)=>{enemies.length=0;tq=[];vfx=[];P.cur=who;const ch=C[who];ch.sk=sk||{};ch.eq={};ch.buf={};calc(ch);return ch;};
+ const find=(who,el,slot)=>SKILLS[who].filter(s=>s.bk&&s.el===el&&AWP[s.id]&&(!slot||AWP[s.id].slot===slot));
+ const cast=(who,s,fn)=>SkillElements.scope(SkillElements.spec(C[who],s),fn);
+ const dealt=(e,fn)=>{const a=e.hp;fn();return a-e.hp;};
+ const tickMob=(e,t)=>{for(let i=0;i<t*20;i++){S.time+=.05;Elements.tick(e,.05);}};var a,b,e,o,ch,A1,A2;`);
+ T('화상은 맞힐 때마다 한 겹, 다섯 겹까지',"prep('seon');e=foe(30);a=[];for(let i=0;i<7;i++){applyEl(e,'fire',1,{});a.push(burnN(e));}a.join()==='1,2,3,4,5,5,5'");
+ T('겹이 많을수록 더 아프고 시간이 지나면 꺼진다',"b=e.burnM;o=foe(40);applyEl(o,'fire',1,{});const okm=Math.abs(b-o.burnM*5)<1e-9;tickMob(e,4.6);okm&&burnN(e)===0&&e.burnT<=0");
+ T('패시브 없이 쓰러지면 옮겨붙지 않는다',"prep('seon');e=foe(30);o=foe(45);for(let i=0;i<3;i++)applyEl(e,'fire',1,{});harvest(e,true);burnN(o)===0");
+ r(`A1=(()=>{const w='seon';return ${g===1?"'s1b_sig'":"'d1b0_sig2'"}})()`);
+ T('패시브를 찍으면 겹째 옮겨붙는다',"prep('seon',{[A1]:20});e=foe(30);o=foe(45);for(let i=0;i<3;i++)applyEl(e,'fire',1,{});harvest(e,true);burnN(o)>=2");
+ r("var SS=find('seon','sun').filter(s=>s.active&&s.tab==='aw2'),s1=SS[0],s2=SS[1]");
+ T('같은 태양 스킬만으로는 터지지 않는다',"prep('seon');e=foe(30);for(let i=0;i<8;i++)cast('seon',s1,()=>hitMob(e,1,0,'sun'));sunN(e)===5&&!e.sunBoom");
+ T('가득 찬 뒤 다른 태양 스킬이면 폭발하고 두 배',"A().st.min=A().st.max=1000;o=foe(60);const f=foe(400);a=dealt(f,()=>cast('seon',s2,()=>hitMob(f,1,0,'sun')));S.time+=.1;b=dealt(e,()=>cast('seon',s2,()=>hitMob(e,1,0,'sun')));Math.abs(b/a-2)<.02&&sunN(e)===0");
+ T('둘레 적도 폭발에 맞는다',"dealt(o,()=>{for(let i=0;i<10;i++)updateTQ(.05);})>0");
+ T('태양은 화상을 남기지 않는다',"burnN(e)===0&&!(e.burnT>0)");
+ T('물은 얼리지 않고 취약만',"prep('seon');e=foe(30);for(let i=0;i<9;i++)applyEl(e,'water',1,{stacks:2});vuln(e)>=1&&!(e.frozenT>S.time)&&!(e.stun>0)");
+ T('취약하면 치명타 확률과 피해가 늘어난다',"A1=A().st;A1.min=A1.max=1000;A1.crit=95;VULN_NOW=1;b=roll(A(),1);VULN_NOW=0;b.crit&&b.v===1750&&A1.crit===95");
+ T('취약하면 덜 피한다',"S.lv=5;e.d=Object.assign({},e.d,{lv:15});const m0=Math.random;Math.random=()=>.3;const n0=(e.vulnT=0,dealt(e,()=>hitMob(e,1,0)));applyEl(e,'water',1,{});const n1=dealt(e,()=>hitMob(e,1,0));Math.random=m0;S.lv=200;n0===0&&n1>0");
+ T('바람은 끌어당기고 세 번이면 기절',"prep('seon');P.face=1;e=foe(140);a=e.x;applyEl(e,'wind',1,{});const p1=e.x<a&&!(e.stun>.3);applyEl(e,'wind',1,{});applyEl(e,'wind',1,{});p1&&e.stun>=.8");
+ T('묶인 적은 못 움직이지만 공격은 멈추지 않는다',"prep('seon');e=foe(60);bindE(e,2);a=e.x;e.vx=80;e.cd=1;b=e.cd;tickMob(e,.5);e.x===a&&!(e.stun>0)&&e.cd<b");
+ r(`var WHO='${g===1?'bran':'seon'}',BB=find(WHO,'bind').filter(s=>s.active),b1=BB[0],b2=BB[1]`);
+ T('다른 속박 스킬로 이으면 조이기 +50%',"prep(WHO);A().st.min=A().st.max=1000;if(A().D)A().D=0;e=foe(30);a=dealt(e,()=>cast(WHO,b1,()=>hitMob(e,1,0,'bind')));b=dealt(e,()=>cast(WHO,b1,()=>hitMob(e,1,0,'bind')));const c1=dealt(e,()=>cast(WHO,b2,()=>hitMob(e,1,0,'bind')));Math.abs(b/a-1)<.02&&Math.abs(c1/a-1.5)<.02");
+ T('먹물 독은 오래 묻을수록 세진다',"prep('seon');A().st.min=A().st.max=1000;e=foe(30);applyEl(e,'ink',1,{});a=[];for(let i=0;i<110;i++){b=dealt(e,()=>tickMob(e,.05));if(b)a.push(b);}a.length>=9&&a[a.length-1]>a[0]*1.3");
+ T('표식 남은 적을 때리면 그림자가 따라 때린다',"prep('seon');e=foe(30);e.markT=S.time+6;hitMob(e,1,0);dealt(e,()=>{for(let i=0;i<10;i++)updateTQ(.05);})>0");
+ if(g===1){r("var CC=find('bran','crush').filter(s=>s.active)[0]");
+  T('강타는 최대 HP 8%, 4초에 한 번',"prep('bran');C.bran.D=0;A().st.min=A().st.max=10;e=foe(30,{hp:1e6,hpMax:1e6});a=dealt(e,()=>cast('bran',CC,()=>hitMob(e,1,0,'crush')));b=dealt(e,()=>cast('bran',CC,()=>hitMob(e,1,0,'crush')));a>=80000&&a<81000&&b<1000");
+  T('보스에게는 강타가 타격의 1.5배로 제한',"e=foe(30,{boss:true,hp:1e9,hpMax:1e9});a=dealt(e,()=>cast('bran',CC,()=>hitMob(e,1,0,'crush')));a<1000&&a>10");
+  T('기절 면역 보스는 흔들린다',"stunE(e,1);swaying(e)&&!(e.stun>.3)");
+  T('브란은 빚 구간에서만 세진다',"prep('bran',{interest:20,bd_rope:10});const D0=DEBT_HI(C.bran);A().st.min=A().st.max=1000;const m1=Math.random;Math.random=()=>.99;const at=D=>{C.bran.D=D;const q=foe(30);return dealt(q,()=>hitMob(q,1,0));};a=at(0);b=at(D0-1);const z=at(D0),y=at(C.bran.limit);Math.random=m1;Math.abs(a/b-1)<.01&&z/a>1.25&&y>z");}
+ T('설명 글에 undefined·NaN 없음',"Object.values(SKILLS).flat().every(s=>[1,10,20].every(l=>!/undefined|NaN/.test(s.desc(l))))");
+ ok(g+'탄 오류 없음',!r.errs.length);if(r.errs.length)console.log(r.errs.slice(0,3));}
+process.exit(bad?1:0);

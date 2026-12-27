@@ -12,7 +12,7 @@
 /* ---------- 패시브 효과 계산 ---------- */
 const AWX={};/* id -> 패시브 정의 */
 function awxList(ch,pk){const out=[];for(const s of SKILLS[ch.id]){const d=AWX[s.id];if(!d||d.pk!==pk)continue;const l=rank(ch,s.id);if(l>0)out.push([d,l]);}return out;}
-function elB(ch,el){let v=0;for(const [d,l] of awxList(ch,'el'))if(!d.el||d.el===el||(d.el==='fire'&&el==='sun')||(d.el==='frost'&&el==='water'))v+=d.v(l)/100;return v;}
+function elB(ch,el){let v=0;for(const [d,l] of awxList(ch,'el'))if(!d.el||d.el===el)v+=d.v(l)/100;return v;}
 const _tabBonus_x=tabBonus;tabBonus=function(ch,s){let v=_tabBonus_x(ch,s);for(const [d,l] of awxList(ch,'skill'))if(d.ids.includes(s.id))v+=d.v(l);return v;};
 const _calc_x=calc;calc=function(ch){const st=_calc_x(ch);const add={};for(const [d,l] of awxList(ch,'stat'))add[d.stat]=(add[d.stat]||0)+d.v(l);
   if(add.hpP)st.hpMax=Math.round(st.hpMax*(1+add.hpP/100));if(add.def)st.def+=Math.round(add.def);if(add.crit)st.crit=Math.min(80,st.crit+add.crit);
@@ -24,8 +24,8 @@ const _updateTQ_x=updateTQ;updateTQ=function(dt){_updateTQ_x(dt);if(S.state!=='p
 /* 받는 피해 감소 */
 const _hurtPlayer_x=hurtPlayer;hurtPlayer=function(dmg,x,un,inner){const ch=A();if(ch&&ch.st&&ch.st.awDrp)dmg*=1-Math.min(30,ch.st.awDrp)/100;return _hurtPlayer_x(dmg,x,un,inner);};
 /* 조건부 피해 */
-const COND={boss:e=>e.boss||e.fboss||e.elite||e.gb,burn:e=>e.burnT>0,chill:e=>e.chillT>0,frozen:e=>e.frozenT>S.time,shock:e=>e.shockT>0,ink:e=>e.inkT>0,
-  mark:e=>e.markT>S.time,stun:e=>e.stun>0.2,wind:e=>e.windT>0,low:e=>e.hp<e.hpMax*0.4,full:e=>e.hp>=e.hpMax*0.9,any:()=>true};
+const COND={boss:e=>e.boss||e.fboss||e.elite||e.gb,burn:e=>e.burnT>0,burn3:e=>burnN(e)>=3,chill:e=>e.chillT>0,frozen:e=>e.frozenT>S.time,shock:e=>e.shockT>0,ink:e=>e.inkT>0,
+  mark:e=>e.markT>S.time,stun:e=>e.stun>0.2||swaying(e),bound:e=>bound(e),vuln:e=>vuln(e)>0,wind:e=>e.windT>0,low:e=>e.hp<e.hpMax*0.4,full:e=>e.hp>=e.hpMax*0.9,any:()=>true};
 const _hitMob_x=hitMob;hitMob=function(e,m,kb,tag){if(e&&!e.gone){const ch=A();let a=0;for(const [d,l] of awxList(ch,'hit'))if(COND[d.cond](e))a+=d.v(l);if(a)m*=1+a/100;}return _hitMob_x(e,m,kb,tag);};
 /* 처치 효과 (상태를 harvest 전에 읽는다) */
 const _harvest_x=harvest;harvest=function(e,full){const was=e.gone,ch=A(),fx=was?[]:awxList(ch,'kill').filter(([d])=>COND[d.cond](e));_harvest_x(e,full);if(was||e.noReward)return;
@@ -37,7 +37,7 @@ const _useSkill_x=useSkill;useSkill=function(slot){const ch=A(),sid=ch.keys[slot
 /* ---------- 정의 도우미 ---------- */
 function NEWSK(who,tab,branch,o,extra){const el=o.el||'guard';const s=SK(Object.assign({id:o.id,max:20,tab,branch,row:0,col:0,pre:[],xpre:[],syn:[],drawn:1,el,col0:EL[el].c,sh:o.sh,name:o.name,ic:o.ic||'star',
   active:!!o.cd,cost:o.cost||0,cd:o.cd||0,desc:o.desc},extra||{}));SKILLS[who].push(s);
-  if(o.pk)AWX[o.id]=o;else AWP[o.id]=Object.assign({who,tab,slot:'x'},o);return s;}
+  if(o.fx)TRAIT[o.id]=o.fx;if(o.pk)AWX[o.id]=o;else AWP[o.id]=Object.assign({who,tab,slot:'x'},o);return s;}
 const SKD=(who,id)=>SKILLS[who].find(s=>s.id===id);
 function place(who,id,row,col,pre,extra){const s=SKD(who,id);if(!s)throw Error('aw tree: no skill '+id);Object.assign(s,{row,col,pre:pre||[],xpre:[]},extra||{});return s;}
 const pcF=v=>(Math.round(v*10)/10)+'%';
@@ -53,30 +53,30 @@ const BUILD_X={
     {name:'과충전',ic:'bolt',pk:'hit',cond:'shock',v:l=>8+l*1.5,desc:l=>'감전된 적에게 피해 +'+pcF(8+l*1.5)}],
    [{name:'굵은 심지',ic:'flame',pk:'skill',ids:['s1b_core','s1b_act'],v:l=>l*3,desc:l=>'심지불 던지기·기름 웅덩이 피해 +'+pcF(l*3)},
     {name:'불꽃 회오리',sh:'회오리',ic:'swirl',cost:26,cd:5,f:'nova',m:280,ml:17,r:120,desc:l=>'둘레에 불꽃을 돌려 '+pc2(280+l*17)+' · 화상'},
-    {name:'기름 먹인 천',ic:'drop',pk:'el',el:'fire',v:l=>l*4,desc:l=>'화상 피해 +'+pcF(l*4)},
-    {name:'타오르는 길',ic:'flame',pk:'kill',cond:'burn',what:'L',v:l=>1+Math.floor(l/7),desc:l=>'화상 입은 적을 쓰러뜨리면 광 +'+(1+Math.floor(l/7))}],
+    {name:'기름 먹인 천',ic:'drop',pk:'trait',el:'fire',fx:{burnT:l=>l*0.1,burnCap:l=>(l>=7)+(l>=14)+(l>=20)},desc:l=>'화상이 '+(5+(l>=7)+(l>=14)+(l>=20))+'겹까지 쌓인다 (레벨 7·14·20에 한 겹씩) · 화상 시간 +'+(l*0.1).toFixed(1)+'초'},
+    {name:'타오르는 길',ic:'flame',pk:'trait',fx:{burnHit:l=>1+l*0.15},desc:l=>'화상 한 겹마다 그 적에게 피해 +'+pcF(1+l*0.15)+' · 여덟 겹까지'}],
    [{name:'날카로운 안개',ic:'snow',pk:'skill',ids:['s1c_core','s1c_act'],v:l=>l*3,desc:l=>'물안개 화살·서리 고리 피해 +'+pcF(l*3)},
     {name:'얼음 창',sh:'얼음창',ic:'beam',cost:24,cd:4,f:'proj',m:420,ml:26,len:260,stacks:2,desc:l=>'멀리 꿰뚫는 얼음 창 '+pc2(420+l*26)+' · 냉기 2중첩'},
     {name:'한기',ic:'snow',pk:'el',el:'frost',v:l=>l*4,desc:l=>'빙결 시간 +'+pcF(l*4)},
     {name:'깨지는 얼음',ic:'spark',pk:'kill',cond:'frozen',what:'cd',v:l=>0.3+l*0.02,desc:l=>'빙결된 적을 쓰러뜨리면 모든 재사용 -'+(0.3+l*0.02).toFixed(2)+'초'}]],
   aw2:[
    [{name:'한낮 렌즈',ic:'sun',pk:'skill',ids:['s2_give','s2a_act'],v:l=>l*3,desc:l=>'정오의 빛살·햇무리 피해 +'+pcF(l*3)},
-    {name:'태양 창',sh:'태양창',ic:'tower',cost:32,cd:7,f:'pillar',m:950,ml:60,w:80,dist:140,desc:l=>'앞에 빛기둥 '+pc2(950+l*60)+' · 화상'},
-    {name:'열기',ic:'flame',pk:'el',el:'sun',v:l=>l*4,desc:l=>'화상 피해 +'+pcF(l*4)},
+    {name:'태양 창',sh:'태양창',ic:'tower',cost:32,cd:7,f:'pillar',m:950,ml:60,w:80,dist:140,desc:l=>'앞에 빛기둥 '+pc2(950+l*60)+' · 태양빛'},
+    {name:'열기',ic:'flame',pk:'el',el:'sun',v:l=>l*2.5,desc:l=>'태양 폭발 추가 피해 +'+pcF(l*2.5)},
     {name:'그림자 없는 시간',ic:'sun',pk:'hit',cond:'boss',v:l=>10+l*1.5,desc:l=>'보스·정예에게 피해 +'+pcF(10+l*1.5)}],
    [{name:'물때',ic:'wave',pk:'skill',ids:['s2b_core','s2b_act'],v:l=>l*3,desc:l=>'물결 밀기·소용돌이 피해 +'+pcF(l*3)},
-    {name:'물기둥',sh:'물기둥',ic:'drop',cost:30,cd:6,f:'pillar',m:900,ml:55,w:90,dist:130,stacks:2,desc:l=>'앞에 물기둥 '+pc2(900+l*55)+' · 냉기 2중첩'},
-    {name:'찬 물',ic:'snow',pk:'el',el:'water',v:l=>l*4,desc:l=>'빙결 시간 +'+pcF(l*4)},
-    {name:'밀물의 숨',ic:'wave',pk:'kill',cond:'chill',what:'hp',v:l=>1+l*0.1,desc:l=>'냉기에 걸린 적을 쓰러뜨리면 HP +'+pcF(1+l*0.1)}],
+    {name:'물기둥',sh:'물기둥',ic:'drop',cost:30,cd:6,f:'pillar',m:900,ml:55,w:90,dist:130,desc:l=>'앞에 물기둥 '+pc2(900+l*55)+' · 취약'},
+    {name:'찬 물',ic:'snow',pk:'el',el:'water',v:l=>l*3,fx:{waterAct:l=>l},desc:l=>'취약 효과 +'+pcF(l*3)+' · 취약한 적의 공격도 '+pcF(l)+' 느려진다'},
+    {name:'밀물의 숨',ic:'wave',pk:'kill',cond:'vuln',what:'hp',v:l=>1+l*0.1,desc:l=>'취약한 적을 쓰러뜨리면 HP +'+pcF(1+l*0.1)}],
    [{name:'날 선 바람',ic:'fan',pk:'skill',ids:['s2w_core','s2w_act'],v:l=>l*3,desc:l=>'갯바람 베기·회오리 피해 +'+pcF(l*3)},
-    {name:'돌풍 화살',sh:'돌풍',ic:'fan',cost:24,cd:3,f:'fan',m:220,ml:14,n:5,desc:l=>'바람 화살 5갈래 · 각 '+pc2(220+l*14)+' · 바람'},
-    {name:'바람길',ic:'wave',pk:'stat',stat:'spd',v:l=>l,desc:l=>'이동 속도 +'+pcF(l)},
-    {name:'바다 매',ic:'star',pk:'stat',stat:'crit',v:l=>l*0.5,desc:l=>'치명타 확률 +'+pcF(l*0.5)}]],
+    {name:'돌풍 화살',sh:'돌풍',ic:'fan',cost:24,cd:3,f:'fan',m:220,ml:14,n:5,desc:l=>'바람 화살 5갈래 · 각 '+pc2(220+l*14)+' · 끌어당김'},
+    {name:'바람길',ic:'wave',pk:'stat',stat:'spd',v:l=>l*0.5,fx:{windStun:l=>l*4},desc:l=>'바람 기절 시간 +'+pcF(l*4)+' · 이동 속도 +'+pcF(l*0.5)},
+    {name:'바다 매',ic:'star',pk:'hit',cond:'stun',v:l=>8+l*1.5,desc:l=>'기절한 적에게 피해 +'+pcF(8+l*1.5)}]],
   aw3:[
    [{name:'더 큰 해',ic:'orb',pk:'skill',ids:['s3_hand','s3_three'],v:l=>l*3,desc:l=>'건네는 해·세 세계를 도는 해 피해 +'+pcF(l*3)},
-    {name:'해 그물',sh:'해그물',ic:'rain',cost:34,cd:6,f:'rain',m:380,ml:24,n:8,dur:1.2,desc:l=>'작은 해 8개가 쏟아짐 · 각 '+pc2(380+l*24)+' · 화상'},
-    {name:'해의 열',ic:'flame',pk:'el',el:'sun',v:l=>l*4,desc:l=>'화상 피해 +'+pcF(l*4)},
-    {name:'나눠 준 빛',ic:'sun',pk:'kill',cond:'burn',what:'L',v:l=>1+Math.floor(l/5),desc:l=>'화상 입은 적을 쓰러뜨리면 광 +'+(1+Math.floor(l/5))}],
+    {name:'해 그물',sh:'해그물',ic:'rain',cost:34,cd:6,f:'rain',m:380,ml:24,n:8,dur:1.2,desc:l=>'작은 해 8개가 쏟아짐 · 각 '+pc2(380+l*24)+' · 태양빛'},
+    {name:'해의 열',ic:'flame',pk:'trait',el:'sun',fx:{sunLess:l=>l>=10?1:0,sunWide:l=>l*2},desc:l=>'태양 폭발 넓이 +'+pcF(l*2)+' · 레벨 10부터 태양빛이 네 겹만 쌓여도 터진다'},
+    {name:'나눠 준 빛',ic:'sun',pk:'trait',fx:{sunL:l=>1+l*0.2},desc:l=>'태양 폭발이 일어나면 광 +'+(1+l*0.2).toFixed(1)+' (1초에 한 번)'}],
    [{name:'밝은 별',ic:'starfall',pk:'skill',ids:['s3b_core','s3b_act'],v:l=>l*3,desc:l=>'별똥·별자리 잇기 피해 +'+pcF(l*3)},
     {name:'북극성',sh:'북극성',ic:'star',cost:36,cd:7,f:'nearest',m:1400,ml:80,r:260,splash:70,desc:l=>'가까운 적에게 큰 별 '+pc2(1400+l*80)+' · 둘레에 절반 · 감전'},
     {name:'천둥 구름',ic:'bolt',pk:'el',el:'shock',v:l=>l*3,desc:l=>'감전이 옆으로 튈 확률 +'+pcF(l*3)},
@@ -84,30 +84,30 @@ const BUILD_X={
    [{name:'짙은 손',ic:'shadowh',pk:'skill',ids:['s3c_core','s3c_act'],v:l=>l*3,desc:l=>'그림자 손·에코의 목소리 피해 +'+pcF(l*3)},
     {name:'메아리 고리',sh:'메아리',ic:'loop',cost:30,cd:5,f:'nova',m:500,ml:30,r:140,mark:6,desc:l=>'둘레 '+pc2(500+l*30)+' · 6초 표식'},
     {name:'긴 그림자',ic:'shadowh',pk:'hit',cond:'mark',v:l=>8+l*1.5,desc:l=>'표식 남은 적에게 피해 +'+pcF(8+l*1.5)},
-    {name:'이름 부르기',ic:'bell',pk:'kill',cond:'mark',what:'hp',v:l=>1+l*0.1,desc:l=>'표식 남은 적을 쓰러뜨리면 HP +'+pcF(1+l*0.1)}]]},
+    {name:'이름 부르기',ic:'bell',pk:'trait',fx:{shadowTwice:l=>10+l*1.5},desc:l=>'그림자가 '+pcF(10+l*1.5)+' 확률로 한 번 더 따라 때린다'}]]},
  bran:{
   aw1:[
    [{name:'굵은 고리',ic:'chainx',pk:'skill',ids:['b1_writ','b1_levy'],v:l=>l*3,desc:l=>'집행 사슬·연쇄 징수 피해 +'+pcF(l*3)},
-    {name:'휘감기',sh:'휘감기',ic:'loop',cost:24,cd:5,f:'nova',m:320,ml:19,r:120,stun:0.8,desc:l=>'사슬을 휘둘러 둘레 '+pc2(320+l*19)+' · 0.8초 기절'},
-    {name:'조인 사슬',ic:'chainx',pk:'cd',ids:['b1_levy'],v:l=>l*0.05,desc:l=>'연쇄 징수 재사용 -'+(l*0.05).toFixed(2)+'초'},
-    {name:'압류 집행',ic:'hammer',pk:'kill',cond:'stun',what:'hp',v:l=>1+l*0.1,desc:l=>'기절한 적을 쓰러뜨리면 HP +'+pcF(1+l*0.1)}],
+    {name:'휘감기',sh:'휘감기',ic:'loop',cost:24,cd:5,f:'nova',m:320,ml:19,r:120,bind:2.5,desc:l=>'사슬을 휘둘러 둘레 '+pc2(320+l*19)+' · 2.5초 묶음'},
+    {name:'조인 사슬',ic:'chainx',pk:'el',el:'bind',v:l=>l*4,desc:l=>'조이기 추가 피해 +'+pcF(l*4)},
+    {name:'압류 집행',ic:'hammer',pk:'kill',cond:'bound',what:'hp',v:l=>1+l*0.1,desc:l=>'묶인 적을 쓰러뜨리면 HP +'+pcF(1+l*0.1)}],
    [{name:'달군 인두',ic:'stampf',pk:'skill',ids:['b1b_core','b1_tag'],v:l=>l*3,desc:l=>'붉은 인장·압류 딱지 피해 +'+pcF(l*3)},
     {name:'낙인 부채',sh:'낙인',ic:'fan',cost:22,cd:3,f:'fan',m:230,ml:14,n:5,desc:l=>'달군 인장 5갈래 · 각 '+pc2(230+l*14)+' · 화상'},
     {name:'봉랍',ic:'drop',pk:'el',el:'fire',v:l=>l*4,desc:l=>'화상 피해 +'+pcF(l*4)},
-    {name:'불 도장',ic:'flame',pk:'hit',cond:'burn',v:l=>8+l*1.5,desc:l=>'화상 입은 적에게 피해 +'+pcF(8+l*1.5)}],
+    {name:'불 도장',ic:'flame',pk:'hit',cond:'burn3',v:l=>8+l*1.5,desc:l=>'화상이 세 겹 이상 쌓인 적에게 피해 +'+pcF(8+l*1.5)}],
    [{name:'무거운 손잡이',ic:'mace',pk:'skill',ids:['b1c_core','b1c_act'],v:l=>l*3,desc:l=>'철퇴 내려치기·땅 고르기 피해 +'+pcF(l*3)},
-    {name:'돌개 철퇴',sh:'돌개',ic:'swirl',cost:26,cd:6,f:'field',m:140,ml:9,dur:3,tick:0.3,w:120,desc:l=>'3초 동안 철퇴를 돌려 앞 0.3초마다 '+pc2(140+l*9)},
+    {name:'돌개 철퇴',sh:'돌개',ic:'swirl',cost:26,cd:6,f:'field',m:140,ml:9,dur:3,tick:0.3,w:120,desc:l=>'3초 동안 철퇴를 돌려 앞 0.3초마다 '+pc2(140+l*9)+' · 강타'},
     {name:'울림',ic:'bell',pk:'hit',cond:'stun',v:l=>8+l*1.5,desc:l=>'기절한 적에게 피해 +'+pcF(8+l*1.5)},
-    {name:'쓰러뜨림',ic:'hammer',pk:'kill',cond:'any',what:'hp',v:l=>0.4+l*0.04,desc:l=>'적을 쓰러뜨리면 HP +'+pcF(0.4+l*0.04)}]],
+    {name:'쓰러뜨림',ic:'hammer',pk:'trait',fx:{smashCd:l=>l*0.075,smashP:l=>l*2},desc:l=>'강타 간격 -'+(l*0.075).toFixed(2)+'초 · 강타 피해 +'+pcF(l*2)}]],
   aw2:[
    [{name:'진한 먹',ic:'drop',pk:'skill',ids:['b2a_core','b2a_act'],v:l=>l*3,desc:l=>'먹물 사슬·먹물 웅덩이 피해 +'+pcF(l*3)},
-    {name:'먹 비',sh:'먹비',ic:'rain',cost:30,cd:6,f:'rain',m:300,ml:18,n:10,dur:1.5,desc:l=>'먹물 방울 10개 · 각 '+pc2(300+l*18)+' · 먹물'},
-    {name:'스미는 먹',ic:'drop',pk:'el',el:'ink',v:l=>l*4,desc:l=>'먹물 피해 +'+pcF(l*4)},
+    {name:'먹 비',sh:'먹비',ic:'rain',cost:30,cd:6,f:'rain',m:300,ml:18,n:10,dur:1.5,desc:l=>'먹물 방울 10개 · 각 '+pc2(300+l*18)+' · 먹물 독'},
+    {name:'스미는 먹',ic:'drop',pk:'trait',fx:{inkCap:l=>l*0.05,inkP:l=>l*2},desc:l=>'먹물 독이 '+(2+l*0.05).toFixed(2)+'배까지 세진다 · 먹물 독 피해 +'+pcF(l*2)},
     {name:'얼룩',ic:'ledgerx',pk:'hit',cond:'ink',v:l=>6+l*1.5,desc:l=>'먹물 묻은 적에게 피해 +'+pcF(6+l*1.5)}],
    [{name:'쇳덩이',ic:'flame',pk:'skill',ids:['b2b_core','b2b_act'],v:l=>l*3,desc:l=>'열석 던지기·달군 사슬 피해 +'+pcF(l*3)},
     {name:'화산탄',sh:'화산탄',ic:'starfall',cost:32,cd:6,f:'multi',m:480,ml:28,n:6,desc:l=>'가까운 적 6에게 달군 돌 '+pc2(480+l*28)+' · 화상'},
-    {name:'숯불',ic:'flame',pk:'el',el:'fire',v:l=>l*4,desc:l=>'화상 피해 +'+pcF(l*4)},
-    {name:'녹는 쇠',ic:'hammer',pk:'kill',cond:'burn',what:'hp',v:l=>0.8+l*0.08,desc:l=>'화상 입은 적을 쓰러뜨리면 HP +'+pcF(0.8+l*0.08)}],
+    {name:'숯불',ic:'flame',pk:'trait',el:'fire',fx:{ember:l=>20+l*2.5,burnP:l=>l*2},desc:l=>'화상이 꺼져도 숯이 남아 3초 더 '+pcF(20+l*2.5)+' 세기로 탄다 · 화상 피해 +'+pcF(l*2)},
+    {name:'녹는 쇠',ic:'hammer',pk:'trait',fx:{burnSplash:l=>10+l},desc:l=>'화상이 다섯 겹인 적을 화염 스킬로 맞히면 쇳물이 튀어 둘레 넷에게 그 타격의 '+pcF(10+l)+' · 둘레에 적이 없으면 그 절반을 더 준다'}],
    [{name:'정확한 눈금',ic:'scale',pk:'skill',ids:['b2_clear','b2_offset'],v:l=>l*3,desc:l=>'저울질·상계 피해 +'+pcF(l*3)},
     {name:'추 떨어뜨리기',sh:'추',ic:'hammer',cost:30,cd:7,f:'pillar',m:1000,ml:60,w:90,dist:110,stun:1,desc:l=>'앞에 무거운 추 '+pc2(1000+l*60)+' · 1초 기절'},
     {name:'공정',ic:'guardx',pk:'stat',stat:'drp',v:l=>l*0.5,desc:l=>'받는 피해 -'+pcF(l*0.5)},
@@ -122,9 +122,9 @@ const BUILD_X={
     {name:'번개 잉크',ic:'spark',pk:'el',el:'shock',v:l=>l*3,desc:l=>'감전이 옆으로 튈 확률 +'+pcF(l*3)},
     {name:'벼락 확인',ic:'bolt',pk:'hit',cond:'boss',v:l=>10+l*1.5,desc:l=>'보스·정예에게 피해 +'+pcF(10+l*1.5)}],
    [{name:'긴 사슬',ic:'chainx',pk:'skill',ids:['b3e_core','b3_cosign'],v:l=>l*3,desc:l=>'한 줄 사슬·연대보증 피해 +'+pcF(l*3)},
-    {name:'함께 끌기',sh:'끌기',ic:'loop',cost:30,cd:5,f:'chain',m:520,ml:30,n:6,stun:0.5,desc:l=>'사슬이 적 사이를 6번 튐 · 각 '+pc2(520+l*30)+' · 0.5초 기절'},
+    {name:'함께 끌기',sh:'끌기',ic:'loop',cost:30,cd:5,f:'chain',m:520,ml:30,n:6,bind:1.5,desc:l=>'사슬이 적 사이를 6번 튐 · 각 '+pc2(520+l*30)+' · 1.5초 묶음'},
     {name:'같이 진 짐',ic:'guardx',pk:'stat',stat:'drp',v:l=>l*0.5,desc:l=>'받는 피해 -'+pcF(l*0.5)},
-    {name:'돌려받는 몫',ic:'scale',pk:'kill',cond:'stun',what:'hp',v:l=>1+l*0.1,desc:l=>'기절한 적을 쓰러뜨리면 HP +'+pcF(1+l*0.1)}]]}};
+    {name:'돌려받는 몫',ic:'scale',pk:'kill',cond:'bound',what:'hp',v:l=>1+l*0.1,desc:l=>'묶인 적을 쓰러뜨리면 HP +'+pcF(1+l*0.1)}]]}};
 const XSLOT=['boost','act2','elp','sig2'];
 for(const who of ['seon','bran'])for(const tab of ['aw1','aw2','aw3'])AW_PATHS[who][tab].forEach((b,pi)=>{
   const ids={};for(const [id,d] of Object.entries(AWP))if(d.who===who&&d.tab===tab&&d.bk===b.k&&d.slot)ids[d.slot]=id;
