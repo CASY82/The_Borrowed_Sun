@@ -30,7 +30,7 @@ const JArt=(()=>{
    const c=mkCanvas(w,h),g=c.getContext('2d',{willReadFrequently:key.startsWith('cut/')});paint(g,c);cache.set(key,c);return c;
  }
  function tile(name,i){
-   const im=sheets[name],n=({hero:11,war:4,arc:4,mag:4,stones:4,company:7,tiers:5,words:4,house:4,arms:7,armor:7,runes:5})[name]||6;
+   const im=sheets[name],n=({sovereigns:3,hero:11,war:4,arc:4,mag:4,stones:4,company:7,tiers:5,words:4,house:4,arms:7,armor:7,runes:5})[name]||6;
    if(!im||!(i>=0))return null;
    const d=im.width/n,y=Math.floor(i/n)*d;
    if(y>=im.height)return null;
@@ -109,7 +109,7 @@ const JArt=(()=>{
    if(t===4||t===7)return ['tiers',10*Math.floor(n/5)+(t===7?5:0)+n%5];
    return [n<5?'arms':'armor',7*(n%5)+ART_T[t]];
  }
- const relicPair=i=>i<31?['unique',i]:i<39?['classgear',18+i-31]:i<75?['relics-a',i-39]:['relics-b',i-75];
+ const relicPair=i=>i>=sunStart?['eclipse',21+i-sunStart]:i<31?['unique',i]:i<39?['classgear',18+i-31]:i<75?['relics-a',i-39]:['relics-b',i-75];
  const wordPair=i=>i<16?['words',i]:['verses',i-16];
  function held(it){
    if(it.uq!=null)return relicPair(it.uq);
@@ -121,6 +121,9 @@ const JArt=(()=>{
    const n='hammer poker staff shield pot head body gloves belt boots amulet ring charm1 charm2 charm3'.split(' ').indexOf(b);
    let p;
    if(b==='potion')p=['base',it.k==='life'?19+t:it.k==='mana'?24+t:({mix:29,sock:30,towel:31,home:32})[it.k]];
+   else if(it.sunCharm!=null)p=['eclipse',6+it.sunCharm];
+   else if(it.branch)p=['eclipse',12+CLS.indexOf(it.school)*3+SUN_TABS.indexOf(it.branch)];
+   else if(BASE[b]?.sl==='charm'&&it.uq==null)p=['eclipse',8+Number(b.slice(-1))];
    else if(it.rw!=null)p=wordPair(it.rw);
    else if(it.uq!=null)p=relicPair(it.uq);
    else if(it.set){
@@ -142,6 +145,7 @@ const JArt=(()=>{
    });
  }
  function small(d){
+   if(d.sun!=null)return icon(['eclipse',d.sun]);
    if(d.gold)return icon(['scroll',35]);
    if(d.scr)return icon(['scroll',d.scr==='re'?30:SCID.indexOf(d.scr)]);
    if(EN_MATN[d.mat])return icon(['scroll',31+['whet','shard','bond','glow'].indexOf(d.mat)]);
@@ -257,6 +261,7 @@ const JArt=(()=>{
  const dreamIndex=Object.fromEntries(dreamScenes.flatMap((ids,i)=>ids.split(' ').map(id=>[id,i])));
  function nightmare(m,cx,cy){
    if(m.dgn?.id!=='d_rift')return false;
+   if(G.rift?.sun&&sheets.sanctum){CX.drawImage(sheets.sanctum,0,0,VW,VH);return true;}
    const i=dreamIndex[m.dgn.look];
    if(i==null)return false;
    const image=sheets[i<4?'nightmare-coast':'nightmare-abyss'];
@@ -270,5 +275,9 @@ const JArt=(()=>{
    CX.fillStyle='rgba(14,9,28,.23)';CX.fillRect(0,0,VW,VH);
    return true;
  }
- return {ready,nightmareReady,nightmare,held,merc,skill,item,human,prop,small,tag,sky,sheets,ref};
+ function sovereign(m){
+   const n=m.shade?48:96,c=icon(['sovereigns',m.sunBoss||0],n);
+   if(c){c.ax=n/2;c.ay=n-2;}return c;
+ }
+ return {sovereign,ready,nightmareReady,nightmare,held,merc,skill,item,human,prop,small,tag,sky,sheets,ref};
 })();

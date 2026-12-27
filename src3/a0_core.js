@@ -1,9 +1,9 @@
 /* ===== 3탄 「지은 해」 — 공용 도구 · 저장 · 입장 조건 =====
    1·2탄 코드와 완전히 따로 돈다. 1탄·2탄 저장은 읽기만 하고, 이 페이지는 J3_ 로 시작하는 키(캐릭터 셋 + 입장 기록)에만 쓴다. */
-const J3_KEY='borrowed-sun-jieun-1',J3_LEGACY=J3_KEY+'_legacy',J3_SLOTS=[J3_KEY,J3_KEY+'_s2',J3_KEY+'_s3'],SUN2_SAVE='borrowed-sun-geonnen-1';
+const J3_KEY='borrowed-sun-jieun-1',J3_SHARED=J3_KEY+'_charms',J3_LEGACY=J3_KEY+'_legacy',J3_SLOTS=[J3_KEY,J3_KEY+'_s2',J3_KEY+'_s3'],SUN2_SAVE='borrowed-sun-geonnen-1';
 const J3_FORMAT='the-borrowed-sun-3-save',SUN2_FORMAT='the-borrowed-sun-2-save';
 (function(){/* 안전장치: 이 페이지에서는 3탄 키가 아닌 저장을 쓰거나 지우지 못한다 */
-  const ok=k=>J3_SLOTS.includes(String(k))||String(k)===J3_LEGACY;const P=typeof Storage!=='undefined'&&Storage.prototype;if(!P||!P.setItem)return;
+  const ok=k=>J3_SLOTS.includes(String(k))||String(k)===J3_LEGACY||String(k)===J3_SHARED;const P=typeof Storage!=='undefined'&&Storage.prototype;if(!P||!P.setItem)return;
   const s=P.setItem,r=P.removeItem;P.setItem=function(k,v){if(this===localStorage&&!ok(k)){console.warn('[지은 해] 다른 저장 쓰기 차단: '+k);return;}return s.call(this,k,v);};
   P.removeItem=function(k){if(this===localStorage&&!ok(k)){console.warn('[지은 해] 다른 저장 지우기 차단: '+k);return;}return r.call(this,k);};
   P.clear=function(){if(this===localStorage)console.warn('[지은 해] 전체 지우기 차단');};})();

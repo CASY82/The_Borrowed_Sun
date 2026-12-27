@@ -2,7 +2,7 @@
    c = {id, s 스킬, a 방식의 값, v(이름) 수치, o heroHit 에 넘길 것, dir 보는 쪽(±1), an 겨눈 각, A 동작} */
 const fxP=(k,x,y,o)=>G.fx.push(Object.assign({k,x,y,t:0,T:.4},o));
 /* 한 대: 갈래에 따라 재고, 방식에 적힌 곁효과(화상·언 몸·어질함·묶임…)를 건다 */
-function kHit(c,m,pct,x){if(G.fx.length<160&&!(m.hmT>G.t)){m.hmT=G.t+.12;fxP('hitmark',m.x+(R()-.5)*.3,m.y-.6,{ty:c.s.ty,T:.24});}const a=c.a,s=c.s;if(a.exec&&m.hp<m.mhp*.35)pct*=a.exec;if(c.mul)pct*=c.mul;const d=heroHit(m,s.ty,pct,Object.assign({w:s.w},c.o,a.sure?{sure:1}:null,x));if(!d||m.dead)return d;
+function kHit(c,m,pct,x){if(G.fx.length<160&&!(m.hmT>G.t)){m.hmT=G.t+.12;fxP('hitmark',m.x+(R()-.5)*.3,m.y-.6,{ty:c.s.ty,T:.24});}const a=c.a,s=c.s;if(a.exec&&m.hp<m.mhp*.35)pct*=a.exec;if(c.mul)pct*=c.mul;const d=heroHit(m,s.ty,pct,Object.assign({w:s.w},c.o,a.sure?{sure:1}:null,x));sunHit(c,m,d);if(!d||m.dead)return d;
   const b=(q,p)=>heroRoll(q,pct*p/100,{w:s.w,dot:1,syn:c.o.syn}).d;
   if(a.burn)burn(m,b('fire',a.burn),3);if(a.rot){const k=1+P.M.rotT/100;rot(m,b('ash',a.rot)*k,4*k);}if(a.chill)chill(m,a.chill*(1+P.M.chillT/100));if(a.slow){m.st.slow=1.5;m.slowV=a.slow;}
   if(a.stun)stun(m,a.stun);if(a.frz){stun(m,a.frz);}if(a.root)rootMob(m,a.root);if(a.kn&&!(x&&x.nokn))knock(m,c.kx!=null?(m.x<c.kx?Math.PI:0):c.dir<0?Math.PI:0,a.kn);return d;}

@@ -66,6 +66,6 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
   await page.evaluate(()=>{closeAll();openPanel('map')});
   await page.waitForTimeout(300);
   if(process.env.SHOTS)await page.screenshot({path:'/tmp/map.png'});
-  assert.deepEqual(errors,[]);assert.deepEqual(result.missing,[]);assert.equal(result.sheets,37);
+  assert.deepEqual(errors,[]);assert.deepEqual(result.missing,[]);assert.equal(result.sheets,40);
  }finally{await browser.close()}
 })();
