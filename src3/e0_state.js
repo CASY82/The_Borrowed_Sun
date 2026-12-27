@@ -120,6 +120,34 @@ const parFree=b=>{const i=PB_ORDER.indexOf(b),n=S.par.lv;return Math.floor(n/4)+
 /* 열린 뒤로 레벨마다 두 점씩: 60에 여는 궁극기도 69에는 20까지 익는다 */
 const skMax=id=>Math.min(20,2*(S.lv-reqOf(id))+2);
 function skWhy(id){const p=preOf(id);if(!inCls(id))return '다른 직업의 스킬';if(S.lv<reqOf(id))return reqOf(id)+'레벨부터';if(p&&!S.sk[p])return '먼저 「'+SK[p].n+'」';if((S.sk[id]||0)>=skMax(id))return (S.sk[id]>=20)?'다 익혔다':'지금 레벨에서는 여기까지';if(S.sp<1)return '스킬 점수가 없다';return '';}
+function refundWhy(id){
+  if(!inCls(id)||!Number.isInteger(S.sk[id])||S.sk[id]<1)return '투자한 점수가 없습니다';
+  if(!G.hero?.safe)return '마을에서 회수할 수 있습니다';
+  if(S.sk[id]===1){
+    const child=Object.keys(S.sk).find(k=>S.sk[k]>0&&inCls(k)&&preOf(k)===id);
+    if(child)return '「'+SK[child].n+'」부터 회수하세요';
+  }
+  return '';
+}
+function refundPoint(id){
+  const why=refundWhy(id);
+  if(why){toast(why);return false;}
+  if(--S.sk[id]===0){
+    delete S.sk[id];
+    const b=S.bar;
+    if(b.L===id)b.L='atk';
+    if(b.R===id)b.R=null;
+    b.k=b.k.map(v=>v===id?null:v);
+  }
+  S.sp++;
+  const h=G.hero,s=SK[id];
+  const effect=s.k==='buff'?s.a.k:({bone_hand:'bone',clay_coat:'clay',take_turns:'turns',rub_hands:'hot',vent:'ventb',w_eye:'storm',w_shout:'shout',a_roll:'rolled',m_blink:'blinked'})[id];
+  if(effect)delete h.bf[effect];
+  if(id==='ash_quilt')h.quilt=0;
+  if(h.act?.id===id)h.act=null;
+  G.dirty=true;
+  return true;
+}
 function learn(id){if(skWhy(id))return false;S.sk[id]=(S.sk[id]||0)+1;S.sp--;if(SK[id].tab!=='pas'&&S.sk[id]===1){const b=S.bar;if(![b.L,b.R,...b.k].includes(id)){if(b.L==='atk'&&id===CLASS[S.cls].bar)b.L=id;else if(!b.R)b.R=id;else{const i=b.k.indexOf(null);if(i>=0)b.k[i]=id;}}}G.dirty=true;return true;}
 /* 쓰는 셈 */
 const areaPhase=()=>questDone('m310')?'morning':questDone('m304')?'night':questDone('m210')?'half':'cough';

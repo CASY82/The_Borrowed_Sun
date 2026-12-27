@@ -1427,6 +1427,34 @@ const parFree=b=>{const i=PB_ORDER.indexOf(b),n=S.par.lv;return Math.floor(n/4)+
 /* 열린 뒤로 레벨마다 두 점씩: 60에 여는 궁극기도 69에는 20까지 익는다 */
 const skMax=id=>Math.min(20,2*(S.lv-reqOf(id))+2);
 function skWhy(id){const p=preOf(id);if(!inCls(id))return '다른 직업의 스킬';if(S.lv<reqOf(id))return reqOf(id)+'레벨부터';if(p&&!S.sk[p])return '먼저 「'+SK[p].n+'」';if((S.sk[id]||0)>=skMax(id))return (S.sk[id]>=20)?'다 익혔다':'지금 레벨에서는 여기까지';if(S.sp<1)return '스킬 점수가 없다';return '';}
+function refundWhy(id){
+  if(!inCls(id)||!Number.isInteger(S.sk[id])||S.sk[id]<1)return '투자한 점수가 없습니다';
+  if(!G.hero?.safe)return '마을에서 회수할 수 있습니다';
+  if(S.sk[id]===1){
+    const child=Object.keys(S.sk).find(k=>S.sk[k]>0&&inCls(k)&&preOf(k)===id);
+    if(child)return '「'+SK[child].n+'」부터 회수하세요';
+  }
+  return '';
+}
+function refundPoint(id){
+  const why=refundWhy(id);
+  if(why){toast(why);return false;}
+  if(--S.sk[id]===0){
+    delete S.sk[id];
+    const b=S.bar;
+    if(b.L===id)b.L='atk';
+    if(b.R===id)b.R=null;
+    b.k=b.k.map(v=>v===id?null:v);
+  }
+  S.sp++;
+  const h=G.hero,s=SK[id];
+  const effect=s.k==='buff'?s.a.k:({bone_hand:'bone',clay_coat:'clay',take_turns:'turns',rub_hands:'hot',vent:'ventb',w_eye:'storm',w_shout:'shout',a_roll:'rolled',m_blink:'blinked'})[id];
+  if(effect)delete h.bf[effect];
+  if(id==='ash_quilt')h.quilt=0;
+  if(h.act?.id===id)h.act=null;
+  G.dirty=true;
+  return true;
+}
 function learn(id){if(skWhy(id))return false;S.sk[id]=(S.sk[id]||0)+1;S.sp--;if(SK[id].tab!=='pas'&&S.sk[id]===1){const b=S.bar;if(![b.L,b.R,...b.k].includes(id)){if(b.L==='atk'&&id===CLASS[S.cls].bar)b.L=id;else if(!b.R)b.R=id;else{const i=b.k.indexOf(null);if(i>=0)b.k[i]=id;}}}G.dirty=true;return true;}
 /* 쓰는 셈 */
 const areaPhase=()=>questDone('m310')?'morning':questDone('m304')?'night':questDone('m210')?'half':'cough';
@@ -3172,7 +3200,10 @@ const RP={
    LV.forEach((v,i)=>{const e=el('div','tier'+(S.lv>=v?' on':''),v);e.style.gridRow=i+2;t.append(e);});
    D.forEach((L,c)=>L.slice(1).forEach(([v,id],j)=>{const s=SK[id],l=S.sk[id]||0,e=sl(id),why=skWhy(id),r0=LV.indexOf(v)+2;if(j){const a=LV.indexOf(L[j][0])+3,w=el('div','wire'+(S.sk[L[j][1]]?' on':''));w.style.gridColumn=c+2;w.style.gridRow=(a-1)+'/'+(r0+1);t.append(w);}
      const n=el('div','node'+(l?' has':'')+(!why?' can':'')+(!l&&why?' lock':'')+(s.ult?' ult':'')+(G.ui.sk===id?' sel':''),'<div class="sk"><img src="'+skURL(id)+'" alt=""></div><span>'+s.n+'</span><b>'+l+(e>l?'<span class="ok">+'+(e-l)+'</span>':'')+'</b>');n.style.gridColumn=c+2;n.style.gridRow=r0;n.onclick=()=>{G.ui.sk=id;renderPanel('skill');};n.ondblclick=()=>{if(learn(id)){snd('step2');buildBars();refreshUI();}};t.append(n);}));p.append(t);
-   const id=G.ui.sk;if(id){const d=el('div','skd',skHTML(id));const why=skWhy(id);const put=n=>()=>{let k=0;while(k<n&&learn(id))k++;if(k){snd('step2');buildBars();refreshUI();}};d.append(row(btn('+1 익히기',put(1),'go',!!why),btn('+5',put(5),'',!!why),el('span','dim',why)));if(SK[id].tab!=='pas'&&S.sk[id]){const a=el('div','asg');a.append(el('span','dim','칸에 놓기 '));for(const k of ['L','R',0,1,2,3,4,5])a.append(btn(KN(k),()=>{setBar(k,id);},barId(k)===id?'on':''));d.append(el('p'),a);}p.append(d);}else p.append(el('p','dim','스킬을 누르면 설명이 나온다. 두 번 누르면 바로 익힌다.'));
+   const id=G.ui.sk;if(id){const d=el('div','skd',skHTML(id));const why=skWhy(id);const put=n=>()=>{let k=0;while(k<n&&learn(id))k++;if(k){snd('step2');buildBars();refreshUI();}};d.append(row(btn('+1 익히기',put(1),'go',!!why),btn('+5',put(5),'',!!why),btn('−1 회수',()=>{
+     if(!refundPoint(id))return;
+     buildBars();refreshUI();saveNow();toast(SK[id].n+' · 1점 회수');
+   },'',!S.sk[id]),el('span','dim',why)));if(SK[id].tab!=='pas'&&S.sk[id]){const a=el('div','asg');a.append(el('span','dim','칸에 놓기 '));for(const k of ['L','R',0,1,2,3,4,5])a.append(btn(KN(k),()=>{setBar(k,id);},barId(k)===id?'on':''));d.append(el('p'),a);}p.append(d);}else p.append(el('p','dim','스킬을 누르면 설명이 나온다. 두 번 누르면 바로 익힌다.'));
    const c=S.resets<3?0:S.lv*S.lv*10;p.append(el('p'),row(btn('왼쪽 칸은 기본 공격으로',()=>setBar('L','atk')),btn('찍은 점수 돌려받기 '+(c?fmt(c)+' 단추':'(공짜 '+(3-S.resets)+'번)'),()=>{if(!G.hero.safe){toast('마을에서만 할 수 있다');return;}if(S.gold<c){toast('단추가 모자라다');return;}S.gold-=c;S.resets++;for(const k in S.sk){S.sp+=S.sk[k];}S.sk={};S.bar={L:'atk',R:null,k:[null,null,null,null,null,null]};G.hero.quilt=0;for(const k in BUFN)if(!['shrine','sockb','towel','noodle','morn','rest','trophy'].includes(k))delete G.hero.bf[k];for(const z of G.zones)if(z.own)z.dead=true;G.dirty=true;buildBars();refreshUI();toast('모두 돌려받았다');})));},
  quest(p){head(p,'일',()=>closeL());const L=QUESTS.filter(q=>S.q[q.id]&&S.q[q.id].s!==2),av=QUESTS.filter(qAvail);const one=(q,i)=>{const s=S.q[q.id];let h='<div><b style="color:'+(isMain(q)?'var(--gold)':'#9ad0ff')+'">'+esc(q.title)+'</b> <small class="dim">Lv '+q.lv+(q.chapter?' · '+q.part+'부 '+q.chapter:'')+'</small><br>';if(!s)h+='<small>'+esc(NPC[q.giver].name)+' · '+esc(PLACE[NPC[q.giver].place].name)+'</small>';else if(s.s===3)h+='<small class="ok">'+esc(NPC[q.turnIn].name)+'에게 돌아가기 ('+esc(PLACE[NPC[q.turnIn].place].name)+')</small>';else{const A=actIdx(q);h+=q.objectives.map((o,j)=>{const dn=(s.c[j]||0)>=o.n,on=A.includes(j);return on||dn?'<small class="'+(dn?'dim':'')+'">'+(dn?'✓ ':'· ')+JArt.tag({qi:o.item||o.target})+esc(o.text)+(o.n>1&&o.type!=='defend'?' '+(s.c[j]||0)+'/'+o.n:'')+'</small>':'';}).filter(Boolean).join('<br>');}const e=el('div','li',h+'</div>');e.append(btn(S.track===q.id||!S.track&&i===0&&isMain(q)?'따라가는 중':'따라가기',()=>{S.track=q.id;G.uiQ=true;setGuide();renderPanel('quest');}));return e;};
    p.append(el('h3','','하고 있는 일'));if(!L.length)p.append(el('p','dim','없다.'));L.sort((a,b)=>isMain(b)-isMain(a)).forEach((q,i)=>p.append(one(q,i)));if(av.length){p.append(el('h3','','기다리는 사람'));av.sort((a,b)=>isMain(b)-isMain(a)||a.lv-b.lv).slice(0,14).forEach(q=>p.append(one(q,9)));}const dn=W.mainQuests.filter(q=>questDone(q.id)).length;p.append(el('p','dim','이야기 '+dn+' / 32 · 부탁 '+W.sideQuests.filter(q=>questDone(q.id)).length+' / 28 · 나루 벽 '+Object.keys(S.find).filter(k=>k[0]==='n').length+' / 36'));},
