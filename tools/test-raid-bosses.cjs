@@ -38,5 +38,16 @@ run('save()');const r2=boot();r2('continueGame()');assert.equal(r2('raidState().
 r2("raidState().pickWeek='2000-1-3'");assert.equal(r2('raidPick()'),r2('raidWeekBoss()'));
 r2("raidState().pickWeek=raidWeek();raidState().pick=RAID_BOSSES.find(b=>b.k!==raidWeekBoss()).k;S.state='play';S.talk=null;loadMap('raid_cradle','town');npcTalk('goram')");
 const back=r2("S.talk.choices.findIndex(c=>c.label.startsWith('이번 주 매듭으로'))");assert.ok(back>=0,'reset choice');r2('chooseTalk('+back+')');assert.equal(r2('raidPick()'),r2('raidWeekBoss()'));
+/* 세기: 어느 레벨이든 같은 레벨 필드 보스보다 체력이 많고, 레벨이 오르면 줄지 않으며, 졸개도 함께 자란다. 옛 최단 기록은 한 번만 비운다 */
+{const r3=boot();r3('S.state="play";chs("p3c12").done=true');let prev=0;
+ const enter=k=>r3(`raidState().pick='${k}';raidState().pickWeek=raidWeek();loadMap('raid_cradle','town');loadMap('raid_circuit','raid_cradle');S.fade=0;S.fadeTo=null;S.state='play';S.talk=null;updateTQ(1/60)`);
+ for(const lv of [50,60,70,80,90,100,130,150,170,200,230,240,250]){r3(`S.lv=${lv}`);enter('ledger');const b=JSON.parse(r3('JSON.stringify({hp:raidRun.boss.hpMax,atk:raidRun.boss.d.atk})'));
+  assert.ok(b.hp>=prev,'hp grows '+lv);prev=b.hp;const f=JSON.parse(r3(`JSON.stringify(MOBS['hb${Math.floor(lv/10)*10-10}_boss']||null)`));
+  if(f&&f.lv===lv){assert.ok(b.hp>f.hp,`Lv${lv} 레이드 ${b.hp} > 필드 보스 ${f.hp}`);assert.ok(b.atk>f.atk,`Lv${lv} 공격`);}
+  assert.ok(r3('MOBS.raid_page.hp')>1e4&&r3('MOBS.raid_page.lv')===r3('raidRun.boss.d.lv'));}
+ const most=r3(`(()=>{let m=0;raidRun.boss.hp=raidRun.boss.hpMax*.3;for(let i=0;i<60*90;i++){P.inv=1;S.state='play';updateTQ(1/60);m=Math.max(m,enemies.filter(e=>e.kind==='raid_page'&&!e.gone).length);}return m;})()`);assert.ok(most>=2&&most<=4,'나방 상한 '+most);
+ /* 쓰러지면 마을로, 다시 들어가면 새로 시작 */
+ r3("S.state='dead';respawn();S.state='play'");assert.equal(r3('M.id'),'town');assert.equal(!!r3('S.bossActive'),false);enter('gear');assert.equal(r3('raidRun.boss.hp'),r3('raidRun.boss.hpMax'));
+ r3('S.raid={clears:3,week:"",best:1,pending:[]}');assert.equal(r3('raidState().best'),0);r3('raidState().best=400');assert.equal(r3('raidState().best'),400);assert.equal(r3('raidState().clears'),3);}
 const sequel=fs.readFileSync('geonnen/index.html','utf8');assert.ok(!sequel.includes('RAID_BOSSES'));
 console.log('PASS: 4 raid bosses — pick via Goram, weekly rotation, unique looks/patterns, rewards, save');
