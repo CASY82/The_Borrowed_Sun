@@ -54,7 +54,17 @@ function hurtPlayer(d,fx,unavoidable=false,evasionChecked=false){if(P.inv>0||P.d
 function roll(ch,mult){const st=ch.st;let v=rnd(st.min,st.max)*mult;const crit=Math.random()*100<st.crit;if(crit)v*=1.5;return {v:Math.max(1,Math.round(v)),crit};}
 function hitMob(e,mult,kb,tag){if(e.gone)return;const ch=SkillElements.current()?.owner||A();
   if(e.state==='bound'){defeatEnemy(e);return;}
+  const direct=tag!=='dot'&&tag!=='myth'&&tag!=='weaponProc'&&tag!=='weaponBurn'&&!Elements.isSecondary();
+  const wet=direct&&vuln(e)>0;
   const r=tag==='weaponProc'||tag==='weaponBurn'?{v:Math.max(1,Math.round(mult)),crit:false}:roll(ch,mult*(P.tagBuff>0?1.2:1)*(ch.id==='bran'?(typeof DEBT_HI==='function'&&ch.D>=DEBT_HI(ch)?1+rank(ch,'interest')*0.005:1)*(ch.buf.settle?1+ch.buf.settle.pct/100:1):1));if(tag!=='dot'&&tag!=='myth')r.v=Elements.damage(e,r.v,ch,tag);
+  const skill=SkillElements.current();
+  if(direct&&skill?.own==='frost'&&e.boss&&ElementMaster.gear(ch,'frost'))r.v=Math.round(r.v*1.35);
+  if(direct)e.emDirect=r.v;
+  if(wet&&r.crit&&ElementMaster.has(ch,'water')&&!(e.spoutAt>S.time)){
+    e.spoutAt=S.time+3;ElementMaster.pulse(e,'용솟음','#76d8ff');
+    vfx.push({k:'ray',tr:1,el:'water',x:e.x+e.w/2,y:e.y+e.h,t:.32,T:.32});
+    r.v+=Math.round(r.v*.4);
+  }
   e.hp-=r.v;e.flash=0.1;e.hpShow=4;S.hs=Math.max(S.hs,0.04);
   dmgs.push({x:e.x+e.w/2,y:e.y-6,v:r.v,crit:r.crit,life:1.1,vy:-34,kind:'deal',stack:(e.dmgStack=(e.dmgStack||0)+1)});
   if(e.d.pack)for(const o of enemies)if(o!==e&&!o.gone&&o.d.vk===e.d.vk&&Math.abs(o.x-e.x)<150)o.hpShow=Math.max(o.hpShow,3);
@@ -62,7 +72,7 @@ function hitMob(e,mult,kb,tag){if(e.gone)return;const ch=SkillElements.current()
   burst(e.x+e.w/2,e.y+e.h/2,r.crit?'#ffd07a':'#e6f2ff',r.crit?10:6,90);
   if(tag!=='dot'&&tag!=='myth')Elements.proc(e,ch,r.v);if(e.hp<=0)defeatEnemy(e);}
 // Keep the existing reward/quest/boss hook chain, always at the former full reward rate.
-function defeatEnemy(e){if(e.gone)return;e.hp=0;e.vx=0;e.state='dead';harvest(e,true);}
+function defeatEnemy(e){if(e.gone)return;e.hp=0;ElementMaster.death(e,A());e.vx=0;e.state='dead';harvest(e,true);}
 function harvest(e,full){if(e.gone)return;e.gone=true;e.dis=0.6;const d=e.d;
   let gain=e.noReward?0:(P.cur==='bran'?30:20)+(P.cur==='bran'?rank(C.bran,'reap'):0);
   S.H=Math.min(60,S.H+gain);burst(e.x+e.w/2,e.y+e.h/2,'#ffe7a8',e.boss?60:20,e.boss?140:90);

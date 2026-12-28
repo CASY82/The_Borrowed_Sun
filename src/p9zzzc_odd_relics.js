@@ -63,6 +63,22 @@ const OddRelics=(()=>{
    price:Math.max(1000,Math.round(ref.price*2)),stats,element,desc,relic:{cell,mods,kind,power,options,trigger:triggers[kind]&&triggers[kind][1]+' · '+triggers[kind][0]+'초마다'}};
   return id;
  });
+ // 기존 고유 장비와 같은 레벨 구간·획득 경로를 사용한다.
+ for(const [key,lv,name,element,cell,desc] of [
+  ['fire',60,'꺼지지 않는 심지','fire',1,'화상 상한 +3겹 · 봉랍 폭발은 5겹 유지'],
+  ['sun',90,'정오의 파편','sun',3,'태양빛 요구량 −1겹 · 최소 3겹 · 다른 기술로 폭발'],
+  ['ink',110,'심연의 잉크병','ink',5,'독 성장 속도 2배 · 최대 배율 유지'],
+  ['shock',130,'하늘을 꿰는 못','shock',7,'연쇄 대상 +3명'],
+  ['frost',150,'겨울의 유언','frost',9,'빙결 면역 보스에게 서리 직격 피해 +35%'],
+  ['shadow',170,'두 번째 그림자','ink',11,'그림자 추가 추격 +25%p · 최대 100%'],
+  ['bind',190,'집행자의 족쇄','bind',13,'일반 적 속박 종료 시 20%로 1초 재속박 · 6초 대기']
+ ]){
+  const id='element_ring_'+key,ref=refGear('ring',lv);
+  ITEMS[id]={name,type:'equip',slot:'ring',who:'any',icon:'ring',exclusive:true,rare:true,reqLv:lv,
+   price:Math.round(ref.price*2),stats:{hp:Math.round(ref.stats.hp*.9)},element,desc,
+   relic:{cell,mods:{skdmg:5,critx:3},kind:'em_'+key,power:0,options:'스킬 피해 +5% · 치명타 +3%'}};
+  ids.push(id);
+ }
  const im=new Image(),cache=[];
  const ready=new Promise(resolve=>{
   im.onload=resolve;im.onerror=()=>{GameArt.errors.push('odd-relics.png');resolve();};
@@ -72,8 +88,14 @@ const OddRelics=(()=>{
  const oldIcon=icon;
  icon=function(x){
   const r=ITEMS[iid(x)]?.relic;if(!r||!im.naturalWidth)return oldIcon(x);
-  const i=r.cell;if(cache[i])return cache[i];
-  const c=mkC(96,96);c.getContext('2d').drawImage(im,i%5*96,Math.floor(i/5)*96,96,96,0,0,96,96);
+  const special=r.kind.startsWith('em_'),i=special?r.kind:r.cell;if(cache[i])return cache[i];
+  const c=mkC(96,96);c.getContext('2d').drawImage(im,r.cell%5*96,Math.floor(r.cell/5)*96,96,96,0,0,96,96);
+  if(special){
+   const g=c.getContext('2d'),color={fire:'#ff8055',sun:'#ffdc66',ink:'#8470cd',shock:'#7bbaff',frost:'#b5f4ff',shadow:'#de89ef',bind:'#a9c0c6'}[r.kind.slice(3)];
+   g.fillStyle='#181426';g.fillRect(60,60,36,36);g.fillStyle=color;
+   for(let j=-3;j<=3;j++){const w=4-Math.abs(j);g.fillRect(78-w*4,76+j*4,w*8,4);}
+   g.fillStyle='#fff';g.fillRect(74,70,6,6);
+  }
   return cache[i]=c;
  };
  const oldName=enName;

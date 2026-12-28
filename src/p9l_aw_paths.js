@@ -211,7 +211,7 @@ const traitAll=k=>Math.max(C.seon?trait(C.seon,k):0,C.bran?trait(C.bran,k):0);
    옆으로 옮겨붙는 것은 기본 효과가 아니라 패시브(s1b_sig·d1b0_sig2)를 찍어야 나온다. */
 const BURN={max:5,t:4,pow:0.03};
 const burnN=e=>e.burnT>0&&e.burns?e.burns.length:0;
-const burnCap=ch=>BURN.max+Math.floor(trait(ch,'burnCap'));
+const burnCap=ch=>BURN.max+Math.floor(trait(ch,'burnCap'))+(ElementMaster.gear(ch,'fire')?3:0);
 function burnSum(e){let t=0,m=0;for(const b of e.burns||[]){t=Math.max(t,b.t);m+=b.m;}for(const b of e.embers||[]){t=Math.max(t,b.t);m+=b.m;}e.burnT=t;e.burnM=m;}
 function burnAdd(e,m,t,em,ch){const L=e.burns=e.burns||[],cap=burnCap(ch||A());
   if(L.length<cap)L.push({t,m,em});
@@ -221,7 +221,7 @@ function burnTickDown(e,dt){for(const b of e.burns||[]){b.t-=dt;if(b.t<=0&&b.em>
   if(e.burns)e.burns=e.burns.filter(b=>b.t>0);if(e.embers){for(const b of e.embers)b.t-=dt;e.embers=e.embers.filter(b=>b.t>0).slice(-BURN.max);}}
 /* 화염 스킬이 맞은 뒤: 봉랍 녹이기(꽉 찬 화상이 터짐) · 녹는 쇠(쇳물이 튐) */
 function burnFull(e,m,ch){if(e.gone||burnN(e)<BURN.max)return;const x=e.x+e.w/2,y=e.y+e.h/2,near=r=>live().filter(o=>o!==e&&Math.hypot(o.x+o.w/2-x,o.y+o.h/2-y)<r);
-  const pop=trait(ch,'burnPop')/100;if(pop&&!(e.burnPopAt>S.time)){e.burnPopAt=S.time+5;let left=0;for(const b of e.burns)left+=b.m*Math.ceil(b.t/0.5);
+  const pop=trait(ch,'burnPop')/100;if(pop&&!(e.burnPopAt>S.time)){e.popFrame=S.time;e.burnPopAt=S.time+5;let left=0;for(const b of e.burns)left+=b.m*Math.ceil(b.t/0.5);
     vfx.push({k:'ring',tr:1,col:EL.fire.rgb,r0:6,r1:70,t:0.35,T:0.35});burst(x,y,'#ff8a3a',16,100);for(const o of near(70))dotHit(o,left*pop/2);dotHit(e,left*pop);}
   const sp=trait(ch,'burnSplash')/100;if(sp&&!e.gone){const L=near(70).slice(0,4);burst(x,y,'#ffb060',5,70);if(L.length)for(const o of L)dotHit(o,m*sp);else dotHit(e,m*sp/2);}}
 function applyEl(e,el,m,o){if(e.gone)return;const ch=A(),dur=1+trait(ch,'statT')/100,mas=masOf(ch,el)*2/100+(typeof elB==='function'?elB(ch,el):0);o=o||{};
@@ -230,10 +230,11 @@ function applyEl(e,el,m,o){if(e.gone)return;const ch=A(),dur=1+trait(ch,'statT')
   if(el==='frost'){e.chill=(e.chill||0)+(o.stacks||1);e.chillT=2.5*dur;if(e.chill>=3){e.chill=0;freezeE(e,1.2);}}
   if(el==='shock'){e.shockT=2*dur;if(!o.noArc)shockArc(e,m,ch,mas);}
   /* 먹물 독: 겹치지 않고 8초 간다. 묻은 채로 1초가 지날 때마다 10%씩 세진다 (2배까지). 다시 묻히면 시간만 새로, 세기는 더 센 쪽 */
-  if(el==='ink'){const v=m*0.06*(1+mas+(sigR('b2a_sig')*3+trait(ch,'inkP'))/100);if(!(e.inkT>0)){e.inkAge=0;e.inkM=0;}e.inkT=8*dur;e.inkM=Math.max(e.inkM||0,v);e.inkCap=2+trait(ch,'inkCap');e.inkTick=e.inkTick||0.5;}
+  if(el==='ink'){const v=m*0.06*(1+mas+(sigR('b2a_sig')*3+trait(ch,'inkP'))/100);if(!(e.inkT>0)){e.inkAge=0;e.inkReal=0;e.inkM=0;}e.inkT=8*dur;e.inkM=Math.max(e.inkM||0,v);e.inkCap=2+trait(ch,'inkCap');e.inkTick=e.inkTick||0.5;}
   /* 바람: 나에게 끌려오고, 세 번 휩쓸리면 기절 */
   if(el==='wind'){e.windT=2.5*dur;if(!o.noPull&&!bigE(e)){const d=pc().x+P.face*20-(e.x+e.w/2);e.x+=clamp(d*0.35,-30,30);}
-    if(!(e.windLock>S.time)&&(e.windN=(e.windN||0)+1)>=3){const t=0.8*(1+mas+trait(ch,'windStun')/100);e.windN=0;e.windLock=S.time+t+1;stunE(e,t);}}
+    if(!(e.windLock>S.time)&&(e.windN=(e.windN||0)+1)>=3){const t=0.8*(1+mas+trait(ch,'windStun')/100);e.windN=0;e.windLock=S.time+t+1;stunE(e,t);
+      if(ElementMaster.has(ch,'wind')){e.vortex=S.time+1;e.vortexX=midE(e).x;e.windOwner=ch;ElementMaster.pulse(e,'회오리눈','#96efd0');}}}
   if(el==='bind')bindE(e,o.bind||1.5);
   if(el==='fire'&&!o.noArc)burnFull(e,m,ch);
   if(o.mark)e.markT=S.time+o.mark*dur;
@@ -243,7 +244,8 @@ function burnSpread(e,to,n){const L=(e.burns||[]).slice().sort((a,b)=>b.m-a.m).s
 /* 끌려오거나 묶이지 않는 큰 적 */
 const bigE=e=>!!(e.boss||e.fboss||e.gb||e.g2boss||e.rboss);
 /* 속박: 자리에서 움직이지 못할 뿐 공격은 한다 (p9zzzb Elements.tick 이 rootUntil 동안 가로 위치를 잡아 둔다). 큰 적은 묶임 표시만 남아 조이기가 듣는다 */
-function bindE(e,t){if(e.gone||e.state==='bound')return;e.bindT=Math.max(e.bindT||0,S.time+t);if(!bigE(e))e.rootUntil=Math.max(e.rootUntil||0,S.time+t);}
+function bindE(e,t){if(e.gone||e.state==='bound')return;if(ElementMaster.gear(A(),'bind')&&!e.release)e.release={ch:A(),v:0};
+  e.bindT=Math.max(e.bindT||0,S.time+t);if(!bigE(e))e.rootUntil=Math.max(e.rootUntil||0,S.time+t);}
 const bound=e=>e.bindT>S.time;
 /* 기절에 면역인 보스는 대신 3초 흔들린다: 받는 피해 +10%, 「기절한 적」 조건이 듣는다. 끝나고 3초는 다시 걸리지 않는다 */
 const swaying=e=>e.swayT>S.time;
@@ -260,11 +262,11 @@ function freezeE(e,t){if(e.gone||e.state==='bound')return;const ch=A();
 function dotHit(e,m){if(e.gone)return;const st=e.stun,vx=e.vx;hitMob(e,m,0,'dot');if(!e.gone){e.stun=st;e.vx=vx;}}
 function vfxLine(a,b,rgb){vfx.push({k:'line',tr:1,col:rgb,from:midE(a),x:b.x+b.w/2,y:b.y+b.h/2,t:0.25,T:0.25});burst(b.x+b.w/2,b.y+b.h/2,'rgb('+rgb+')',5,60);}
 /* 상태 진행 · 둔화 */
-const _updateMob_el=updateMob;updateMob=function(e,dt){const x0=e.x;_updateMob_el(e,dt);if(e.gone)return;
+const _updateMob_el=updateMob;updateMob=function(e,dt){const x0=e.x;_updateMob_el(e,dt);if(e.gone)return;ElementMaster.tick(e,dt);
   if(vuln(e)){if(!e.boss)e.x=x0+(e.x-x0)*(1-VULN.slow);if(e.vulnAct>0)e.cd+=dt*e.vulnAct;if(Math.random()<dt*3)burst(e.x+e.w/2,e.y+4,'#7ac8ff',1,20);}
   if(e.chillT>0){e.chillT-=dt;if(!e.boss)e.x=x0+(e.x-x0)*0.55;if(e.chillT<=0)e.chill=0;if(Math.random()<dt*3)burst(e.x+e.w/2,e.y+4,'#c8f0ff',1,20);}
   if(e.burnT>0){e.burnTick-=dt;if(e.burnTick<=0){e.burnTick=0.5;burnSum(e);dotHit(e,e.burnM);burst(e.x+e.w/2,e.y+e.h/2,'#ff9a4a',2+burnN(e),40);if(e.gone)return;}burnTickDown(e,dt);burnSum(e);}
-  if(e.inkT>0){e.inkT-=dt;e.inkAge=(e.inkAge||0)+dt;e.inkTick-=dt;if(e.inkTick<=0){e.inkTick=0.5;dotHit(e,e.inkM*Math.min(e.inkCap||2,1+(e.inkAge||0)*0.1));if(e.gone)return;burst(e.x+e.w/2,e.y+e.h/2,'#7a6ab8',3,30);}}
+  if(e.inkT>0){e.inkT-=dt;e.inkReal=(e.inkReal||0)+dt;e.inkAge=(e.inkAge||0)+dt*(ElementMaster.gear(A(),'ink')?2:1);e.inkTick-=dt;if(e.inkTick<=0){e.inkTick=0.5;dotHit(e,e.inkM*Math.min(e.inkCap||2,1+(e.inkAge||0)*0.1));if(e.gone)return;burst(e.x+e.w/2,e.y+e.h/2,'#7a6ab8',3,30);}}
   if(e.shockT>0){e.shockT-=dt;shockHold(e,dt);if(e.gone)return;}else e.shockRun=0;if(e.windT>0)e.windT-=dt;if(e.iceM!=null&&!iced(e))iceBreak(e);};
 /* 받는 피해 증가 */
 const _hitMob_el=hitMob;hitMob=function(e,m,kb,tag){if(e&&!e.gone){let a=0;const now=S.time;

@@ -1,6 +1,6 @@
 const fs0=require('fs');eval(fs0.readFileSync('tools/test-world-art.cjs','utf8').split('const assert=')[0]+`
 const assert=require('node:assert/strict'),run=s=>vm.runInContext(s,c);
-for(const im of images){const data=fs.readFileSync(im.src.replace('./','').split('?')[0]);im.width=im.naturalWidth=data.readUInt32BE(16);im.height=im.naturalHeight=data.readUInt32BE(20);im.complete=true;im.onload();}
+for(const im of images){const data=fs.readFileSync(im.src.replace('./','').split('?')[0]);loadTestImage(im,data);}
 for(const who of ['seon','bran'])for(const stage of ['base','aw1','aw2','aw3'])for(const branch of ['atk','def','pas']){
  const expr='SKILLS.'+who+'.filter(s=>'+(stage==='base'?'s.tab==='+JSON.stringify(branch):'s.tab==='+JSON.stringify(stage)+'&&(s.branch||"").startsWith('+JSON.stringify(branch)+')')+')';
  assert.ok(run(expr+'.length')>0,who+stage+branch);

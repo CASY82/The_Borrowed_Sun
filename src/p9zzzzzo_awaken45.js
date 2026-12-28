@@ -160,7 +160,8 @@ const pairOf=(ch,c)=>{const a=elOf(ch,c.a),b=elOf(ch,c.b);return a&&b?PAIRS[pair
 const needLv=c=>LV[game][c.tab][c.row];
 const iga=w=>{const k=w.charCodeAt(w.length-1)-0xAC00;return k>=0&&k<11172&&k%28?'이':'가';};
 const text=(c,l)=>{const ch=C[c.char],q=c.a&&pairOf(ch,c);
-  return c.desc.replace('{pair}',q?'「'+q.name+'」'+iga(q.name):'(두 차수의 빌드에 따라 다르다)가').replace('{pairDesc} · ',q?q.desc+' · ':'').replace(/\{(\w+)\}/g,(m,v)=>c.vals[v]?num(valAt(c,v,l)):m);};
+  const bonus=q&&ElementMaster.reactions[ElementMaster.pair(pathOf(ch,c.a).el,pathOf(ch,c.b).el)];
+  return c.desc.replace('{pair}',q?'「'+q.name+'」'+iga(q.name):'(두 차수의 빌드에 따라 다르다)가').replace('{pairDesc} · ',q?q.desc+(bonus?' · '+bonus:'')+' · ':'').replace(/\{(\w+)\}/g,(m,v)=>c.vals[v]?num(valAt(c,v,l)):m);};
 const quiet=fn=>{busy++;try{return fn();}finally{busy--;}};
 const after=(t,fn)=>later(t,()=>quiet(fn));
 const mid=e=>({x:e.x+e.w/2,y:e.y+e.h/2});
@@ -217,22 +218,26 @@ function tryMix(ch,n){const T=last[ch.id]=last[ch.id]||{},win=mixWin(ch);T[n]=S.
   if(w==='seon'&&rk(ch,'v1'))for(const i in ch.cd)ch.cd[i]=Math.max(0,ch.cd[i]-val(ch,'v1','cd'));
   ch.cd[c.id]=val(ch,k,'cd');
   if(rk(ch,'deep'))ch.buf.deep45={sid:cell(ch,'deep').id,t:5,p:val(ch,'deep','dmg')};
-  mixCast(ch,q,skMult(ch,skDef(ch,c.id),q.m+q.ml*rk(ch,k))*syn(ch,[a,b])*up,t,ea,eb);}
+  mixCast(ch,q,skMult(ch,skDef(ch,c.id),q.m+q.ml*rk(ch,k))*syn(ch,[a,b])*up,t,ea,eb,ElementMaster.pair(pathOf(ch,a).el,pathOf(ch,b).el));}
 /* 새벽 「셋에게 나눈 빛」 */
 function handLight(ch){S.g2.mix45T=S.time+5;S.g2.mix45P=val(ch,'v2','dmg');const id=cell(ch,'v2').id,m=selMate();if(ch.cd[id]>0||!m||m.down)return;
   ch.cd[id]=val(ch,'v2','cd');m.stage=Math.min(3,m.stage+1);m.decayT=G2C.decay;burst(m.x+m.w/2,m.y+m.h/2,'#ffe7a8',16,70);floats.push({x:m.x+m.w/2,y:m.y-10,t:'빛 +1단',life:.9,col:'#ffe7a8'});}
-function mixCast(ch,q,m,t,ea,eb){const c=mid(t),gy=t.y+t.h,st=q.state,many=q.hits>1,amp=whoOf(ch)==='bran'&&rk(ch,'v2')?val(ch,'v2','amp'):0;let i=0;
+function mixCast(ch,q,m,t,ea,eb,combo){
+  const eligible=new Set(live().filter(o=>ElementMaster.reaction(combo,o)));
+  let fired=false;const c=mid(t),gy=t.y+t.h,st=q.state,many=q.hits>1,amp=whoOf(ch)==='bran'&&rk(ch,'v2')?val(ch,'v2','amp'):0;let i=0;
   const ctx={type:many?'field':'area',el:ea,scale:1/q.hits,aw:true,owner:ch};
   if(st.shield){const now=ch.shieldT>S.time?ch.shield||0:0;ch.shield=Math.max(now,ch.st.hpMax*st.shield/100);ch.shieldT=Math.max(ch.shieldT||0,S.time+5);}
   if(st.heal)ch.hp=Math.min(ch.st.hpMax,ch.hp+ch.st.hpMax*st.heal/100);
   if(st.light)ch.L=Math.min(Lmx(ch),ch.L+st.light);
-  const strike=e=>SkillElements.scope(ctx,()=>{const el=i++%2?eb:ea;hitMob(e,m,0,el);if(e.gone)return;
+  const strike=e=>SkillElements.scope(ctx,()=>{const el=i++%2?eb:ea,hp=e.hp;hitMob(e,m,0,el);if(e.gone)return;
     if(amp){e.amp45=S.time+5;e.amp45P=amp;}
     if(st.burn)stat(e,'fire',m*st.burn*(many?2:.5));if(st.ink)stat(e,'ink',m*st.ink*(many?2:.5));
     if(st.chill)stat(e,'frost',m,{stacks:st.chill});if(st.shock)stat(e,'shock',m*.3);if(st.wind)stat(e,'wind',m);
     if(st.wet)e.wetUntil=S.time+st.wet;if(st.mark)e.markT=S.time+st.mark;
     if(st.stun)stunE(e,st.stun);if(st.freeze)freezeE(e,st.freeze);
-    if(!heavy(e)){if(st.root)e.rootUntil=S.time+.7;if(st.pull)e.x+=(c.x-mid(e).x)*(many?.3:.6);}});
+    if(!heavy(e)){if(st.root)e.rootUntil=S.time+.7;if(st.pull)e.x+=(c.x-mid(e).x)*(many?.3:.6);}
+    if(!fired&&eligible.has(e)&&e.hp<hp){fired=true;ElementMaster.react(combo,e,hp-e.hp);}
+  });
   const all=f=>live().filter(f).forEach(strike),near=nearest(q.n||8,260);
   fx('mix',{q,a:ea,b:eb,x:c.x,y:c.y,gy,at:near,ch});
   floats.push({x:c.x,y:t.y-26,t:q.name,life:1.2,col:q.color});

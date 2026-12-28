@@ -8,7 +8,7 @@
    패시브 값(TRAIT): sunP 폭발 추가 피해 % · sunLess 덜 쌓아도 터짐 · sunKeep 터진 뒤 남는 겹 · sunWide 넓이 % · sunLeft 작은 해 %
      sunNext 폭발 뒤 2초 피해 % · sunL 광 · tightShare 조이기 나눔 % · smashCd 강타 간격 초 · smashP 강타 % · shadowTwice 한 번 더 % · shadowL 광 */
 const SUNB={max:5,t:8,win:1.2,r:80,splash:0.5,pow:1};
-const sunNeed=ch=>SUNB.max-Math.min(1,trait(ch,'sunLess'));
+const sunNeed=ch=>Math.max(3,SUNB.max-Math.min(1,trait(ch,'sunLess'))-(ElementMaster.gear(ch,'sun')?1:0));
 const sunN=e=>e.sunN>0&&e.sunT>S.time?e.sunN:0;
 const sunBonus=ch=>SUNB.pow*(1+masOf(ch,'sun')*2/100+elB(ch,'sun')+trait(ch,'sunP')/100);/* 폭발 추가 피해 배율 (기본 +100%) */
 const elSay=(k,r,gap)=>{if(typeof GameAudio!=='undefined'&&GameAudio.playRecipe)GameAudio.playRecipe('eltr_'+k,r,gap);};
@@ -33,7 +33,7 @@ function sunHit(e,m,ch,c,strike){
   /* 이미 깔아 둔 장판이 저절로 터뜨리지 않게, 가득 찬 뒤에 쓴 스킬만 터뜨린다 (끝에 터지는 궁극기는 예외) */
   const fire=!on&&c.tier>0&&sunN(e)>=sunNeed(ch)&&c.sid!==e.sunBy&&(c.type==='ult'||c.t0>=e.sunFull);
   const big=on||fire?m*(1+sunBonus(ch)):m,hp=e.hp,r=strike(big);if(!(e.hp<hp))return r;
-  if(fire){e.sunBoom={c,t:S.time+SUNB.win};e.sunN=Math.min(sunNeed(ch)-1,trait(ch,'sunKeep'));e.sunT=S.time+SUNB.t;e.sunBy=c.sid;sunBurst(e,big,ch,c);}
+  if(fire){e.sunBoom={c,t:S.time+SUNB.win};e.sunN=Math.min(sunNeed(ch)-1,trait(ch,'sunKeep'));e.sunT=S.time+SUNB.t;e.sunBy=c.sid;ElementMaster.solar(ch,e,e.emDirect||hp-e.hp);sunBurst(e,big,ch,c);}
   else if(!on&&!e.gone)sunStack(e,ch,c.sid);
   return r;}
 
@@ -44,14 +44,17 @@ let VULN_NOW=0;
 /* 타격: 강타 */
 const SMASH={cd:4,hp:0.08,boss:1.5};
 function smash(e,ch,dealt){if(e.gone||e.hp<=0||e.smashAt>S.time)return;const big=bigE(e)||e.elite||e.d.midp,k=1+masOf(ch,'crush')*2/100+trait(ch,'smashP')/100;
-  e.smashAt=S.time+Math.max(1,SMASH.cd-trait(ch,'smashCd'));const v=Math.max(1,Math.round((big?dealt*SMASH.boss:e.hpMax*SMASH.hp)*k)),x=e.x+e.w/2;
+  e.smashAt=S.time+Math.max(1,SMASH.cd-trait(ch,'smashCd'));const v=Math.max(1,Math.round(Math.min(big?dealt*SMASH.boss:Infinity,e.hpMax*SMASH.hp*k))),x=e.x+e.w/2;
   e.hp-=v;e.flash=.15;e.hpShow=4;dmgs.push({x,y:e.y-16,v,crit:true,life:1.2,vy:-40,kind:'deal',stack:(e.dmgStack=(e.dmgStack||0)+1)});
   floats.push({x,y:e.y-28,t:'강타',life:.8,col:'#ffb070'});vfx.push({k:'smash',x,y:e.y+e.h,t:.4,T:.4});S.shake=Math.max(S.shake||0,4);
+  if(ElementMaster.has(ch,'crush'))for(const o of ElementMaster.near(e))ElementMaster.fixed(o,v*.3);
   elSay('smash',[[150,45,.3,'triangle',.16,0],[700,120,.18,'noise',.09,0,.9]],.1);if(e.hp<=0)defeatEnemy(e);}
 /* 그림자: 따라 때리기 */
 const SHADOW={pow:0.25};
-function shadowFollow(e,ch,m){const n=1+(Math.random()*100<trait(ch,'shadowTwice')?1:0),p=SHADOW.pow*(1+masOf(ch,'shadow')*2/100);
-  for(let i=0;i<n;i++)later(.25+i*.15,()=>{if(e.gone)return;const c=midE(e);vfx.push({k:'shadowHit',x:c.x,y:c.y,f:i%2?-1:1,t:.3,T:.3});dotHit(e,m*p);
+function shadowFollow(e,ch,m){const n=1+(Math.random()*100<Math.min(100,trait(ch,'shadowTwice')+(ElementMaster.gear(ch,'shadow')?25:0))?1:0),p=SHADOW.pow*(1+masOf(ch,'shadow')*2/100);
+  const map=M,damage=e.emDirect||0;
+  for(let i=0;i<n;i++)later(.25+i*.15,()=>{if(e.gone||M!==map)return;const c=midE(e);vfx.push({k:'shadowHit',x:c.x,y:c.y,f:i%2?-1:1,t:.3,T:.3});dotHit(e,m*p);
+    if(ElementMaster.has(ch,'shadow')&&ElementMaster.third(ch,'shadow')&&!e.gone){ElementMaster.pulse(e,'잔상','#ddaaff');ElementMaster.fixed(e,damage*.25);}
     const L=trait(ch,'shadowL');if(L&&!(ch.shadowLAt>S.time)){ch.shadowLAt=S.time+.5;ch.L=Math.min(Lmx(ch),ch.L+L);}});}
 /* 속박: 조이기 */
 const TIGHT={pow:0.5,gap:1};
@@ -64,7 +67,7 @@ function tighten(e,ch,m){const p=midE(e);e.tightAt=S.time+TIGHT.gap;floats.push(
     if(c&&ch.sunNextT>S.time)m*=1+trait(ch,'sunNext')/100;
     if(own==='bind'&&c.tier>0&&bound(e)&&e.bindBy!==c.sid&&!(e.tightAt>S.time)){tight=true;m*=1+TIGHT.pow*(1+masOf(ch,'bind')*2/100+elB(ch,'bind'));}
     const hp=e.hp,strike=v=>_hm(e,v,kb,tag),r=own==='sun'?sunHit(e,m,ch,c,strike):strike(m);if(!(e.hp<hp))return r;
-    if(tight)tighten(e,ch,m);
+    if(tight){tighten(e,ch,m);if(ElementMaster.has(ch,'bind'))e.release={ch,v:e.emDirect||hp-e.hp};}
     if(own==='bind'&&!e.gone){if(!bound(e)||tight)e.bindBy=c.sid;bindE(e,1.5);}
     if(own==='crush'&&c.tier>0)smash(e,ch,hp-e.hp);
     if(mark&&!e.gone)shadowFollow(e,ch,m);

@@ -73,6 +73,7 @@ function drawBottom(){const y=490,ch=A();const gr=u.createLinearGradient(0,y,0,U
     else if(o.s){u.imageSmoothingEnabled=false;u.drawImage(skIcon(o.s),sx+3,y+9,28,28);}
     else if(!o.empty)txt(o.nm,sx+17,y+29,11,o.k==='Z'?'#e8ecf6':o.k==='D'?'#ffe08a':o.k==='F'?'#ffe7a8':'#c8f0a0','center','800');
     if(o.cd>0&&o.cdm>0){u.fillStyle='rgba(0,0,0,0.6)';const f=Math.min(1,o.cd/o.cdm);u.fillRect(sx+1,y+7+(sz-2)*(1-f),sz-2,(sz-2)*f);otxt(o.cd.toFixed(1),sx+17,y+29,11,'#fff','#000','center','800');}
+    if(o.s&&!(o.cd>0)&&ElementMaster.ready(ch,o.s))rr(sx,y+6,sz,sz,5,'rgba(255,212,73,.16)','#ffde64');
     const kl=keyOf(o.act);u.font='800 9px '+F;const kw=Math.max(12,u.measureText(kl).width+5);rr(sx+1,y+7,kw,12,3,'rgba(10,12,20,0.85)');txt(kl,sx+1+kw/2,y+16,9,'#ffffff','center','800');hit(sx,y+6,sz,sz,o.empty?()=>toggleWin('skill'):null,o.empty?'스킬 칸 '+keyOf(o.act)+' 비어 있음 · 스킬 창에서 지정':o.s?[o.s.name,o.s.desc(rank(ch,o.s.id))]:o.item?ITEMS[o.item].name:o.nm);sx+=sz+3;}
   /* 메뉴 버튼 */
   const menu=[['인벤','inv'],['장비','equip'],['능력','stat'],['스킬','skill'],['퀘스트','quest'],['키 설정','keys']];
@@ -115,6 +116,12 @@ function itemTip(id0,extra=[]){const it=ITEMS[iid(id0)],stats=[],requirements=[]
  if(it.tide){
   const compact=[];for(let i=0;i<stats.length;i+=2)compact.push(stats.slice(i,i+2).join(' · '));
   stats.splice(0,stats.length,...compact);extra=[...TideSets.lines(it.tide,A()),...extra];
+ }
+ if(it.relic?.kind?.startsWith('em_')){
+   const k=it.relic.kind.slice(3),ch=A(),on=ElementMaster.gear(ch,k);
+   const base=k==='sun'?5-Math.min(1,trait(ch,'sunLess')):5+Math.floor(trait(ch,'burnCap'));
+   const effect=k==='sun'?'폭발 준비 '+base+' → '+(base-1)+'겹':k==='fire'?'화상 상한 '+base+' → '+(base+3)+'겹':it.desc;
+   extra=[(on?'적용 중 · ':'장착 시 · ')+effect,...extra];
  }
  if(it.relic)extra=[it.relic.options,it.relic.trigger,...extra].filter(Boolean);
  const l=[enName(id0),...stats,...requirements,...(it.stats&&it.desc?[it.desc]:[]),...extra];
