@@ -1364,8 +1364,9 @@ let skillDetailPage=0,skillDetailKey="";
 function skillStageTabs(x,y){const stages=[['base','일반'],...AW_TABS],stage=S.skPage==='aw'?(S.skStage||'aw1'):'base',six=stages.length>4,step=six?80:104;
   stages.forEach(([id,label],i)=>btn(x+(six?138:180)+i*step,y+3,step-6,26,label,()=>{S.skPage=id==='base'?'base':'aw';S.skStage=id;S.skTab=id==='base'?'atk':id;S.skBranch='atk';S.skSel=null;},stage===id));
   return stage;}
-/* 선행 → 다음 스킬 선이 지나는 점. 두 줄 넘게 내려가는 선은 선행 바로 아래에서 꺾어 사이 칸을 피한다. 겹쳐 보이는 선은 tools/test-skill-wires.cjs 가 잡는다 */
-function skillWire(a,b,rh){if(a.cx===b.cx)return [[a.cx,a.cy+22],[b.cx,b.cy-22]];const my=a.cy+rh/2;return [[a.cx,a.cy+22],[a.cx,my],[b.cx,my],[b.cx,b.cy-22]];}
+/* 선행 → 다음 스킬 선이 지나는 점. 선마다 나가고 들어오는 자리를 따로 두어 어떤 두 선도 닿지 않는다(닿으면 선행이 아닌 스킬과 이어져 보인다).
+   바로 아래 줄이면 곧은 선·비스듬한 선, 두 줄 넘게 내려가면 선행 바로 아래에서 꺾어 사이 칸을 피한다. 검사: tools/test-skill-wires.cjs */
+function skillWire(a,b,rh){const d=Math.sign(b.cx-a.cx)*15,p=[a.cx+d,a.cy+23],q=[b.cx-d,b.cy-23];if(!d||b.cy-a.cy<rh*1.5)return [p,q];const my=a.cy+rh/2;return [p,[p[0],my],[q[0],my],q];}
 function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스킬 · '+ch.name);
   btn(x+526,y+38,120,26,'스킬 초기화',resetSkills);
   const stage=skillStageTabs(x,y);
@@ -1378,7 +1379,7 @@ function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스�
   (ROWS[S.skTab]||ROW_LV).forEach((lv,r)=>{txt('Lv'+lv,x+20,gy+r*rh+28,11,S.lv>=lv?'#ffd27a':'#7a6a58','left','800');});
   const pos=s=>({cx:gx+s.col*cw+50,cy:gy+s.row*rh+22});
   for(const s of list)for(const p of s.pre.filter(id=>list.some(n=>n.id===id))){const a=pos(skDef(ch,p)),b=pos(s);const ok=rank(ch,p)>0&&!missingPrerequisite(ch,skDef(ch,p));u.strokeStyle=ok?'#ffd27a':'#6a5a48';u.lineWidth=3;u.beginPath();skillWire(a,b,rh).forEach(([px,py],i)=>i?u.lineTo(px,py):u.moveTo(px,py));u.stroke();
-    u.fillStyle=ok?'#ffd27a':'#6a5a48';u.beginPath();u.moveTo(b.cx-6,b.cy-28);u.lineTo(b.cx+6,b.cy-28);u.lineTo(b.cx,b.cy-21);u.fill();u.lineWidth=1;}
+    u.fillStyle=ok?'#ffd27a':'#6a5a48';{const w=skillWire(a,b,rh),[ex,ey]=w[w.length-1],[fx,fy]=w[w.length-2],an=Math.atan2(ey-fy,ex-fx),c=Math.cos(an),n=Math.sin(an);u.beginPath();u.moveTo(ex+c*2,ey+n*2);u.lineTo(ex-c*7-n*5,ey-n*7+c*5);u.lineTo(ex-c*7+n*5,ey-n*7-c*5);u.fill();}u.lineWidth=1;}
   for(const s of list){const {cx,cy}=pos(s),r=rank(ch,s.id),why=canLearn(ch,s),sel=S.skSel===s.id;const avail=!why;
     const lockHard=!awOpen(ch,s.tab)||S.lv<skReq(s)||!!missingPrerequisite(ch,s);
     rr(cx-23,cy-23,46,46,7,sel?'#fff0b8':lockHard?'#3a342e':'#5a4c3c',sel?'#ffd23a':avail?'#ffd27a':'#8a7a62');

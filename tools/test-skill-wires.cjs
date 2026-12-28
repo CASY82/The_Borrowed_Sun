@@ -1,8 +1,10 @@
 /* 스킬 창의 선이 실제 선행 조건과 같은지 본다 (1·2탄 모든 트리, 3탄 직업 셋).
-   닿은 선을 따라 이어져 보이는 스킬이 진짜 선행과 다르거나, 선이 다른 스킬 칸을 지나가면 실패. */
+   두 선이 서로 닿거나(그러면 선행이 아닌 스킬과 이어져 보인다), 선이 다른 스킬 칸을 지나가면 실패. */
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),headless=require('./lib-headless.cjs');
 const RH=70,CW=92,HALF=23;
-const touch=(a,b)=>Math.max(a[0],b[0])<=Math.min(a[2],b[2])&&Math.max(a[1],b[1])<=Math.min(a[3],b[3]);
+/* 선을 1px 간격 점으로 찍어 거리를 잰다 */
+const dots=pts=>pts.slice(1).flatMap(([x,y],i)=>{const [a,b]=pts[i],n=Math.ceil(Math.hypot(x-a,y-b));return Array.from({length:n+1},(_,k)=>[a+(x-a)*k/n,b+(y-b)*k/n]);});
+const GAP=8;/* 선 굵기 3 + 눈에 띄는 틈 */
 const bad=[];
 for(const g of [1,2]){
  const r=headless(g,{storage:headless.unlock()});
@@ -19,18 +21,17 @@ for(const g of [1,2]){
      const p=by.get(id);
      if(!p||p.tree!==tree||p.row>=s.row){bad.push(at+s.name+' 선행을 그릴 수 없음 '+id);continue;}
      const pts=r.J(`skillWire(${JSON.stringify(pos(p))},${JSON.stringify(pos(s))},${RH})`);
-     const seg=pts.slice(1).map(([x,y],i)=>[Math.min(x,pts[i][0]),Math.min(y,pts[i][1]),Math.max(x,pts[i][0]),Math.max(y,pts[i][1])]);
-     edges.push({p,s,seg});wires++;
+     edges.push({p,s,dots:dots(pts)});wires++;
     }
    }
-   for(const e of edges){
+   edges.forEach((e,i)=>{
     for(const n of nodes){
-     if(n===e.p||n===e.s)continue;const {cx,cy}=pos(n),box=[cx-HALF,cy-HALF,cx+HALF,cy+HALF];
-     if(e.seg.some(q=>touch(q,box)))bad.push(at+e.p.name+' → '+e.s.name+' 선이 '+n.name+' 칸을 지남');
+     if(n===e.p||n===e.s)continue;const {cx,cy}=pos(n);
+     if(e.dots.some(([x,y])=>Math.abs(x-cx)<=HALF&&Math.abs(y-cy)<=HALF))bad.push(at+e.p.name+' → '+e.s.name+' 선이 '+n.name+' 칸을 지남');
     }
-    for(const f of edges)if(f.s!==e.s&&!e.s.pre.includes(f.p.id)&&e.seg.some(a=>f.seg.some(b=>touch(a,b))))
-     bad.push(at+e.s.name+' 선행이 아닌 '+f.p.name+' 와 이어져 보임');
-   }
+    for(const f of edges.slice(i+1))if(e.dots.some(([x,y])=>f.dots.some(([a,b])=>Math.hypot(x-a,y-b)<GAP)))
+     bad.push(at+'선이 닿음: '+e.p.name+' → '+e.s.name+' / '+f.p.name+' → '+f.s.name);
+   });
   }
   console.log(g+'탄',who,'스킬',list.length,'선',wires);
  }
