@@ -119,6 +119,7 @@ function refundSP(id){
     if(child){toast('「'+child.name+'」부터 회수하세요');return false;}
   }
   keepResourceRatio(ch,()=>{
+    if(id.endsWith('_mas'))ElementMaster.reset(ch);
     if(n>1)ch.sk[id]=n-1;
     else{
       delete ch.sk[id];
@@ -295,6 +296,7 @@ function drawSkillWin(){const ch=A(),x=150,y=40,w=660,h=444;panel(x,y,w,h,'스�
   txtFit(s.name,dx+74,y+104,dw-86,16,'#3a2a10','900');
   txtFit((s.active?'액티브':'패시브')+' · '+TABS.concat(AW_TABS).find(t=>t[0]===s.tab)[1]+(s.path?' · 「'+s.path+'」':s.branch?' · '+TABS.find(t=>t[0]===s.branch)[1]:'')+' · 레벨 '+r+'/'+s.max,dx+14,y+151,dw-28,12,'#7a6a50','700');
   const detail=[];const line=(t,col,b)=>{for(const l of wrap(t,dw-28,12))detail.push([l,col||'#3a2a10',b||'600']);};
+  const guide=ElementMaster.hint(ch,s);if(guide)line(guide,'#925020','800');
   const elementInfo=SkillElements.text(ch,s);if(elementInfo)line(elementInfo,'#275c91','800');
   line('필요 레벨 '+skReq(s)+(s.pre.concat(s.xpre||[]).length?' · 선행: '+s.pre.concat(s.xpre||[]).map(p=>skDef(ch,p).name+(rank(ch,p)?' ✓':'')).join(', '):''),S.lv>=skReq(s)?'#5a7a3a':'#a8432a','700');
   if(s.active&&s.cost&&rank(ch,s.id)<s.max)line('다음 단계 광 '+skillCost(ch,s,rank(ch,s.id)+1),'#7a5a2a');
