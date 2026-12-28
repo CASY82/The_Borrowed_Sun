@@ -2,6 +2,7 @@
    고임 = 건네지 못하고 한자리에 고여 엉킨 빛. 지역마다 고인 것이 다르다(장부청 먹물, 이렌 얼음, 금테 창고, 란 도장, 렌즈 탑 기름, 공허 거품, 회색 손…).
    판정 상자(e.w·e.h)와 행동은 그대로, 그리기만 바꾼다. */
 function g2Fam(k){
+  if(MOBS[k]&&MOBS[k].g2b)return null;/* 전용 도트가 있는 보스(q35) */
   if(/semtl/.test(k))return 'semtl';
   if(/oldsun|harbordrop|oilsun|fb14|mb40/.test(k))return 'oldsun';
   if(/heart/.test(k))return 'heart';

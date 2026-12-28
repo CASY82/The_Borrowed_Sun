@@ -262,12 +262,14 @@ function freezeE(e,t){if(e.gone||e.state==='bound')return;const ch=A();
 function dotHit(e,m){if(e.gone)return;const st=e.stun,vx=e.vx;hitMob(e,m,0,'dot');if(!e.gone){e.stun=st;e.vx=vx;}}
 function vfxLine(a,b,rgb){vfx.push({k:'line',tr:1,col:rgb,from:midE(a),x:b.x+b.w/2,y:b.y+b.h/2,t:0.25,T:0.25});burst(b.x+b.w/2,b.y+b.h/2,'rgb('+rgb+')',5,60);}
 /* 상태 진행 · 둔화 */
-const _updateMob_el=updateMob;updateMob=function(e,dt){const x0=e.x;_updateMob_el(e,dt);if(e.gone)return;ElementMaster.tick(e,dt);
+const _updateMob_el=updateMob;updateMob=function(e,dt){const x0=e.x;_updateMob_el(e,dt);elStatusTick(e,dt,x0);};
+/* 제 움직임을 따로 도는 적(2탄 사냥터 주인 · 중간보스 …)도 이것은 불러야 화상 · 중독 · 얼음이 듣는다. x0 = 움직이기 전 자리(둔화) */
+function elStatusTick(e,dt,x0){if(e.gone)return;ElementMaster.tick(e,dt);
   if(vuln(e)){if(!e.boss)e.x=x0+(e.x-x0)*(1-VULN.slow);if(e.vulnAct>0)e.cd+=dt*e.vulnAct;if(Math.random()<dt*3)burst(e.x+e.w/2,e.y+4,'#7ac8ff',1,20);}
   if(e.chillT>0){e.chillT-=dt;if(!e.boss)e.x=x0+(e.x-x0)*0.55;if(e.chillT<=0)e.chill=0;if(Math.random()<dt*3)burst(e.x+e.w/2,e.y+4,'#c8f0ff',1,20);}
   if(e.burnT>0){e.burnTick-=dt;if(e.burnTick<=0){e.burnTick=0.5;burnSum(e);dotHit(e,e.burnM);burst(e.x+e.w/2,e.y+e.h/2,'#ff9a4a',2+burnN(e),40);if(e.gone)return;}burnTickDown(e,dt);burnSum(e);}
   if(e.inkT>0){e.inkT-=dt;e.inkReal=(e.inkReal||0)+dt;e.inkAge=(e.inkAge||0)+dt*(ElementMaster.gear(A(),'ink')?2:1);e.inkTick-=dt;if(e.inkTick<=0){e.inkTick=0.5;dotHit(e,e.inkM*Math.min(e.inkCap||2,1+(e.inkAge||0)*0.1));if(e.gone)return;burst(e.x+e.w/2,e.y+e.h/2,'#7a6ab8',3,30);}}
-  if(e.shockT>0){e.shockT-=dt;shockHold(e,dt);if(e.gone)return;}else e.shockRun=0;if(e.windT>0)e.windT-=dt;if(e.iceM!=null&&!iced(e))iceBreak(e);};
+  if(e.shockT>0){e.shockT-=dt;shockHold(e,dt);if(e.gone)return;}else e.shockRun=0;if(e.windT>0)e.windT-=dt;if(e.iceM!=null&&!iced(e))iceBreak(e);}
 /* 받는 피해 증가 */
 const _hitMob_el=hitMob;hitMob=function(e,m,kb,tag){if(e&&!e.gone){let a=0;const now=S.time;
   if(iced(e))a+=traitAll('iceTaken')+Math.max(sigR('s1c_sig')?15+sigR('s1c_sig'):0,sigR('b3a_sig')?15+sigR('b3a_sig'):0);

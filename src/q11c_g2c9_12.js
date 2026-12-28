@@ -130,7 +130,7 @@ g2Chapter({id:'g2c10',num:'2부 「바깥」 · 10장',title:'묵은해',short:'
   hud(){if(!g210On())return;const f=chs('g2c10').flags,n=Object.keys(f.hd||{}).length,k=mates.filter(m=>g2Knotted(m.id)).length,t=2-(f.pullT||0);
     otxt('이름 '+n+'/8 · 매듭 '+k+'/'+mates.filter(m=>!m.d.guest).length+' · 당김까지 '+t.toFixed(1)+'초',480,88,13,'#ffe2a6','#000000','center','800');},
   guide(st){if(M.id!=='g2c10harbor')return null;if(!st.b.knot)return {c:12,label:'미루'};if(g210On()){const s=g2Spots()[0];if(s&&C.seon.L>Lmx(C.seon)*0.25)return {c:s.c,hold:true,label:s.label};}return null;}});
-{const _um=updateMob;updateMob=function(e,dt){if(e.kind==='g_oldsun'&&e.gb){e.vx=0;e.vy=0;e.flash=Math.max(0,(e.flash||0)-dt);return;}return _um(e,dt);};}
+{const _um=updateMob;updateMob=function(e,dt){if(e.kind==='g_oldsun'&&e.gb){e.vx=0;e.vy=0;e.flash=Math.max(0,(e.flash||0)-dt);elStatusTick(e,dt,e.x);return;}return _um(e,dt);};}
 /* 묵은해는 고정(공중) — 동료 공격이 닿도록 아래로 넓은 몸 */
 defMob('g_oldsun',Object.assign({},MOBS.g_oldsun,{bw:34,bh:30,fly:true,summon:'g_harbordrop'}));
 

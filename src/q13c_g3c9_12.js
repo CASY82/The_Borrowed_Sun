@@ -15,7 +15,7 @@ function g39Boss(){return enemies.find(e=>e.kind==='g_semtl'&&!e.gone);}
 function g39On(){return M.id==='g3c9void'&&!!chs('g3c9').bossOn&&!!g39Boss();}
 {const _hb=hitMobBy;hitMobBy=function(e,dmg,src,kb){if(e&&e.kind==='g_semtl'&&g39Phase()!=='breath'){dmg*=0.15;if(S.time-(e.tkF||0)>0.8){e.tkF=S.time;floats.push({x:e.x+e.w/2,y:e.y-10,t:'딱 — 안 들어간다',life:0.6,col:'#c8b89a'});}}return _hb(e,dmg,src,kb);};}
 {const _hm=hitMob;hitMob=function(e,mult,kb,tag){if(e&&e.kind==='g_semtl'&&g39Phase()!=='breath')mult*=0.15;return _hm(e,mult,kb,tag);};}
-{const _um=updateMob;updateMob=function(e,dt){if(e.kind==='g_semtl'&&e.gb){e.vx=0;e.vy=0;e.x=e.gb.home;e.y=18*TS-e.h-6+Math.sin(S.time*0.7)*4;e.flash=Math.max(0,(e.flash||0)-dt);return;}return _um(e,dt);};}
+{const _um=updateMob;updateMob=function(e,dt){if(e.kind==='g_semtl'&&e.gb){e.vx=0;e.vy=0;e.x=e.gb.home;e.y=18*TS-e.h-6+Math.sin(S.time*0.7)*4;e.flash=Math.max(0,(e.flash||0)-dt);elStatusTick(e,dt,e.x);return;}return _um(e,dt);};}
 g2Chapter({id:'g3c9',num:'3부 「메아리」 · 9장',title:'돌려드립니다',short:'3부 9장',prev:'g3c8',
   maps:[
     {id:'g3c9void',name:'공허 · 소리배 (이름이 오른다)',cols:104,rows:22,theme:'void',bright:0.26,ground:18,props:[[6,'ship'],[50,'lamp'],[98,'bone']],start:{c:6,r:17},npcs:[{id:'ina',c:12,r:17,showIf:()=>false}]},
