@@ -45,6 +45,7 @@ function hurtPlayer(d,fx,unavoidable=false,evasionChecked=false){if(P.inv>0||P.d
   if(!unavoidable)dmg=Elements.incoming(ch,dmg);
   if(ch.buf.ward){const ab=Math.min(ch.buf.ward.amt,dmg);ch.buf.ward.amt-=ab;dmg-=ab;if(ch.buf.ward.amt<=0)delete ch.buf.ward;if(ab)floats.push({x:P.x+5,y:P.y-14,t:'방패 -'+ab,life:0.7,col:'#ffe7a8'});if(dmg<=0){P.inv=0.6;return;}}
   if(ch.hp-dmg<=0&&rank(ch,'last')&&!(ch.buf.lastCD>0)){dmg=ch.hp-1;ch.buf.lastCD=90-rank(ch,'last')*5;toast('마지막 장부 · HP 1로 버텼다',2.4);S.flash=0.3;}
+  if(ch.hp-dmg<=0&&typeof awRise==='function')dmg=awRise(ch,dmg);
   ch.hp-=dmg;dmgs.push({x:P.x+P.w/2,y:P.y-4,v:dmg,life:1,vy:-30,kind:'hurt'});
   P.inv=1.0;P.hurtT=0.3;if(!ch.buf.guard){P.vx=(P.x+P.w/2<fx?-1:1)*150;P.vy=-180;P.climb=false;}S.shake=3;S.hs=0.05;
   if(ch.hp<=0){ch.hp=0;ch.down=true;const o=C[other()];
@@ -80,7 +81,7 @@ function usePotion(id){const n=S.inv.use[id]||0;if(!n){toast(ITEMS[id].name+'이
   if(!it.heal){toast(it.desc||(it.name+'은(는) 여기서 쓸 수 없다'),3);return;}
   if(it.heal.L&&!it.heal.hp&&ch.L>=Lmx(ch)){toast('광이 가득하다');return;}
   if(it.heal.hp){if(ch.hp>=ch.st.hpMax){toast('HP가 가득하다');return;}ch.hp=Math.min(ch.st.hpMax,ch.hp+it.heal.hp);floats.push({x:P.x+5,y:P.y-8,t:'+'+it.heal.hp+' HP',life:0.9,col:'#9cf29a'});}
-  if(it.heal.L){ch.L=Math.min(Lmx(ch),ch.L+it.heal.L);floats.push({x:P.x+5,y:P.y-8,t:'+'+it.heal.L+' 광',life:0.9,col:'#ffe08a'});}
+  if(it.heal.L){const add=Math.round(it.heal.L*(typeof awLightGain==='function'?awLightGain(ch):1));ch.L=Math.min(Lmx(ch),ch.L+add);floats.push({x:P.x+5,y:P.y-8,t:'+'+add+' 광',life:0.9,col:'#ffe08a'});}
   S.inv.use[id]=n-1;if(S.inv.use[id]<=0)delete S.inv.use[id];}
 function nearThings(){const cx=P.x+P.w/2,cy=P.y+P.h/2,l=[];
   for(const n of visNPCs())l.push({k:'npc',id:n.id,x:n.c*TS+8,y:(n.r+1)*TS-14});
@@ -122,7 +123,7 @@ function useThing(it){
 function ropeSafeActs(ch,out){
   if(pressed.sk1)useSkill('A');if(pressed.sk2)useSkill('S');if(pressed.sk3)useSkill('X');if(pressed.sk4)useSkill('C');
   if(pressed.pot1)usePotion(hpPick());if(pressed.pot2)usePotion(typeof mpPick==='function'?mpPick():('mp1'in S.inv.use||!S.inv.use.mp2?'mp1':'mp2'));
-  if(pressed.claim){if(out)toast('소등 중 · 청구 봉인');else if(ch.claimCD>0.05)toast('청구 대기 '+ch.claimCD.toFixed(1)+'초');else{const a=Math.min(20,Lmx(ch)-ch.L);
+  if(pressed.claim){if(out)toast('소등 중 · 청구 봉인');else if(ch.claimCD>0.05)toast('청구 대기 '+ch.claimCD.toFixed(1)+'초');else{const a=Math.min(20*(typeof awLightGain==='function'?awLightGain(ch):1),Lmx(ch)-ch.L);
     if(a<=0)toast('광이 가득 찼다');else if(!ch.debtless&&ch.D+CLAIM_DEBT>ch.limit)toast('청구 거부 · 빚 한도 '+ch.limit+' 초과');
     else{ch.L+=a;if(!ch.debtless)ch.D+=CLAIM_DEBT;ch.claimCD=ch.debtless?6-rank(ch,'s1_wick')*0.1:1.5-rank(ch,'bd_auto')*0.1;burst(P.x+5,P.y+6,'#fff2c8',18,70);floats.push({x:P.x+5,y:P.y-8,t:'청구 +'+Math.round(a)+(ch.debtless?'':' · 빚 '+Math.round(ch.D)),life:1,col:'#ffe08a'});}}}
   if(pressed.repay){const _o=C[ch.id==='seon'?'bran':'seon'];if(S.H<=0&&!(ch.D>0&&ch.L>0))toast(ch.D>0||(_o&&_o.D>0)?'갚을 빛이 없다 · 녹틸을 쓰러뜨려 빛을 거두자':'거둔 빛이 없다');else if(P.repayCD<=0){

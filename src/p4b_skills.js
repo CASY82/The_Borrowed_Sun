@@ -81,8 +81,8 @@ const AW_TABS=[['aw1','1차 각성'],['aw2','2차 각성'],['aw3','3차 각성']
 const skReq=s=>(ROWS[s.tab]||ROW_LV)[s.row];
 const awOpen=(ch,tab)=>!ROWS[tab]||((S.aw&&S.aw[ch.id]&&S.aw[ch.id][tab[2]])==='done');
 function synBonus(ch,s){let b=0;for(const [id,p] of s.syn)b+=rank(ch,id)*p;return b;}
-function tabBonus(ch,s){const R=id=>rank(ch,id);if(ch.id==='seon'){if(s.tab==='aw1')return R('s1_hone')*1.5+R('s2_equinox');if(s.tab==='aw2')return R('s2_equinox')*2;if(s.tab==='aw3')return R('s3_nokeep')*2.5;return R('s1_hone')*0.5;}
-  if(s.tab==='aw1')return R('b1_book')*1.5+R('b2_settle');if(s.tab==='aw2')return R('b2_settle')*2;if(s.tab==='aw3')return R('b3_nextyr')*2.5;return 0;}
+function tabBonus(ch,s){const R=id=>rank(ch,id);if(ch.id==='seon'){if(s.tab==='aw3')return R('s3_nokeep')*2.5;return 0;}
+  if(s.tab==='aw1')return R('b1_book')*1.5;if(s.tab==='aw3')return R('b3_nextyr')*2.5;return 0;}
 /* 스킬 피해 비율 전체 상향 (2026-12-11 사용자 요청: 시너지를 다 줘도 스킬이 약하다) — 1탄 세온·브란, 2탄 새벽 스킬(각성 포함)이 모두 여기를 지난다 */
 const SKILL_DMG_UP=1.5;
 function skMult(ch,s,basePct){const sun=ch.id==='seon'?rank(ch,'sun')*4:0;const aw=ROWS[s.tab];return basePct/100*(1+(synBonus(ch,s)+sun+tabBonus(ch,s)+(ch.st.skdmg||0)+(ch.tagFirst&&ch.tagFirst>S.time?ch.tagFirstP:0))/100)*(aw?ch.st.aw:ch.st.magic)*SKILL_DMG_UP;}

@@ -6,7 +6,7 @@ const LAB=function(g){const r=h(g,{storage:h.unlock()});r.c.__reseed=n=>{let see
 r(`var DEBT0=0;toast=()=>{};logMsg=()=>{};save=()=>{};const G=${g};
 const HURT0=hurtPlayer;
 /* 치명은 기대값으로 (흔들림 줄이기) */
-roll=function(ch,mult){const st=ch.st,k=typeof VULN_NOW!=="undefined"?VULN_NOW:0;return {v:Math.max(1,(st.min+st.max)/2*mult*(1+Math.max(0,Math.min(100,st.crit+10*k))/100*(.5+.25*k))),crit:false};};
+roll=function(ch,mult){const st=ch.st,k=typeof VULN_NOW!=="undefined"?VULN_NOW:0;return {v:Math.max(1,(st.min+st.max)/2*mult*(1+Math.max(0,Math.min(100,st.crit+10*k))/100*(.5+.25*k+(typeof awAmp!=="undefined"?trait(ch,"critD")/100*(1+k/2):0)))),crit:false};};
 function LSET(who,lv,bi,off,opt){opt=opt||{};const cid=who==='dawn'?'seon':who;
   if(G===1)newGame();else g2NewGame();S.state='play';S.talk=null;S.win=null;S.lv=lv;S.awpv={seon:3,bran:3};S.tagUnlocked=false;S.aw={seon:{},bran:{}};
   for(const w of ['seon','bran'])for(const n of [1,2,3])if(lv>=[30,70,100][n-1])S.aw[w][n]='done';

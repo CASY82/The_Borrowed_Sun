@@ -28,13 +28,13 @@ const DB9={
    {name:'숯 기둥',sh:'숯기둥',ic:'tower',cost:30,cd:7,f:'pillar',m:850,ml:55,w:80,dist:150,desc:l=>'앞에 숯불 기둥 '+pc9(850+l*55)+' · 화상'},
    {name:'오래 타는 숯',ic:'drop',pk:'trait',el:'fire',fx:{burnT:l=>l*0.1,burnP:l=>l*3},desc:l=>'화상 시간 +'+(l*0.1).toFixed(1)+'초 · 화상 피해 +'+pf9(l*3)},
    {name:'불씨 나눔',ic:'sun',pk:'kill',cond:'burn',what:'L',v:l=>1+Math.floor(l/7),desc:l=>'화상 입은 적이 쓰러지면 불씨가 가까운 셋에게 두 겹씩 옮겨붙는다 · 광 +'+(1+Math.floor(l/7))},'숯불 파문'],
-  [{name:'반딧불 튀기기',sh:'반딧',ic:'spark',cost:14,cd:0.7,f:'chain',m:200,ml:13,n:4,desc:l=>'반딧불이 적 사이를 '+'4번 튀며 각 '+pc9(200+l*13)+' · 감전'},
+  [{name:'반딧불 튀기기',sh:'반딧',ic:'spark',cost:14,cd:0.7,f:'chain',m:200,ml:13,n:4,desc:l=>'반딧불이 적 사이를 '+'4번 튀며 각 '+pc9(200+l*13)+' · '+SHOCK_RULE},
    {name:'반딧불 떼',sh:'떼',ic:'orb',cost:26,cd:8,f:'summon',m:150,ml:10,dur:6,tick:0.5,desc:l=>'6초 동안 반딧불 떼가 가까운 적을 0.5초마다 '+pc9(150+l*10)+' · 감전'},'반딧불',
-   {name:'반짝이는 손끝',ic:'spark',pk:'stat',stat:'crit',v:l=>l*0.6,desc:l=>'치명타 확률 +'+pf9(l*0.6)},
+   {name:'반짝이는 손끝',ic:'spark',pk:'stat',stat:'crit',v:l=>l*0.4,fx:{arcL:l=>0.3+l*0.06},desc:l=>'치명타 확률 +'+pf9(l*0.4)+' · 번개가 튈 때마다 광 +'+(0.3+l*0.06).toFixed(1)+' (0.5초에 한 번)'},
    {name:'밤바다 반딧불',sh:'밤바다',ic:'starfall',cost:50,cd:18,f:'rain',m:320,ml:22,n:12,dur:2,up:[10,25],desc:l=>'2초 동안 반딧불 12개가 떨어짐 · 각 '+pc9(320+l*22)+' · 10초 동안 새벽 피해 +25%'},
    {name:'밝은 꽁무니',ic:'bolt',pk:'skill',v:l=>l*3,desc:l=>'반딧불 튀기기·반딧불 떼 피해 +'+pf9(l*3)},
    {name:'반딧불 부채',sh:'부채',ic:'fan',cost:22,cd:3,f:'fan',m:190,ml:12,n:6,desc:l=>'앞으로 반딧불 6갈래 · 각 '+pc9(190+l*12)+' · 감전'},
-   {name:'찌릿한 빛',ic:'spark',pk:'el',el:'shock',v:l=>l*3,desc:l=>'감전이 옆으로 튈 확률 +'+pf9(l*3)},
+   {name:'찌릿한 빛',ic:'spark',pk:'trait',el:'shock',fx:{shockP:l=>l*1.5,arcP:l=>l*2},desc:l=>'번개가 튈 확률 +'+pf9(l*1.5)+' · 튄 번개 피해 +'+pf9(l*2)},
    {name:'감전 셈',ic:'bolt',pk:'hit',cond:'shock',v:l=>8+l*1.5,desc:l=>'감전된 적에게 새벽 피해 +'+pf9(8+l*1.5)},'반딧불 파문'],
   [{name:'새벽 물살',sh:'물살',ic:'wave',cost:14,cd:0.8,f:'proj',m:210,ml:13,len:240,kb:120,desc:l=>'앞으로 짠 물살 '+pc9(210+l*13)+' · 밀쳐 냄 · '+WATER_RULE},
    {name:'물결 고리',sh:'물결',ic:'snow',cost:24,cd:5,f:'nova',m:160,ml:10,r:110,desc:l=>'둘레 '+pc9(160+l*10)+' · 취약'},'새벽 물살',
@@ -115,51 +115,51 @@ const aura9=(id,name,ic,o,desc)=>Object.assign({id,name,ic,sh:name.slice(0,3),el
 side9('aw1','def',[
  [aura9('d1d_in','원 안으로','loop',{cost:24,cd:24,dur:6,dr:25,shieldP:6,shieldL:0.3},l=>'6초 동안 받는 피해 −25% · 보호막 최대 HP '+pf9(6+l*0.3)),0,1],
  [st9('d1d_hand','숯 묻은 손','guardx','hpP',l=>l,l=>'최대 HP +'+pf9(l)),1,0,['d1d_in']],
- [st9('d1d_shell','두꺼운 껍질','shield','def',l=>l*2,l=>'방어 +'+(l*2)),1,2,['d1d_in']],
- [st9('d1d_breath','숨 고르기','drop','regen',l=>l*0.03,l=>'1초마다 HP '+pf9(l*0.03)+' 회복'),2,0,['d1d_hand']],
+ [st9('d1d_shell','두꺼운 껍질','shield','def',l=>l*3,l=>'방어 +'+(l*3)),1,2,['d1d_in']],
+ [trP('d1d_breath','숨 고르기','drop',FXP.calm()),2,0,['d1d_hand']],
  [st9('d1d_less','작아진 틈','loop','drp',l=>l*0.4,l=>'받는 피해 −'+pf9(l*0.4)),2,2,['d1d_shell']],
- [st9('d1d_feet','엷은 발','boot','eva',l=>l*0.4,l=>'회피율 +'+pf9(l*0.4)),3,1,['d1d_breath','d1d_less']],
+ [trP('d1d_feet','엷은 발','boot',FXP.evade('up'),null,{pk:'stat',stat:'eva',v:l=>l*0.3}),3,1,['d1d_breath','d1d_less']],
  [aura9('d1d_open','벌어진 원','sun',{cost:40,cd:40,dur:8,dr:40,shieldP:10,shieldL:0.5,m:200,ml:12,r:120},l=>'8초 동안 받는 피해 −40% · 보호막 최대 HP '+pf9(10+l*0.5)+' · 1초마다 둘레 '+pc9(200+l*12)),4,1,['d1d_feet']]]);
 side9('aw1','pas',[
- [st9('d1p_spark','첫 불씨','hand','skdmg',l=>l*0.6,l=>'모든 스킬 피해 +'+pf9(l*0.6),'sun'),0,1],
- [st9('d1p_eye','맑은 눈','eye','crit',l=>l*0.5,l=>'치명타 확률 +'+pf9(l*0.5),'sun'),1,0,['d1p_spark']],
- [st9('d1p_gather','빛 모으기','sun','lightRegen',l=>l*0.03,l=>'광 회복 +'+(l*0.03).toFixed(2)+'/초','sun'),1,2,['d1p_spark']],
+ [trP('d1p_spark','첫 불씨','hand',FXP.upLong(),'sun'),0,1],
+ [st9('d1p_eye','맑은 눈','eye','crit',l=>l*0.75,l=>'치명타 확률 +'+pf9(l*0.75),'sun'),1,0,['d1p_spark']],
+ [st9('d1p_gather','빛 모으기','sun','lightRegen',l=>l*0.06,l=>'광 회복 +'+(l*0.06).toFixed(2)+'/초','sun'),1,2,['d1p_spark']],
  [{id:'d1p_sure',name:'망설임 없는 손',ic:'bolt',pk:'hit',cond:'boss',v:l=>5+l,el:'sun',desc:l=>'보스·정예에게 새벽 피해 +'+pf9(5+l)},2,1,['d1p_eye','d1p_gather']],
  [st9('d1p_step','날랜 발','wave','spd',l=>l*0.6,l=>'이동 속도 +'+pf9(l*0.6),'wind'),3,0,['d1p_sure']],
- [st9('d1p_save','숯 아끼기','flame','cdr',l=>l*0.4,l=>'모든 스킬 재사용 −'+pf9(l*0.4),'fire'),3,2,['d1p_sure']],
- [st9('d1p_first','첫 원','sun','skdmg',l=>l*0.8,l=>'모든 스킬 피해 +'+pf9(l*0.8),'sun'),4,1,['d1p_step','d1p_save']]]);
+ [trP('d1p_save','숯 아끼기','flame',FXP.ultCd(),'fire'),3,2,['d1p_sure']],
+ [trP('d1p_first','첫 원','sun',FXP.fresh(),'sun'),4,1,['d1p_step','d1p_save']]]);
 side9('aw2','def',[
  [aura9('d2d_board','빛 갑판','tower',{cost:28,cd:26,dur:6,dr:30,shieldP:8,shieldL:0.4},l=>'6초 동안 받는 피해 −30% · 보호막 최대 HP '+pf9(8+l*0.4)),0,1],
- [st9('d2d_salt','소금 갑옷','guardx','def',l=>l*3,l=>'방어 +'+(l*3)),1,0,['d2d_board']],
- [st9('d2d_firm','굳은 매듭','loop','drp',l=>l*0.4,l=>'받는 피해 −'+pf9(l*0.4)),1,2,['d2d_board']],
- [st9('d2d_eye','밤 눈','eye','eva',l=>l*0.4,l=>'회피율 +'+pf9(l*0.4)),2,0,['d2d_salt']],
- [st9('d2d_body','밀물 같은 몸','heart','hpP',l=>l,l=>'최대 HP +'+pf9(l)),2,2,['d2d_firm']],
- [{id:'d2d_keep',name:'파수꾼의 끈기',ic:'bell',pk:'kill',cond:'any',what:'hp',v:l=>0.3+l*0.03,el:'guard',desc:l=>'적을 쓰러뜨리면 HP +'+pf9(0.3+l*0.03)},3,1,['d2d_eye','d2d_body']],
+ [trP('d2d_salt','소금 갑옷','guardx',FXP.burnUpShield()),1,0,['d2d_board']],
+ [trP('d2d_firm','굳은 매듭','loop',FXP.statDr(2,0.4)),1,2,['d2d_board']],
+ [trP('d2d_eye','밤 눈','eye',FXP.shotDr()),2,0,['d2d_salt']],
+ [trP('d2d_body','밀물 같은 몸','heart',FXP.lowDr()),2,2,['d2d_firm']],
+ [trP('d2d_keep','파수꾼의 끈기','bell',FXP.bossHp(0.5,0.05)),3,1,['d2d_eye','d2d_body']],
  [aura9('d2d_lens','렌즈 껍질','sun',{cost:44,cd:40,dur:8,dr:45,shieldP:12,shieldL:0.5,m:300,ml:18,r:130},l=>'8초 동안 받는 피해 −45% · 보호막 최대 HP '+pf9(12+l*0.5)+' · 1초마다 둘레 '+pc9(300+l*18)),4,1,['d2d_keep']]]);
 side9('aw2','pas',[
- [st9('d2p_dawn','동트는 힘','beam','skdmg',l=>l*0.8,l=>'모든 스킬 피해 +'+pf9(l*0.8),'sun'),0,1],
- [st9('d2p_tide','조수 읽기','wave','crit',l=>l*0.5,l=>'치명타 확률 +'+pf9(l*0.5),'water'),1,0,['d2p_dawn']],
- [st9('d2p_air','새벽 공기','sun','lightRegen',l=>l*0.03,l=>'광 회복 +'+(l*0.03).toFixed(2)+'/초','sun'),1,2,['d2p_dawn']],
+ [trP('d2p_dawn','동트는 힘','beam',FXP.all(2,0.6),'sun'),0,1],
+ [trP('d2p_tide','조수 읽기','wave',FXP.status(1.5,3,0.5),'water'),1,0,['d2p_dawn']],
+ [trP('d2p_air','새벽 공기','sun',FXP.hitL(),'sun'),1,2,['d2p_dawn']],
  [{id:'d2p_edge',name:'끝까지 비추기',ic:'star',pk:'hit',cond:'low',v:l=>8+l,el:'sun',desc:l=>'HP 40% 아래 적에게 새벽 피해 +'+pf9(8+l)},2,1,['d2p_tide','d2p_air']],
- [st9('d2p_noon','한낮의 눈','eye','eva',l=>l*0.4,l=>'회피율 +'+pf9(l*0.4),'sun'),3,0,['d2p_edge']],
- [st9('d2p_bell','제때 울리는 종','bell','cdr',l=>l*0.4,l=>'모든 스킬 재사용 −'+pf9(l*0.4),'sun'),3,2,['d2p_edge']],
- [st9('d2p_day','긴 낮','sun','skdmg',l=>l*0.8,l=>'모든 스킬 피해 +'+pf9(l*0.8),'sun'),4,1,['d2p_noon','d2p_bell']]]);
+ [trP('d2p_noon','한낮의 눈','eye',FXP.stun(0.5),'sun'),3,0,['d2p_edge']],
+ [trP('d2p_bell','제때 울리는 종','bell',FXP.bell(),'sun'),3,2,['d2p_edge']],
+ [trP('d2p_day','긴 낮','sun',FXP.critD(1.5),'sun'),4,1,['d2p_noon','d2p_bell']]]);
 side9('aw3','def',[
  [aura9('d3d_cross','새벽 바다 건너기','wave',{cost:32,cd:28,dur:6,dr:35,shieldP:10,shieldL:0.5},l=>'6초 동안 받는 피해 −35% · 보호막 최대 HP '+pf9(10+l*0.5)),0,1],
- [st9('d3d_hold','손 맞잡기','guardx','hpP',l=>l,l=>'최대 HP +'+pf9(l)),1,0,['d3d_cross']],
- [st9('d3d_warm','따뜻한 빛','sun','regen',l=>l*0.03,l=>'1초마다 HP '+pf9(l*0.03)+' 회복','sun'),1,2,['d3d_cross']],
- [st9('d3d_full','가득 찬 손','hand','def',l=>l*5,l=>'방어 +'+(l*5)),2,0,['d3d_hold']],
- [st9('d3d_armor','해의 갑옷','guardx','drp',l=>l*0.5,l=>'받는 피해 −'+pf9(l*0.5),'sun'),2,2,['d3d_warm']],
- [{id:'d3d_rise',name:'다시 뜨는 빛',ic:'sun',pk:'kill',cond:'any',what:'hp',v:l=>0.4+l*0.04,el:'sun',desc:l=>'적을 쓰러뜨리면 HP +'+pf9(0.4+l*0.04)},3,1,['d3d_full','d3d_armor']],
+ [trP('d3d_hold','손 맞잡기','guardx',FXP.nearDr()),1,0,['d3d_cross']],
+ [trP('d3d_warm','따뜻한 빛','sun',FXP.spendHp(),'sun'),1,2,['d3d_cross']],
+ [trP('d3d_full','가득 찬 손','hand',FXP.lightDr()),2,0,['d3d_hold']],
+ [trP('d3d_armor','해의 갑옷','guardx',FXP.bossDr(0.4),'sun'),2,2,['d3d_warm']],
+ [trP('d3d_rise','다시 뜨는 빛','sun',FXP.rise(),'sun'),3,1,['d3d_full','d3d_armor']],
  [aura9('d3d_never','꺼지지 않는 해','sun',{cost:50,cd:45,dur:6,dr:50,shieldP:12,shieldL:0.5,m:300,ml:18,r:120,el:'sun'},l=>'6초 동안 받는 피해 −50% · 보호막 최대 HP '+pf9(12+l*0.5)+' · 1초마다 둘레 '+pc9(300+l*18)),4,1,['d3d_rise']]]);
 side9('aw3','pas',[
- [st9('d3p_self','제 이름으로','star','skdmg',l=>l,l=>'모든 스킬 피해 +'+pf9(l),'sun'),0,1],
- [st9('d3p_eye','세 세계의 눈','eye','crit',l=>l*0.5,l=>'치명타 확률 +'+pf9(l*0.5),'sun'),1,0,['d3p_self']],
- [st9('d3p_flow','흐르는 빛','sun','lightRegen',l=>l*0.04,l=>'광 회복 +'+(l*0.04).toFixed(2)+'/초','sun'),1,2,['d3p_self']],
- [{id:'d3p_every',name:'고른 빛',ic:'sun',pk:'hit',cond:'any',v:l=>5+l*0.5,el:'sun',desc:l=>'모든 적에게 새벽 피해 +'+pf9(5+l*0.5)},2,1,['d3p_eye','d3p_flow']],
- [st9('d3p_step','가벼운 걸음','wave','spd',l=>l*0.6,l=>'이동 속도 +'+pf9(l*0.6),'wind'),3,0,['d3p_every']],
+ [trP('d3p_self','제 이름으로','star',FXP.cross(3,0.6),'sun'),0,1],
+ [trP('d3p_eye','세 세계의 눈','eye',FXP.elAmp(),'sun'),1,0,['d3p_self']],
+ [trP('d3p_flow','흐르는 빛','sun',FXP.react(),'sun'),1,2,['d3p_self']],
+ [trP('d3p_every','고른 빛','sun',FXP.two(3,0.6),'sun'),2,1,['d3p_eye','d3p_flow']],
+ [trP('d3p_step','가벼운 걸음','wave',FXP.dash(),'wind'),3,0,['d3p_every']],
  [st9('d3p_turn','다시 도는 해','swirl','cdr',l=>l*0.5,l=>'모든 스킬 재사용 −'+pf9(l*0.5),'sun'),3,2,['d3p_every']],
- [st9('d3p_mine','내 것인 빛','sun','skdmg',l=>l,l=>'모든 스킬 피해 +'+pf9(l),'sun'),4,1,['d3p_step','d3p_turn']]]);
+ [trP('d3p_mine','내 것인 빛','sun',FXP.bright(),'sun'),4,1,['d3p_step','d3p_turn']]]);
 
 /* ---------- 「동료 버프」 줄기 (1탄 소환 자리, 각성마다 10칸 = 줄기 6 + 동료 패시브 4) ---------- */
 const DM9={
@@ -228,7 +228,7 @@ function g2DmCast(ch,sid,l){const {n,k}=G2_DM[sid],L=mates.filter(m=>!m.down),G=
 {const _ae=awEffect;awEffect=function(ch,sid,l){if(!(g2On()&&ch===C.seon))return _ae(ch,sid,l);if(S.g2.pov&&S.g2.pov!=='dawn')return;
   if(G2_DM[sid])return g2DmCast(ch,sid,l);const r=_ae(ch,sid,l),d=AWP[sid];
   const m=selMate();if(m&&!m.down&&m.stage>0)m.decayT=G2C.decay;/* 새벽다움: 각성 스킬을 쓰면 고른 동료의 빛이 다시 차오른다 */
-  if(d&&d.up){const u0=ch.buf.dawnUp;if(!(u0&&u0.t>0&&u0.p>d.up[1]))ch.buf.dawnUp={sid,t:d.up[0],p:d.up[1]};}/* 타오름: 새벽 피해 +% (q3b hitMob) */
+  if(d&&d.up){const u0=ch.buf.dawnUp;if(!(u0&&u0.t>0&&u0.p>d.up[1]+trait(ch,'upP')))ch.buf.dawnUp={sid,t:d.up[0]+trait(ch,'upT'),p:d.up[1]+trait(ch,'upP')};if(trait(ch,'upShield'))awShield(ch,trait(ch,'upShield'),6);}/* 타오름: 새벽 피해 +% (q3b hitMob) */
   return r;};}
 /* 동료 쪽 패시브 · 「동료」 줄기 */
 {const _md=mateDmg;mateDmg=function(m,mult,e){let v=_md(m,mult,e);if(!g2On())return v;const G=S.g2;let a=g2AwMate('dmg',e);

@@ -99,23 +99,23 @@ const Elements=(()=>{
    const last=e.elementMark;
    const pair=match(weaponEl)||(last&&last.until>=S.time&&match(last.el));
    if(pair){
-    reaction=true;pct+=pair[3]/(boss?2:1);e.reactAt=S.time+1.5;delete e.elementMark;
+    reaction=true;pct+=pair[3]/(boss?2:1)*(typeof awReact==='function'?awReact(ch):1);e.reactAt=S.time+1.5;delete e.elementMark;
     floats.push({x:e.x+e.w/2,y:e.y-24,t:pair[2],life:.85,col:'#ffe599'});
    }else e.elementMark={el:prime,until:S.time+3};
   }
   return Math.max(1,Math.round(OddRelics.adjust(ch,e,(v*Math.min(165,pct)/100+flat)*(e.corrodedUntil>S.time?1.1:1),false,prime,reaction)));
  }
  // 몬스터 갱신 중 발생하는 타격에만 공격자를 연결한다.
- let source=null;
+ let source=null,shot=false;
  function tick(e,dt){const burn=e.weaponBurn;
   if(burn&&S.time>=burn.next){
    burn.next=S.time+1;if(!--burn.left)delete e.weaponBurn;
    extra(e,burn.ch||A(),burn.v,true);if(e.gone)return;
   }
   const old=source,x=e.x;source=e;try{updateMob(e,dt);if(e.rootUntil>S.time&&!e.gone){e.x=x;e.vx=0;}}finally{source=old;}}
- function projectile(p,dmg){const old=source;source=p.source;try{hurtPlayer(dmg,p.x);}finally{source=old;}}
+ function projectile(p,dmg){const old=source;source=p.source;shot=true;try{hurtPlayer(dmg,p.x);}finally{source=old;shot=false;}}
  function incoming(ch,dmg){return source&&dmg>0?Math.max(1,Math.round(OddRelics.adjust(ch,source,dmg*(1-resistance(ch,profile(source).el)/100),true))):dmg;}
- return {isSecondary:()=>secondary,profile,option,status,label,damage,proc,tick,projectile,incoming,resistance,pairs};
+ return {isSecondary:()=>secondary,attacker:()=>source,isShot:()=>shot,profile,option,status,label,damage,proc,tick,projectile,incoming,resistance,pairs};
 })();
 
 /* 스킬 ID와 투자 기록은 유지하고 공격 형태에 따라 무기 기여도를 배분한다. */

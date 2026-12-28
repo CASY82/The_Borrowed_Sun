@@ -78,13 +78,14 @@ function tighten(e,ch,m){const p=midE(e);e.tightAt=S.time+TIGHT.gap;floats.push(
 function drawStacks(cam){const Q=PIX.PAL,f=Math.floor(S.time*8);
   for(const e of enemies){if(e.gone||e.state==='bound'||e.x+e.w<cam.x||e.x>cam.x+W)continue;const b=burnN(e),n=sunN(e),tags=[];
     if(vuln(e))tags.push('water');if(e.inkT>0)tags.push('ink');if(e.markT>S.time)tags.push('mark');if(e.stun>.3||swaying(e))tags.push('stun');
+    if(iced(e))tags.push('ice');
     const x=e.x+e.w/2-cam.x;let y=e.y-15-cam.y;
     if(bound(e)){const by=e.y+e.h-2-cam.y,r=e.w/2+5;PIX.ell(x,by,r,4,Q.bind[3],2);for(const q of [-1,1])PIX.line(x+q*r,by,x+q*(r+4),by+5,2,Q.bind[2]);}
     if(n){const need=sunNeed(A());if(n>=need){PIX.sun(x,y-3,3+(f&1),f,Q.sun,8);y-=12;}
       else{for(let i=0;i<need;i++)PIX.rect(x-need*2+i*4,y-1,3,3,Q.sun[i<n?3:0]);y-=7;}}
     if(b){for(let i=0;i<b;i++)PIX.flame(x-b*2.5+2+i*5,y+2,5+((f+i)&1),f*.7+i,Q.fire);y-=9;}
     tags.forEach((k,i)=>{const X=x-(tags.length-1)*4.5+i*9;
-      if(k==='mark')PIX.sprite(['.333.','34043','.333.'],X,y,Q.ink);else if(k==='stun')PIX.sprite(PIX.SP.sparkS,X+(f&1),y,Q.sun);else PIX.sprite(PIX.SP.dropS,X,y,Q[k]);});}}
+      if(k==='mark')PIX.sprite(['.333.','34043','.333.'],X,y,Q.ink);else if(k==='ice')PIX.sprite(PIX.SP.flakeS,X,y,Q.frost);else if(k==='stun')PIX.sprite(PIX.SP.sparkS,X+(f&1),y,Q.sun);else PIX.sprite(PIX.SP.dropS,X,y,Q[k]);});}}
 const EL_VFX={
  sunBoom(v,x,y){const el=v.T-v.t-v.wait;if(el<0)return;const p=PIX.PAL.sun,z=Math.min(1,el/.35),R=v.r*(.35+.65*Math.sqrt(z));
   PIX.keep(z<.45?1:1.6*(1-z)+.1);if(z<.5)PIX.sun(x,y,v.r*.42*(1-z*.7),z*20,p,10);PIX.ring(x,y,R,Math.max(1,Math.round(4*(1-z))),p[3]);PIX.ring(x,y,R*.72,2,p[2]);
@@ -99,8 +100,8 @@ const EL_VFX={
    같은 각성 안에서 빌드마다 보스 하나·적 여섯을 잰 피해(기하평균)가 고르게, 브란은 평소 세온의 약 0.9배가 되게 맞춘 값.
    구간에 든 브란은 branDebtUp 과 패시브로 세온을 넘는다. 측정: tools/melem-balance.cjs */
 const AW_BAL_SUN1={
- seon:{aw1b0:0.87,aw1b1:0.79,aw1b2:1.75,aw2b0:0.81,aw2b1:1.03,aw2b2:0.93,aw3b0:0.6,aw3b1:1.08,aw3b2:0.87},
- bran:{aw1b0:0.77,aw1b1:0.68,aw1b2:0.63,aw2b0:0.71,aw2b1:0.75,aw2b2:1.33,aw3b0:1.41,aw3b1:1.24,aw3b2:1.58}};
+ seon:{aw1b0:0.8,aw1b1:0.79,aw1b2:1.1,aw2b0:0.57,aw2b1:0.73,aw2b2:0.59,aw3b0:0.46,aw3b1:0.81,aw3b2:0.75},
+ bran:{aw1b0:0.82,aw1b1:0.76,aw1b2:0.68,aw2b0:0.66,aw2b1:0.76,aw2b2:0.87,aw3b0:0.87,aw3b1:0.93,aw3b2:1.1}};
 const AW_BAL_SUN2={
- seon:{aw1b0:0.95,aw1b1:1.0,aw1b2:1.24,aw2b0:1.42,aw2b1:0.9,aw2b2:1.1,aw3b0:1.39,aw3b1:1.04,aw3b2:0.96}};/* 2탄은 새벽 */
+ seon:{aw1b0:0.92,aw1b1:0.77,aw1b2:1.13,aw2b0:1.05,aw2b1:0.58,aw2b2:0.6,aw3b0:1.3,aw3b1:0.91,aw3b2:0.83}};/* 2탄은 새벽 */
 {const _sm=skMult;skMult=function(ch,s,b){const v=_sm(ch,s,b);return s.bk?v*(((typeof G2_DAWN==='undefined'?AW_BAL_SUN1:AW_BAL_SUN2)[ch.id]||{})[s.tab+s.bk]||1):v;};}

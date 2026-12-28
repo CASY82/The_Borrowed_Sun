@@ -796,6 +796,7 @@ function hurtPlayer(d,fx,unavoidable=false,evasionChecked=false){if(P.inv>0||P.d
   if(!unavoidable)dmg=Elements.incoming(ch,dmg);
   if(ch.buf.ward){const ab=Math.min(ch.buf.ward.amt,dmg);ch.buf.ward.amt-=ab;dmg-=ab;if(ch.buf.ward.amt<=0)delete ch.buf.ward;if(ab)floats.push({x:P.x+5,y:P.y-14,t:'방패 -'+ab,life:0.7,col:'#ffe7a8'});if(dmg<=0){P.inv=0.6;return;}}
   if(ch.hp-dmg<=0&&rank(ch,'last')&&!(ch.buf.lastCD>0)){dmg=ch.hp-1;ch.buf.lastCD=90-rank(ch,'last')*5;toast('마지막 장부 · HP 1로 버텼다',2.4);S.flash=0.3;}
+  if(ch.hp-dmg<=0&&typeof awRise==='function')dmg=awRise(ch,dmg);
   ch.hp-=dmg;dmgs.push({x:P.x+P.w/2,y:P.y-4,v:dmg,life:1,vy:-30,kind:'hurt'});
   P.inv=1.0;P.hurtT=0.3;if(!ch.buf.guard){P.vx=(P.x+P.w/2<fx?-1:1)*150;P.vy=-180;P.climb=false;}S.shake=3;S.hs=0.05;
   if(ch.hp<=0){ch.hp=0;ch.down=true;const o=C[other()];
@@ -831,7 +832,7 @@ function usePotion(id){const n=S.inv.use[id]||0;if(!n){toast(ITEMS[id].name+'이
   if(!it.heal){toast(it.desc||(it.name+'은(는) 여기서 쓸 수 없다'),3);return;}
   if(it.heal.L&&!it.heal.hp&&ch.L>=Lmx(ch)){toast('광이 가득하다');return;}
   if(it.heal.hp){if(ch.hp>=ch.st.hpMax){toast('HP가 가득하다');return;}ch.hp=Math.min(ch.st.hpMax,ch.hp+it.heal.hp);floats.push({x:P.x+5,y:P.y-8,t:'+'+it.heal.hp+' HP',life:0.9,col:'#9cf29a'});}
-  if(it.heal.L){ch.L=Math.min(Lmx(ch),ch.L+it.heal.L);floats.push({x:P.x+5,y:P.y-8,t:'+'+it.heal.L+' 광',life:0.9,col:'#ffe08a'});}
+  if(it.heal.L){const add=Math.round(it.heal.L*(typeof awLightGain==='function'?awLightGain(ch):1));ch.L=Math.min(Lmx(ch),ch.L+add);floats.push({x:P.x+5,y:P.y-8,t:'+'+add+' 광',life:0.9,col:'#ffe08a'});}
   S.inv.use[id]=n-1;if(S.inv.use[id]<=0)delete S.inv.use[id];}
 function nearThings(){const cx=P.x+P.w/2,cy=P.y+P.h/2,l=[];
   for(const n of visNPCs())l.push({k:'npc',id:n.id,x:n.c*TS+8,y:(n.r+1)*TS-14});
@@ -873,7 +874,7 @@ function useThing(it){
 function ropeSafeActs(ch,out){
   if(pressed.sk1)useSkill('A');if(pressed.sk2)useSkill('S');if(pressed.sk3)useSkill('X');if(pressed.sk4)useSkill('C');
   if(pressed.pot1)usePotion(hpPick());if(pressed.pot2)usePotion(typeof mpPick==='function'?mpPick():('mp1'in S.inv.use||!S.inv.use.mp2?'mp1':'mp2'));
-  if(pressed.claim){if(out)toast('소등 중 · 청구 봉인');else if(ch.claimCD>0.05)toast('청구 대기 '+ch.claimCD.toFixed(1)+'초');else{const a=Math.min(20,Lmx(ch)-ch.L);
+  if(pressed.claim){if(out)toast('소등 중 · 청구 봉인');else if(ch.claimCD>0.05)toast('청구 대기 '+ch.claimCD.toFixed(1)+'초');else{const a=Math.min(20*(typeof awLightGain==='function'?awLightGain(ch):1),Lmx(ch)-ch.L);
     if(a<=0)toast('광이 가득 찼다');else if(!ch.debtless&&ch.D+CLAIM_DEBT>ch.limit)toast('청구 거부 · 빚 한도 '+ch.limit+' 초과');
     else{ch.L+=a;if(!ch.debtless)ch.D+=CLAIM_DEBT;ch.claimCD=ch.debtless?6-rank(ch,'s1_wick')*0.1:1.5-rank(ch,'bd_auto')*0.1;burst(P.x+5,P.y+6,'#fff2c8',18,70);floats.push({x:P.x+5,y:P.y-8,t:'청구 +'+Math.round(a)+(ch.debtless?'':' · 빚 '+Math.round(ch.D)),life:1,col:'#ffe08a'});}}}
   if(pressed.repay){const _o=C[ch.id==='seon'?'bran':'seon'];if(S.H<=0&&!(ch.D>0&&ch.L>0))toast(ch.D>0||(_o&&_o.D>0)?'갚을 빛이 없다 · 녹틸을 쓰러뜨려 빛을 거두자':'거둔 빛이 없다');else if(P.repayCD<=0){
@@ -1131,8 +1132,8 @@ const AW_TABS=[['aw1','1차 각성'],['aw2','2차 각성'],['aw3','3차 각성']
 const skReq=s=>(ROWS[s.tab]||ROW_LV)[s.row];
 const awOpen=(ch,tab)=>!ROWS[tab]||((S.aw&&S.aw[ch.id]&&S.aw[ch.id][tab[2]])==='done');
 function synBonus(ch,s){let b=0;for(const [id,p] of s.syn)b+=rank(ch,id)*p;return b;}
-function tabBonus(ch,s){const R=id=>rank(ch,id);if(ch.id==='seon'){if(s.tab==='aw1')return R('s1_hone')*1.5+R('s2_equinox');if(s.tab==='aw2')return R('s2_equinox')*2;if(s.tab==='aw3')return R('s3_nokeep')*2.5;return R('s1_hone')*0.5;}
-  if(s.tab==='aw1')return R('b1_book')*1.5+R('b2_settle');if(s.tab==='aw2')return R('b2_settle')*2;if(s.tab==='aw3')return R('b3_nextyr')*2.5;return 0;}
+function tabBonus(ch,s){const R=id=>rank(ch,id);if(ch.id==='seon'){if(s.tab==='aw3')return R('s3_nokeep')*2.5;return 0;}
+  if(s.tab==='aw1')return R('b1_book')*1.5;if(s.tab==='aw3')return R('b3_nextyr')*2.5;return 0;}
 /* 스킬 피해 비율 전체 상향 (2026-12-11 사용자 요청: 시너지를 다 줘도 스킬이 약하다) — 1탄 세온·브란, 2탄 새벽 스킬(각성 포함)이 모두 여기를 지난다 */
 const SKILL_DMG_UP=1.5;
 function skMult(ch,s,basePct){const sun=ch.id==='seon'?rank(ch,'sun')*4:0;const aw=ROWS[s.tab];return basePct/100*(1+(synBonus(ch,s)+sun+tabBonus(ch,s)+(ch.st.skdmg||0)+(ch.tagFirst&&ch.tagFirst>S.time?ch.tagFirstP:0))/100)*(aw?ch.st.aw:ch.st.magic)*SKILL_DMG_UP;}
@@ -6597,15 +6598,16 @@ for(const who of ['seon','bran'])SKILLS[who]=SKILLS[who].filter(s=>s.id!=='s2_re
 const WATER_RULE='취약 (느려지고, 치명타 확률·피해가 늘고, 회피율이 떨어진다)',WIND_RULE='끌어당김 (세 번 휩쓸리면 0.8초 기절)',BIND_RULE='제자리에 묶음 (묶인 적을 다른 속박 스킬로 맞히면 조여서 피해 +50%)',
  CRUSH_RULE='강타 (4초에 한 번 최대 HP 8%를 더 준다 · 보스에게는 그 타격의 1.5배)',INK_RULE='먹물 독 (오래 묻을수록 세진다 · 받는 피해 +10%)',SHADOW_RULE='6초 표식 (받는 피해 +15% · 때리면 그림자가 25%로 따라 때린다)';
 const BURN_RULE='화상 한 겹 (다섯 겹까지 쌓인다)',SUN_RULE='태양빛 한 겹 (가득 찼을 때 다른 태양 스킬로 맞히면 폭발, 피해 2배)';
-const EL_FX=el=>el==='fire'?'화상 피해':el==='sun'?'태양 폭발 추가 피해':({water:'취약 효과',wind:'바람 기절 시간',bind:'조이기 추가 피해',crush:'강타 피해',ink:'먹물 독 피해',shadow:'그림자 따라 때리기 피해'})[el]||EL[el].n+' 효과';
+const FROST_RULE='냉기 (세 번이면 1.2초 빙결 · 얼음이 풀릴 때 그동안 받은 피해의 15%로 깨진다)',SHOCK_RULE='감전 (20% 확률로 옆의 둘에게 번개가 튄다 · 옆에 없으면 그 적에게 한 번 더)',GUARD_RULE='수호 보호막 +2% (최대 HP의 10%까지 · 보호막이 있으면 수호 스킬 피해 +10%)';
+const EL_FX=el=>el==='fire'?'화상 피해':el==='sun'?'태양 폭발 추가 피해':({water:'취약 효과',wind:'바람 기절 시간',bind:'조이기 추가 피해',crush:'강타 피해',ink:'먹물 독 피해',shadow:'그림자 따라 때리기 피해',frost:'얼음 깨짐 피해',shock:'번개가 튈 확률',guard:'수호 보호막'})[el]||EL[el].n+' 효과';
 const MAS=(nm,el)=>({name:nm+' 숙련',ic:'star',desc:l=>'이 줄기 스킬 피해 +'+(l*2)+'% · '+EL_FX(el)+' +'+(l*2)+'%'});
 
 /* ===== 세온 ===== */
 P5('seon','aw1',0,[
- {id:'s1_lens',name:'번쩍 고리',sh:'고리',ic:'bolt',cost:14,cd:0.7,f:'chain',m:200,ml:14,n:4,el:'shock',desc:l=>'빛 고리가 적 사이를 '+(4+Math.floor(l/10))+'번 튀며 각 '+pc2(200+l*14)+' · 감전'},
+ {id:'s1_lens',name:'번쩍 고리',sh:'고리',ic:'bolt',cost:14,cd:0.7,f:'chain',m:200,ml:14,n:4,el:'shock',desc:l=>'빛 고리가 적 사이를 '+(4+Math.floor(l/10))+'번 튀며 각 '+pc2(200+l*14)+' · '+SHOCK_RULE},
  {id:'s1_prism',name:'프리즘 부채',sh:'부채',ic:'fan',cost:22,cd:2.5,f:'fan',m:170,ml:12,n:6,el:'shock',desc:l=>'앞으로 빛 6갈래 · 각 '+pc2(170+l*12)+' · 감전'},
  Object.assign({id:'s1a_mas'},MAS('섬광','shock')),
- {id:'s1a_sig',name:'잔광',ic:'spark',desc:l=>'감전된 적이 쓰러지면 옆의 2명에게 번개 '+pc2(120+l*6)},
+ {id:'s1a_sig',name:'잔광',ic:'spark',desc:l=>'감전된 적이 쓰러지면 옆의 2명에게 번개 '+pc2(120+l*6)+' · 보스는 번개가 여섯 번 튈 때마다 같은 벼락을 맞는다'},
  {id:'s1_rings',name:'천 개의 고리',sh:'천고리',ic:'sun',cost:48,cd:16,f:'multi',m:420,ml:30,n:12,el:'shock',desc:l=>'가까운 적부터 최대 12명에게 차례로 '+pc2(420+l*30)+' · 감전'}]);
 P5('seon','aw1',1,[
  {id:'s1b_core',name:'심지불 던지기',sh:'심지',ic:'flame',cost:14,cd:0.8,f:'proj',m:240,ml:15,len:230,el:'fire',desc:l=>'앞으로 불씨를 던져 '+pc2(240+l*15)+' · '+BURN_RULE},
@@ -6614,7 +6616,7 @@ P5('seon','aw1',1,[
  {id:'s1b_sig',name:'옮겨붙는 불',ic:'flame',desc:l=>'화상 입은 적이 쓰러지면 둘레 넷에게 화상이 겹째 옮겨붙는다 · 화상 피해 +'+(l*3)+'%'},
  {id:'s1b_ult',name:'등대 점화',sh:'점화',ic:'tower',cost:50,cd:18,f:'pillar',m:900,ml:60,w:90,dist:150,el:'fire',desc:l=>'앞에 불기둥 '+pc2(900+l*60)+' · 화상'}]);
 P5('seon','aw1',2,[
- {id:'s1c_core',name:'물안개 화살',sh:'안개',ic:'snow',cost:14,cd:0.7,f:'proj',m:200,ml:13,len:250,el:'frost',desc:l=>'안개 화살 '+pc2(200+l*13)+' · 냉기 1중첩'},
+ {id:'s1c_core',name:'물안개 화살',sh:'안개',ic:'snow',cost:14,cd:0.7,f:'proj',m:200,ml:13,len:250,el:'frost',desc:l=>'안개 화살 '+pc2(200+l*13)+' · '+FROST_RULE},
  {id:'s1c_act',name:'서리 고리',sh:'서리',ic:'snow',cost:24,cd:5,f:'nova',m:160,ml:10,r:110,stacks:2,el:'frost',desc:l=>'둘레 '+pc2(160+l*10)+' · 냉기 2중첩'},
  Object.assign({id:'s1c_mas'},MAS('서리','frost')),
  {id:'s1c_sig',name:'얼어붙은 바다',ic:'snow',desc:l=>'빙결된 적이 받는 피해 +'+(15+l)+'%'},
@@ -6644,10 +6646,10 @@ P5('seon','aw3',0,[
  {id:'s3a_sig',name:'작은 해',ic:'orb',desc:l=>'태양 폭발 자리에 작은 해가 남아 1.5초 동안 세 번, 폭발한 타격의 '+Math.round(8+l*0.9)+'%로 둘레를 태운다'},
  {id:'s3_again',name:'또 와',sh:'또 와',ic:'sun',cost:60,cd:30,old:1,desc:l=>'6초 동안 재사용 진행 2배 · 광 초당 +6 · 끝날 때 화면 전체 '+pc2(1200+l*80)+' 피해'}]);
 P5('seon','aw3',1,[
- {id:'s3b_core',name:'별똥',sh:'별똥',ic:'starfall',cost:22,cd:1.0,f:'rain',m:260,ml:16,n:5,dur:0.6,el:'shock',desc:l=>'앞쪽에 별똥 5개 · 각 '+pc2(260+l*16)+' · 감전'},
+ {id:'s3b_core',name:'별똥',sh:'별똥',ic:'starfall',cost:22,cd:1.0,f:'rain',m:260,ml:16,n:5,dur:0.6,el:'shock',desc:l=>'앞쪽에 별똥 5개 · 각 '+pc2(260+l*16)+' · '+SHOCK_RULE},
  {id:'s3b_act',name:'별자리 잇기',sh:'별자리',ic:'bolt',cost:32,cd:5,f:'chain',m:320,ml:20,n:8,el:'shock',desc:l=>'번개가 적 사이를 8번 튐 · 각 '+pc2(320+l*20)},
  Object.assign({id:'s3b_mas'},MAS('별빛','shock')),
- {id:'s3b_sig',name:'유성우',ic:'starfall',desc:l=>'별똥이 떨어지는 스킬의 별 수 +'+Math.floor(l/4)+' · 감전된 적이 쓰러지면 옆으로 번개 '+pc2(120+l*6)},
+ {id:'s3b_sig',name:'유성우',ic:'starfall',desc:l=>'별똥이 떨어지는 스킬의 별 수 +'+Math.floor(l/4)+' · 감전된 적이 쓰러지면 옆으로 번개 '+pc2(120+l*6)+' · 보스는 서른 번 맞힐 때마다 별 하나가 더 떨어진다'},
  {id:'s3b_ult',name:'하늘이 열리는 밤',sh:'열린밤',ic:'starfall',cost:62,cd:26,f:'rain',m:400,ml:25,n:20,dur:3,el:'shock',desc:l=>'3초 동안 별똥 20개 · 각 '+pc2(400+l*25)}]);
 P5('seon','aw3',2,[
  {id:'s3c_core',name:'그림자 손',sh:'그림자',ic:'shadowh',cost:20,cd:0.9,f:'proj',m:520,ml:30,len:200,mark:6,el:'shadow',desc:l=>'앞으로 그림자 손 '+pc2(520+l*30)+' · '+SHADOW_RULE},
@@ -6688,22 +6690,22 @@ P5('bran','aw2',1,[
  {id:'b2b_sig',name:'쇳물',ic:'flame',desc:l=>'화상 한 겹마다 적이 받는 피해 +'+(2+l*0.2).toFixed(1)+'% · 다섯 겹까지'},
  {id:'b2b_ult',name:'용광로',sh:'용광로',ic:'flame',cost:58,cd:22,f:'field',m:220,ml:14,dur:6,tick:0.5,w:240,el:'fire',desc:l=>'6초 동안 앞 넓은 바닥이 끓는다 · 0.5초마다 '+pc2(220+l*14)+' · 화상'}]);
 P5('bran','aw2',2,[
- {id:'b2_clear',name:'저울질',sh:'저울',ic:'scale',cost:16,cd:0.9,old:1,desc:l=>'앞을 내려쳐 '+pc2(420+l*24)+' 피해 · 빚이 있으면 빚 -2'},
+ {id:'b2_clear',name:'저울질',sh:'저울',ic:'scale',cost:16,cd:0.9,old:1,desc:l=>'앞을 내려쳐 '+pc2(420+l*24)+' 피해 · 빚이 있으면 빚 -2 · '+GUARD_RULE},
  {id:'b2_offset',name:'상계',sh:'상계',ic:'scale',cost:0,cd:8,old:1,desc:l=>'빚을 최대 30 덜어 앞에 빚 1당 '+pc2(25+l*2)+' 피해'},
  Object.assign({id:'b2c_mas'},MAS('저울','guard')),
  {id:'b2c_sig',name:'균형',ic:'scale',desc:l=>'빚 10마다 이 줄기 스킬 피해 +'+(1+l*0.1).toFixed(1)+'%'},
  {id:'b2_forgive',name:'장부 탕감',sh:'탕감',ic:'ledgerx',cost:50,cd:22,old:1,desc:l=>'화면 전체에 '+pc2(950+l*60)+' 피해 · 빚·덧빛 0 · 3초 동안 받는 피해 -30%'}]);
 P5('bran','aw3',0,[
- {id:'b3_bond',name:'얼음 보증',sh:'얼음',ic:'chainx',cost:22,cd:1.0,f:'proj',m:650,ml:36,len:170,pull:1,el:'frost',desc:l=>'얼음 사슬을 뻗어 '+pc2(650+l*36)+' · 끌어옴 · 냉기'},
+ {id:'b3_bond',name:'얼음 보증',sh:'얼음',ic:'chainx',cost:22,cd:1.0,f:'proj',m:650,ml:36,len:170,pull:1,el:'frost',desc:l=>'얼음 사슬을 뻗어 '+pc2(650+l*36)+' · 끌어옴 · '+FROST_RULE},
  {id:'b3a_act',name:'눈보라 고리',sh:'눈보라',ic:'snow',cost:32,cd:6,f:'nova',m:360,ml:22,r:150,stacks:2,el:'frost',desc:l=>'둘레 '+pc2(360+l*22)+' · 냉기 2중첩'},
  Object.assign({id:'b3a_mas'},MAS('서리 사슬','frost')),
  {id:'b3a_sig',name:'영구 동토',ic:'snow',desc:l=>'빙결된 적이 받는 피해 +'+(15+l)+'%'},
  {id:'b3a_ult',name:'에이라의 밤',sh:'에이라',ic:'snow',cost:62,cd:26,f:'screen',m:1100,ml:75,freeze:2.5,el:'frost',desc:l=>'화면 전체 '+pc2(1100+l*75)+' · 2.5초 빙결'}]);
 P5('bran','aw3',1,[
- {id:'b3_sign',name:'천둥 서명',sh:'서명',ic:'bolt',cost:40,cd:8,old:1,desc:l=>'바로 앞 하나에 '+pc2(1500+l*80)+' 피해 · 보스에게 +20%'},
+ {id:'b3_sign',name:'천둥 서명',sh:'서명',ic:'bolt',cost:40,cd:8,old:1,desc:l=>'바로 앞 하나에 '+pc2(1500+l*80)+' 피해 · 보스에게 +20% · '+SHOCK_RULE},
  {id:'b3b_act',name:'번개 연대',sh:'연대',ic:'bolt',cost:30,cd:5,f:'chain',m:400,ml:25,n:8,el:'shock',desc:l=>'번개가 적 사이를 8번 튐 · 각 '+pc2(400+l*25)},
  Object.assign({id:'b3b_mas'},MAS('천둥 인장','shock')),
- {id:'b3b_sig',name:'잔뢰',ic:'spark',desc:l=>'감전된 적이 쓰러지면 옆의 2명에게 번개 '+pc2(150+l*8)},
+ {id:'b3b_sig',name:'잔뢰',ic:'spark',desc:l=>'감전된 적이 쓰러지면 옆의 2명에게 번개 '+pc2(150+l*8)+' · 보스는 감전이 5초 이어질 때마다 벼락 세 번'},
  {id:'b3b_ult',name:'뇌우',sh:'뇌우',ic:'starfall',cost:62,cd:26,f:'rain',m:380,ml:24,n:20,dur:3,el:'shock',desc:l=>'3초 동안 벼락 20번 · 각 '+pc2(380+l*24)}]);
 P5('bran','aw3',2,[
  {id:'b3e_core',name:'한 줄 사슬',sh:'한줄',ic:'chainx',cost:20,cd:1.0,f:'proj',m:600,ml:34,len:200,bind:1.5,pull:1,el:'bind',desc:l=>'앞 적들을 한 사슬로 꿰어 '+pc2(600+l*34)+' · 끌어옴 · 1.5초 동안 '+BIND_RULE},
@@ -6747,13 +6749,15 @@ function awPathOf(ch,tab){for(const p of AW_PATHS[ch.id][tab]){if(SKILLS[ch.id].
 const _canLearn_p=canLearn;canLearn=function(ch,s){if(s.bk){const p=awPathOf(ch,s.tab);if(p&&p.k!==s.bk)return '「'+p.n+'」 빌드를 골랐다 · 스킬 초기화로 바꿀 수 있다';}return _canLearn_p(ch,s);};
 /* 옛 각성 보너스(렌즈 연마·춘분·결산 등) + 빌드 숙련 */
 const _tabBonus_old=tabBonus;tabBonus=function(ch,s){let v=_tabBonus_old(ch,s);if(s.bk){const mas=SKILLS[ch.id].find(o=>o.tab===s.tab&&o.bk===s.bk&&AWP[o.id]&&AWP[o.id].slot==='mas');if(mas)v+=rank(ch,mas.id)*2;}return v;};
-const masOf=(ch,el)=>{let v=0;for(const s of SKILLS[ch.id])if(s.bk&&AWP[s.id]&&AWP[s.id].slot==='mas'&&s.el===el)v=Math.max(v,rank(ch,s.id));return v;};
+const masOf=(ch,el)=>{let v=0;for(const s of SKILLS[ch.id])if(s.bk&&AWP[s.id]&&AWP[s.id].slot==='mas'&&s.el===el)v=Math.max(v,rank(ch,s.id));return v+trait(ch,'elAmp')/2;};/* 숙련 레벨 (모든 원소 효과 %는 레벨로 바꿔 더한다) */
 const sigR=id=>Math.max(rank(C.seon,id)||0,rank(C.bran,id)||0);
 
 /* ---------- 원소 특징을 바꾸는 패시브 ---------- */
 /* TRAIT[스킬 id]={이름:레벨=>값}. trait 는 지금 쓰는 캐릭터, traitAll 은 쉬는 사람까지 본 값 */
 const TRAIT={b3c_sig:{tightShare:l=>20+l*2},s3c_sig:{shadowL:l=>0.3+l*0.035},b1b_sig:{burnPop:l=>120+l*6},b2b_sig:{burnTaken:l=>2+l*0.2},s2a_sig:{sunTaken:l=>2+l*0.2},s3a_sig:{sunLeft:l=>8+l*0.9}};
-function trait(ch,k){let v=0;for(const id in TRAIT){const f=TRAIT[id][k];if(!f)continue;const l=rank(ch,id);if(l>0)v+=f(l);}return v;}
+let TRAIT_IX=null;/* 이름 → [[스킬 id, 값]] · NEWSK 가 패시브를 더하면 다시 만든다 */
+function trait(ch,k){if(!TRAIT_IX){TRAIT_IX={};for(const id in TRAIT)for(const n in TRAIT[id])(TRAIT_IX[n]=TRAIT_IX[n]||[]).push([id,TRAIT[id][n]]);}
+  let v=0;for(const [id,f] of TRAIT_IX[k]||[]){const l=rank(ch,id);if(l>0)v+=f(l);}return v;}
 const traitAll=k=>Math.max(C.seon?trait(C.seon,k):0,C.bran?trait(C.bran,k):0);
 
 /* ---------- 원소 상태 ---------- */
@@ -6775,19 +6779,19 @@ function burnFull(e,m,ch){if(e.gone||burnN(e)<BURN.max)return;const x=e.x+e.w/2,
   const pop=trait(ch,'burnPop')/100;if(pop&&!(e.burnPopAt>S.time)){e.burnPopAt=S.time+5;let left=0;for(const b of e.burns)left+=b.m*Math.ceil(b.t/0.5);
     vfx.push({k:'ring',col:EL.fire.rgb,r0:6,r1:70,t:0.35,T:0.35});burst(x,y,'#ff8a3a',16,100);for(const o of near(70))dotHit(o,left*pop/2);dotHit(e,left*pop);}
   const sp=trait(ch,'burnSplash')/100;if(sp&&!e.gone){const L=near(70).slice(0,4);burst(x,y,'#ffb060',5,70);if(L.length)for(const o of L)dotHit(o,m*sp);else dotHit(e,m*sp/2);}}
-function applyEl(e,el,m,o){if(e.gone)return;const ch=A(),mas=masOf(ch,el)*2/100+(typeof elB==='function'?elB(ch,el):0);o=o||{};
-  if(el==='fire')burnAdd(e,m*BURN.pow*(1+mas+(sigR('s1b_sig')*3)/100+trait(ch,'burnP')/100),BURN.t+trait(ch,'burnT'),trait(ch,'ember')/100,ch);
-  if(el==='water'){e.vulnT=S.time+(o.vt||4);e.vulnK=1+mas;e.vulnAct=trait(ch,'waterAct')/100;}
-  if(el==='frost'){e.chill=(e.chill||0)+(o.stacks||1);e.chillT=2.5;if(e.chill>=3){e.chill=0;freezeE(e,1.2*(1+mas));}}
-  if(el==='shock'){e.shockT=2;if(!o.noArc&&Math.random()<0.2+mas){const near=live().filter(x=>x!==e&&Math.hypot(x.x-e.x,x.y-e.y)<120).slice(0,2);for(const x of near){vfxLine(e,x,EL.shock.rgb);dotHit(x,m*0.4);x.shockT=2;}}}
+function applyEl(e,el,m,o){if(e.gone)return;const ch=A(),dur=1+trait(ch,'statT')/100,mas=masOf(ch,el)*2/100+(typeof elB==='function'?elB(ch,el):0);o=o||{};
+  if(el==='fire')burnAdd(e,m*BURN.pow*(1+mas+(sigR('s1b_sig')*3)/100+trait(ch,'burnP')/100),(BURN.t+trait(ch,'burnT'))*dur,trait(ch,'ember')/100,ch);
+  if(el==='water'){e.vulnT=S.time+(o.vt||4)*dur;e.vulnK=1+mas;e.vulnAct=trait(ch,'waterAct')/100;}
+  if(el==='frost'){e.chill=(e.chill||0)+(o.stacks||1);e.chillT=2.5*dur;if(e.chill>=3){e.chill=0;freezeE(e,1.2);}}
+  if(el==='shock'){e.shockT=2*dur;if(!o.noArc)shockArc(e,m,ch,mas);}
   /* 먹물 독: 겹치지 않고 8초 간다. 묻은 채로 1초가 지날 때마다 10%씩 세진다 (2배까지). 다시 묻히면 시간만 새로, 세기는 더 센 쪽 */
-  if(el==='ink'){const v=m*0.06*(1+mas+(sigR('b2a_sig')*3+trait(ch,'inkP'))/100);if(!(e.inkT>0)){e.inkAge=0;e.inkM=0;}e.inkT=8;e.inkM=Math.max(e.inkM||0,v);e.inkCap=2+trait(ch,'inkCap');e.inkTick=e.inkTick||0.5;}
+  if(el==='ink'){const v=m*0.06*(1+mas+(sigR('b2a_sig')*3+trait(ch,'inkP'))/100);if(!(e.inkT>0)){e.inkAge=0;e.inkM=0;}e.inkT=8*dur;e.inkM=Math.max(e.inkM||0,v);e.inkCap=2+trait(ch,'inkCap');e.inkTick=e.inkTick||0.5;}
   /* 바람: 나에게 끌려오고, 세 번 휩쓸리면 기절 */
-  if(el==='wind'){e.windT=2.5;if(!o.noPull&&!bigE(e)){const d=pc().x+P.face*20-(e.x+e.w/2);e.x+=clamp(d*0.35,-30,30);}
+  if(el==='wind'){e.windT=2.5*dur;if(!o.noPull&&!bigE(e)){const d=pc().x+P.face*20-(e.x+e.w/2);e.x+=clamp(d*0.35,-30,30);}
     if(!(e.windLock>S.time)&&(e.windN=(e.windN||0)+1)>=3){const t=0.8*(1+mas+trait(ch,'windStun')/100);e.windN=0;e.windLock=S.time+t+1;stunE(e,t);}}
   if(el==='bind')bindE(e,o.bind||1.5);
   if(el==='fire'&&!o.noArc)burnFull(e,m,ch);
-  if(o.mark)e.markT=S.time+o.mark;
+  if(o.mark)e.markT=S.time+o.mark*dur;
   if(o.stun)stunE(e,o.stun);if(o.freeze)freezeE(e,o.freeze);}
 /* 쓰러진 적의 불을 겹째 옮긴다 (가장 센 겹부터 n겹) */
 function burnSpread(e,to,n){const L=(e.burns||[]).slice().sort((a,b)=>b.m-a.m).slice(0,n);for(const o of to)for(const b of L)burnAdd(o,b.m,BURN.t+trait(A(),'burnT'),b.em,A());}
@@ -6798,11 +6802,16 @@ function bindE(e,t){if(e.gone||e.state==='bound')return;e.bindT=Math.max(e.bindT
 const bound=e=>e.bindT>S.time;
 /* 기절에 면역인 보스는 대신 3초 흔들린다: 받는 피해 +10%, 「기절한 적」 조건이 듣는다. 끝나고 3초는 다시 걸리지 않는다 */
 const swaying=e=>e.swayT>S.time;
-{const _st=stunE;stunE=function(e,t){if(e.boss&&e.state!=='bound'&&!e.gone){if(!(e.swayAt>S.time)){e.swayT=S.time+3;e.swayAt=S.time+6;floats.push({x:e.x+e.w/2,y:e.y-6,t:'흔들림',life:0.8,col:'#ffd8a0'});}return;}return _st(e,t);};}
+{const _st=stunE;stunE=function(e,t){t*=1+trait(A(),'stunP')/100;if(e.boss&&e.state!=='bound'&&!e.gone){if(!(e.swayAt>S.time)){e.swayT=S.time+3+trait(A(),'swayT');e.swayAt=e.swayT+3;floats.push({x:e.x+e.w/2,y:e.y-6,t:'흔들림',life:0.8,col:'#ffd8a0'});}return;}return _st(e,t);};}
 /* 물: 취약한 적 */
 const vuln=e=>e&&e.vulnT>S.time?e.vulnK||1:0;
 const VULN={slow:0.45,crit:10,critD:25,dodge:20};
-function freezeE(e,t){if(e.boss||e.state==='bound')return;e.frozenT=S.time+t;stunE(e,t);burst(e.x+e.w/2,e.y+e.h/2,'#c8f0ff',8,60);}
+/* 냉기: 얼어 있는 동안 받은 피해를 모았다가 풀릴 때 깨진다 (iceBreak, p9zzzzzt0). 기절하지 않는 보스는 3초 흔들리는 동안 모은다 */
+const iced=e=>e.iceT>S.time;
+function freezeE(e,t){if(e.gone||e.state==='bound')return;const ch=A();
+  if(e.boss){if(e.iceAt>S.time)return;stunE(e,t);t=3;e.iceAt=S.time+t+3;}
+  else{t*=(1+trait(ch,'iceT')/100)*(1+trait(ch,'stunP')/100);e.frozenT=S.time+t;stunE(e,t/(1+trait(ch,'stunP')/100));}
+  if(e.iceM==null)e.iceM=0;e.iceT=Math.max(e.iceT||0,S.time+t);burst(e.x+e.w/2,e.y+e.h/2,'#c8f0ff',8,60);}
 function dotHit(e,m){if(e.gone)return;const st=e.stun,vx=e.vx;hitMob(e,m,0,'dot');if(!e.gone){e.stun=st;e.vx=vx;}}
 function vfxLine(a,b,rgb){vfx.push({k:'line',x:b.x+b.w/2,y:b.y+b.h/2,t:0.25,T:0.25});burst(b.x+b.w/2,b.y+b.h/2,'rgb('+rgb+')',5,60);}
 /* 상태 진행 · 둔화 */
@@ -6811,16 +6820,16 @@ const _updateMob_el=updateMob;updateMob=function(e,dt){const x0=e.x;_updateMob_e
   if(e.chillT>0){e.chillT-=dt;if(!e.boss)e.x=x0+(e.x-x0)*0.55;if(e.chillT<=0)e.chill=0;if(Math.random()<dt*3)burst(e.x+e.w/2,e.y+4,'#c8f0ff',1,20);}
   if(e.burnT>0){e.burnTick-=dt;if(e.burnTick<=0){e.burnTick=0.5;burnSum(e);dotHit(e,e.burnM);burst(e.x+e.w/2,e.y+e.h/2,'#ff9a4a',2+burnN(e),40);if(e.gone)return;}burnTickDown(e,dt);burnSum(e);}
   if(e.inkT>0){e.inkT-=dt;e.inkAge=(e.inkAge||0)+dt;e.inkTick-=dt;if(e.inkTick<=0){e.inkTick=0.5;dotHit(e,e.inkM*Math.min(e.inkCap||2,1+(e.inkAge||0)*0.1));if(e.gone)return;burst(e.x+e.w/2,e.y+e.h/2,'#7a6ab8',3,30);}}
-  if(e.shockT>0)e.shockT-=dt;if(e.windT>0)e.windT-=dt;};
+  if(e.shockT>0){e.shockT-=dt;shockHold(e,dt);if(e.gone)return;}else e.shockRun=0;if(e.windT>0)e.windT-=dt;if(e.iceM!=null&&!iced(e))iceBreak(e);};
 /* 받는 피해 증가 */
 const _hitMob_el=hitMob;hitMob=function(e,m,kb,tag){if(e&&!e.gone){let a=0;const now=S.time;
-  if(e.frozenT>now)a+=Math.max(sigR('s1c_sig')?15+sigR('s1c_sig'):0,sigR('b3a_sig')?15+sigR('b3a_sig'):0);
+  if(iced(e))a+=traitAll('iceTaken')+Math.max(sigR('s1c_sig')?15+sigR('s1c_sig'):0,sigR('b3a_sig')?15+sigR('b3a_sig'):0);
   if(e.burnT>0)a+=Math.min(BURN.max,burnN(e))*traitAll('burnTaken')+Math.min(8,burnN(e))*trait(A(),'burnHit');
   if(e.sunN>0&&e.sunT>now)a+=e.sunN*traitAll('sunTaken');
   if(vuln(e)&&sigR('s2b_sig'))a+=10+sigR('s2b_sig');
   if(e.inkT>0)a+=10;if(e.markT>now)a+=15;
   if(e.windT>0&&sigR('s2w_sig'))a+=10+sigR('s2w_sig');
-  if(swaying(e))a+=10;
+  if(swaying(e))a+=10;if(swaying(e)||e.stun>.3)a+=traitAll('swayP');
   if(bound(e)&&sigR('b1a_sig'))a+=10+sigR('b1a_sig');
   if(e.hp<e.hpMax*0.5&&rank(A(),'b1c_sig'))a+=10+rank(A(),'b1c_sig');
   if(a)m*=1+a/100;}return _hitMob_el(e,m,kb,tag);};
@@ -7222,7 +7231,7 @@ const _updateTQ_x=updateTQ;updateTQ=function(dt){_updateTQ_x(dt);if(S.state!=='p
 /* 받는 피해 감소 */
 const _hurtPlayer_x=hurtPlayer;hurtPlayer=function(dmg,x,un,inner){const ch=A();if(ch&&ch.st&&ch.st.awDrp)dmg*=1-Math.min(30,ch.st.awDrp)/100;return _hurtPlayer_x(dmg,x,un,inner);};
 /* 조건부 피해 */
-const COND={boss:e=>e.boss||e.fboss||e.elite||e.gb,burn:e=>e.burnT>0,burn3:e=>burnN(e)>=3,chill:e=>e.chillT>0,frozen:e=>e.frozenT>S.time,shock:e=>e.shockT>0,ink:e=>e.inkT>0,
+const COND={boss:e=>e.boss||e.fboss||e.elite||e.gb,burn:e=>e.burnT>0,burn3:e=>burnN(e)>=3,chill:e=>e.chillT>0,frozen:e=>iced(e),shock:e=>e.shockT>0,ink:e=>e.inkT>0,
   mark:e=>e.markT>S.time,stun:e=>e.stun>0.2||swaying(e),bound:e=>bound(e),vuln:e=>vuln(e)>0,wind:e=>e.windT>0,low:e=>e.hp<e.hpMax*0.4,full:e=>e.hp>=e.hpMax*0.9,any:()=>true};
 const _hitMob_x=hitMob;hitMob=function(e,m,kb,tag){if(e&&!e.gone){const ch=A();let a=0;for(const [d,l] of awxList(ch,'hit'))if(COND[d.cond](e))a+=d.v(l);if(a)m*=1+a/100;}return _hitMob_x(e,m,kb,tag);};
 /* 처치 효과 (상태를 harvest 전에 읽는다) */
@@ -7235,7 +7244,7 @@ const _useSkill_x=useSkill;useSkill=function(slot){const ch=A(),sid=ch.keys[slot
 /* ---------- 정의 도우미 ---------- */
 function NEWSK(who,tab,branch,o,extra){const el=o.el||'guard';const s=SK(Object.assign({id:o.id,max:20,tab,branch,row:0,col:0,pre:[],xpre:[],syn:[],drawn:1,el,col0:EL[el].c,sh:o.sh,name:o.name,ic:o.ic||'star',
   active:!!o.cd,cost:o.cost||0,cd:o.cd||0,desc:o.desc},extra||{}));SKILLS[who].push(s);
-  if(o.fx)TRAIT[o.id]=o.fx;if(o.pk)AWX[o.id]=o;else AWP[o.id]=Object.assign({who,tab,slot:'x'},o);return s;}
+  if(o.fx){TRAIT[o.id]=o.fx;TRAIT_IX=null;}if(o.pk)AWX[o.id]=o;else AWP[o.id]=Object.assign({who,tab,slot:'x'},o);return s;}
 const SKD=(who,id)=>SKILLS[who].find(s=>s.id===id);
 function place(who,id,row,col,pre,extra){const s=SKD(who,id);if(!s)throw Error('aw tree: no skill '+id);Object.assign(s,{row,col,pre:pre||[],xpre:[]},extra||{});return s;}
 const pcF=v=>(Math.round(v*10)/10)+'%';
@@ -7247,7 +7256,7 @@ const BUILD_X={
   aw1:[
    [{name:'번개 갈래',ic:'bolt',pk:'skill',ids:['s1_lens','s1_prism'],v:l=>l*3,desc:l=>'번쩍 고리·프리즘 부채 피해 +'+pcF(l*3)},
     {name:'번개 구슬',sh:'구슬',ic:'orb',cost:26,cd:8,f:'summon',m:150,ml:10,dur:6,tick:0.5,desc:l=>'6초 동안 번개 구슬이 가까운 적을 0.5초마다 '+pc2(150+l*10)+' · 감전'},
-    {name:'정전기',ic:'spark',pk:'el',el:'shock',v:l=>l*3,desc:l=>'감전이 옆으로 튈 확률 +'+pcF(l*3)},
+    {name:'정전기',ic:'spark',pk:'trait',el:'shock',fx:{shockP:l=>l*1.5,arcP:l=>l*2},desc:l=>'번개가 튈 확률 +'+pcF(l*1.5)+' · 튄 번개 피해 +'+pcF(l*2)},
     {name:'과충전',ic:'bolt',pk:'hit',cond:'shock',v:l=>8+l*1.5,desc:l=>'감전된 적에게 피해 +'+pcF(8+l*1.5)}],
    [{name:'굵은 심지',ic:'flame',pk:'skill',ids:['s1b_core','s1b_act'],v:l=>l*3,desc:l=>'심지불 던지기·기름 웅덩이 피해 +'+pcF(l*3)},
     {name:'불꽃 회오리',sh:'회오리',ic:'swirl',cost:26,cd:5,f:'nova',m:280,ml:17,r:120,desc:l=>'둘레에 불꽃을 돌려 '+pc2(280+l*17)+' · 화상'},
@@ -7255,8 +7264,8 @@ const BUILD_X={
     {name:'타오르는 길',ic:'flame',pk:'trait',fx:{burnHit:l=>1+l*0.15},desc:l=>'화상 한 겹마다 그 적에게 피해 +'+pcF(1+l*0.15)+' · 여덟 겹까지'}],
    [{name:'날카로운 안개',ic:'snow',pk:'skill',ids:['s1c_core','s1c_act'],v:l=>l*3,desc:l=>'물안개 화살·서리 고리 피해 +'+pcF(l*3)},
     {name:'얼음 창',sh:'얼음창',ic:'beam',cost:24,cd:4,f:'proj',m:420,ml:26,len:260,stacks:2,desc:l=>'멀리 꿰뚫는 얼음 창 '+pc2(420+l*26)+' · 냉기 2중첩'},
-    {name:'한기',ic:'snow',pk:'el',el:'frost',v:l=>l*4,desc:l=>'빙결 시간 +'+pcF(l*4)},
-    {name:'깨지는 얼음',ic:'spark',pk:'kill',cond:'frozen',what:'cd',v:l=>0.3+l*0.02,desc:l=>'빙결된 적을 쓰러뜨리면 모든 재사용 -'+(0.3+l*0.02).toFixed(2)+'초'}]],
+    {name:'한기',ic:'snow',pk:'trait',el:'frost',fx:{iceBack:l=>l*0.9,iceT:l=>l*1.5},desc:l=>'얼음이 깨질 때 모인 피해를 '+pcF(l*0.9)+'p 더 돌려준다 · 빙결 시간 +'+pcF(l*1.5)},
+    {name:'깨지는 얼음',ic:'spark',pk:'trait',fx:{iceShard:l=>1,iceP:l=>l*3,iceL:l=>l*0.35},desc:l=>'깨진 얼음이 튀어 둘레에 냉기 2중첩 · 깨짐 피해 +'+pcF(l*3)+' · 깨질 때마다 광 +'+(l*0.35).toFixed(1)}]],
   aw2:[
    [{name:'한낮 렌즈',ic:'sun',pk:'skill',ids:['s2_give','s2a_act'],v:l=>l*3,desc:l=>'정오의 빛살·햇무리 피해 +'+pcF(l*3)},
     {name:'태양 창',sh:'태양창',ic:'tower',cost:32,cd:7,f:'pillar',m:950,ml:60,w:80,dist:140,desc:l=>'앞에 빛기둥 '+pc2(950+l*60)+' · 태양빛'},
@@ -7277,8 +7286,8 @@ const BUILD_X={
     {name:'나눠 준 빛',ic:'sun',pk:'trait',fx:{sunL:l=>1+l*0.2},desc:l=>'태양 폭발이 일어나면 광 +'+(1+l*0.2).toFixed(1)+' (1초에 한 번)'}],
    [{name:'밝은 별',ic:'starfall',pk:'skill',ids:['s3b_core','s3b_act'],v:l=>l*3,desc:l=>'별똥·별자리 잇기 피해 +'+pcF(l*3)},
     {name:'북극성',sh:'북극성',ic:'star',cost:36,cd:7,f:'nearest',m:1400,ml:80,r:260,splash:70,desc:l=>'가까운 적에게 큰 별 '+pc2(1400+l*80)+' · 둘레에 절반 · 감전'},
-    {name:'천둥 구름',ic:'bolt',pk:'el',el:'shock',v:l=>l*3,desc:l=>'감전이 옆으로 튈 확률 +'+pcF(l*3)},
-    {name:'별자리',ic:'spark',pk:'hit',cond:'shock',v:l=>8+l*1.5,desc:l=>'감전된 적에게 피해 +'+pcF(8+l*1.5)}],
+    {name:'천둥 구름',ic:'bolt',pk:'trait',el:'shock',fx:{arcN:l=>(l>=10)+(l>=20),arcP:l=>l*2},desc:l=>'번개가 '+(2+(l>=10)+(l>=20))+'명에게 튄다 (레벨 10·20에 한 명씩) · 혼자인 적에게는 레벨 10부터 두 번 · 튄 번개 피해 +'+pcF(l*2)},
+    {name:'별자리',ic:'spark',pk:'trait',fx:{link:l=>1.5+l*0.35},desc:l=>'감전된 적은 둘레의 감전된 적 하나마다 피해를 +'+pcF(1.5+l*0.35)+' 더 받는다 · 넷까지, 보스는 혼자여도 넷으로 센다'}],
    [{name:'짙은 손',ic:'shadowh',pk:'skill',ids:['s3c_core','s3c_act'],v:l=>l*3,desc:l=>'그림자 손·에코의 목소리 피해 +'+pcF(l*3)},
     {name:'메아리 고리',sh:'메아리',ic:'loop',cost:30,cd:5,f:'nova',m:500,ml:30,r:140,mark:6,desc:l=>'둘레 '+pc2(500+l*30)+' · 6초 표식'},
     {name:'긴 그림자',ic:'shadowh',pk:'hit',cond:'mark',v:l=>8+l*1.5,desc:l=>'표식 남은 적에게 피해 +'+pcF(8+l*1.5)},
@@ -7308,17 +7317,17 @@ const BUILD_X={
     {name:'녹는 쇠',ic:'hammer',pk:'trait',fx:{burnSplash:l=>10+l},desc:l=>'화상이 다섯 겹인 적을 화염 스킬로 맞히면 쇳물이 튀어 둘레 넷에게 그 타격의 '+pcF(10+l)+' · 둘레에 적이 없으면 그 절반을 더 준다'}],
    [{name:'정확한 눈금',ic:'scale',pk:'skill',ids:['b2_clear','b2_offset'],v:l=>l*3,desc:l=>'저울질·상계 피해 +'+pcF(l*3)},
     {name:'추 떨어뜨리기',sh:'추',ic:'hammer',cost:30,cd:7,f:'pillar',m:1000,ml:60,w:90,dist:110,stun:1,desc:l=>'앞에 무거운 추 '+pc2(1000+l*60)+' · 1초 기절'},
-    {name:'공정',ic:'guardx',pk:'stat',stat:'drp',v:l=>l*0.5,desc:l=>'받는 피해 -'+pcF(l*0.5)},
-    {name:'청산',ic:'ledgerx',pk:'kill',cond:'any',what:'cd',v:l=>0.1+l*0.01,desc:l=>'적을 쓰러뜨리면 모든 재사용 -'+(0.1+l*0.01).toFixed(2)+'초'}]],
+    {name:'공정',ic:'guardx',pk:'trait',fx:{shieldDr:l=>l*0.4,shieldUp:l=>2+l*0.5},desc:l=>'보호막이 있는 동안 받는 피해 -'+pcF(l*0.4)+' · 주는 피해 +'+pcF(2+l*0.5)},
+    {name:'청산',ic:'ledgerx',pk:'trait',fx:{guardPop:l=>300+l*20},desc:l=>'수호 보호막이 가득 차면 둘레에 '+pc2(300+l*20)+' (4초에 한 번 · 보호막은 남는다)'}]],
   aw3:[
    [{name:'얼음 고리',ic:'snow',pk:'skill',ids:['b3_bond','b3a_act'],v:l=>l*3,desc:l=>'얼음 보증·눈보라 고리 피해 +'+pcF(l*3)},
     {name:'빙하 내려치기',sh:'빙하',ic:'hammer',cost:36,cd:7,f:'pillar',m:1300,ml:75,w:100,dist:100,freeze:1.5,desc:l=>'앞을 얼음으로 내려쳐 '+pc2(1300+l*75)+' · 1.5초 빙결'},
-    {name:'한파',ic:'snow',pk:'el',el:'frost',v:l=>l*4,desc:l=>'빙결 시간 +'+pcF(l*4)},
-    {name:'깨진 사슬',ic:'chainx',pk:'kill',cond:'frozen',what:'hp',v:l=>1+l*0.1,desc:l=>'빙결된 적을 쓰러뜨리면 HP +'+pcF(1+l*0.1)}],
+    {name:'한파',ic:'snow',pk:'trait',el:'frost',fx:{iceT:l=>l*2,iceTaken:l=>3+l*0.45},desc:l=>'빙결 시간 +'+pcF(l*2)+' · 언 적과 냉기로 흔들리는 보스가 받는 피해 +'+pcF(3+l*0.45)},
+    {name:'깨진 사슬',ic:'chainx',pk:'trait',fx:{iceFlow:l=>24+l*1.6,iceHp:l=>l*0.1},desc:l=>'얼음이 깨지면 가까운 넷에게 깨짐 피해의 '+pcF(24+l*1.6)+'가 흐른다 · 혼자인 적은 그만큼 더 받는다 · 깨질 때마다 HP +'+pcF(l*0.1)}],
    [{name:'번쩍이는 서명',ic:'bolt',pk:'skill',ids:['b3_sign','b3b_act'],v:l=>l*3,desc:l=>'천둥 서명·번개 연대 피해 +'+pcF(l*3)},
     {name:'천둥 도장',sh:'도장',ic:'stampf',cost:34,cd:6,f:'nearest',m:1100,ml:65,r:240,splash:90,desc:l=>'가까운 적에게 벼락 도장 '+pc2(1100+l*65)+' · 둘레에 절반 · 감전'},
-    {name:'번개 잉크',ic:'spark',pk:'el',el:'shock',v:l=>l*3,desc:l=>'감전이 옆으로 튈 확률 +'+pcF(l*3)},
-    {name:'벼락 확인',ic:'bolt',pk:'hit',cond:'boss',v:l=>10+l*1.5,desc:l=>'보스·정예에게 피해 +'+pcF(10+l*1.5)}],
+    {name:'번개 잉크',ic:'spark',pk:'trait',el:'shock',fx:{shockP:l=>l*1.2,arcCharge:l=>1+l*0.15},desc:l=>'번개가 튈 확률 +'+pcF(l*1.2)+' · 튈 때마다 하나씩 모여 (열까지) 다음 천둥 서명·천둥 도장 피해가 하나마다 +'+pcF(1+l*0.15)},
+    {name:'벼락 확인',ic:'bolt',pk:'trait',fx:{shockUp:l=>4+l*0.6,shockBoss:l=>4+l*0.6},desc:l=>'감전된 적에게 피해 +'+pcF(4+l*0.6)+' · 보스·정예면 +'+pcF(4+l*0.6)+' 더'}],
    [{name:'긴 사슬',ic:'chainx',pk:'skill',ids:['b3e_core','b3_cosign'],v:l=>l*3,desc:l=>'한 줄 사슬·연대보증 피해 +'+pcF(l*3)},
     {name:'함께 끌기',sh:'끌기',ic:'loop',cost:30,cd:5,f:'chain',m:520,ml:30,n:6,bind:1.5,desc:l=>'사슬이 적 사이를 6번 튐 · 각 '+pc2(520+l*30)+' · 1.5초 묶음'},
     {name:'같이 진 짐',ic:'guardx',pk:'stat',stat:'drp',v:l=>l*0.5,desc:l=>'받는 피해 -'+pcF(l*0.5)},
@@ -7359,93 +7368,152 @@ const HP=l=>l*1,REG=l=>l*0.03,DEF=l=>l*3;
 function SIDE(who,tab,branch,rows){/* rows: [id or def, row, col, pre] */
   for(const [o,row,col,pre] of rows){let id=o;if(typeof o==='object'){id=o.id;if(!SKD(who,id))NEWSK(who,tab,branch,o);}place(who,id,row,col,pre||[]);}}
 const stP=(id,name,ic,stat,v,desc,el)=>({id,name,ic,pk:'stat',stat,v,desc,el:el||'guard'});
+/* ---------- 방어·패시브 탭 효과 목록 (1탄·2탄 함께 씀) ----------
+   한 캐릭터 안에서 같은 효과가 두 번 나오지 않게 고른다. fx 의 뜻은 p9zzzzzt0_aw_passives.js 에 있다 */
+const FXP=(()=>{const n=(a,b)=>l=>a+l*b,s1=v=>(Math.round(v*10)/10),p2=v=>(Math.round(v*100)/100)+'%';
+ return {
+  critD:k=>({fx:{critD:n(0,k)},d:l=>'치명타 피해 +'+pcF(l*k)}),
+  all:(a,b)=>({fx:{allUp:n(a,b)},d:l=>'모든 피해 +'+pcF(a+l*b)+' (다른 스킬 피해 %와 따로 곱한다)'}),
+  cross:(a,b)=>({fx:{crossUp:n(a,b)},d:l=>'다른 차수의 스킬로 바꿔 쓰면 4초 동안 피해 +'+pcF(a+l*b)}),
+  fresh:()=>({fx:{freshUp:n(10,1.25)},d:l=>'HP가 90% 넘게 남은 적에게 피해 +'+pcF(10+l*1.25)+' · 보스는 싸움을 시작하고 15초 동안'}),
+  far:()=>({fx:{farUp:n(4,.7)},d:l=>'멀리 떨어진 적에게 피해 +'+pcF(4+l*.7)}),
+  lone:()=>({fx:{loneUp:n(5,.5)},d:l=>'둘레에 다른 적이 없는 적에게 피해 +'+pcF(5+l*.5)}),
+  two:(a,b)=>({fx:{twoUp:n(a,b)},d:l=>'상태이상이 두 가지 이상 걸린 적에게 피해 +'+pcF(a+l*b)}),
+  status:(t,a,b)=>({fx:{statT:n(0,t),statUp:n(a,b)},d:l=>'상태이상 시간 +'+pcF(l*t)+' · 상태이상 걸린 적에게 피해 +'+pcF(a+l*b)}),
+  stun:k=>({fx:{stunP:n(0,1.5),swayT:n(0,.05),swayP:n(2,k)},d:l=>'기절·빙결 시간 +'+pcF(l*1.5)+' · 보스 흔들림 +'+(l*.05).toFixed(1)+'초 · 기절하거나 흔들리는 적이 받는 피해 +'+pcF(2+l*k)}),
+  bell:()=>({fx:{bellUp:n(30,3)},d:l=>'6초마다 종이 울려 다음 스킬 피해 +'+pcF(30+l*3)}),
+  nine:()=>({fx:{nineUp:n(30,3)},d:l=>'스킬을 여섯 번 쓰면 다음 스킬 피해 +'+pcF(30+l*3)}),
+  heavy:()=>({fx:{heavyUp:n(5,.65)},d:l=>'재사용이 5초 넘는 무거운 스킬의 피해 +'+pcF(5+l*.65)}),
+  combo:()=>({fx:{comboUp:n(.3,.05)},d:l=>'같은 적을 이어서 맞힐 때마다 피해 +'+p2(.3+l*.05)+' · 여덟 번까지 (3초 쉬면 사라짐)'}),
+  dash:()=>({fx:{dashUp:n(3,.65)},d:l=>'대시한 뒤 4초 동안 피해 +'+pcF(3+l*.65)}),
+  bright:()=>({fx:{brightUp:n(5,.85)},d:l=>'광을 많이 쥐고 있을수록 피해가 오른다 · 가득 차면 +'+pcF(5+l*.85)}),
+  react:()=>({fx:{reactUp:n(2.5,.525),reactP:n(0,1)},d:l=>'원소 반응이 일어나면 5초 동안 피해 +'+pcF(2.5+l*.525)+' · 반응 피해 +'+pcF(l)}),
+  repay:()=>({fx:{repayUp:n(2.5,.475)},d:l=>'빚을 갚거나 덜어 낸 뒤 6초 동안 피해 +'+pcF(2.5+l*.475)}),
+  elAmp:()=>({fx:{elAmp:n(5,1)},d:l=>'모든 원소 효과 +'+pcF(5+l)+' (숙련과 더한다)'}),
+  ultCd:()=>({fx:{ultCd:n(0,1)},d:l=>'궁극기 재사용 -'+pcF(l)}),
+  claim:()=>({fx:{claimP:n(0,1.5)},d:l=>'광 물약과 청구로 얻는 광 +'+pcF(l*1.5)}),
+  hitL:()=>({fx:{hitL:n(.2,.03),claimP:n(0,1)},d:l=>'평타가 맞을 때마다 광 +'+(.2+l*.03).toFixed(1)+' · 광 물약으로 얻는 광 +'+pcF(l)}),
+  bossHp:(a,b)=>({fx:{killHp:n(a,b)},d:l=>'적을 쓰러뜨리거나 보스를 열다섯 번 맞힐 때마다 HP +'+p2(a+l*b)}),
+  bossL:()=>({fx:{killL:n(2,.3)},d:l=>'적을 쓰러뜨리거나 보스를 열 번 맞힐 때마다 광 +'+s1(2+l*.3)}),
+  calm:()=>({fx:{calmHp:n(.5,.1),regHp:n(0,.02)},d:l=>'4초 동안 맞지 않으면 1초마다 HP '+pcF(.5+l*.1)+' 회복 · 맞는 중에는 '+p2(l*.02)}),
+  lowHeal:()=>({fx:{lowHeal:n(10,.9)},d:l=>'HP가 40% 아래로 떨어지면 3초 동안 HP '+pcF(10+l*.9)+' 회복 (45초에 한 번)'}),
+  debtHeal:()=>({fx:{debtHeal:n(10,1)},d:l=>'HP가 35% 아래로 떨어지면 빚 10을 지고 HP '+pcF(10+l)+' 회복 (45초에 한 번)'}),
+  repayHp:()=>({fx:{repayHp:n(.05,.01)},d:l=>'갚거나 덜어 낸 빚 1마다 HP +'+(.05+l*.01).toFixed(2)+'%'}),
+  spendHp:()=>({fx:{spendHp:n(1,.2)},d:l=>'광을 100 쓸 때마다 HP +'+pcF(1+l*.2)}),
+  ultRegen:()=>({fx:{ultRegen:n(.5,.1)},d:l=>'궁극기를 쓰면 5초 동안 1초마다 HP '+pcF(.5+l*.1)+' 회복'}),
+  rise:()=>({fx:{riseHp:n(10,1)},d:l=>'쓰러질 피해를 받으면 쓰러지지 않고 HP '+pcF(10+l)+'로 일어선다 (150초에 한 번)'}),
+  swapShield:()=>({fx:{swapShield:n(5,.6)},d:l=>'교대해 들어오면 5초 동안 최대 HP '+pcF(5+l*.6)+' 보호막 (10초에 한 번)'}),
+  halfShield:()=>({fx:{halfShield:n(6,.6)},d:l=>'광이 절반 아래로 떨어지면 6초 동안 최대 HP '+pcF(6+l*.6)+' 보호막 (15초에 한 번)'}),
+  debtShield:()=>({fx:{debtShield:n(6,.6)},d:l=>'빚이 40을 넘으면 6초 동안 최대 HP '+pcF(6+l*.6)+' 보호막 (15초에 한 번)'}),
+  burnUpShield:()=>({fx:{upShield:n(6,.6)},d:l=>'「타오름」이 켜지면 6초 동안 최대 HP '+pcF(6+l*.6)+' 보호막'}),
+  upLong:()=>({fx:{upT:n(0,.15),upP:n(0,.4)},d:l=>'「타오름」 시간 +'+(l*.15).toFixed(1)+'초 · 「타오름」의 피해 증가 +'+pcF(l*.4)+'p'}),
+  evade:w=>({fx:{evadeL:n(2,.3),[w==='dr'?'evadeDr':'evadeUp']:n(2,w==='dr'?.4:.5)},d:l=>'회피율 +'+pcF(l*.3)+' · 공격을 피하면 광 +'+s1(2+l*.3)+', 3초 동안 '+(w==='dr'?'받는 피해 -'+pcF(2+l*.4):'피해 +'+pcF(2+l*.5))}),
+  afterHit:(a,b)=>({fx:{hitDr:n(a,b)},d:l=>'맞은 뒤 3초 동안 받는 피해 -'+pcF(a+l*b)}),
+  callus:()=>({fx:{callusDr:n(1,.1)},d:l=>'맞을 때마다 6초 동안 받는 피해 -'+pcF(1+l*.1)+' · 네 번까지 쌓인다'}),
+  bossDr:k=>({fx:{bossDr:n(0,k)},d:l=>'보스·정예에게 받는 피해 -'+pcF(l*k)}),
+  farDr:()=>({fx:{farDr:n(2,.4)},d:l=>'멀리 떨어진 적에게 받는 피해 -'+pcF(2+l*.4)}),
+  shotDr:()=>({fx:{shotDr:n(3,.6)},d:l=>'날아오는 공격에 받는 피해 -'+pcF(3+l*.6)}),
+  statDr:(a,b)=>({fx:{statDr:n(a,b)},d:l=>'상태이상 걸린 적에게 받는 피해 -'+pcF(a+l*b)}),
+  lowDr:()=>({fx:{lowDr:n(3,.45)},d:l=>'HP가 절반 아래면 받는 피해 -'+pcF(3+l*.45)}),
+  dashDr:()=>({fx:{dashDr:n(3,.45)},d:l=>'대시한 뒤 3초 동안 받는 피해 -'+pcF(3+l*.45)}),
+  swapDr:()=>({fx:{swapDr:n(4,.6)},d:l=>'교대하면 들어온 사람이 5초 동안 받는 피해 -'+pcF(4+l*.6)}),
+  debtDr:()=>({fx:{debtDr:n(.4,.055)},d:l=>'빚 10마다 받는 피해 -'+p2(.4+l*.055)+' · 빚 100까지'}),
+  lightDr:()=>({fx:{lightDr:n(2,.4)},d:l=>'광이 절반 넘게 차 있으면 받는 피해 -'+pcF(2+l*.4)}),
+  nearDr:()=>({fx:{nearDr:n(2,.4)},d:l=>'가까이 붙은 적에게 받는 피해 -'+pcF(2+l*.4)}),
+  counter:()=>({fx:{counter:n(250,20)},d:l=>'맞으면 둘레에 반격 '+pc2(250+l*20)+' · 반격에 맞은 적에게 4초 표식 (2초에 한 번)'})};})();
+const trP=(id,name,ic,f,el,more)=>Object.assign({id,name,ic,pk:'trait',fx:f.fx,desc:f.d,el:el||'guard'},more||{});
+/* 옛 각성 패시브 가운데 효과를 바꾼 칸: 옛 피해 % 는 tabBonus(p4b)에서 뺐다 */
+function reFx(who,id,f){TRAIT[id]=f.fx;TRAIT_IX=null;SKD(who,id).desc=f.d;}
+reFx('seon','s1_hone',FXP.critD(2));reFx('seon','s2_equinox',FXP.cross(3,.65));reFx('bran','b2_settle',FXP.repay());
+SKD('bran','b1_seal').desc=l=>'적을 쓰러뜨리거나 보스를 열다섯 번 맞힐 때마다 브란의 HP +'+(1+l*0.1).toFixed(1)+'%';
+{const f=FXP.debtDr();reFx('bran','b1d_hold',f);delete AWP.b1d_hold.drp;}
 /* 세온 1차 */
 SIDE('seon','aw1','def',[['s1_tower',0,1],
  [stP('s1d_skin','빛 비늘','guardx','hpP',HP,l=>'최대 HP +'+pcF(HP(l))),1,0,['s1_tower']],
- [stP('s1d_breath','숨 고르기','drop','regen',REG,l=>'1초마다 HP '+pcF(REG(l))+' 회복'),1,2,['s1_tower']],
+ [trP('s1d_breath','숨 고르기','drop',FXP.calm()),1,2,['s1_tower']],
  ['s1d_veil',2,0,['s1d_skin']],['s1d_lens',2,2,['s1d_breath']],
- [stP('s1d_feet','흔들림 없는 발','star','eva',l=>l*0.4,l=>'회피율 +'+pcF(l*0.4)),3,1,['s1d_veil','s1d_lens']],
+ [trP('s1d_feet','흔들림 없는 발','star',FXP.afterHit(4,0.4)),3,1,['s1d_veil','s1d_lens']],
  [{id:'s1d_wall',name:'등대의 장벽',sh:'장벽',ic:'tower',cost:30,cd:30,f:'aura',m:0,ml:0,dur:6,tick:1,heal:1,dr:35,shieldP:8,shieldL:0.4,el:'guard',desc:l=>'6초 동안 받는 피해 -35% · 보호막 최대 HP '+pcF(8+l*0.4)+' · 1초마다 HP 1% 회복'},4,1,['s1d_feet']]]);
 SIDE('seon','aw1','pas',[['s1_wick',0,1],
- [stP('s1p_eye','맑은 눈','eye','crit',l=>l*0.5,l=>'치명타 확률 +'+pcF(l*0.5),'sun'),1,0,['s1_wick']],
- [stP('s1p_gather','빛 모으기','sun','lightRegen',l=>l*0.03,l=>'광 회복 +'+(l*0.03).toFixed(2)+'/초','sun'),1,2,['s1_wick']],
+ [stP('s1p_eye','맑은 눈','eye','crit',l=>l*0.75,l=>'치명타 확률 +'+pcF(l*0.75),'sun'),1,0,['s1_wick']],
+ [stP('s1p_gather','빛 모으기','sun','lightRegen',l=>l*0.06,l=>'광 회복 +'+(l*0.06).toFixed(2)+'/초','sun'),1,2,['s1_wick']],
  ['s1_hone',2,1,['s1p_eye','s1p_gather']],
  [stP('s1p_feet','날랜 발','wave','spd',l=>l*0.6,l=>'이동 속도 +'+pcF(l*0.6),'wind'),3,0,['s1_hone']],
- [stP('s1p_save','심지 아끼기','flame','cdr',l=>l*0.4,l=>'모든 스킬 재사용 -'+pcF(l*0.4),'fire'),3,2,['s1_hone']],
- [stP('s1p_first','첫 등불','tower','skdmg',l=>l*0.8,l=>'모든 스킬 피해 +'+pcF(l*0.8),'sun'),4,1,['s1p_feet','s1p_save']]]);
+ [trP('s1p_save','심지 아끼기','flame',FXP.ultCd(),'fire'),3,2,['s1_hone']],
+ [trP('s1p_first','첫 등불','tower',FXP.fresh(),'sun'),4,1,['s1p_feet','s1p_save']]]);
 /* 세온 2차 */
 SIDE('seon','aw2','def',[['s2c_core',0,1],['s2_watch',1,0,['s2c_core']],
- [stP('s2d_salt','소금 갑옷','guardx','def',DEF,l=>'방어 +'+DEF(l)),1,2,['s2c_core']],
- [stP('s2d_eye','밤 눈','eye','eva',l=>l*0.4,l=>'회피율 +'+pcF(l*0.4)),2,0,['s2_watch']],
+ [stP('s2d_salt','소금 갑옷','guardx','def',l=>l*5,l=>'방어 +'+l*5),1,2,['s2c_core']],
+ [trP('s2d_eye','밤 눈','eye',FXP.evade('dr'),null,{pk:'stat',stat:'eva',v:l=>l*0.3}),2,0,['s2_watch']],
  ['s2c_sig',2,2,['s2d_salt']],
- [{id:'s2d_keep',name:'파수꾼의 끈기',ic:'bell',pk:'kill',cond:'any',what:'hp',v:l=>0.3+l*0.03,desc:l=>'적을 쓰러뜨리면 HP +'+pcF(0.3+l*0.03),el:'guard'},3,1,['s2d_eye','s2c_sig']],
+ [trP('s2d_keep','파수꾼의 끈기','bell',FXP.bossHp(0.5,0.05)),3,1,['s2d_eye','s2c_sig']],
  ['s2c_ult',4,1,['s2d_keep']]]);
 SIDE('seon','aw2','pas',[['s2_unlent',0,1],
- [stP('s2p_tide','조수 읽기','wave','crit',l=>l*0.5,l=>'치명타 확률 +'+pcF(l*0.5),'water'),1,0,['s2_unlent']],
- [stP('s2p_dawn','새벽 공기','sun','lightRegen',l=>l*0.03,l=>'광 회복 +'+(l*0.03).toFixed(2)+'/초','sun'),1,2,['s2_unlent']],
+ [trP('s2p_tide','조수 읽기','wave',FXP.status(1.5,2,0.4),'water'),1,0,['s2_unlent']],
+ [trP('s2p_dawn','새벽 공기','sun',FXP.claim(),'sun'),1,2,['s2_unlent']],
  ['s2_equinox',2,1,['s2p_tide','s2p_dawn']],
- [stP('s2p_noon','한낮의 눈','eye','eva',l=>l*0.4,l=>'회피율 +'+pcF(l*0.4),'sun'),3,0,['s2_equinox']],
- [stP('s2p_bell','제때 울리는 종','bell','cdr',l=>l*0.4,l=>'모든 스킬 재사용 -'+pcF(l*0.4),'sun'),3,2,['s2_equinox']],
- [stP('s2p_long','긴 낮','sun','skdmg',l=>l*0.8,l=>'모든 스킬 피해 +'+pcF(l*0.8),'sun'),4,1,['s2p_noon','s2p_bell']]]);
+ [trP('s2p_noon','한낮의 눈','eye',FXP.stun(0.5),'sun'),3,0,['s2_equinox']],
+ [trP('s2p_bell','제때 울리는 종','bell',FXP.bell(),'sun'),3,2,['s2_equinox']],
+ [trP('s2p_long','긴 낮','sun',FXP.all(2,0.6),'sun'),4,1,['s2p_noon','s2p_bell']]]);
 /* 세온 3차 */
 SIDE('seon','aw3','def',[['s3_tag',0,1],
- [stP('s3d_hand','손 맞잡기','guardx','hpP',HP,l=>'최대 HP +'+pcF(HP(l))),1,0,['s3_tag']],
- [stP('s3d_warm','따뜻한 빛','sun','regen',REG,l=>'1초마다 HP '+pcF(REG(l))+' 회복','sun'),1,2,['s3_tag']],
+ [trP('s3d_hand','손 맞잡기','guardx',FXP.swapShield()),1,0,['s3_tag']],
+ [trP('s3d_warm','따뜻한 빛','sun',FXP.lowHeal(),'sun'),1,2,['s3_tag']],
  ['s3_pillar',2,0,['s3d_hand']],
- [stP('s3d_armor','해의 갑옷','guardx','drp',l=>l*0.5,l=>'받는 피해 -'+pcF(l*0.5),'sun'),2,2,['s3d_warm']],
+ [trP('s3d_armor','해의 갑옷','guardx',FXP.bossDr(0.5),'sun'),2,2,['s3d_warm']],
  ['s3d_hug',3,1,['s3_pillar','s3d_armor']],
  [{id:'s3d_never',name:'꺼지지 않는 해',sh:'꺼짐X',ic:'sun',cost:50,cd:45,f:'aura',m:300,ml:18,dur:6,tick:1,r:120,dr:50,shieldP:12,shieldL:0.5,el:'sun',desc:l=>'6초 동안 받는 피해 -50% · 보호막 최대 HP '+pcF(12+l*0.5)+' · 1초마다 둘레 '+pc2(300+l*18)},4,1,['s3d_hug']]]);
 SIDE('seon','aw3','pas',[['s3_nokeep',0,1],
- [stP('s3p_eye','세 세계의 눈','eye','crit',l=>l*0.5,l=>'치명타 확률 +'+pcF(l*0.5),'sun'),1,0,['s3_nokeep']],
- [stP('s3p_flow','흐르는 빛','sun','lightRegen',l=>l*0.04,l=>'광 회복 +'+(l*0.04).toFixed(2)+'/초','sun'),1,2,['s3_nokeep']],
- [stP('s3p_step','가벼운 걸음','wave','spd',l=>l*0.6,l=>'이동 속도 +'+pcF(l*0.6),'wind'),2,0,['s3p_eye']],
- [stP('s3p_body','빌리지 않은 몸','guardx','hpP',HP,l=>'최대 HP +'+pcF(HP(l)),'sun'),2,2,['s3p_flow']],
+ [trP('s3p_eye','세 세계의 눈','eye',FXP.elAmp(),'sun'),1,0,['s3_nokeep']],
+ [trP('s3p_flow','흐르는 빛','sun',FXP.react(),'sun'),1,2,['s3_nokeep']],
+ [trP('s3p_step','가벼운 걸음','wave',FXP.dash(),'wind'),2,0,['s3p_eye']],
+ [trP('s3p_body','빌리지 않은 몸','guardx',FXP.halfShield(),'sun'),2,2,['s3p_flow']],
  [stP('s3p_turn','다시 도는 해','swirl','cdr',l=>l*0.5,l=>'모든 스킬 재사용 -'+pcF(l*0.5),'sun'),3,1,['s3p_step','s3p_body']],
- [stP('s3p_mine','내 것인 빛','sun','skdmg',l=>l*1,l=>'모든 스킬 피해 +'+pcF(l),'sun'),4,1,['s3p_turn']]]);
+ [trP('s3p_mine','내 것인 빛','sun',FXP.bright(),'sun'),4,1,['s3p_turn']]]);
 /* 브란 1차 */
 SIDE('bran','aw1','def',[['b1_seal',0,1],
  [stP('b1d_hide','두꺼운 가죽','guardx','hpP',HP,l=>'최대 HP +'+pcF(HP(l))),1,0,['b1_seal']],
- [stP('b1d_breath','빚진 숨','drop','regen',REG,l=>'1초마다 HP '+pcF(REG(l))+' 회복'),1,2,['b1_seal']],
+ [trP('b1d_breath','빚진 숨','drop',FXP.repayHp()),1,2,['b1_seal']],
  ['b1d_coat',2,0,['b1d_hide']],['b1d_hold',2,2,['b1d_breath']],
- [stP('b1d_legs','버티는 다리','hammer','def',DEF,l=>'방어 +'+DEF(l)),3,1,['b1d_coat','b1d_hold']],
+ [stP('b1d_legs','버티는 다리','hammer','def',l=>l*4,l=>'방어 +'+l*4),3,1,['b1d_coat','b1d_hold']],
  [{id:'b1d_shield',name:'쇠 장부 방패',sh:'방패',ic:'ledgerx',cost:28,cd:30,f:'aura',m:0,ml:0,dur:6,tick:0,dr:20,shieldP:15,shieldL:0.5,el:'guard',desc:l=>'6초 동안 받는 피해 -20% · 보호막 최대 HP '+pcF(15+l*0.5)},4,1,['b1d_legs']]]);
 SIDE('bran','aw1','pas',[['b1_book',0,1],
- [stP('b1p_eye','집행관의 눈','eye','crit',l=>l*0.5,l=>'치명타 확률 +'+pcF(l*0.5),'bind'),1,0,['b1_book']],
- [stP('b1p_arm','팔 힘','hammer','skdmg',l=>l*0.5,l=>'모든 스킬 피해 +'+pcF(l*0.5),'crush'),1,2,['b1_book']],
- [stP('b1p_body','튼튼한 몸','guardx','hpP',HP,l=>'최대 HP +'+pcF(HP(l)),'crush'),2,1,['b1p_eye','b1p_arm']],
+ [stP('b1p_eye','집행관의 눈','eye','crit',l=>l*0.75,l=>'치명타 확률 +'+pcF(l*0.75),'bind'),1,0,['b1_book']],
+ [trP('b1p_arm','팔 힘','hammer',FXP.far(),'crush'),1,2,['b1_book']],
+ [trP('b1p_body','튼튼한 몸','guardx',FXP.dashDr(),'crush'),2,1,['b1p_eye','b1p_arm']],
  [stP('b1p_walk','징수 걸음','wave','spd',l=>l*0.6,l=>'이동 속도 +'+pcF(l*0.6),'bind'),3,0,['b1p_body']],
  [stP('b1p_quick','빠른 집행','loop','cdr',l=>l*0.4,l=>'모든 스킬 재사용 -'+pcF(l*0.4),'bind'),3,2,['b1p_body']],
- [{id:'b1p_debt',name:'받을 빚',ic:'ledgerx',pk:'kill',cond:'any',what:'L',v:l=>1+Math.floor(l/10),desc:l=>'적을 쓰러뜨리면 광 +'+(1+Math.floor(l/10)),el:'bind'},4,1,['b1p_walk','b1p_quick']]]);
+ [trP('b1p_debt','받을 빚','ledgerx',FXP.bossL(),'bind'),4,1,['b1p_walk','b1p_quick']]]);
 /* 브란 2차 */
 SIDE('bran','aw2','def',[['b2_joint',0,1],
- [stP('b2d_callus','굳은살','hammer','def',DEF,l=>'방어 +'+DEF(l)),1,0,['b2_joint']],
- [stP('b2d_fee','덧빛 방패','guardx','drp',l=>l*0.5,l=>'받는 피해 -'+pcF(l*0.5)),1,2,['b2_joint']],
+ [trP('b2d_callus','굳은살','hammer',FXP.callus()),1,0,['b2_joint']],
+ [trP('b2d_fee','덧빛 방패','guardx',FXP.debtShield()),1,2,['b2_joint']],
  ['b2c_act',2,1,['b2d_callus','b2d_fee']],
- [{id:'b2d_back',name:'되갚는 손',ic:'scale',pk:'kill',cond:'any',what:'hp',v:l=>0.3+l*0.03,desc:l=>'적을 쓰러뜨리면 HP +'+pcF(0.3+l*0.03),el:'guard'},3,0,['b2c_act']],
- [stP('b2d_breath','장부 숨','drop','regen',REG,l=>'1초마다 HP '+pcF(REG(l))+' 회복'),3,2,['b2c_act']],
+ [trP('b2d_back','되갚는 손','scale',FXP.counter()),3,0,['b2c_act']],
+ [trP('b2d_breath','장부 숨','drop',FXP.debtHeal()),3,2,['b2c_act']],
  [{id:'b2d_scale',name:'무거운 저울',sh:'저울',ic:'scale',cost:36,cd:30,f:'aura',m:200,ml:12,dur:8,tick:1,r:110,dr:35,reflect:40,el:'guard',desc:l=>'8초 동안 받는 피해 -35% · 맞으면 받은 피해 '+(40+l*3)+'% 되돌림 · 1초마다 둘레 '+pc2(200+l*12)},4,1,['b2d_back','b2d_breath']]]);
 SIDE('bran','aw2','pas',[['b2_nofee',0,1],
- [stP('b2p_eye','먹 읽기','eye','crit',l=>l*0.5,l=>'치명타 확률 +'+pcF(l*0.5),'ink'),1,0,['b2_nofee']],
- [stP('b2p_hand','계산 빠른 손','loop','cdr',l=>l*0.4,l=>'모든 스킬 재사용 -'+pcF(l*0.4),'ink'),1,2,['b2_nofee']],
+ [trP('b2p_eye','먹 읽기','eye',FXP.two(2.5,0.475),'ink'),1,0,['b2_nofee']],
+ [trP('b2p_hand','계산 빠른 손','loop',FXP.combo(),'ink'),1,2,['b2_nofee']],
  ['b2_settle',2,1,['b2p_eye','b2p_hand']],
- [stP('b2p_body','장부 무게','guardx','hpP',HP,l=>'최대 HP +'+pcF(HP(l)),'guard'),3,0,['b2_settle']],
- [stP('b2p_light','이자 없는 빛','sun','lightRegen',l=>l*0.03,l=>'광 회복 +'+(l*0.03).toFixed(2)+'/초','sun'),3,2,['b2_settle']],
- [stP('b2p_power','결산의 힘','scale','skdmg',l=>l*0.8,l=>'모든 스킬 피해 +'+pcF(l*0.8),'guard'),4,1,['b2p_body','b2p_light']]]);
+ [trP('b2p_body','장부 무게','guardx',FXP.heavy(),'guard'),3,0,['b2_settle']],
+ [stP('b2p_light','이자 없는 빛','sun','lightRegen',l=>l*0.06,l=>'광 회복 +'+(l*0.06).toFixed(2)+'/초','sun'),3,2,['b2_settle']],
+ [trP('b2p_power','결산의 힘','scale',FXP.all(2,0.5),'guard'),4,1,['b2p_body','b2p_light']]]);
 /* 브란 3차 */
 SIDE('bran','aw3','def',[['b3_back',0,1],
- [stP('b3d_body','보증인의 몸','guardx','hpP',HP,l=>'최대 HP +'+pcF(HP(l))),1,0,['b3_back']],
- [stP('b3d_sign','단단한 서명','stampf','def',DEF,l=>'방어 +'+DEF(l)),1,2,['b3_back']],
+ [trP('b3d_body','보증인의 몸','guardx',FXP.farDr()),1,0,['b3_back']],
+ [trP('b3d_sign','단단한 서명','stampf',FXP.statDr(1,0.3)),1,2,['b3_back']],
  ['b3c_core',2,1,['b3d_body','b3d_sign']],
- [stP('b3d_bear','함께 버팀','guardx','drp',l=>l*0.5,l=>'받는 피해 -'+pcF(l*0.5)),3,0,['b3c_core']],
- [stP('b3d_breath','숨은 힘','drop','regen',REG,l=>'1초마다 HP '+pcF(REG(l))+' 회복'),3,2,['b3c_core']],
+ [trP('b3d_bear','함께 버팀','guardx',FXP.swapDr()),3,0,['b3c_core']],
+ [trP('b3d_breath','숨은 힘','drop',FXP.ultRegen()),3,2,['b3c_core']],
  [{id:'b3d_last',name:'끝까지 선 자',sh:'끝까지',ic:'guardx',cost:50,cd:45,f:'aura',m:0,ml:0,dur:6,tick:1,heal:2,dr:50,shieldP:10,shieldL:0.5,el:'guard',desc:l=>'6초 동안 받는 피해 -50% · 보호막 최대 HP '+pcF(10+l*0.5)+' · 1초마다 HP 2% 회복'},4,1,['b3d_bear','b3d_breath']]]);
 SIDE('bran','aw3','pas',[['b3_nextyr',0,1],
- [stP('b3p_eye','보증인의 눈','eye','crit',l=>l*0.5,l=>'치명타 확률 +'+pcF(l*0.5),'bind'),1,0,['b3_nextyr']],
- [stP('b3p_light','다음 해의 빛','sun','lightRegen',l=>l*0.04,l=>'광 회복 +'+(l*0.04).toFixed(2)+'/초','sun'),1,2,['b3_nextyr']],
- [stP('b3p_walk','먼 길','wave','spd',l=>l*0.6,l=>'이동 속도 +'+pcF(l*0.6),'bind'),2,0,['b3p_eye']],
- [stP('b3p_names','세 이름의 무게','scale','hpP',HP,l=>'최대 HP +'+pcF(HP(l)),'guard'),2,2,['b3p_light']],
- [stP('b3p_quick','미리 쓴 서명','stampf','cdr',l=>l*0.5,l=>'모든 스킬 재사용 -'+pcF(l*0.5),'bind'),3,1,['b3p_walk','b3p_names']],
- [stP('b3p_power','갚을 수 있는 힘','hammer','skdmg',l=>l*1,l=>'모든 스킬 피해 +'+pcF(l),'bind'),4,1,['b3p_quick']]]);
+ [trP('b3p_eye','보증인의 눈','eye',FXP.critD(1.6),'bind'),1,0,['b3_nextyr']],
+ [trP('b3p_light','다음 해의 빛','sun',FXP.elAmp(),'sun'),1,2,['b3_nextyr']],
+ [trP('b3p_walk','먼 길','wave',FXP.status(2,2,0.3),'bind'),2,0,['b3p_eye']],
+ [trP('b3p_names','세 이름의 무게','scale',FXP.stun(0.35),'guard'),2,2,['b3p_light']],
+ [trP('b3p_quick','미리 쓴 서명','stampf',FXP.nine(),'bind'),3,1,['b3p_walk','b3p_names']],
+ [trP('b3p_power','갚을 수 있는 힘','hammer',FXP.lone(),'bind'),4,1,['b3p_quick']]]);
 /* 새 패시브에도 그림 아이콘 · 방어/패시브 탭의 옛 스킬은 그대로 */
 for(const who of ['seon','bran'])for(const s of SKILLS[who])if(AWX[s.id]){s.drawn=1;s.col0=EL[s.el||'guard'].c;}
 /* 선행이 끊긴 스킬 정리 */
@@ -10315,23 +10383,23 @@ const Elements=(()=>{
    const last=e.elementMark;
    const pair=match(weaponEl)||(last&&last.until>=S.time&&match(last.el));
    if(pair){
-    reaction=true;pct+=pair[3]/(boss?2:1);e.reactAt=S.time+1.5;delete e.elementMark;
+    reaction=true;pct+=pair[3]/(boss?2:1)*(typeof awReact==='function'?awReact(ch):1);e.reactAt=S.time+1.5;delete e.elementMark;
     floats.push({x:e.x+e.w/2,y:e.y-24,t:pair[2],life:.85,col:'#ffe599'});
    }else e.elementMark={el:prime,until:S.time+3};
   }
   return Math.max(1,Math.round(OddRelics.adjust(ch,e,(v*Math.min(165,pct)/100+flat)*(e.corrodedUntil>S.time?1.1:1),false,prime,reaction)));
  }
  // 몬스터 갱신 중 발생하는 타격에만 공격자를 연결한다.
- let source=null;
+ let source=null,shot=false;
  function tick(e,dt){const burn=e.weaponBurn;
   if(burn&&S.time>=burn.next){
    burn.next=S.time+1;if(!--burn.left)delete e.weaponBurn;
    extra(e,burn.ch||A(),burn.v,true);if(e.gone)return;
   }
   const old=source,x=e.x;source=e;try{updateMob(e,dt);if(e.rootUntil>S.time&&!e.gone){e.x=x;e.vx=0;}}finally{source=old;}}
- function projectile(p,dmg){const old=source;source=p.source;try{hurtPlayer(dmg,p.x);}finally{source=old;}}
+ function projectile(p,dmg){const old=source;source=p.source;shot=true;try{hurtPlayer(dmg,p.x);}finally{source=old;shot=false;}}
  function incoming(ch,dmg){return source&&dmg>0?Math.max(1,Math.round(OddRelics.adjust(ch,source,dmg*(1-resistance(ch,profile(source).el)/100),true))):dmg;}
- return {isSecondary:()=>secondary,profile,option,status,label,damage,proc,tick,projectile,incoming,resistance,pairs};
+ return {isSecondary:()=>secondary,attacker:()=>source,isShot:()=>shot,profile,option,status,label,damage,proc,tick,projectile,incoming,resistance,pairs};
 })();
 
 /* 스킬 ID와 투자 기록은 유지하고 공격 형태에 따라 무기 기여도를 배분한다. */
@@ -13212,6 +13280,170 @@ function drawSellAsk(){const id=sellAsk.row.id,g=sellAskRare(id),my=g==='신화'
 /* 취소 키는 상점이 아니라 확인 창만 닫는다. 상점이 닫히면 물음도 사라진다. */
 {const _st=step;step=function(dt){if(sellAsk){if(S.win!=='shop')sellAsk=null;else if(S.state==='play'&&pressed.esc){sellAsk=null;pressed.esc=false;}}return _st(dt);};}
 
+/* ===== 각성 방어·패시브 탭, 냉기·번개·수호의 효과 (사용자 요청 2026-12-28) =====
+   칸의 숫자와 글은 p9p 의 FXP 와 공격 빌드 표에 있고, 여기서는 그 값(trait)이 실제로 하는 일을 맡는다.
+   - 피해 증가(…Up)는 한 주머니에서 더한 뒤 따로 곱한다. +60%를 넘는 몫은 3분의 1만 듣는다.
+   - 받는 피해 감소(…Dr)도 한 주머니에서 더하고 30%까지다.
+   - 다음 스킬 피해(종·여섯 번·무거운 스킬·모인 번개)는 스킬을 쓰는 순간 정해져 그 스킬의 타격에만 듣는다.
+   이 파일은 p9zzzzzt_element_traits 보다 먼저 와야 한다. 뒤에 오면 그림자 따라 때리기에 피해 증가가 두 번 곱해진다. */
+const AMP={soft:60,over:1/3,drMax:30};
+const T_ON=(ch,k)=>ch[k]>S.time;
+const awAttacker=()=>Elements.attacker();
+const awFar=e=>Math.abs(e.x+e.w/2-pc().x)>150;
+const hpPct=(ch,v)=>{ch.hp=Math.min(ch.st.hpMax,ch.hp+ch.st.hpMax*v/100);};
+const lightUp=(ch,v)=>{ch.L=Math.min(Lmx(ch),ch.L+v);};
+const shielded=ch=>ch.shield>0&&ch.shieldT>S.time;
+function awShield(ch,pct,t){ch.shield=Math.max(shielded(ch)?ch.shield:0,ch.st.hpMax*pct/100);ch.shieldT=Math.max(ch.shieldT||0,S.time+t);
+  const c=pc();vfx.push({k:'ring',col:EL.guard.rgb,r0:6,r1:34,t:.35,T:.35});burst(c.x,c.y,EL.guard.c[0],8,50);}
+/* 걸려 있는 상태이상 가짓수 */
+function ailN(e){let n=0;const now=S.time;if(e.burnT>0)n++;if(e.sunN>0&&e.sunT>now)n++;if(vuln(e))n++;if(e.chillT>0||iced(e))n++;if(e.shockT>0)n++;if(e.inkT>0)n++;
+  if(e.markT>now)n++;if(e.windT>0)n++;if(bound(e))n++;if(e.stun>.3||swaying(e))n++;return n;}
+const awUlt=sid=>!!sid&&(AWP[sid]&&AWP[sid].slot==='ult'||/_ult$/.test(sid));
+
+/* ---------- 주는 피해 ---------- */
+function awAmp(e,ch,c){const v=k=>trait(ch,k),big=bigE(e)||e.elite;let a=v('allUp'),x;
+  if(T_ON(ch,'crossT'))a+=v('crossUp');if(T_ON(ch,'reactT'))a+=v('reactUp');if(T_ON(ch,'dashAt4'))a+=v('dashUp');
+  if(T_ON(ch,'repayT'))a+=v('repayUp');if(T_ON(ch,'evadeT'))a+=v('evadeUp');
+  if((x=v('brightUp')))a+=x*Math.max(0,Math.min(1,ch.L/Lmx(ch)));
+  if((x=v('freshUp'))&&(bigE(e)?S.time-(e.awMet==null?S.time:e.awMet)<15:e.hp>=e.hpMax*.9))a+=x;
+  if((x=v('farUp'))&&awFar(e))a+=x;
+  if((x=v('loneUp'))&&!live().some(o=>o!==e&&Math.hypot(o.x-e.x,o.y-e.y)<120))a+=x;
+  if(v('statUp')||v('twoUp')){const n=ailN(e);if(n)a+=v('statUp');if(n>1)a+=v('twoUp');}
+  if((x=v('comboUp'))&&ch.comboE===e&&T_ON(ch,'comboHitT'))a+=x*Math.min(8,ch.comboN||0);
+  if(e.shockT>0){a+=v('shockUp')+(big?v('shockBoss'):0);
+    if((x=v('link'))){let n=0;if(bigE(e))n=4;else for(const o of live())if(o!==e&&o.shockT>0&&Math.hypot(o.x-e.x,o.y-e.y)<160)n++;a+=x*Math.min(4,n);}}
+  if(shielded(ch)){a+=v('shieldUp');if(c&&c.own==='guard')a+=10;}
+  if(c&&c.amp)a+=c.amp;
+  return a>AMP.soft?AMP.soft+(a-AMP.soft)*AMP.over:a;}
+/* 치명타 피해 */
+{const _rl=roll;roll=function(ch,m){const r=_rl(ch,m);if(r.crit){const k=trait(ch,'critD');if(k)r.v=Math.round(r.v*(1.5+k/100)/1.5);}return r;};}
+{const _hm=hitMob;hitMob=function(e,m,kb,tag){
+  if(!e||e.gone||tag==='weaponProc'||tag==='weaponBurn'||tag==='myth'||Elements.isSecondary())return _hm(e,m,kb,tag);
+  const c=SkillElements.current(),ch=c&&c.owner&&c.owner.sk?c.owner:A();if(e.awMet==null)e.awMet=S.time;
+  const a=awAmp(e,ch,c),hp=e.hp,r=_hm(e,a?m*(1+a/100):m,kb,tag);if(!(e.hp<hp))return r;
+  if(iced(e)&&e.iceM!=null)e.iceM+=hp-e.hp;
+  if(tag!=='dot')awHit(e,ch,c);
+  return r;};}
+/* 직접 맞힌 타격마다 (번지는 피해는 세지 않는다) */
+function awHit(e,ch,c){const now=S.time;
+  if(trait(ch,'comboUp')){if(ch.comboE===e&&ch.comboHitT>now)ch.comboN=Math.min(8,(ch.comboN||0)+1);else{ch.comboE=e;ch.comboN=1;}ch.comboHitT=now+3;}
+  if(!c&&P.atkT>0&&trait(ch,'hitL'))lightUp(ch,trait(ch,'hitL'));
+  if(c&&c.own==='guard'&&c.tier>0)guardGain(ch);
+  /* 보스를 맞힌 횟수: 0.1초에 한 번만 센다 */
+  if((bigE(e)||e.elite)&&!(ch.bossHitAt>now)){ch.bossHitAt=now+.1;const n=ch.bossHits=(ch.bossHits||0)+1;
+    if(n%15===0){const v=trait(ch,'killHp');if(v)hpPct(ch,v);const l=rank(C.bran,'b1_seal');if(l&&!C.bran.down)hpPct(C.bran,1+l*.1);}
+    if(n%10===0&&trait(ch,'killL'))lightUp(ch,trait(ch,'killL'));
+    if(n%30===0&&e.shockT>0)starDrop(e,ch);}}
+{const _hv=harvest;harvest=function(e,full){const was=e.gone,ice=!was&&iced(e)&&e.iceM>0,star=!was&&e.shockT>0;_hv(e,full);if(was)return;
+  if(ice)iceBreak(e);if(e.noReward)return;const ch=A();
+  if(trait(ch,'killHp'))hpPct(ch,trait(ch,'killHp'));if(trait(ch,'killL'))lightUp(ch,trait(ch,'killL'));if(star)starDrop(e,ch);};}
+
+/* ---------- 스킬을 쓰는 순간 ---------- */
+let AW_CAST=null;
+{const _sp=SkillElements.spec;SkillElements.spec=function(ch,s){const c=_sp(ch,s);if(c&&AW_CAST&&AW_CAST.sid===c.sid)c.amp=AW_CAST.amp;return c;};}
+const CHARGED=new Set(['b3_sign','b3b1_act2']);
+{const _us=useSkill;useSkill=function(slot){const ch=A(),sid=ch&&ch.keys[slot],s=sid&&skDef(ch,sid);if(!s||!rank(ch,sid))return _us(slot);
+  const b=ch.cd[sid]||0,L=ch.L,row=ROWS[s.tab]?s.tab:null,hits=!!_specHits(ch,s),bell=hits&&trait(ch,'bellUp')&&!(ch.bellAt>S.time),nine=hits&&trait(ch,'nineUp')&&(ch.castN||0)>=6;
+  let amp=0;if(bell)amp+=trait(ch,'bellUp');if(nine)amp+=trait(ch,'nineUp');if((s.cd||0)>=5)amp+=trait(ch,'heavyUp');
+  const q=CHARGED.has(sid)?ch.arcQ||0:0;if(q)amp+=q*trait(ch,'arcCharge');
+  AW_CAST={sid,amp};let r;try{r=_us(slot);}finally{AW_CAST=null;}
+  if((ch.cd[sid]||0)<=b)return r;
+  const say=(t,col)=>floats.push({x:P.x+5,y:P.y-22,t,life:.7,col});
+  if(bell){ch.bellAt=S.time+6;say('종','#ffe08a');}
+  if(nine){ch.castN=0;say('미리 쓴 서명','#d8e8ff');}else if(hits&&trait(ch,'nineUp'))ch.castN=(ch.castN||0)+1;
+  if(q)ch.arcQ=0;
+  if(row){if(ch.lastRow&&ch.lastRow!==row&&trait(ch,'crossUp'))ch.crossT=S.time+4;ch.lastRow=row;}
+  if(awUlt(sid)){const v=trait(ch,'ultCd');if(v)ch.cd[sid]*=1-v/100;if(trait(ch,'ultRegen'))ch.ultRegT=S.time+5;}
+  const used=L-ch.L;if(used>0&&trait(ch,'spendHp')){ch.spent=(ch.spent||0)+used;while(ch.spent>=100){ch.spent-=100;hpPct(ch,trait(ch,'spendHp'));}}
+  return r;};}
+/* 스스로 피해를 주는 스킬인가: 버프에 종·여섯 번을 쓰지 않게 */
+function _specHits(ch,s){return SkillElements.spec(ch,s);}
+const awLightGain=ch=>1+trait(ch,'claimP')/100;
+function awReact(ch){if(!ch||!ch.sk)return 1;if(trait(ch,'reactUp'))ch.reactT=S.time+5;return 1+trait(ch,'reactP')/100;}
+
+/* ---------- 받는 피해 ---------- */
+function awDr(ch){const v=k=>trait(ch,k),e=awAttacker();let d=0,x;
+  if(T_ON(ch,'hitDrT'))d+=v('hitDr');if(T_ON(ch,'evadeT'))d+=v('evadeDr');if(T_ON(ch,'dashAt3'))d+=v('dashDr');if(T_ON(ch,'swapDrT'))d+=traitAll('swapDr');
+  if(T_ON(ch,'callusT'))d+=v('callusDr')*(ch.callusN||0);if(ch.hp<ch.st.hpMax/2)d+=v('lowDr');if(ch.L>=Lmx(ch)/2)d+=v('lightDr');
+  if(shielded(ch))d+=v('shieldDr');if((x=v('debtDr')))d+=x*Math.min(10,Math.floor((ch.D||0)/10));
+  if(Elements.isShot())d+=v('shotDr');
+  if(e){if(bigE(e)||e.elite)d+=v('bossDr');d+=v(awFar(e)?'farDr':'nearDr');if((x=v('statDr'))&&ailN(e))d+=x;}
+  return Math.min(AMP.drMax,d);}
+{const _hp=hurtPlayer;hurtPlayer=function(dmg,x,un,inner){if(P.inv>0||P.dashT>0||S.state!=='play')return _hp(dmg,x,un,inner);
+  const ch=A(),hp0=ch.hp,d=awDr(ch),r=_hp(d?dmg*(1-d/100):dmg,x,un,inner);if(!(ch.hp<hp0))return r;
+  const now=S.time,v=k=>trait(ch,k);ch.hurtAt=now;ch.hitDrT=now+3;
+  if(v('callusDr')){ch.callusN=T_ON(ch,'callusT')?Math.min(4,(ch.callusN||0)+1):1;ch.callusT=now+6;}
+  if(ch.down)return r;
+  if(v('counter')&&!(ch.counterAt>now)){ch.counterAt=now+2;const c=pc(),s=SKD(ch.id,'b2d_back');vfx.push({k:'ring',col:EL.guard.rgb,r0:8,r1:100,t:.3,T:.3});
+    if(s)for(const e of live())if(Math.hypot(e.x+e.w/2-c.x,e.y+e.h/2-c.y)<100){hitMob(e,skMult(ch,s,v('counter')),0,'guard');if(!e.gone)e.markT=Math.max(e.markT||0,now+4);}}
+  if(v('lowHeal')&&ch.hp<ch.st.hpMax*.4&&!(ch.lowHealAt>now)){ch.lowHealAt=now+45;ch.lowHealT=now+3;floats.push({x:P.x+5,y:P.y-18,t:'따뜻한 빛',life:.9,col:'#9cf29a'});}
+  if(v('debtHeal')&&ch.hp<ch.st.hpMax*.35&&!(ch.debtHealAt>now)&&ch.D+10<=ch.limit){ch.debtHealAt=now+45;ch.D+=10;ch.awD=ch.D;hpPct(ch,v('debtHeal'));floats.push({x:P.x+5,y:P.y-18,t:'장부 숨 · 빚 +10',life:.9,col:'#9cf29a'});}
+  return r;};}
+/* 다시 뜨는 빛: 쓰러질 피해를 받으면 한 번 일어선다 (p4 hurtPlayer 가 부른다) */
+function awRise(ch,dmg){const v=trait(ch,'riseHp');if(!v||ch.riseAt>S.time)return dmg;ch.riseAt=S.time+150;ch.hp=Math.max(2,Math.round(ch.st.hpMax*v/100)+1);
+  S.flash=.4;toast('다시 뜨는 빛 · HP '+Math.round(v)+'%로 일어섰다',2.2);const c=pc();vfx.push({k:'ring',col:EL.sun.rgb,r0:8,r1:90,t:.5,T:.5});burst(c.x,c.y,EL.sun.c[0],24,120);return 1;}
+/* 회피 */
+{const _te=tryEvade;tryEvade=function(ch,un){const r=_te(ch,un);if(r&&trait(ch,'evadeL')){lightUp(ch,trait(ch,'evadeL'));ch.evadeT=S.time+3;}return r;};}
+
+/* ---------- 흐르는 시간: 회복 · 교대 · 대시 · 빚 ---------- */
+let awCur=null,awClock=null;
+{const _tq=updateTQ;updateTQ=function(dt){_tq(dt);if(S.state!=='play')return;const ch=A();if(!ch||!ch.st)return;const now=S.time,v=k=>trait(ch,k);
+  /* 이어하기·새 게임으로 시계가 되감기면 기다리는 시간을 지운다 */
+  if(awClock!=null&&now<awClock-1)for(const id in C)for(const k of ['bellAt','riseAt','lowHealAt','debtHealAt','halfAt','debtShAt','iceLAt','starAt','swapAt','counterAt','popAt','bossHitAt','arcLAt'])delete C[id][k];awClock=now;
+  if(awCur!==P.cur){if(awCur&&C[awCur]){ch.swapDrT=now+5;if(v('swapShield')&&!(ch.swapAt>now)){ch.swapAt=now+10;awShield(ch,v('swapShield'),5);}}awCur=P.cur;}
+  if(P.dashT>0){ch.dashAt4=now+4;ch.dashAt3=now+3;}
+  let reg=0;if(v('calmHp'))reg+=now-(ch.hurtAt==null||ch.hurtAt>now?-9:ch.hurtAt)>4?v('calmHp'):v('regHp');
+  if(T_ON(ch,'lowHealT'))reg+=v('lowHeal')/3;if(T_ON(ch,'ultRegT'))reg+=v('ultRegen');
+  if(reg&&ch.hp>0&&!ch.down)hpPct(ch,reg*dt);
+  if(v('halfShield')&&ch.L<Lmx(ch)/2&&!(ch.halfAt>now)){ch.halfAt=now+15;awShield(ch,v('halfShield'),6);}
+  if('D' in ch){const d=(ch.awD==null?ch.D:ch.awD)-ch.D;
+    if(d>0&&!(ch.out>0)&&!ch.down){if(v('repayUp'))ch.repayT=now+6;if(v('repayHp'))hpPct(ch,d*v('repayHp'));}ch.awD=ch.D;
+    if(v('debtShield')&&ch.D>40&&!(ch.debtShAt>now)){ch.debtShAt=now+15;awShield(ch,v('debtShield'),6);}}
+  };}
+
+/* ---------- 수호: 맞힐 때마다 보호막 ---------- */
+const GUARD={per:2,cap:10};
+function guardGain(ch){const k=1+masOf(ch,'guard')*2/100,cap=ch.st.hpMax*GUARD.cap/100*k,now=shielded(ch)?ch.shield:0;
+  if(now<cap)ch.shield=Math.min(cap,now+ch.st.hpMax*GUARD.per/100*k);ch.shieldT=Math.max(ch.shieldT||0,S.time+5);
+  const v=trait(ch,'guardPop');if(v&&ch.shield>=cap*.99&&!(ch.popAt>S.time)){ch.popAt=S.time+4;const c=pc(),m=skMult(ch,SKD(ch.id,'b2_clear'),v);
+    vfx.push({k:'ring',col:EL.guard.rgb,r0:10,r1:130,t:.4,T:.4});burst(c.x,c.y,EL.guard.c[0],18,120);S.shake=Math.max(S.shake||0,3);
+    for(const e of live())if(Math.hypot(e.x+e.w/2-c.x,e.y+e.h/2-c.y)<130)dotHit(e,m);}}
+
+/* ---------- 번개: 옆으로 튄다. 튈 곳이 없으면 되돌아와 꽂힌다 ---------- */
+const ARC={p:.2,pow:.4,lone:.25};
+function shockArc(e,m,ch,mas){const p=ARC.p+mas+trait(ch,'shockP')/100;if(Math.random()>=p)return;
+  /* 100%를 넘긴 확률은 절반이 튄 번개 피해가 된다 */
+  const k=1+Math.max(0,p-1)/2+trait(ch,'arcP')/100,more=trait(ch,'arcN'),near=live().filter(x=>x!==e&&Math.hypot(x.x-e.x,x.y-e.y)<120).slice(0,2+more);
+  for(const x of near){vfxLine(e,x,EL.shock.rgb);dotHit(x,m*ARC.pow*k);x.shockT=Math.max(x.shockT||0,2);}
+  if(!near.length)for(let i=0;i<(more?2:1);i++){vfx.push({k:'line',x:e.x+e.w/2,y:e.y+e.h/2,t:.25,T:.25});dotHit(e,m*ARC.lone*k);}
+  if(trait(ch,'arcCharge'))ch.arcQ=Math.min(10,(ch.arcQ||0)+1);
+  if(trait(ch,'arcL')&&!(ch.arcLAt>S.time)){ch.arcLAt=S.time+.5;lightUp(ch,trait(ch,'arcL'));}
+  if(bigE(e)&&!e.gone&&sigR('s1a_sig')&&(e.arcCnt=(e.arcCnt||0)+1)%6===0)boltDrop(e,120+sigR('s1a_sig')*6);}
+/* 벼락 한 번: 잔광·잔뢰의 번개 */
+function boltDrop(e,pct){if(e.gone)return;vfx.push({k:'ray',x:e.x+e.w/2,y:e.y+e.h,t:.3,T:.3});burst(e.x+e.w/2,e.y+e.h/2,EL.shock.c[1],8,70);dotHit(e,pct/100*(A().st.aw||1));}
+/* 잔뢰: 보스가 5초 동안 감전돼 있으면 벼락 세 번 */
+function shockHold(e,dt){if(!bigE(e)||!sigR('b3b_sig'))return;e.shockRun=(e.shockRun||0)+dt;if(e.shockRun<5)return;e.shockRun=0;
+  for(let i=0;i<3;i++)later(i*.15,()=>boltDrop(e,150+sigR('b3b_sig')*8));}
+/* 유성우: 별 하나 더 */
+function starDrop(e,ch){const l=rank(C.seon,'s3b_sig');if(!l||ch!==C.seon||typeof G2_DAWN!=='undefined'||ch.starAt>S.time)return;ch.starAt=S.time+.3;
+  const p={x:e.x+e.w/2,y:e.y+e.h},m=skMult(ch,SKD('seon','s3b_core'),260+16*rank(ch,'s3b_core'));vfx.push({k:'ray',x:p.x,y:p.y,t:.35,T:.35});burst(p.x,p.y-10,EL.shock.c[1],10,80);
+  for(const o of live())if(Math.hypot(o.x+o.w/2-p.x,o.y+o.h-p.y)<60)dotHit(o,m);}
+
+/* ---------- 냉기: 얼음이 풀릴 때 깨진다 ---------- */
+const ICE={back:.15,r:80};
+function iceHurt(e,v,big){if(e.gone||e.hp<=0||!(v>0))return;v=Math.max(1,Math.round(v));e.hp-=v;e.flash=.12;e.hpShow=4;
+  dmgs.push({x:e.x+e.w/2,y:e.y-14,v,crit:!!big,life:1.1,vy:-38,kind:'deal',stack:(e.dmgStack=(e.dmgStack||0)+1)});if(e.hp<=0)defeatEnemy(e);}
+function iceBreak(e){const sum=e.iceM||0;e.iceM=null;e.iceT=0;if(!(sum>0))return;const ch=A(),x=e.x+e.w/2,y=e.y+e.h/2;
+  const v=sum*(ICE.back+trait(ch,'iceBack')/100)*(1+masOf(ch,'frost')*2/100+trait(ch,'iceP')/100);
+  floats.push({x,y:e.y-26,t:'깨짐',life:.8,col:'#c8f0ff'});burst(x,y,'#e8fbff',18,130);burst(x,y,'#7ad4f0',12,90);vfx.push({k:'ring',col:EL.frost.rgb,r0:6,r1:ICE.r,t:.35,T:.35});
+  if(typeof GameAudio!=='undefined'&&GameAudio.playRecipe)GameAudio.playRecipe('eltr_ice',[[2400,900,.12,'triangle',.06,0],[3200,1400,.1,'sine',.04,.04],[1800,300,.16,'noise',.05,0,1]],.12);
+  const near=live().filter(o=>o!==e&&Math.hypot(o.x+o.w/2-x,o.y+o.h/2-y)<ICE.r),flow=trait(ch,'iceFlow')/100;
+  let self=v;if(flow){const far=live().filter(o=>o!==e&&Math.hypot(o.x+o.w/2-x,o.y+o.h/2-y)<170).slice(0,4);if(far.length)for(const o of far){vfxLine(e,o,EL.frost.rgb);iceHurt(o,v*flow);}else self*=1+flow;}
+  if(!e.gone)iceHurt(e,self,true);for(const o of near)iceHurt(o,v/2);
+  if(trait(ch,'iceShard'))for(const o of near)if(!o.gone)applyEl(o,'frost',0,{stacks:2});
+  if(trait(ch,'iceL')&&!(ch.iceLAt>S.time)){ch.iceLAt=S.time+.3;lightUp(ch,trait(ch,'iceL'));}
+  if(trait(ch,'iceHp'))hpPct(ch,trait(ch,'iceHp'));}
+
 /* ===== 원소 특징 (사용자 결정 2026-12-28) =====
    상태(화상 겹·취약·휩쓸림·묶임·독·표식)는 p9l applyEl 이 남기고, 여기서는 「맞는 순간」에 정해지는 것과 화면을 맡는다.
    - 태양: 각성 태양 스킬이 맞을 때마다 태양빛 한 겹(8초, 다섯 겹까지). 가득 찼을 때, 마지막 겹을 쌓은 것과 「다른」 공격 탭
@@ -13292,13 +13524,14 @@ function tighten(e,ch,m){const p=midE(e);e.tightAt=S.time+TIGHT.gap;floats.push(
 function drawStacks(cam){const Q=PIX.PAL,f=Math.floor(S.time*8);
   for(const e of enemies){if(e.gone||e.state==='bound'||e.x+e.w<cam.x||e.x>cam.x+W)continue;const b=burnN(e),n=sunN(e),tags=[];
     if(vuln(e))tags.push('water');if(e.inkT>0)tags.push('ink');if(e.markT>S.time)tags.push('mark');if(e.stun>.3||swaying(e))tags.push('stun');
+    if(iced(e))tags.push('ice');
     const x=e.x+e.w/2-cam.x;let y=e.y-15-cam.y;
     if(bound(e)){const by=e.y+e.h-2-cam.y,r=e.w/2+5;PIX.ell(x,by,r,4,Q.bind[3],2);for(const q of [-1,1])PIX.line(x+q*r,by,x+q*(r+4),by+5,2,Q.bind[2]);}
     if(n){const need=sunNeed(A());if(n>=need){PIX.sun(x,y-3,3+(f&1),f,Q.sun,8);y-=12;}
       else{for(let i=0;i<need;i++)PIX.rect(x-need*2+i*4,y-1,3,3,Q.sun[i<n?3:0]);y-=7;}}
     if(b){for(let i=0;i<b;i++)PIX.flame(x-b*2.5+2+i*5,y+2,5+((f+i)&1),f*.7+i,Q.fire);y-=9;}
     tags.forEach((k,i)=>{const X=x-(tags.length-1)*4.5+i*9;
-      if(k==='mark')PIX.sprite(['.333.','34043','.333.'],X,y,Q.ink);else if(k==='stun')PIX.sprite(PIX.SP.sparkS,X+(f&1),y,Q.sun);else PIX.sprite(PIX.SP.dropS,X,y,Q[k]);});}}
+      if(k==='mark')PIX.sprite(['.333.','34043','.333.'],X,y,Q.ink);else if(k==='ice')PIX.sprite(PIX.SP.flakeS,X,y,Q.frost);else if(k==='stun')PIX.sprite(PIX.SP.sparkS,X+(f&1),y,Q.sun);else PIX.sprite(PIX.SP.dropS,X,y,Q[k]);});}}
 const EL_VFX={
  sunBoom(v,x,y){const el=v.T-v.t-v.wait;if(el<0)return;const p=PIX.PAL.sun,z=Math.min(1,el/.35),R=v.r*(.35+.65*Math.sqrt(z));
   PIX.keep(z<.45?1:1.6*(1-z)+.1);if(z<.5)PIX.sun(x,y,v.r*.42*(1-z*.7),z*20,p,10);PIX.ring(x,y,R,Math.max(1,Math.round(4*(1-z))),p[3]);PIX.ring(x,y,R*.72,2,p[2]);
@@ -13313,10 +13546,10 @@ const EL_VFX={
    같은 각성 안에서 빌드마다 보스 하나·적 여섯을 잰 피해(기하평균)가 고르게, 브란은 평소 세온의 약 0.9배가 되게 맞춘 값.
    구간에 든 브란은 branDebtUp 과 패시브로 세온을 넘는다. 측정: tools/melem-balance.cjs */
 const AW_BAL_SUN1={
- seon:{aw1b0:0.87,aw1b1:0.79,aw1b2:1.75,aw2b0:0.81,aw2b1:1.03,aw2b2:0.93,aw3b0:0.6,aw3b1:1.08,aw3b2:0.87},
- bran:{aw1b0:0.77,aw1b1:0.68,aw1b2:0.63,aw2b0:0.71,aw2b1:0.75,aw2b2:1.33,aw3b0:1.41,aw3b1:1.24,aw3b2:1.58}};
+ seon:{aw1b0:0.8,aw1b1:0.79,aw1b2:1.1,aw2b0:0.57,aw2b1:0.73,aw2b2:0.59,aw3b0:0.46,aw3b1:0.81,aw3b2:0.75},
+ bran:{aw1b0:0.82,aw1b1:0.76,aw1b2:0.68,aw2b0:0.66,aw2b1:0.76,aw2b2:0.87,aw3b0:0.87,aw3b1:0.93,aw3b2:1.1}};
 const AW_BAL_SUN2={
- seon:{aw1b0:0.95,aw1b1:1.0,aw1b2:1.24,aw2b0:1.42,aw2b1:0.9,aw2b2:1.1,aw3b0:1.39,aw3b1:1.04,aw3b2:0.96}};/* 2탄은 새벽 */
+ seon:{aw1b0:0.92,aw1b1:0.77,aw1b2:1.13,aw2b0:1.05,aw2b1:0.58,aw2b2:0.6,aw3b0:1.3,aw3b1:0.91,aw3b2:0.83}};/* 2탄은 새벽 */
 {const _sm=skMult;skMult=function(ch,s,b){const v=_sm(ch,s,b);return s.bk?v*(((typeof G2_DAWN==='undefined'?AW_BAL_SUN1:AW_BAL_SUN2)[ch.id]||{})[s.tab+s.bk]||1):v;};}
 
 /* ===== 퀘스트 중에도 NPC의 일(던전 입장 · 승강기 · 빛 새기기 · 스킬 초기화)을 고를 수 있게 =====
@@ -15305,13 +15538,13 @@ const DB9={
    {name:'숯 기둥',sh:'숯기둥',ic:'tower',cost:30,cd:7,f:'pillar',m:850,ml:55,w:80,dist:150,desc:l=>'앞에 숯불 기둥 '+pc9(850+l*55)+' · 화상'},
    {name:'오래 타는 숯',ic:'drop',pk:'trait',el:'fire',fx:{burnT:l=>l*0.1,burnP:l=>l*3},desc:l=>'화상 시간 +'+(l*0.1).toFixed(1)+'초 · 화상 피해 +'+pf9(l*3)},
    {name:'불씨 나눔',ic:'sun',pk:'kill',cond:'burn',what:'L',v:l=>1+Math.floor(l/7),desc:l=>'화상 입은 적이 쓰러지면 불씨가 가까운 셋에게 두 겹씩 옮겨붙는다 · 광 +'+(1+Math.floor(l/7))},'숯불 파문'],
-  [{name:'반딧불 튀기기',sh:'반딧',ic:'spark',cost:14,cd:0.7,f:'chain',m:200,ml:13,n:4,desc:l=>'반딧불이 적 사이를 '+'4번 튀며 각 '+pc9(200+l*13)+' · 감전'},
+  [{name:'반딧불 튀기기',sh:'반딧',ic:'spark',cost:14,cd:0.7,f:'chain',m:200,ml:13,n:4,desc:l=>'반딧불이 적 사이를 '+'4번 튀며 각 '+pc9(200+l*13)+' · '+SHOCK_RULE},
    {name:'반딧불 떼',sh:'떼',ic:'orb',cost:26,cd:8,f:'summon',m:150,ml:10,dur:6,tick:0.5,desc:l=>'6초 동안 반딧불 떼가 가까운 적을 0.5초마다 '+pc9(150+l*10)+' · 감전'},'반딧불',
-   {name:'반짝이는 손끝',ic:'spark',pk:'stat',stat:'crit',v:l=>l*0.6,desc:l=>'치명타 확률 +'+pf9(l*0.6)},
+   {name:'반짝이는 손끝',ic:'spark',pk:'stat',stat:'crit',v:l=>l*0.4,fx:{arcL:l=>0.3+l*0.06},desc:l=>'치명타 확률 +'+pf9(l*0.4)+' · 번개가 튈 때마다 광 +'+(0.3+l*0.06).toFixed(1)+' (0.5초에 한 번)'},
    {name:'밤바다 반딧불',sh:'밤바다',ic:'starfall',cost:50,cd:18,f:'rain',m:320,ml:22,n:12,dur:2,up:[10,25],desc:l=>'2초 동안 반딧불 12개가 떨어짐 · 각 '+pc9(320+l*22)+' · 10초 동안 새벽 피해 +25%'},
    {name:'밝은 꽁무니',ic:'bolt',pk:'skill',v:l=>l*3,desc:l=>'반딧불 튀기기·반딧불 떼 피해 +'+pf9(l*3)},
    {name:'반딧불 부채',sh:'부채',ic:'fan',cost:22,cd:3,f:'fan',m:190,ml:12,n:6,desc:l=>'앞으로 반딧불 6갈래 · 각 '+pc9(190+l*12)+' · 감전'},
-   {name:'찌릿한 빛',ic:'spark',pk:'el',el:'shock',v:l=>l*3,desc:l=>'감전이 옆으로 튈 확률 +'+pf9(l*3)},
+   {name:'찌릿한 빛',ic:'spark',pk:'trait',el:'shock',fx:{shockP:l=>l*1.5,arcP:l=>l*2},desc:l=>'번개가 튈 확률 +'+pf9(l*1.5)+' · 튄 번개 피해 +'+pf9(l*2)},
    {name:'감전 셈',ic:'bolt',pk:'hit',cond:'shock',v:l=>8+l*1.5,desc:l=>'감전된 적에게 새벽 피해 +'+pf9(8+l*1.5)},'반딧불 파문'],
   [{name:'새벽 물살',sh:'물살',ic:'wave',cost:14,cd:0.8,f:'proj',m:210,ml:13,len:240,kb:120,desc:l=>'앞으로 짠 물살 '+pc9(210+l*13)+' · 밀쳐 냄 · '+WATER_RULE},
    {name:'물결 고리',sh:'물결',ic:'snow',cost:24,cd:5,f:'nova',m:160,ml:10,r:110,desc:l=>'둘레 '+pc9(160+l*10)+' · 취약'},'새벽 물살',
@@ -15392,51 +15625,51 @@ const aura9=(id,name,ic,o,desc)=>Object.assign({id,name,ic,sh:name.slice(0,3),el
 side9('aw1','def',[
  [aura9('d1d_in','원 안으로','loop',{cost:24,cd:24,dur:6,dr:25,shieldP:6,shieldL:0.3},l=>'6초 동안 받는 피해 −25% · 보호막 최대 HP '+pf9(6+l*0.3)),0,1],
  [st9('d1d_hand','숯 묻은 손','guardx','hpP',l=>l,l=>'최대 HP +'+pf9(l)),1,0,['d1d_in']],
- [st9('d1d_shell','두꺼운 껍질','shield','def',l=>l*2,l=>'방어 +'+(l*2)),1,2,['d1d_in']],
- [st9('d1d_breath','숨 고르기','drop','regen',l=>l*0.03,l=>'1초마다 HP '+pf9(l*0.03)+' 회복'),2,0,['d1d_hand']],
+ [st9('d1d_shell','두꺼운 껍질','shield','def',l=>l*3,l=>'방어 +'+(l*3)),1,2,['d1d_in']],
+ [trP('d1d_breath','숨 고르기','drop',FXP.calm()),2,0,['d1d_hand']],
  [st9('d1d_less','작아진 틈','loop','drp',l=>l*0.4,l=>'받는 피해 −'+pf9(l*0.4)),2,2,['d1d_shell']],
- [st9('d1d_feet','엷은 발','boot','eva',l=>l*0.4,l=>'회피율 +'+pf9(l*0.4)),3,1,['d1d_breath','d1d_less']],
+ [trP('d1d_feet','엷은 발','boot',FXP.evade('up'),null,{pk:'stat',stat:'eva',v:l=>l*0.3}),3,1,['d1d_breath','d1d_less']],
  [aura9('d1d_open','벌어진 원','sun',{cost:40,cd:40,dur:8,dr:40,shieldP:10,shieldL:0.5,m:200,ml:12,r:120},l=>'8초 동안 받는 피해 −40% · 보호막 최대 HP '+pf9(10+l*0.5)+' · 1초마다 둘레 '+pc9(200+l*12)),4,1,['d1d_feet']]]);
 side9('aw1','pas',[
- [st9('d1p_spark','첫 불씨','hand','skdmg',l=>l*0.6,l=>'모든 스킬 피해 +'+pf9(l*0.6),'sun'),0,1],
- [st9('d1p_eye','맑은 눈','eye','crit',l=>l*0.5,l=>'치명타 확률 +'+pf9(l*0.5),'sun'),1,0,['d1p_spark']],
- [st9('d1p_gather','빛 모으기','sun','lightRegen',l=>l*0.03,l=>'광 회복 +'+(l*0.03).toFixed(2)+'/초','sun'),1,2,['d1p_spark']],
+ [trP('d1p_spark','첫 불씨','hand',FXP.upLong(),'sun'),0,1],
+ [st9('d1p_eye','맑은 눈','eye','crit',l=>l*0.75,l=>'치명타 확률 +'+pf9(l*0.75),'sun'),1,0,['d1p_spark']],
+ [st9('d1p_gather','빛 모으기','sun','lightRegen',l=>l*0.06,l=>'광 회복 +'+(l*0.06).toFixed(2)+'/초','sun'),1,2,['d1p_spark']],
  [{id:'d1p_sure',name:'망설임 없는 손',ic:'bolt',pk:'hit',cond:'boss',v:l=>5+l,el:'sun',desc:l=>'보스·정예에게 새벽 피해 +'+pf9(5+l)},2,1,['d1p_eye','d1p_gather']],
  [st9('d1p_step','날랜 발','wave','spd',l=>l*0.6,l=>'이동 속도 +'+pf9(l*0.6),'wind'),3,0,['d1p_sure']],
- [st9('d1p_save','숯 아끼기','flame','cdr',l=>l*0.4,l=>'모든 스킬 재사용 −'+pf9(l*0.4),'fire'),3,2,['d1p_sure']],
- [st9('d1p_first','첫 원','sun','skdmg',l=>l*0.8,l=>'모든 스킬 피해 +'+pf9(l*0.8),'sun'),4,1,['d1p_step','d1p_save']]]);
+ [trP('d1p_save','숯 아끼기','flame',FXP.ultCd(),'fire'),3,2,['d1p_sure']],
+ [trP('d1p_first','첫 원','sun',FXP.fresh(),'sun'),4,1,['d1p_step','d1p_save']]]);
 side9('aw2','def',[
  [aura9('d2d_board','빛 갑판','tower',{cost:28,cd:26,dur:6,dr:30,shieldP:8,shieldL:0.4},l=>'6초 동안 받는 피해 −30% · 보호막 최대 HP '+pf9(8+l*0.4)),0,1],
- [st9('d2d_salt','소금 갑옷','guardx','def',l=>l*3,l=>'방어 +'+(l*3)),1,0,['d2d_board']],
- [st9('d2d_firm','굳은 매듭','loop','drp',l=>l*0.4,l=>'받는 피해 −'+pf9(l*0.4)),1,2,['d2d_board']],
- [st9('d2d_eye','밤 눈','eye','eva',l=>l*0.4,l=>'회피율 +'+pf9(l*0.4)),2,0,['d2d_salt']],
- [st9('d2d_body','밀물 같은 몸','heart','hpP',l=>l,l=>'최대 HP +'+pf9(l)),2,2,['d2d_firm']],
- [{id:'d2d_keep',name:'파수꾼의 끈기',ic:'bell',pk:'kill',cond:'any',what:'hp',v:l=>0.3+l*0.03,el:'guard',desc:l=>'적을 쓰러뜨리면 HP +'+pf9(0.3+l*0.03)},3,1,['d2d_eye','d2d_body']],
+ [trP('d2d_salt','소금 갑옷','guardx',FXP.burnUpShield()),1,0,['d2d_board']],
+ [trP('d2d_firm','굳은 매듭','loop',FXP.statDr(2,0.4)),1,2,['d2d_board']],
+ [trP('d2d_eye','밤 눈','eye',FXP.shotDr()),2,0,['d2d_salt']],
+ [trP('d2d_body','밀물 같은 몸','heart',FXP.lowDr()),2,2,['d2d_firm']],
+ [trP('d2d_keep','파수꾼의 끈기','bell',FXP.bossHp(0.5,0.05)),3,1,['d2d_eye','d2d_body']],
  [aura9('d2d_lens','렌즈 껍질','sun',{cost:44,cd:40,dur:8,dr:45,shieldP:12,shieldL:0.5,m:300,ml:18,r:130},l=>'8초 동안 받는 피해 −45% · 보호막 최대 HP '+pf9(12+l*0.5)+' · 1초마다 둘레 '+pc9(300+l*18)),4,1,['d2d_keep']]]);
 side9('aw2','pas',[
- [st9('d2p_dawn','동트는 힘','beam','skdmg',l=>l*0.8,l=>'모든 스킬 피해 +'+pf9(l*0.8),'sun'),0,1],
- [st9('d2p_tide','조수 읽기','wave','crit',l=>l*0.5,l=>'치명타 확률 +'+pf9(l*0.5),'water'),1,0,['d2p_dawn']],
- [st9('d2p_air','새벽 공기','sun','lightRegen',l=>l*0.03,l=>'광 회복 +'+(l*0.03).toFixed(2)+'/초','sun'),1,2,['d2p_dawn']],
+ [trP('d2p_dawn','동트는 힘','beam',FXP.all(2,0.6),'sun'),0,1],
+ [trP('d2p_tide','조수 읽기','wave',FXP.status(1.5,3,0.5),'water'),1,0,['d2p_dawn']],
+ [trP('d2p_air','새벽 공기','sun',FXP.hitL(),'sun'),1,2,['d2p_dawn']],
  [{id:'d2p_edge',name:'끝까지 비추기',ic:'star',pk:'hit',cond:'low',v:l=>8+l,el:'sun',desc:l=>'HP 40% 아래 적에게 새벽 피해 +'+pf9(8+l)},2,1,['d2p_tide','d2p_air']],
- [st9('d2p_noon','한낮의 눈','eye','eva',l=>l*0.4,l=>'회피율 +'+pf9(l*0.4),'sun'),3,0,['d2p_edge']],
- [st9('d2p_bell','제때 울리는 종','bell','cdr',l=>l*0.4,l=>'모든 스킬 재사용 −'+pf9(l*0.4),'sun'),3,2,['d2p_edge']],
- [st9('d2p_day','긴 낮','sun','skdmg',l=>l*0.8,l=>'모든 스킬 피해 +'+pf9(l*0.8),'sun'),4,1,['d2p_noon','d2p_bell']]]);
+ [trP('d2p_noon','한낮의 눈','eye',FXP.stun(0.5),'sun'),3,0,['d2p_edge']],
+ [trP('d2p_bell','제때 울리는 종','bell',FXP.bell(),'sun'),3,2,['d2p_edge']],
+ [trP('d2p_day','긴 낮','sun',FXP.critD(1.5),'sun'),4,1,['d2p_noon','d2p_bell']]]);
 side9('aw3','def',[
  [aura9('d3d_cross','새벽 바다 건너기','wave',{cost:32,cd:28,dur:6,dr:35,shieldP:10,shieldL:0.5},l=>'6초 동안 받는 피해 −35% · 보호막 최대 HP '+pf9(10+l*0.5)),0,1],
- [st9('d3d_hold','손 맞잡기','guardx','hpP',l=>l,l=>'최대 HP +'+pf9(l)),1,0,['d3d_cross']],
- [st9('d3d_warm','따뜻한 빛','sun','regen',l=>l*0.03,l=>'1초마다 HP '+pf9(l*0.03)+' 회복','sun'),1,2,['d3d_cross']],
- [st9('d3d_full','가득 찬 손','hand','def',l=>l*5,l=>'방어 +'+(l*5)),2,0,['d3d_hold']],
- [st9('d3d_armor','해의 갑옷','guardx','drp',l=>l*0.5,l=>'받는 피해 −'+pf9(l*0.5),'sun'),2,2,['d3d_warm']],
- [{id:'d3d_rise',name:'다시 뜨는 빛',ic:'sun',pk:'kill',cond:'any',what:'hp',v:l=>0.4+l*0.04,el:'sun',desc:l=>'적을 쓰러뜨리면 HP +'+pf9(0.4+l*0.04)},3,1,['d3d_full','d3d_armor']],
+ [trP('d3d_hold','손 맞잡기','guardx',FXP.nearDr()),1,0,['d3d_cross']],
+ [trP('d3d_warm','따뜻한 빛','sun',FXP.spendHp(),'sun'),1,2,['d3d_cross']],
+ [trP('d3d_full','가득 찬 손','hand',FXP.lightDr()),2,0,['d3d_hold']],
+ [trP('d3d_armor','해의 갑옷','guardx',FXP.bossDr(0.4),'sun'),2,2,['d3d_warm']],
+ [trP('d3d_rise','다시 뜨는 빛','sun',FXP.rise(),'sun'),3,1,['d3d_full','d3d_armor']],
  [aura9('d3d_never','꺼지지 않는 해','sun',{cost:50,cd:45,dur:6,dr:50,shieldP:12,shieldL:0.5,m:300,ml:18,r:120,el:'sun'},l=>'6초 동안 받는 피해 −50% · 보호막 최대 HP '+pf9(12+l*0.5)+' · 1초마다 둘레 '+pc9(300+l*18)),4,1,['d3d_rise']]]);
 side9('aw3','pas',[
- [st9('d3p_self','제 이름으로','star','skdmg',l=>l,l=>'모든 스킬 피해 +'+pf9(l),'sun'),0,1],
- [st9('d3p_eye','세 세계의 눈','eye','crit',l=>l*0.5,l=>'치명타 확률 +'+pf9(l*0.5),'sun'),1,0,['d3p_self']],
- [st9('d3p_flow','흐르는 빛','sun','lightRegen',l=>l*0.04,l=>'광 회복 +'+(l*0.04).toFixed(2)+'/초','sun'),1,2,['d3p_self']],
- [{id:'d3p_every',name:'고른 빛',ic:'sun',pk:'hit',cond:'any',v:l=>5+l*0.5,el:'sun',desc:l=>'모든 적에게 새벽 피해 +'+pf9(5+l*0.5)},2,1,['d3p_eye','d3p_flow']],
- [st9('d3p_step','가벼운 걸음','wave','spd',l=>l*0.6,l=>'이동 속도 +'+pf9(l*0.6),'wind'),3,0,['d3p_every']],
+ [trP('d3p_self','제 이름으로','star',FXP.cross(3,0.6),'sun'),0,1],
+ [trP('d3p_eye','세 세계의 눈','eye',FXP.elAmp(),'sun'),1,0,['d3p_self']],
+ [trP('d3p_flow','흐르는 빛','sun',FXP.react(),'sun'),1,2,['d3p_self']],
+ [trP('d3p_every','고른 빛','sun',FXP.two(3,0.6),'sun'),2,1,['d3p_eye','d3p_flow']],
+ [trP('d3p_step','가벼운 걸음','wave',FXP.dash(),'wind'),3,0,['d3p_every']],
  [st9('d3p_turn','다시 도는 해','swirl','cdr',l=>l*0.5,l=>'모든 스킬 재사용 −'+pf9(l*0.5),'sun'),3,2,['d3p_every']],
- [st9('d3p_mine','내 것인 빛','sun','skdmg',l=>l,l=>'모든 스킬 피해 +'+pf9(l),'sun'),4,1,['d3p_step','d3p_turn']]]);
+ [trP('d3p_mine','내 것인 빛','sun',FXP.bright(),'sun'),4,1,['d3p_step','d3p_turn']]]);
 
 /* ---------- 「동료 버프」 줄기 (1탄 소환 자리, 각성마다 10칸 = 줄기 6 + 동료 패시브 4) ---------- */
 const DM9={
@@ -15505,7 +15738,7 @@ function g2DmCast(ch,sid,l){const {n,k}=G2_DM[sid],L=mates.filter(m=>!m.down),G=
 {const _ae=awEffect;awEffect=function(ch,sid,l){if(!(g2On()&&ch===C.seon))return _ae(ch,sid,l);if(S.g2.pov&&S.g2.pov!=='dawn')return;
   if(G2_DM[sid])return g2DmCast(ch,sid,l);const r=_ae(ch,sid,l),d=AWP[sid];
   const m=selMate();if(m&&!m.down&&m.stage>0)m.decayT=G2C.decay;/* 새벽다움: 각성 스킬을 쓰면 고른 동료의 빛이 다시 차오른다 */
-  if(d&&d.up){const u0=ch.buf.dawnUp;if(!(u0&&u0.t>0&&u0.p>d.up[1]))ch.buf.dawnUp={sid,t:d.up[0],p:d.up[1]};}/* 타오름: 새벽 피해 +% (q3b hitMob) */
+  if(d&&d.up){const u0=ch.buf.dawnUp;if(!(u0&&u0.t>0&&u0.p>d.up[1]+trait(ch,'upP')))ch.buf.dawnUp={sid,t:d.up[0]+trait(ch,'upT'),p:d.up[1]+trait(ch,'upP')};if(trait(ch,'upShield'))awShield(ch,trait(ch,'upShield'),6);}/* 타오름: 새벽 피해 +% (q3b hitMob) */
   return r;};}
 /* 동료 쪽 패시브 · 「동료」 줄기 */
 {const _md=mateDmg;mateDmg=function(m,mult,e){let v=_md(m,mult,e);if(!g2On())return v;const G=S.g2;let a=g2AwMate('dmg',e);
