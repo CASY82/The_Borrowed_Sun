@@ -32,7 +32,7 @@ const BGM=(()=>{
   horn:{o:[['sawtooth',1,.6],['triangle',1,.5]],a:.09,d:.3,s:.8,r:.25,lp:[520,1.4,.9],fd:.35,kt:.5,v:.45},
   strings:{o:[['sawtooth',1,.5,-8],['sawtooth',1,.5,8]],a:.22,d:.3,s:.9,r:.5,lp:[1700,0,.6],vib:[5,6,.3],v:.3},
   organ:{o:[['sine',1,1],['sine',2,.5],['sine',3,.25],['sine',4,.14]],a:.03,d:.1,s:1,r:.18,v:.34},
-  chip:{o:[['square',1,1]],a:.003,d:.14,s:.5,r:.05,lp:[3600,0,.5],v:.18},
+  chip:{o:[['sine',1,1]],a:.006,d:.28,s:.14,r:.18,lp:[1850,1.8,.65],fd:.14,v:.38},
   glass:{o:[['sine',1,1],['sine',2.01,.45],['sine',3,.18]],a:.1,d:.5,s:.7,r:.9,vib:[3,6,.1],v:.45},
   voice:{o:[['sawtooth',1,.5,-6],['sawtooth',1,.5,6]],ft:'bandpass',lp:[950,0,1.4],a:.12,d:.2,s:.9,r:.4,vib:[5,12,.25],v:.75},
   /* 화음 바탕(패드) */
@@ -54,6 +54,39 @@ const BGM=(()=>{
 
  let C=null,OUT=null,NB=null,live=0,MAXV=96;
  function noiseBuf(){if(!NB){NB=C.createBuffer(1,C.sampleRate*2,C.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}return NB;}
+ // Each spectrum starts at the written fundamental. Higher partials fade
+ // independently of the note envelope, like the transient of a struck string.
+ const spectra={
+  wood:[1,.24,.11,.045,.019], air:[1,.12,.08,.025,.01],
+  cane:[1,.18,.52,.11,.23,.08,.08,.04,.02],
+  horn:[1,.65,.34,.2,.09,.055,.02], brass:[1,.85,.52,.39,.26,.15,.09,.06,.03],
+  bow:[1,.61,.4,.54,.21,.23,.18,.07,.1,.045,.025],
+  viola:[1,.51,.33,.18,.21,.09,.08,.03,.02],
+  vowel:[1,.42,.63,.24,.09,.06,.02], pipe:[1,.21,.24,.05,.08],
+  felt:[1,.45,.17,.12,.04,.025], gut:[1,.55,.29,.09,.035,.07,.03],
+  mallet:[1,.07,.04,.18,.01,.008], tine:[1,.19,.12,.03,.08],
+  bass:[1,.34,.21,.095,.045,.02], deep:[1,.21,.08,.035],
+  attack:[0,.55,1,.64,.41,.29,.38,.21,.17,.09,.06,.04]
+ };
+ const colors={
+  flute:'wood',ocarina:'air',whistle:'wood',reed:'cane',accordion:'cane',
+  horn:'horn',brass:'brass',strings:'bow',organ:'pipe',voice:'vowel',
+  chip:'felt',bell:'tine',celesta:'felt',musicbox:'tine',glass:'air',
+  kalimba:'tine',marimba:'mallet',harp:'gut',pluck:'gut',harpsi:'gut',pizz:'viola',
+  pwarm:'viola',pchoir:'vowel',pdark:'viola',pglass:'air',pstr:'bow',porgan:'pipe',
+  bround:'bass',bpluck:'bass',bsaw:'viola',bupright:'bass',bdrone:'deep',bsub:'deep'
+ };
+ const waveBanks=new WeakMap();
+ function colorOsc(o,name,fallback){
+  if(!C.createPeriodicWave||!o.setPeriodicWave||!name){o.type=fallback;return;}
+  let bank=waveBanks.get(C);
+  if(!bank)waveBanks.set(C,bank=new Map());
+  if(!bank.has(name)){
+   const im=Float32Array.of(0,...spectra[name]);
+   bank.set(name,C.createPeriodicWave(new Float32Array(im.length),im));
+  }
+  o.setPeriodicWave(bank.get(name));
+ }
  function note(inst,f,t,dur,vel,dest){const I=INST[inst];if(!I||live>=MAXV||!(f>0))return;live++;
   const g=C.createGain(),pk=Math.max(.0001,vel*I.v);let head=g,filt=null;
   if(I.lp){filt=C.createBiquadFilter();filt.type=I.ft||'lowpass';filt.Q.value=I.lp[2]||.7;const base=Math.min(15000,I.lp[0]*(I.kt?Math.pow(f/440,I.kt):1));
@@ -64,7 +97,28 @@ const BGM=(()=>{
   else{const dd=I.d*Math.min(1.6,.55+dur*1.2);g.gain.exponentialRampToValueAtTime(.0001,t+I.a+dd);end=t+I.a+dd+.02;}
   const oscs=[];let lfo=null,lg=null;
   if(I.vib){lfo=C.createOscillator();lfo.frequency.value=I.vib[0];lg=C.createGain();lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(I.vib[1],t+I.vib[2]+.25);lfo.connect(lg);lfo.start(t);lfo.stop(end);}
-  for(const [type,ratio,gain,det] of I.o){const o=C.createOscillator(),og=C.createGain();o.type=type;o.frequency.setValueAtTime(f*ratio,t);if(det)o.detune.setValueAtTime(det,t);if(lg)lg.connect(o.detune);og.gain.value=gain;o.connect(og);og.connect(head);o.start(t);o.stop(end);oscs.push(o,og);}
+  const struck=!I.s||['chip','bupright','bpluck'].includes(inst);
+  for(const [type,ratio,gain,det] of I.o){
+   const o=C.createOscillator(),og=C.createGain();
+   colorOsc(o,ratio<=1?colors[inst]:null,ratio<=1?type:'sine');
+   o.frequency.setValueAtTime(f*ratio,t);
+   if(det)o.detune.setValueAtTime(det,t);
+   if(lg)lg.connect(o.detune);
+   og.gain.setValueAtTime(gain,t);
+   if(ratio>1&&struck)og.gain.setTargetAtTime(gain*.12,t+I.a,.085);
+   o.connect(og);og.connect(head);o.start(t);o.stop(end);oscs.push(o,og);
+  }
+  if((struck||I.a<.4)&&C.createPeriodicWave&&oscs[0].setPeriodicWave){
+   const edge=C.createOscillator(),eg=C.createGain();
+   colorOsc(edge,'attack','sine');
+   edge.frequency.setValueAtTime(f,t);
+   if(lg)lg.connect(edge.detune);
+   const rise=struck ? .006 : I.a*.8, depth=(struck ? .31 : I.br ? .055 : .105)*Math.min(1,680/f);
+   eg.gain.setValueAtTime(0,t);
+   eg.gain.linearRampToValueAtTime(depth,t+rise);
+   eg.gain.setTargetAtTime(0,t+rise,struck ? .042 : .14);
+   edge.connect(eg);eg.connect(head);edge.start(t);edge.stop(end);oscs.push(edge,eg);
+  }
   let nb=null;if(I.br){nb=C.createBufferSource();nb.buffer=noiseBuf();const bf=C.createBiquadFilter(),bg=C.createGain();bf.type='bandpass';bf.frequency.value=Math.min(9000,f*2);bf.Q.value=1.5;bg.gain.setValueAtTime(0,t);bg.gain.linearRampToValueAtTime(I.br,t+.03);bg.gain.exponentialRampToValueAtTime(.0001,t+.25);nb.connect(bf);bf.connect(bg);bg.connect(g);nb.start(t,Math.random());nb.stop(t+.3);oscs.push(nb,bf,bg);}
   g.connect(dest);oscs[0].onended=()=>{for(const n of oscs)n.disconnect();if(lfo){lfo.disconnect();lg.disconnect();}if(filt)filt.disconnect();g.disconnect();live--;};}
 
