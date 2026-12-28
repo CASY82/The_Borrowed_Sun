@@ -51,9 +51,11 @@ const _drawVFX_bow=drawVFX;drawVFX=function(cam){_drawVFX_bow(cam);for(const v o
 /* ===== 브란: 빚은 직접 조절, 빚이 힘이 된다 =====
    빚은 저절로 줄지 않는다(p4_logic). D 청구로 빌리고 R 갚기로 갚는다.
    청구 한 번에 빚 +5(광 최대 +20), 맞을 때마다 빚 +1, 갚기로 줄인다. 빚 60부터 덧빛(이자)이 붙어 저절로 늘고, 한도 100을 넘으면 소등.
-   브란의 모든 공격 피해 +20%, 그리고 빚 1당 피해 +0.5% (최대 +50%). */
-const _hitMob_debt=hitMob;hitMob=function(e,m,kb,tag){if(P.cur==='bran'){const D=Math.min(100,C.bran.D||0);m*=1.2*(1+D/200);}return _hitMob_debt(e,m,kb,tag);};
-const _updateTQ_debtTip=updateTQ;updateTQ=function(dt){_updateTQ_debtTip(dt);if(S.state==='play'&&P.cur==='bran'&&!S.debtTip3){S.debtTip3=1;toast('브란 · '+KT.claim+' 청구: 광 +20 · 빚 +5 / 맞으면 빚 +1 · '+KT.repay+' 갚기: 빚을 줄인다 · 빚 1당 피해 +0.5% · 빚 60부터 이자(덧빛) · 100 넘으면 소등',7);}};
+   세기(사용자 결정 2026-12-28): 세온과 같은 기준에서, 평소에는 조금 약하고 줄타기 구간(이자가 붙기 시작하는 선 ~ 한도)에서만 세온보다 세다.
+   구간에 들어서면 +10%, 한도에 가까울수록 +20%까지. 패시브 「이자 계산」·「줄타기」도 이 구간에서만 듣는다. */
+const branDebtUp=ch=>{const hi=DEBT_HI(ch),D=ch.D||0;return D<hi?0:10+10*Math.min(1,(D-hi)/Math.max(1,ch.limit-hi));};
+const _hitMob_debt=hitMob;hitMob=function(e,m,kb,tag){if(P.cur==='bran'){m*=1.2*(1+branDebtUp(C.bran)/100);}return _hitMob_debt(e,m,kb,tag);};
+const _updateTQ_debtTip=updateTQ;updateTQ=function(dt){_updateTQ_debtTip(dt);if(S.state==='play'&&P.cur==='bran'&&!S.debtTip3){S.debtTip3=1;toast('브란 · '+KT.claim+' 청구: 광 +20 · 빚 +5 / 맞으면 빚 +1 · '+KT.repay+' 갚기: 빚을 줄인다 · 빚 60부터 줄타기: 피해가 크게 늘지만 이자(덧빛)가 붙는다 · 100 넘으면 소등',7);}};
 XKEYS.push('debtTip3');
 /* 브란 기본 화살도 원소·빚에 따라 색이 바뀐다 */
 const _branArrow_c=branArrow;branArrow=function(mult,spread,pierce,mark){const p=_branArrow_c(mult,spread,pierce,mark);const D=C.bran.D||0;p.col=D>=60?['#ffe0d0','#ff7a4a','#5a1a08']:D>0?['#fff0c8','#ffb040','#6a3a08']:['#fff8d0','#ffe08a','#7a5a10'];return p;};

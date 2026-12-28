@@ -9,7 +9,7 @@ const BD=[
  {id:'bd_auto',name:'자동 청구',ic:'ledgerx',row:1,col:0,pre:['reap'],max:5,desc:l=>'광이 모자란 채 스킬을 쓰면 알아서 청구한다 (빚 +5, 광 +20) · 청구 대기 -'+(l*0.1).toFixed(1)+'초'},
  {id:'bd_grace',name:'이자 유예',ic:'scale',row:1,col:2,pre:['ledger'],max:10,desc:l=>'덧빛(이자)이 붙기 시작하는 빚 60 → '+(60+l*2)},
  {id:'bd_thick',name:'버티는 가죽',ic:'guardx',row:2,col:1,pre:['interest'],max:10,desc:l=>'맞을 때 빚이 늘지 않을 확률 '+(l*6)+'%'},
- {id:'bd_rope',name:'줄타기',ic:'loop',row:3,col:0,pre:['heavy'],max:10,desc:l=>'덧빛 구간(빚 60 이상)에서 피해 +'+(l*2)+'% · 치명타 +'+l+'%'},
+ {id:'bd_rope',name:'줄타기',ic:'loop',row:3,col:0,pre:['heavy'],max:10,desc:l=>'줄타기 구간(이자가 붙는 빚)에서 피해 +'+l+'% · 치명타 +'+l+'%'},
  {id:'bd_brink',name:'소등 직전',ic:'bell',row:4,col:0,pre:['bd_rope'],max:10,desc:l=>'빚이 한도를 넘어도 한 번 버틴다: 소등 대신 빚이 70으로 줄어든다 · 재사용 '+(90-l*4)+'초'}];
 for(const o of BD)if(!SKILLS.bran.some(s=>s.id===o.id))SKILLS.bran.push(SK(Object.assign({tab:'pas',active:false,cost:0,cd:0,syn:[],xpre:[],drawn:1,el:'bind',col0:['#ffe8f4','#c86aa8','#4a1a3a']},o)));
 SKD('bran','heavy').pre=['bd_auto'];
@@ -21,7 +21,7 @@ const _trySpend_bd=trySpend;trySpend=function(ch,cost){if(ch&&ch.id==='bran'&&ra
 const _hurtPlayer_bd=hurtPlayer;hurtPlayer=function(dmg,x,un,inner){const ch=A(),d0=ch&&ch.D;const r=_hurtPlayer_bd(dmg,x,un,inner);
   if(ch&&ch.id==='bran'&&ch.D===d0+1&&Math.random()<rank(ch,'bd_thick')*0.06)ch.D=d0;return r;};
 /* 줄타기 */
-const _hitMob_bd=hitMob;hitMob=function(e,m,kb,tag){const ch=C.bran;if(P.cur==='bran'&&ch.D>=DEBT_HI(ch)){const l=rank(ch,'bd_rope');if(l){m*=1+l*0.02;if(Math.random()<l/100)m*=1.5;}}return _hitMob_bd(e,m,kb,tag);};
+const _hitMob_bd=hitMob;hitMob=function(e,m,kb,tag){const ch=C.bran;if(P.cur==='bran'&&ch.D>=DEBT_HI(ch)){const l=rank(ch,'bd_rope');if(l){m*=1+l*0.01;if(Math.random()<l/100)m*=1.5;}}return _hitMob_bd(e,m,kb,tag);};
 /* 소등 직전 */
 let BRINK_T=-999;
 const _blackout_bd=blackout;blackout=function(ch,act){const l=ch&&ch.id==='bran'?rank(ch,'bd_brink'):0;
