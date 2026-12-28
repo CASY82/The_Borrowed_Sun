@@ -11,8 +11,22 @@ const engine=read('src/p9zzzzzb_bgm.js');
 const bank=['src/p9zzzzzc_bgm_songs.js','src/q30_g2_bgm.js'].map(read).join('\n')+'\n'+
  read('geonnen/index.html').match(/BGM\.def\(\{g2_echodeep:.*?\}\}\);/)[0];
 const bgm=vm.runInNewContext(engine.replace('return {SONGS,','return {play,SONGS,')
- .replace('function note(inst,f,t,dur,vel,dest){','$&event(inst,f,t,dur,vel);return;')
+ .replace('function note(inst,f,t,dur,vel,dest,acoustic){','$&event(inst,f,t,dur,vel);return;')
  .replace(/function (nz|tn)\([^)]*\)\{/g,'$&return;')+'\n'+bank+'\nBGM',{event});
+assert.equal(bgm.arrangement('title'),'all');
+assert.equal(bgm.arrangement('semtl'),'original');
+assert.equal(bgm.arrangement('eira_ice'),'back');
+assert.equal(bgm.arrangement('g_eira_ice'),'lead');
+bgm.cycleColor();
+assert.equal(bgm.arrangement('title'),'original');
+bgm.cycleColor();
+assert.equal(bgm.arrangement('semtl'),'all');
+bgm.cycleColor();
+const totals={};
+for(const id in bgm.SONGS){
+ const k=bgm.arrangement(id);totals[k]=(totals[k]||0)+1;
+}
+console.log(totals);
 for(const song of Object.values(bgm.SONGS)){
  for(const lvl of [0,3]){
   const state={lvl,R:()=>1};
@@ -20,6 +34,15 @@ for(const song of Object.values(bgm.SONGS)){
  }
 }
 const third=read('src3/j0_audio.js');
+const region=vm.runInNewContext(third.slice(third.indexOf('const MODES='))+
+ '\n(mode,safe,boss,pref,l,w)=>{MU.mode=mode;MU.safe=safe;G.boss=boss;S.opt.bgmColor=pref;return useAreaInstrument(l,w)}',{G:{},S:{opt:{}}});
+assert.equal(region('major',false,false,0,2,'triangle'),true);
+assert.equal(region('major',false,false,0,6,'sine'),false);
+assert.equal(region('minor',false,false,0,6,'sine'),true);
+assert.equal(region('dark',false,false,0,2,'sine'),false);
+assert.equal(region('dark',false,true,0,2,'sine'),true);
+assert.equal(region('high',true,false,1,2,'triangle'),false);
+assert.equal(region('dark',false,false,2,2,'sine'),true);
 for(const mode of ['major','minor','high','dark']){
  let seed=123;
  const R=()=>((seed=seed*16807%2147483647)/2147483647);

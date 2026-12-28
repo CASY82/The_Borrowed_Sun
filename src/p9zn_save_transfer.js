@@ -61,5 +61,6 @@ function drawPauseMenu(){
     txt(Math.round(a[key]*100)+'%',x+w-20,yy+5,13,'#f4d59a','right','700');
     hit(bx,yy-10,bw,20,()=>{GameAudio.set(key,clamp((mouse.x-bx)/bw,0,1));const input=document.getElementById('audio-'+key);if(input)input.value=Math.round(a[key]*100);});
   }
-  btn(x+92,y+h-55,w-184,35,'계속하기 (Esc / '+KT.pause+')',()=>{S.state='play';});
+  btn(x+22,y+h-86,w-44,28,'배경음 음색 · '+BGM.colorName(),()=>BGM.cycleColor());
+  btn(x+92,y+h-51,w-184,35,'계속하기 (Esc / '+KT.pause+')',()=>{S.state='play';});
 }

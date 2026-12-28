@@ -11,10 +11,27 @@ const SLAST={};function snd(k){if(!AC||!S||!S.opt.snd||!SND[k])return;const n=pe
 function musVol(){if(MG)MG.gain.setTargetAtTime(S&&S.opt.mus?.16:0,AC.currentTime,.8);}
 /* 배경: 다섯 음으로 천천히 이어지는 가락. 지역마다 으뜸음·빠르기·음색이 다르다 */
 const MODES={major:[0,2,4,7,9],minor:[0,3,5,7,10],high:[0,2,5,7,9],dark:[0,1,5,7,8]};let MU={root:57,mode:'major',bpm:62,wave:'triangle',next:0,i:0,mel:2};
-function playArea(){const m=G.m;if(!m)return;let r=57,md='major',b=60,w='triangle';if(G.rift?.sun){r=41;md='minor';b=88+G.rift.stage*10;w='triangle';}else if(m.kind==='dungeon'){r=45+hashStr(m.dgn.id)%6;md='dark';b=50;w='sine';}else if(G.hero&&inSafe(G.hero.x,G.hero.y)){r=60;md='high';b=72;}else{const g=G.hero&&regionAt(m,G.hero.x,G.hero.y);r=50+(g?hashStr(g.id)%8:0);md=m.om==='ash'?'minor':areaPhase()==='night'?'minor':areaPhase()==='half'?'high':'major';b=m.om==='ash'?52:60;}Object.assign(MU,{root:r,mode:md,bpm:b,wave:w});}
+function playArea(){const m=G.m;if(!m)return;let r=57,md='major',b=60,w='triangle',safe=false;if(G.rift?.sun){r=41;md='minor';b=88+G.rift.stage*10;w='triangle';}else if(m.kind==='dungeon'){r=45+hashStr(m.dgn.id)%6;md='dark';b=50;w='sine';}else if(G.hero&&inSafe(G.hero.x,G.hero.y)){safe=true;r=60;md='high';b=72;}else{const g=G.hero&&regionAt(m,G.hero.x,G.hero.y);r=50+(g?hashStr(g.id)%8:0);md=m.om==='ash'?'minor':areaPhase()==='night'?'minor':areaPhase()==='half'?'high':'major';b=m.om==='ash'?52:60;}Object.assign(MU,{safe,root:r,mode:md,bpm:b,wave:w});}
 // 긴 화음은 비올라, 저음은 첼로, 짧은 음은 피아노와 하프의 배음으로 연주한다.
 const areaWaves=new WeakMap();
+function useAreaInstrument(l,w){
+ const pref=S.opt.bgmColor;
+ if(pref===1)return false;
+ if(pref===2||G.boss)return true;
+ if(G.rift?.sun||MU.mode==='dark')return false;
+ // Safe settlements use the full ensemble. At night only the bed warms up.
+ if(MU.safe)return true;
+ return MU.mode==='minor'?l>3.5:w==='triangle';
+}
 function areaNote(f,l,v,w,at){
+ if(!useAreaInstrument(l,w)){
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.type=w;o.frequency.value=f;g.gain.setValueAtTime(0,at);
+  g.gain.linearRampToValueAtTime(v,at+Math.min(.08,l*.2));
+  g.gain.exponentialRampToValueAtTime(.0008,at+l);
+  o.connect(g);g.connect(MG);o.start(at);o.stop(at+l+.05);
+  return;
+ }
  const o=AC.createOscillator(),g=AC.createGain(),filter=AC.createBiquadFilter();
  const pad=l>3.5,low=f<130,soft=w==='sine';
  if(AC.createPeriodicWave&&o.setPeriodicWave){
