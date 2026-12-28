@@ -9034,7 +9034,8 @@ function drawPauseMenu(){
     txt(Math.round(a[key]*100)+'%',x+w-20,yy+5,13,'#f4d59a','right','700');
     hit(bx,yy-10,bw,20,()=>{GameAudio.set(key,clamp((mouse.x-bx)/bw,0,1));const input=document.getElementById('audio-'+key);if(input)input.value=Math.round(a[key]*100);});
   }
-  btn(x+92,y+h-55,w-184,35,'계속하기 (Esc / '+KT.pause+')',()=>{S.state='play';});
+  btn(x+22,y+h-86,w-44,28,'배경음 음색 · '+BGM.colorName(),()=>BGM.cycleColor());
+  btn(x+92,y+h-51,w-184,35,'계속하기 (Esc / '+KT.pause+')',()=>{S.state='play';});
 }
 
 /* ===== 펫 =====
@@ -10917,7 +10918,61 @@ const BGM=(()=>{
 
  let C=null,OUT=null,NB=null,live=0,MAXV=96;
  function noiseBuf(){if(!NB){NB=C.createBuffer(1,C.sampleRate*2,C.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}return NB;}
- function note(inst,f,t,dur,vel,dest){const I=INST[inst];if(!I||live>=MAXV||!(f>0))return;live++;
+ // Each spectrum starts at the written fundamental. Higher partials fade
+ // independently of the note envelope, like the transient of a struck string.
+ const spectra={
+  wood:[1,.24,.11,.045,.019], air:[1,.12,.08,.025,.01],
+  cane:[1,.18,.52,.11,.23,.08,.08,.04,.02],
+  horn:[1,.65,.34,.2,.09,.055,.02], brass:[1,.85,.52,.39,.26,.15,.09,.06,.03],
+  bow:[1,.61,.4,.54,.21,.23,.18,.07,.1,.045,.025],
+  viola:[1,.51,.33,.18,.21,.09,.08,.03,.02],
+  vowel:[1,.42,.63,.24,.09,.06,.02], pipe:[1,.21,.24,.05,.08],
+  felt:[1,.45,.17,.12,.04,.025], gut:[1,.55,.29,.09,.035,.07,.03],
+  mallet:[1,.07,.04,.18,.01,.008], tine:[1,.19,.12,.03,.08],
+  bass:[1,.34,.21,.095,.045,.02], deep:[1,.21,.08,.035],
+  attack:[0,.55,1,.64,.41,.29,.38,.21,.17,.09,.06,.04]
+ };
+ const colors={
+  flute:'wood',ocarina:'air',whistle:'wood',reed:'cane',accordion:'cane',
+  horn:'horn',brass:'brass',strings:'bow',organ:'pipe',voice:'vowel',
+  chip:'felt',bell:'tine',celesta:'felt',musicbox:'tine',glass:'air',
+  kalimba:'tine',marimba:'mallet',harp:'gut',pluck:'gut',harpsi:'gut',pizz:'viola',
+  pwarm:'viola',pchoir:'vowel',pdark:'viola',pglass:'air',pstr:'bow',porgan:'pipe',
+  bround:'bass',bpluck:'bass',bsaw:'viola',bupright:'bass',bdrone:'deep',bsub:'deep'
+ };
+ const waveBanks=new WeakMap();
+ function colorOsc(o,name,fallback){
+  if(!C.createPeriodicWave||!o.setPeriodicWave||!name){o.type=fallback;return;}
+  let bank=waveBanks.get(C);
+  if(!bank)waveBanks.set(C,bank=new Map());
+  if(!bank.has(name)){
+   const im=Float32Array.of(0,...spectra[name]);
+   bank.set(name,C.createPeriodicWave(new Float32Array(im.length),im));
+  }
+  o.setPeriodicWave(bank.get(name));
+ }
+ // Scores with a distinct clockwork, underground or hunting pulse keep
+ // their original oscillators. Mixed scores preserve either lead or backing.
+ const arrangements=new Map();
+ function arrange(parts,ids){
+  for(const id of ids.split(/\s+/))arrangements.set(id,parts);
+ }
+ arrange('all','title credits interlude town salgu bela council burnarch ern lusen_dusk soltar salgu_house branch kanon_open lusen_dawn northsea underfire raid_shore raid_ring kd_town hr_town hr_port hr_hill nx_town nx_stage boss_p1 boss_p2 boss_p3 boss_final boss_region boss_raid fallback_town');
+ arrange('all','title2 credits2 interlude2 g_pier g_lusen_spring g_plaza g_dock g_ranport g_harbor g_rantower g_reached g_lighthouse_end g2boss_p1 g2boss_p2 g2boss_p3 g2boss_final g2boss_mid');
+ arrange('lead','arena orma rail gordin inkgol archive skychain eclhall innersea kanon_quiet nox stair hr_lane hr_reed hr_kiln boss_field g_stack g_inkcanal g_eira_ice g_gold g_archive g_ashisle g_saltplain g_grayshore g2boss_field');
+ arrange('back','tower haran oldtree mirur origin irene lusen_tower lusen_night tiel eira_ice eira_hall cradle firstisle as_town nx_back g_firsttower g_irene g_eira_hall g_lenstop g_inside g_home g_cradlesky g_origin g_soundboat');
+ const felt={o:[['sine',1,1]],a:.006,d:.28,s:.14,r:.18,lp:[1850,1.8,.65],fd:.14,v:.38};
+ const modeKey='borrowed-sun.bgm.color.'+(typeof location==='undefined'?'':location.pathname);
+ const modes=['하이브리드','오리지널','오케스트라'];
+ let mode=0;
+ try{mode=Number(localStorage.getItem(modeKey))||0;}catch{}
+ if(!modes[mode])mode=0;
+ function cycleColor(){
+  mode=(mode+1)%modes.length;
+  try{localStorage.setItem(modeKey,String(mode));}catch{}
+ }
+ function arrangement(id){return mode===1?'original':mode===2?'all':arrangements.get(id)||'original';}
+ function note(inst,f,t,dur,vel,dest,acoustic){const I=acoustic&&inst==='chip'?felt:INST[inst];if(!I||live>=MAXV||!(f>0))return;live++;
   const g=C.createGain(),pk=Math.max(.0001,vel*I.v);let head=g,filt=null;
   if(I.lp){filt=C.createBiquadFilter();filt.type=I.ft||'lowpass';filt.Q.value=I.lp[2]||.7;const base=Math.min(15000,I.lp[0]*(I.kt?Math.pow(f/440,I.kt):1));
    if(I.lp[1]){filt.frequency.setValueAtTime(Math.min(16000,base*(1+I.lp[1])),t);filt.frequency.exponentialRampToValueAtTime(base,t+(I.fd||.3));}else filt.frequency.setValueAtTime(base,t);filt.connect(g);head=filt;}
@@ -10927,7 +10982,28 @@ const BGM=(()=>{
   else{const dd=I.d*Math.min(1.6,.55+dur*1.2);g.gain.exponentialRampToValueAtTime(.0001,t+I.a+dd);end=t+I.a+dd+.02;}
   const oscs=[];let lfo=null,lg=null;
   if(I.vib){lfo=C.createOscillator();lfo.frequency.value=I.vib[0];lg=C.createGain();lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(I.vib[1],t+I.vib[2]+.25);lfo.connect(lg);lfo.start(t);lfo.stop(end);}
-  for(const [type,ratio,gain,det] of I.o){const o=C.createOscillator(),og=C.createGain();o.type=type;o.frequency.setValueAtTime(f*ratio,t);if(det)o.detune.setValueAtTime(det,t);if(lg)lg.connect(o.detune);og.gain.value=gain;o.connect(og);og.connect(head);o.start(t);o.stop(end);oscs.push(o,og);}
+  const struck=!I.s||['chip','bupright','bpluck'].includes(inst);
+  for(const [type,ratio,gain,det] of I.o){
+   const o=C.createOscillator(),og=C.createGain();
+   if(acoustic)colorOsc(o,ratio<=1?colors[inst]:null,ratio<=1?type:'sine');else o.type=type;
+   o.frequency.setValueAtTime(f*ratio,t);
+   if(det)o.detune.setValueAtTime(det,t);
+   if(lg)lg.connect(o.detune);
+   og.gain.setValueAtTime(gain,t);
+   if(acoustic&&ratio>1&&struck)og.gain.setTargetAtTime(gain*.12,t+I.a,.085);
+   o.connect(og);og.connect(head);o.start(t);o.stop(end);oscs.push(o,og);
+  }
+  if(acoustic&&(struck||I.a<.4)&&C.createPeriodicWave&&oscs[0].setPeriodicWave){
+   const edge=C.createOscillator(),eg=C.createGain();
+   colorOsc(edge,'attack','sine');
+   edge.frequency.setValueAtTime(f,t);
+   if(lg)lg.connect(edge.detune);
+   const rise=struck ? .006 : I.a*.8, depth=(struck ? .31 : I.br ? .055 : .105)*Math.min(1,680/f);
+   eg.gain.setValueAtTime(0,t);
+   eg.gain.linearRampToValueAtTime(depth,t+rise);
+   eg.gain.setTargetAtTime(0,t+rise,struck ? .042 : .14);
+   edge.connect(eg);eg.connect(head);edge.start(t);edge.stop(end);oscs.push(edge,eg);
+  }
   let nb=null;if(I.br){nb=C.createBufferSource();nb.buffer=noiseBuf();const bf=C.createBiquadFilter(),bg=C.createGain();bf.type='bandpass';bf.frequency.value=Math.min(9000,f*2);bf.Q.value=1.5;bg.gain.setValueAtTime(0,t);bg.gain.linearRampToValueAtTime(I.br,t+.03);bg.gain.exponentialRampToValueAtTime(.0001,t+.25);nb.connect(bf);bf.connect(bg);bg.connect(g);nb.start(t,Math.random());nb.stop(t+.3);oscs.push(nb,bf,bg);}
   g.connect(dest);oscs[0].onended=()=>{for(const n of oscs)n.disconnect();if(lfo){lfo.disconnect();lg.disconnect();}if(filt)filt.disconnect();g.disconnect();live--;};}
 
@@ -11050,17 +11126,18 @@ const BGM=(()=>{
  function chordAt(sec,b,p,song){const cs=sec.chords[b];return cs[Math.min(cs.length-1,Math.floor(p/(song.spb/cs.length)))];}
  function play(song,st,step,t,dest){const spb=song.spb,step16=60/song.bpm/4,bar=Math.floor(step/spb),pos=step%spb,lb=bar%song.bars,loop=Math.floor(bar/song.bars),k=song.form[Math.floor(lb/8)],sec=song.sec[k],b=lb%8,ch=chordAt(sec,b,pos,song),I=st.lvl,sw=song.swing&&pos%4===2?step16*song.swing:0,at=t+sw;
   const ct=chordTones(ch),mid=d=>scaleMidi(song,d);
+  const mix=arrangement(song.id),front=mix==='lead'||mix==='all',back=mix==='back'||mix==='all';
   /* 주선율 */
   const inSec=b*spb+pos,alt=loop%2===1&&song.lead2;
-  for(const e of sec.mel)if(e.p===inSec){const inst=alt?song.lead2:song.lead,o=12*((alt?song.oct2||0:0)+song.oct);note(inst,hz(scaleMidi(song,e.d,e.acc)+o),at,e.dur*step16*.95,ROLE[alt?'lead2':'lead']*(song.lv||1),dest);}
+  for(const e of sec.mel)if(e.p===inSec){const inst=alt?song.lead2:song.lead,o=12*((alt?song.oct2||0:0)+song.oct);note(inst,hz(scaleMidi(song,e.d,e.acc)+o),at,e.dur*step16*.95,ROLE[alt?'lead2':'lead']*(song.lv||1),dest,front);}
   /* 대선율 */
-  if((I>=2||(alt&&song.ctrAlt))&&song.ctrI!=='none')for(const e of sec.ctr)if(e.p===inSec)note(song.ctrI||'strings',hz(mid(e.d)+12*(song.ctrO||0)),at,e.dur*step16*.95,ROLE.ctr,dest);
+  if((I>=2||(alt&&song.ctrAlt))&&song.ctrI!=='none')for(const e of sec.ctr)if(e.p===inSec)note(song.ctrI||'strings',hz(mid(e.d)+12*(song.ctrO||0)),at,e.dur*step16*.95,ROLE.ctr,dest,front);
   /* 반주 */
-  if(song.ap&&song.acc&&(!song.accI||I>=song.accI)){const f=ACCP[song.ap](b,pos,song);if(f)for(const [w,dur] of f){const ao=12*(song.accO??-1);if(w==='c'){for(const tt of ct.slice(0,3))note(song.acc,hz(mid(tt)+ao),at,dur*step16,ROLE.acc*.7,dest);}else note(song.acc,hz(mid(w<3&&w<ct.length?ct[w]:ct[(w-3)%3]+7)+ao),at,dur*step16,ROLE.acc,dest);}}
+  if(song.ap&&song.acc&&(!song.accI||I>=song.accI)){const f=ACCP[song.ap](b,pos,song);if(f)for(const [w,dur] of f){const ao=12*(song.accO??-1);if(w==='c'){for(const tt of ct.slice(0,3))note(song.acc,hz(mid(tt)+ao),at,dur*step16,ROLE.acc*.7,dest,back);}else note(song.acc,hz(mid(w<3&&w<ct.length?ct[w]:ct[(w-3)%3]+7)+ao),at,dur*step16,ROLE.acc,dest,back);}}
   /* 화음 바탕 */
-  if(song.pad&&pos%(spb/sec.chords[b].length)===0){const len=spb/sec.chords[b].length;for(const tt of ct.slice(0,song.padN||3))note(song.pad,hz(mid(tt)+12*(song.padO??-1)),t,len*step16*1.02,ROLE.pad,dest);}
+  if(song.pad&&pos%(spb/sec.chords[b].length)===0){const len=spb/sec.chords[b].length;for(const tt of ct.slice(0,song.padN||3))note(song.pad,hz(mid(tt)+12*(song.padO??-1)),t,len*step16*1.02,ROLE.pad,dest,back);}
   /* 베이스 */
-  if(song.bass){const bp=I>=3&&song.bp3?song.bp3:song.bp,f=BASSP[bp]&&BASSP[bp](b,pos,song);if(f)for(const [w,dur] of f){let d;if(w==='ap'){const nx=sec.chords[(b+1)%8][0].d;d=nx-1;}else d=ct[0]+w;note(song.bass,hz(scaleMidi(song,((d%7)+7)%7)-24+12*(song.bassO||0)),at,dur*step16,ROLE.bass,dest);}}
+  if(song.bass){const bp=I>=3&&song.bp3?song.bp3:song.bp,f=BASSP[bp]&&BASSP[bp](b,pos,song);if(f)for(const [w,dur] of f){let d;if(w==='ap'){const nx=sec.chords[(b+1)%8][0].d;d=nx-1;}else d=ct[0]+w;note(song.bass,hz(scaleMidi(song,((d%7)+7)%7)-24+12*(song.bassO||0)),at,dur*step16,ROLE.bass,dest,back);}}
   /* 드럼 */
   const dk=I>=3&&song.dr3?song.dr3:I>=1?song.dr:song.drT;const pat=dk&&DR[dk];
   if(pat){for(const [kk,line] of Object.entries(pat))if(line[pos%line.length]==='x')DRUM[kk](at,(pos%4===0?1:.7)*(song.drv||1)*.12,dest);if(pos===0&&b===0&&I>=2&&song.crash!==false)DRUM.x(at,.1,dest);}
@@ -11129,7 +11206,7 @@ const BGM=(()=>{
   return {c,setLvl(v){c.lvl=v;},stop(){clearInterval(iv);stop(c,C.currentTime,.3);}};}
  function live_(){return live;}
  if(typeof GameAudio!=='undefined'&&GameAudio.extMusic){GameAudio.extMusic();setInterval(()=>{try{tick();}catch(e){if(!BGM.err)BGM.err=e;}},90);}
- return {SONGS,MAPSONG,GAIN,MODES,INST,DR,def,prep,pick,songForMap,levelForMap,bossSong,ctxHooks,bossHooks,stateHooks,render,stream,parseMel,live:live_,sun2:false,cur:()=>cur};
+ return {SONGS,arrangement,cycleColor,colorName:()=>modes[mode],MAPSONG,GAIN,MODES,INST,DR,def,prep,pick,songForMap,levelForMap,bossSong,ctxHooks,bossHooks,stateHooks,render,stream,parseMel,live:live_,sun2:false,cur:()=>cur};
 })();
 
 /* ===== 맵별 배경음 — 1탄 「빌린 태양」 지역 곡 · 보스곡 · 타이틀 (2탄에서 다시 가는 곳도 이 곡을 쓴다) =====

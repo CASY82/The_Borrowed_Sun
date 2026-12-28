@@ -3236,7 +3236,12 @@ const RP={
  paragon(p){head(p,'정복자 '+S.par.lv,()=>closeL());if(S.lv<LV_MAX){p.append(el('p','dim','레벨 70부터 열린다. 그 뒤로는 끝없이 오른다.'));return;}p.append(el('p','','다음까지 '+fmt(S.par.xp)+' / '+fmt(PNEED(S.par.lv+1))),el('p','dim','한 레벨에 점수 하나. 불 → 이불 → 손 → 길 차례로 온다. 되돌리기는 언제나 공짜.'));const B=el('div','pb');for(const b of PB_ORDER){const D=PBOARD[b],f=parFree(b),d=el('div','','<b style="color:'+D.c+'">'+D.n+'</b> <span class="'+(f?'ok':'dim')+'">남은 점수 '+f+'</span>');D.it.forEach((x,i)=>{const n=S.par.pts[b][i],e=el('div','li','<div><small>'+x[0]+'<br><span class="dim">'+n+(x[2]?' / '+x[2]:'')+' · '+Object.entries(x[1]).map(m=>'+'+Math.round(m[1]*n*100)/100).join(', ')+'</span></small></div>');const ad=k=>()=>{const c=Math.min(k,parFree(b),x[2]?x[2]-n:1e9);S.par.pts[b][i]+=c;G.dirty=true;refreshUI();};e.append(btn('+1',ad(1),'',!f||x[2]&&n>=x[2]),btn('+10',ad(10),'',!f||x[2]&&n>=x[2]));d.append(e);});d.append(btn('되돌리기',()=>{S.par.pts[b]=[0,0,0,0];G.dirty=true;refreshUI();}));B.append(d);}p.append(B);},
  map(p){RP._map(p,false);},travel(p){RP._map(p,true);},
  _map(p,tr){head(p,tr?'나루 · 어디로 갈까':'지도',()=>closeL());const hr=G.m.kind==='world'?G.m.key:DGN[G.m.dgn.id].entrance.map,cur=G.ui.mk||REG[hr].om;if(!tr&&(cur===REG[hr].om||cur==='all')){const s=mkCanvas(1,1);s.id='mapr';p.append(el('h3','',esc(G.m.name)),s);drawHere(s);}const T=el('div','tabs');for(const k of ['all','in','ash'])T.append(btn(k==='all'?'온 세상':W.meta.maps[k].name,()=>{G.ui.mk=k;renderPanel(tr?'travel':'map');},k===cur?'on':''));p.append(T);const c=mkCanvas(1,1);c.id='mapc';p.append(c);drawMap(c,cur,tr);const L=W.narus.filter(n=>(cur==='all'||PLACE[n.place].om===cur)&&S.naru[n.place]);if(tr){const r=el('div','row');for(const n of L)r.append(btn(PLACE[n.place].name,()=>{closeAll();travelTo(n.place);},TOWN[n.place]?'go':''));p.append(el('h3','','지금 갈 수 있는 나루'),r);}else p.append(el('p','dim','파란 네모 = 나루 · 보라 = 던전 · 노랑 = 지금 하는 일 · 흰 점 = 나 · 줄 = 걸어서 이어지는 길. 지역 끝이나 길목 푯말에서 ↑ 를 눌러 넘어간다. 나루나 귀향 종이(T)로도 오간다. 아는 나루: '+L.map(n=>PLACE[n.place].name).join(', ')));},
- opt(p){head(p,'설정',()=>closeL());const o=S.opt,tg=(k,t,f)=>{const e=el('div','li','<div>'+t+'</div>');e.append(btn(o[k]?'켬':'끔',()=>{o[k]=o[k]?0:1;if(f)f();renderPanel('opt');},o[k]?'go':''));p.append(e);};tg('snd','효과음');tg('mus','배경음',musVol);tg('lab','떨어진 물건 이름 늘 보이기 (끄면 Alt를 누르는 동안)');tg('num','피해 숫자');tg('shake','화면 흔들림');tg('fix','만렙 뒤 사냥터 세기 고정');const e=el('div','li','<div>물건 이름 걸러 보기</div>');['전부','마법 이상','희귀 이상'].forEach((t,i)=>e.append(btn(t,()=>{o.filt=i;renderPanel('opt');},o.filt===i?'go':'')));p.append(e);
+ opt(p){head(p,'설정',()=>closeL());const o=S.opt,tg=(k,t,f)=>{const e=el('div','li','<div>'+t+'</div>');e.append(btn(o[k]?'켬':'끔',()=>{o[k]=o[k]?0:1;if(f)f();renderPanel('opt');},o[k]?'go':''));p.append(e);};tg('snd','효과음');tg('mus','배경음',musVol);
+   const color=el('div','li','<div>배경음 음색</div>');
+   color.append(btn(['하이브리드','오리지널','오케스트라'][o.bgmColor]||'하이브리드',()=>{
+    o.bgmColor=((o.bgmColor||0)+1)%3;renderPanel('opt');
+   },'go'));p.append(color);
+   tg('lab','떨어진 물건 이름 늘 보이기 (끄면 Alt를 누르는 동안)');tg('num','피해 숫자');tg('shake','화면 흔들림');tg('fix','만렙 뒤 사냥터 세기 고정');const e=el('div','li','<div>물건 이름 걸러 보기</div>');['전부','마법 이상','희귀 이상'].forEach((t,i)=>e.append(btn(t,()=>{o.filt=i;renderPanel('opt');},o.filt===i?'go':'')));p.append(e);
    p.append(el('h3','','저장'),row(btn('지금 저장',()=>{saveNow();toast('저장했다');}),btn('파일로 내보내기',exportSave),btn('제목으로',()=>{saveNow();location.reload();})));p.append(el('h3','','조작'),el('div','','<table class="st">'+[['걷기','← →'],['뛰기 (짧게 누르면 낮게)','Space'],['발판에서 내려가기','↓'],['말 걸기 · 줍기 · 문 · 상자 (누르고 있기)','↑'],['스킬','Z X · A S D F C V'],['물약 (Shift = 길동무에게)','Q W E R'],['토닥이기','G'],['마우스로 겨냥해 치기','왼쪽 = Z · 오른쪽 = X'],['귀향 종이','T'],['가방 · 능력치 · 스킬','I · U · K'],['길동무 · 일 · 지도 · 정복자','O · J · M(Tab) · P'],['모두 닫기 / 설정','Esc']].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table>'));}};
 const mkPotionView=k=>{const t=POT[k]?mkT(k):0;return {b:'potion',k,t,n:POT[k]?POT[k][t][0]:POTX[k][0]};};
 function openShop(id,kind){if(G.ui.shop)closeL(true);openPanel('shop',{id,kind});}
@@ -3360,8 +3365,56 @@ const SLAST={};function snd(k){if(!AC||!S||!S.opt.snd||!SND[k])return;const n=pe
 function musVol(){if(MG)MG.gain.setTargetAtTime(S&&S.opt.mus?.16:0,AC.currentTime,.8);}
 /* 배경: 다섯 음으로 천천히 이어지는 가락. 지역마다 으뜸음·빠르기·음색이 다르다 */
 const MODES={major:[0,2,4,7,9],minor:[0,3,5,7,10],high:[0,2,5,7,9],dark:[0,1,5,7,8]};let MU={root:57,mode:'major',bpm:62,wave:'triangle',next:0,i:0,mel:2};
-function playArea(){const m=G.m;if(!m)return;let r=57,md='major',b=60,w='triangle';if(G.rift?.sun){r=41;md='minor';b=88+G.rift.stage*10;w='triangle';}else if(m.kind==='dungeon'){r=45+hashStr(m.dgn.id)%6;md='dark';b=50;w='sine';}else if(G.hero&&inSafe(G.hero.x,G.hero.y)){r=60;md='high';b=72;}else{const g=G.hero&&regionAt(m,G.hero.x,G.hero.y);r=50+(g?hashStr(g.id)%8:0);md=m.om==='ash'?'minor':areaPhase()==='night'?'minor':areaPhase()==='half'?'high':'major';b=m.om==='ash'?52:60;}Object.assign(MU,{root:r,mode:md,bpm:b,wave:w});}
-function musTick(){if(!AC||!S||!S.opt.mus||AC.state!=='running')return;const t=AC.currentTime;if(MU.next<t)MU.next=t+.05;while(MU.next<t+.35){const sc=MODES[MU.mode],bt=60/MU.bpm/2,q=(d,oc)=>440*Math.pow(2,(MU.root+sc[((d%5)+5)%5]+12*(Math.floor(d/5)+(oc||0))-69)/12);const pl=(f,l,v,w,at)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=w;o.frequency.value=f;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+Math.min(.08,l*.2));g.gain.exponentialRampToValueAtTime(.0008,at+l);o.connect(g);g.connect(MG);o.start(at);o.stop(at+l+.05);};
+function playArea(){const m=G.m;if(!m)return;let r=57,md='major',b=60,w='triangle',safe=false;if(G.rift?.sun){r=41;md='minor';b=88+G.rift.stage*10;w='triangle';}else if(m.kind==='dungeon'){r=45+hashStr(m.dgn.id)%6;md='dark';b=50;w='sine';}else if(G.hero&&inSafe(G.hero.x,G.hero.y)){safe=true;r=60;md='high';b=72;}else{const g=G.hero&&regionAt(m,G.hero.x,G.hero.y);r=50+(g?hashStr(g.id)%8:0);md=m.om==='ash'?'minor':areaPhase()==='night'?'minor':areaPhase()==='half'?'high':'major';b=m.om==='ash'?52:60;}Object.assign(MU,{safe,root:r,mode:md,bpm:b,wave:w});}
+// 긴 화음은 비올라, 저음은 첼로, 짧은 음은 피아노와 하프의 배음으로 연주한다.
+const areaWaves=new WeakMap();
+function useAreaInstrument(l,w){
+ const pref=S.opt.bgmColor;
+ if(pref===1)return false;
+ if(pref===2||G.boss)return true;
+ if(G.rift?.sun||MU.mode==='dark')return false;
+ // Safe settlements use the full ensemble. At night only the bed warms up.
+ if(MU.safe)return true;
+ return MU.mode==='minor'?l>3.5:w==='triangle';
+}
+function areaNote(f,l,v,w,at){
+ if(!useAreaInstrument(l,w)){
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.type=w;o.frequency.value=f;g.gain.setValueAtTime(0,at);
+  g.gain.linearRampToValueAtTime(v,at+Math.min(.08,l*.2));
+  g.gain.exponentialRampToValueAtTime(.0008,at+l);
+  o.connect(g);g.connect(MG);o.start(at);o.stop(at+l+.05);
+  return;
+ }
+ const o=AC.createOscillator(),g=AC.createGain(),filter=AC.createBiquadFilter();
+ const pad=l>3.5,low=f<130,soft=w==='sine';
+ if(AC.createPeriodicWave&&o.setPeriodicWave){
+  let bank=areaWaves.get(AC);
+  if(!bank){
+   bank=[
+    [1,.46,.35,.18,.2,.11,.06,.05,.02],
+    [1,.57,.3,.28,.14,.09,.11,.04,.02],
+    [1,.35,.13,.08,.045,.025],
+    [1,.55,.31,.12,.05,.08,.04,.02]
+   ].map(h=>AC.createPeriodicWave(new Float32Array(h.length+1),Float32Array.of(0,...h)));
+   areaWaves.set(AC,bank);
+  }
+  o.setPeriodicWave(bank[pad?0:low?1:soft?2:3]);
+ }else o.type=w;
+ o.frequency.value=f;
+ const rise=Math.min(l*.2,pad?.28:low?.04:.009);
+ filter.type='lowpass';filter.Q.value=.55;
+ filter.frequency.setValueAtTime(Math.min(9000,Math.max(1100,f*(pad?3:12))),at);
+ filter.frequency.exponentialRampToValueAtTime(Math.max(480,f*(pad?5:1.65)),at+Math.min(l*.8,pad?1:.32));
+ g.gain.setValueAtTime(0,at);
+ g.gain.linearRampToValueAtTime(v,at+rise);
+ g.gain.exponentialRampToValueAtTime(.0008,at+l);
+ g.gain.linearRampToValueAtTime(0,at+l+.04);
+ o.connect(filter);filter.connect(g);g.connect(MG);
+ o.onended=()=>{o.disconnect();filter.disconnect();g.disconnect();};
+ o.start(at);o.stop(at+l+.05);
+}
+function musTick(){if(!AC||!S||!S.opt.mus||AC.state!=='running')return;const t=AC.currentTime;if(MU.next<t)MU.next=t+.05;while(MU.next<t+.35){const sc=MODES[MU.mode],bt=60/MU.bpm/2,q=(d,oc)=>440*Math.pow(2,(MU.root+sc[((d%5)+5)%5]+12*(Math.floor(d/5)+(oc||0))-69)/12);const pl=areaNote;
     const i=MU.i++,boss=!!G.boss;if(G.rift?.sun){pl(q([0,2,4,1,3,2,0,-1][i%8],-1),bt*.9,.23,'triangle',MU.next);if(i%4===0)pl(q(-5,-1),bt*3,.38,'sine',MU.next);MU.next+=bt;continue;}if(i%16===0){MU.ch=[0,3,1,2][(i/16|0)%4];pl(q(MU.ch,-1),bt*15,.42,'sine',MU.next);pl(q(MU.ch+2,-1),bt*14,.2,'sine',MU.next);}if(boss&&i%2===0)pl(q(MU.ch||0,-2),bt*1.6,.5,'triangle',MU.next);if(R()<(boss?.6:.36)){MU.mel+=R.int(-2,2);MU.mel=CL(MU.mel,-1,7);pl(q(MU.mel),bt*R.range(2,5),R.range(.12,.24),MU.wave,MU.next);}if(i%8===4&&R()<.5)pl(q(MU.ch+R.int(0,2),0),bt*4,.12,'sine',MU.next);MU.next+=bt;}}
 
 /* 지은 해 전용 이미지. HTML 안의 WebP를 한 번만 풀고, 같은 칸은 다시 사용한다. */
