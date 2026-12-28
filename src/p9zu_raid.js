@@ -25,7 +25,8 @@ buildMap({id:'raid_circuit',name:'요람섬 · 순환의 홀',cols:64,rows:24,th
 addEntry('town',{c:58,r:17,to:'raid_cradle',label:'요람섬 · 레이드',hidden:()=>!chDone('p3c12')});
 let raidRun={seals:[false,false,false],phase:0,pending:false,boss:null,warning:null,clock:0,done:false};
 function raidLeft(){return raidRun.seals.filter(v=>!v).length;}
-function raidState(){return S.raid||(S.raid={clears:0,week:'',best:0,pending:[]});}
+/* ver 2 = 세기를 올린 뒤. 그 전의 최단 기록(1초 안팎)은 견줄 수 없어 비운다 */
+function raidState(){const R=S.raid||(S.raid={clears:0,week:'',best:0,pending:[],ver:2});if(R.ver!==2){R.ver=2;R.best=0;}return R;}
 function raidWeek(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 function raidClaim(){const R=raidState();R.pending=R.pending||[];const rest=[];for(const id of R.pending)if(!addItem(id,1))rest.push(id);R.pending=rest;if(rest.length)toast('장비 가방을 비우면 고람에게서 받을 수 있습니다',3);save();}
 function raidGive(id,n){for(let i=0;i<n;i++)if(!addItem(id,1))raidState().pending.push(id);}
@@ -52,7 +53,13 @@ function raidGear(d){
   for(const row of d.drops)if(LevelLoot.common.has(row[0])&&row[1]<1)row[1]*=.75;
 }
 raidGear(MOBS[RAID_ID]);
-function raidSpawn(){const d=MOBS[RAID_ID],lv=Math.min(250,Math.max(50,S.lv+5));d.lv=lv;d.hp=Math.round(28000+lv*380);d.atk=Math.round(80+lv*2.2);d.xp=Math.round(needXP(S.lv)*.35);
+/* 레이드 세기 (2026-12-28 사용자 결정: 필드 보스보다 세게, 한 판 약 7분). [캐릭터 레벨, 체력(백만)] 사이는 곧게 잇는다.
+   값은 tools/mraid-ttk.cjs 로 잰 세온·브란 처치 시간 평균이 420초가 되게 맞췄다 — 스킬 배율을 바꾸면 다시 잴 것. */
+const RAID_HP=[[50,11.8],[60,17.1],[70,22.9],[80,26.5],[100,34.7],[120,47.8],[150,80],[180,121],[200,163],[220,205],[240,229],[250,240]];
+function raidHp(lv){const T=RAID_HP,L=Math.max(T[0][0],Math.min(T[T.length-1][0],lv));let i=1;while(T[i][0]<L)i++;
+  const [a,x]=T[i-1],[b,y]=T[i];return Math.round((x+(y-x)*(L-a)/(b-a))*1e6);}
+function raidAtk(lv){return Math.round(10.5*Math.max(50,Math.min(250,lv)));}
+function raidSpawn(){const d=MOBS[RAID_ID],lv=Math.min(250,Math.max(50,S.lv+5));d.lv=lv;d.hp=raidHp(S.lv);d.atk=raidAtk(S.lv);d.xp=Math.round(needXP(S.lv)*.35);
   raidGear(d);const e=mkMob(RAID_ID,37,20,null);e.boss=true;e.gb={raid:true,home:e.x,phase:0};e.face=-1;enemies.push(e);S.bossActive=true;
   raidRun.boss=e;raidRun.pending=false;raidRun.clock=0;toast('순환의 매듭이 흔들린다 · 빛이 모이는 바닥을 피하세요',3);}
 const _raidHarvest=harvest;harvest=function(e,full){if(!e||e.gone||e.kind!==RAID_ID||!e.gb?.raid)return _raidHarvest(e,full);

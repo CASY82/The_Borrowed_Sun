@@ -20,6 +20,8 @@ let raidFx={stamps:[],cogs:[],lights:null,dark:0,pull:0,lash:null,t:0};
 function raidFxReset(){raidFx={stamps:[],cogs:[],lights:null,dark:0,pull:0,lash:null,t:0,next:3,next2:6};}
 raidFxReset();
 {const _sp=raidSpawn;raidSpawn=function(){const b=RAID_BY[raidPick()];MOBS[RAID_ID].name=b.name;raidFxReset();_sp();const e=raidRun.boss;if(!e)return;e.rb=b.k;
+  /* 졸개도 보스를 따라 자란다 — 같은 레벨 일반 몬스터쯤 */
+  for(const [id,hk,ak] of [['raid_page',.004,.45],['raid_shade',.006,.5]]){const m=MOBS[id];m.lv=e.d.lv;m.hp=Math.round(e.hpMax*hk);m.atk=Math.round(e.d.atk*ak);}
   if(b.k==='mask'){e.d=Object.assign({},e.d,{charge:0});}
   if(b.k==='gear'){e.d=Object.assign({},e.d,{spd:26});}
   toast(b.name+' · '+b.hint,3.4);};}
@@ -59,7 +61,8 @@ REG_TICKS.push(dt=>{if(M.id!=='raid_circuit'||S.state!=='play')return;const e=ra
     if(F.next<=0){F.next=ph===3?2.6:ph===2?3.4:4.4;const n=ph===3?3:2,base=P.x+P.w/2;
       for(let i=0;i<n;i++){const x=Math.max(4*TS,Math.min((M.cols-4)*TS,base+(i-(n-1)/2)*5.5*TS+(i?0:(Math.random()-.5)*TS)));F.stamps.push({x,w:4*TS,t:1.1,T:1.1});}
       toast('장부가 도장을 든다',1);}
-    if(F.next2<=0){F.next2=ph===3?9:13;for(const off of [-70,70]){const a=mkMob('raid_page',Math.floor((e.x+e.w/2+off)/TS),15,null);a.temp=true;a.noReward=true;a.hpShow=3;enemies.push(a);}toast('첫 쪽에서 여백이 떨어져 나온다',1.4);}}
+    if(F.next2<=0){F.next2=ph===3?9:13;/* 긴 싸움에 쌓이지 않게 한 번에 넷까지 */
+      if(enemies.filter(o=>o.kind==='raid_page'&&!o.gone).length<=2)for(const off of [-70,70]){const a=mkMob('raid_page',Math.floor((e.x+e.w/2+off)/TS),15,null);a.temp=true;a.noReward=true;a.hpShow=3;enemies.push(a);}toast('첫 쪽에서 여백이 떨어져 나온다',1.4);}}
   else if(k==='mask'){
     if(!F.lights&&F.next<=0){const xs=[];const n=ph===3?1:2;for(let i=0;i<n;i++)xs.push((8+Math.random()*(M.cols-16))*TS);F.lights={xs,r:ph===3?42:48,t:2.2,on:4.2};toast('조명이 꺼진다 · 빛 안으로 들어가세요',1.6);}
     if(F.lights){const L=F.lights;L.t-=dt;F.dark=Math.min(1,F.dark+dt*2);
