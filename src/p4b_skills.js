@@ -62,7 +62,7 @@ const SKILLS={
     SK({id:'last',tab:'def',row:4,col:1,ic:'hourglass',name:'마지막 장부',pre:['iron','collat'],desc:l=>'쓰러질 피해를 받으면 HP 1로 버팀 · 재사용 '+(90-l*5)+'초'}),
     SK({id:'reap',tab:'pas',row:0,col:0,ic:'sickle',name:'정확한 거둠',desc:l=>'거둔 빛 +'+l+' · 경험치 +'+(l*2)+'%'}),
     SK({id:'ledger',tab:'pas',row:0,col:2,ic:'ledger',name:'정리된 장부',desc:l=>'덧빛이 붙기까지 '+(4+l*0.3).toFixed(1)+'초'}),
-    SK({id:'interest',tab:'pas',row:1,col:1,ic:'percent',name:'이자 계산',pre:['ledger'],desc:l=>'빚 1당 모든 피해 +'+(l*0.1).toFixed(1)+'%'}),
+    SK({id:'interest',tab:'pas',row:1,col:1,ic:'percent',name:'이자 계산',pre:['ledger'],desc:l=>'줄타기 구간(이자가 붙는 빚)에서 모든 피해 +'+(l*0.5).toFixed(1)+'%'}),
     SK({id:'heavy',tab:'pas',row:2,col:0,ic:'weight',name:'무거운 사슬',pre:['reap'],desc:l=>'기본 공격 피해 +'+(l*5)+'%'}),
     SK({id:'credit',tab:'pas',row:3,col:2,ic:'card',name:'신용 한도',pre:['interest'],desc:l=>'빚 한도 +'+(l*2)}),
     SK({id:'settle',tab:'pas',row:4,col:1,ic:'scale',name:'청산',pre:['heavy','credit'],desc:l=>KT.repay+' 갚기 +'+(l*2)+' · 갚은 뒤 5초 동안 피해 +'+(10+l*2)+'%'})]
@@ -81,8 +81,8 @@ const AW_TABS=[['aw1','1차 각성'],['aw2','2차 각성'],['aw3','3차 각성']
 const skReq=s=>(ROWS[s.tab]||ROW_LV)[s.row];
 const awOpen=(ch,tab)=>!ROWS[tab]||((S.aw&&S.aw[ch.id]&&S.aw[ch.id][tab[2]])==='done');
 function synBonus(ch,s){let b=0;for(const [id,p] of s.syn)b+=rank(ch,id)*p;return b;}
-function tabBonus(ch,s){const R=id=>rank(ch,id);if(ch.id==='seon'){if(s.tab==='aw1')return R('s1_hone')*1.5+R('s2_equinox');if(s.tab==='aw2')return R('s2_equinox')*2;if(s.tab==='aw3')return R('s3_nokeep')*2.5;return R('s1_hone')*0.5;}
-  if(s.tab==='aw1')return R('b1_book')*1.5+R('b2_settle');if(s.tab==='aw2')return R('b2_settle')*2;if(s.tab==='aw3')return R('b3_nextyr')*2.5;return 0;}
+function tabBonus(ch,s){const R=id=>rank(ch,id);if(ch.id==='seon'){if(s.tab==='aw3')return R('s3_nokeep')*2.5;return 0;}
+  if(s.tab==='aw1')return R('b1_book')*1.5;if(s.tab==='aw3')return R('b3_nextyr')*2.5;return 0;}
 /* 스킬 피해 비율 전체 상향 (2026-12-11 사용자 요청: 시너지를 다 줘도 스킬이 약하다) — 1탄 세온·브란, 2탄 새벽 스킬(각성 포함)이 모두 여기를 지난다 */
 const SKILL_DMG_UP=1.5;
 function skMult(ch,s,basePct){const sun=ch.id==='seon'?rank(ch,'sun')*4:0;const aw=ROWS[s.tab];return basePct/100*(1+(synBonus(ch,s)+sun+tabBonus(ch,s)+(ch.st.skdmg||0)+(ch.tagFirst&&ch.tagFirst>S.time?ch.tagFirstP:0))/100)*(aw?ch.st.aw:ch.st.magic)*SKILL_DMG_UP;}

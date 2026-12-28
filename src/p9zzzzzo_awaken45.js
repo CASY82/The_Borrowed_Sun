@@ -167,9 +167,9 @@ const mid=e=>({x:e.x+e.w/2,y:e.y+e.h/2});
 const heavy=e=>e.boss||e.fboss||e.gb||e.g2boss||e.rboss;
 const fx=(k,o)=>{if(AW45.fx)AW45.fx(k,o);};
 
-/* 상태이상: 이미 더 센 화상·먹물이 타고 있으면 약한 것으로 덮지 않는다 */
+/* 상태이상: 이미 더 센 먹물이 묻어 있으면 약한 것으로 덮지 않는다 (화상은 겹으로 쌓인다) */
 let _apply=null;
-function stat(e,el,m,o){const b=e.burnT>0?e.burnM:0,i=e.inkT>0?e.inkM:0;_apply(e,el,m,o||{});if(b>e.burnM)e.burnM=b;if(i>e.inkM)e.inkM=i;}
+function stat(e,el,m,o){const i=e.inkT>0?e.inkM:0;_apply(e,el,m,o||{});if(i>e.inkM)e.inkM=i;}
 function hit(e,m,el){const hp=e.hp;hitMob(e,m,0,el);if(e.hp<hp&&!e.gone)stat(e,el,m*.5,{noArc:true});}
 
 /* ---------- 4차: 메아리 · 끝자락 · 옮기기 ---------- */
@@ -312,7 +312,7 @@ function init(g){if(game)return;game=g;
   _apply=applyEl;applyEl=function(e,el,m,o){const r=_apply.apply(this,arguments),cx=SkillElements.current();if(busy||!cx||!cx.tier||e.gone||e.t45>S.time)return r;
     const ch=cx.owner&&cx.owner.sk?cx.owner:A(),src=cx.tier===1?3:cx.tier-1;if(!rk(ch,'t'+src))return r;const a=elOf(ch,src),b=elOf(ch,cx.tier);if(!a||!b)return r;
     e.t45=S.time+.3;const same=a===b,p=val(ch,'t'+src,'pct')/100*(same?1.5:1);
-    quiet(()=>{hitMob(e,m*p,0,a);if(!e.gone&&!same)stat(e,a,m*.5,{noArc:true,stun:a==='bind'?.3:0});});fx('trans',{e,el:a});return r;};
+    quiet(()=>{hitMob(e,m*p,0,a);if(!e.gone&&!same)stat(e,a,m*.5,{noArc:true});});fx('trans',{e,el:a});return r;};
   /* 짙은 섞임 · 물려 둔 고리 */
   {const _hm=hitMob;hitMob=function(e,m,kb,tag){if(e&&!e.gone&&tag!=='weaponProc'&&tag!=='weaponBurn'){const b=A().buf.deep45;if(b&&b.t>0&&SkillElements.current())m*=1+b.p/100;if(e.amp45>S.time)m*=1+e.amp45P/100;}return _hm(e,m,kb,tag);};}
   /* 받는 피해: 둘러선 고리 · 불을 쥔 몸 (동료가 맞을 때는 뺀다) */

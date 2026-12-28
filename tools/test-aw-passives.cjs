@@ -1,0 +1,72 @@
+/* 각성 방어·패시브 탭과 냉기·번개·수호 패시브: 글에 적힌 일이 정말 일어나는지, 한 캐릭터 안에서 겹치는 칸이 없는지 (1탄·2탄) */
+const h=require('./lib-headless.cjs');let bad=0;const ok=(n,v)=>{console.log((v===true?'ok  ':'FAIL')+' '+n+(v===true?'':' → '+v));if(v!==true)bad++;};
+for(const g of [1,2]){const r=h(g,{storage:h.unlock()}),T=(n,x)=>{let v;try{v=r(x);}catch(e){v=e.message;}ok(g+'탄 '+n,v);};
+ r(`toast=()=>{};save=()=>{};${g===1?'newGame()':'g2NewGame();mates=[];S.g2.party=[]'};S.state='play';S.talk=null;S.win=null;S.lv=200;S.awpv={seon:3,bran:3};
+ S.aw={seon:{1:'done',2:'done',3:'done'},bran:{1:'done',2:'done',3:'done'}};
+ const KIND=Object.keys(MOBS).find(k=>MOBS[k].lv>=5&&MOBS[k].hp>20&&!MOBS[k].boss&&!MOBS[k].pack&&!MOBS[k].mak&&!MOBS[k].elite);
+ tryEvade=()=>false;
+ const foe=(dx,o)=>{const e=mkMob(KIND,5,5,null);e.x=P.x+dx;e.y=P.y+P.h-e.h;e.hp=e.hpMax=1e9;e.d=Object.assign({},e.d,{lv:200});e.stun=0;Object.assign(e,o||{});enemies.push(e);return e;};
+ const prep=(who,sk)=>{S.time+=300;enemies.length=0;tq=[];vfx=[];P.cur=who;P.inv=P.dashT=0;const ch=C[who];ch.down=false;ch.sk=Object.assign({},sk);ch.eq={};ch.buf={};ch.shield=0;ch.shieldT=0;ch.D=0;ch.awD=0;ch.out=0;
+  for(const k of ['crossT','reactT','dashAt4','dashAt3','repayT','evadeT','hitDrT','swapDrT','callusT','arcQ','castN','lastRow'])delete ch[k];calc(ch);ch.st.crit=0;ch.st.min=ch.st.max=1000;ch.st.def=0;ch.hp=ch.st.hpMax;ch.L=Lmx(ch);ch.cd={};return ch;};
+ const dealt=(e,fn)=>{const a=e.hp;fn();return a-e.hp;};
+ const tk=t=>{for(let i=0;i<t*20;i++){S.time+=.05;updateTQ(.05);}};
+ const tickMob=(e,t)=>{for(let i=0;i<t*20;i++){S.time+=.05;Elements.tick(e,.05);}};
+ const hurt=(ch,n)=>{P.inv=0;P.dashT=0;const a=ch.hp;const m0=Math.random;Math.random=()=>.5;try{hurtPlayer(n,0,true);}finally{Math.random=m0;}P.inv=0;return a-ch.hp;};
+ /* 피해 배율: 칸이 있을 때 / 없을 때 */
+ const ratio=(who,id,set)=>{const one=on=>{const ch=prep(who,on?{[id]:20}:{});const e=foe(40);set&&set(ch,e,on);return dealt(e,()=>hitMob(e,10,0));};const m0=Math.random;Math.random=()=>.5;try{return one(1)/one(0);}finally{Math.random=m0;}};
+ const near=(a,b)=>Math.abs(a-b)<.012||'값 '+a+' (기대 '+b+')';
+ const drOf=(who,id,set)=>{const one=on=>{const ch=prep(who,on?{[id]:20}:{});ch.hp=ch.st.hpMax=1e6;const e=foe(40);set&&set(ch,e);return hurt(ch,1e4);};return one(1)/one(0);};var x,y,e,o,ch;`);
+ const W=g===1?'seon':'seon',id=(a,b)=>g===1?a:b;
+ T('방어·패시브 탭: 같은 글이 두 번 나오지 않는다',`(()=>{const out=[];for(const who of ${g===1?"['seon','bran']":"['seon']"}){const seen={};for(const s of SKILLS[who]){if(!/^aw[123]$/.test(s.tab)||s.active||s.branch==='sum'||/^atk/.test(s.branch))continue;const t=s.desc(20).replace(/[\\d.,]+/g,'#');if(seen[t])out.push(s.name+'='+seen[t]);seen[t]=s.name;}}return out.length?out.join(', '):true;})()`);
+ T('글에 undefined·NaN 이 없다',`(()=>{for(const who of ['seon','bran'])for(const s of SKILLS[who])if(/^aw/.test(s.tab))for(const l of [1,10,20])if(/undefined|NaN|function/.test(s.desc(l)))return s.id;return true;})()`);
+ T('치명타 피해',`(()=>{ch=prep('${W}',{${id('s1_hone','d2p_day')}:20});ch.st.crit=100;x=roll(ch,1).v;return near(x/1500,(1.5+${id(.4,.3)})/1.5);})()`);
+ T('HP가 90% 넘게 남은 적',`near(ratio('seon','${id('s1p_first','d1p_first')}'),1.35)`);
+ T('HP가 줄면 듣지 않는다',`near(ratio('seon','${id('s1p_first','d1p_first')}',(c,e)=>{e.hp=e.hpMax*.5}),1)`);
+ T('모든 피해',`near(ratio('seon','${id('s2p_long','d2p_dawn')}'),1.14)`);
+ T('대시한 뒤',`near(ratio('seon','${id('s3p_step','d3p_step')}',c=>{P.dashT=.1;updateTQ(.01);P.dashT=0;}),1.16)`);
+ T('광이 가득하면',`near(ratio('seon','${id('s3p_mine','d3p_mine')}'),1.22)`);
+ T('광이 비면 0',`near(ratio('seon','${id('s3p_mine','d3p_mine')}',c=>{c.L=0}),1)`);
+ T('상태이상 걸린 적',`near(ratio('seon','${id('s2p_tide','d2p_tide')}',(c,e)=>{e.shockT=2}),${id(1.10,1.13)})`);
+ T('원소 반응',`near(ratio('seon','${id('s3p_flow','d3p_flow')}',c=>{awReact(c)}),1.13)`);
+ T('상태이상 시간',`(()=>{prep('seon',{${id('s2p_tide','d2p_tide')}:20});e=foe(40);applyEl(e,'water',1,{});return near((e.vulnT-S.time)/4,1.3);})()`);
+ T('기절 시간',`(()=>{prep('seon',{${id('s2p_noon','d2p_noon')}:20});e=foe(40);stunE(e,1);return near(e.stun,1.3);})()`);
+ T('모든 원소 효과는 숙련처럼 더해진다',`(()=>{prep('seon',{${id('s3p_eye','d3p_eye')}:20});return near(masOf(C.seon,'fire')*2,25);})()`);
+ T('다른 차수 스킬로 바꾸면 세지고, 종은 6초마다 한 번',`(()=>{const S1=SKILLS.seon.filter(s=>s.active&&/^atk0/.test(s.branch)),a=S1.find(s=>s.tab==='aw1'),b=S1.find(s=>s.tab==='aw2');ch=prep('seon',{[a.id]:1,[b.id]:1,${id('s2_equinox','d3p_self')}:20,${id('s2p_bell','d2p_bell')}:20});ch.st.Lmax=1e4;ch.L=9999;ch.keys={A:a.id,S:b.id};foe(40);
+   let amps=[];const _s=SkillElements.scope;SkillElements.scope=(c,f)=>{if(c&&c.sid&&AW_CAST)0;return _s(c,f);};useSkill('A');const t1=ch.bellAt>S.time,n1=!(ch.crossT>S.time);useSkill('S');return t1&&n1&&ch.crossT>S.time||[t1,n1,ch.crossT-S.time].join();})()`);
+ T('종 친 스킬만 세다',`(()=>{const a=SKILLS.seon.find(s=>s.active&&s.tab==='aw1'&&/^atk0/.test(s.branch)&&AWP[s.id].slot==='act2'||s.active&&s.tab==='aw2'&&/^atk0/.test(s.branch)&&AWP[s.id].slot==='core');const go=()=>{ch.cd={};ch.L=9999;e=foe(AWP[a.id].dist||40);const v=dealt(e,()=>{useSkill('A');for(let i=0;i<8;i++)updateTQ(.05);});enemies.length=0;return v;};const m0=Math.random;Math.random=()=>.5;try{ch=prep('seon',{[a.id]:10,${id('s2p_bell','d2p_bell')}:20});ch.st.Lmax=1e4;ch.keys={A:a.id};x=go();y=go();S.time+=7;const z=go();return x>y*1.4&&z>y*1.4||[a.id,x,y,z].join();}finally{Math.random=m0;}})()`);
+ T('궁극기 재사용',`(()=>{const u=SKILLS.seon.find(s=>/^d?[s1]/.test(s.id)&&s.tab==='aw1'&&awUlt(s.id)&&s.active);const f=sk=>{ch=prep('seon',Object.assign({[u.id]:1},sk));ch.st.Lmax=1e4;ch.L=9999;ch.keys={A:u.id};foe(40);useSkill('A');return ch.cd[u.id];};y=f({});x=f({${id('s1p_save','d1p_save')}:20});return near(x/y,.8);})()`);
+ T('보스를 열다섯 번 맞히면 HP',`(()=>{ch=prep('seon',{${id('s2d_keep','d2d_keep')}:20});ch.bossHits=0;ch.hp=1;e=foe(40,{boss:true});for(let i=0;i<14;i++){S.time+=.2;hitMob(e,1,0);}x=ch.hp;S.time+=.2;hitMob(e,1,0);return x===1&&near((ch.hp-1)/ch.st.hpMax,.015);})()`);
+ T('안 맞은 동안만 많이 회복',`(()=>{ch=prep('seon',{${id('s1d_breath','d1d_breath')}:20});ch.hp=ch.st.hpMax*.3;ch.hurtAt=S.time-9;x=ch.hp;updateTQ(1);const a=(ch.hp-x)/ch.st.hpMax;ch.hurtAt=S.time;x=ch.hp;updateTQ(1);const b=(ch.hp-x)/ch.st.hpMax;return near(a,.025)===true&&near(b,.004);})()`);
+ T('보스에게 받는 피해',`near(drOf('seon','${id('s3d_armor','d3d_armor')}',(c,e)=>{e.boss=true;const h=hurtPlayer;}),1)===true`);
+ T('보스가 때리면 덜 아프다',`(()=>{const go=on=>{ch=prep('seon',on?{${id('s3d_armor','d3d_armor')}:20}:{});ch.hp=ch.st.hpMax=1e6;e=foe(40,{boss:true});const _u=updateMob;updateMob=()=>{hurt(ch,1e4);};try{x=ch.hp;Elements.tick(e,.01);return x-ch.hp;}finally{updateMob=_u;}};return near(go(1)/go(0),${id(.9,.92)});})()`);
+ T('받는 피해 감소는 30%까지',`(()=>{ch=prep('seon',{});const _t=trait;trait=(c,k)=>k==='lowDr'||k==='lightDr'?50:_t(c,k);try{ch.hp=1;return awDr(ch)===30;}finally{trait=_t;}})()`);
+ T('피해 증가는 60%부터 3분의 1',`(()=>{ch=prep('seon',{});const _t=trait;trait=(c,k)=>k==='allUp'?90:_t(c,k);try{return awAmp(foe(40),ch,null)===70;}finally{trait=_t;}})()`);
+ T('냉기 세 번이면 얼고, 풀릴 때 깨진다',`(()=>{prep('seon',{});e=foe(40);o=foe(70);for(let i=0;i<3;i++)applyEl(e,'frost',1,{});const f=iced(e);x=dealt(e,()=>hitMob(e,10,0));const a=e.hp,b=o.hp;tickMob(e,1.5);return f&&!iced(e)&&near((a-e.hp)/x,.15)===true&&near((b-o.hp)/x,.075);})()`);
+ T('얼지 않는 보스도 흔들리는 동안 모였다가 깨진다',`(()=>{prep('seon',{});e=foe(40,{boss:true});for(let i=0;i<3;i++)applyEl(e,'frost',1,{});const f=iced(e)&&swaying(e)&&!(e.stun>0);x=dealt(e,()=>hitMob(e,10,0));const a=e.hp;tickMob(e,3.2);const v=(a-e.hp)/x;for(let i=0;i<3;i++)applyEl(e,'frost',1,{});return f&&near(v,.15)===true&&!iced(e)||[f,v,iced(e)].join();})()`);
+ T('얼음이 깨져 쓰러져도 한 번만 거둔다',`(()=>{prep('seon',{});e=foe(40);const n0=S.killCount[e.kind]||0;for(let i=0;i<3;i++)applyEl(e,'frost',1,{});hitMob(e,10,0);e.hp=1;tickMob(e,1.5);return e.gone&&S.killCount[e.kind]===n0+1;})()`);
+ T('번개는 혼자인 적에게 되돌아오고, 둘이면 옆으로 튄다',`(()=>{const m0=Math.random;Math.random=()=>0;try{prep('seon',{});e=foe(40);x=dealt(e,()=>hitMob(e,10,0));y=dealt(e,()=>applyEl(e,'shock',10,{}));o=foe(70);const z=dealt(o,()=>applyEl(e,'shock',10,{}));return near(y/x,.25)===true&&near(z/x,.4);}finally{Math.random=m0;}})()`);
+ T('튀지 않게 한 번개(noArc)는 튀지 않는다',`(()=>{const m0=Math.random;Math.random=()=>0;try{prep('seon',{});e=foe(40);return dealt(e,()=>applyEl(e,'shock',10,{noArc:1}))===0;}finally{Math.random=m0;}})()`);
+ if(g===1){
+  T('교대하면 보호막과 받는 피해 감소',`(()=>{prep('bran',{b3d_bear:20});ch=prep('seon',{s3d_hand:20});P.cur='bran';updateTQ(.01);P.cur='seon';updateTQ(.01);return near(ch.shield/ch.st.hpMax,.17)===true&&awDr(ch)===16||[ch.shield/ch.st.hpMax,awDr(ch)].join();})()`);
+  T('HP가 40% 아래면 회복, 45초에 한 번',`(()=>{ch=prep('seon',{s3d_warm:20});ch.hurtAt=S.time;const M=ch.st.hpMax;ch.hp=M*.42;hurt(ch,M*.05);x=ch.hp;for(let i=0;i<64;i++){S.time+=.05;updateTQ(.05);}y=(ch.hp-x)/M;ch.hp=M*.3;hurt(ch,1);return near(y,.28)===true&&!(ch.lowHealT>S.time);})()`);
+  T('광이 절반 아래면 보호막',`(()=>{ch=prep('seon',{s3p_body:20});ch.L=1;updateTQ(.01);return near(ch.shield/ch.st.hpMax,.18);})()`);
+  T('멀리 있는 적',`near(ratio('bran','b1p_arm',(c,e)=>{e.x=P.x+240}),1.18)`);T('가까우면 안 듣는다',`near(ratio('bran','b1p_arm'),1)`);
+  T('둘레에 적이 없는 적',`near(ratio('bran','b3p_power'),1.15)`);T('둘레에 있으면 안 듣는다',`near(ratio('bran','b3p_power',()=>foe(60)),1)`);
+  T('상태이상 두 가지',`near(ratio('bran','b2p_eye',(c,e)=>{e.shockT=2;e.windT=2}),1.12)`);
+  T('빚을 갚은 뒤 세지고 HP가 찬다',`(()=>{ch=prep('bran',{b2_settle:20,b1d_breath:20});ch.D=50;updateTQ(.01);ch.hp=1;ch.D=30;updateTQ(.01);return ch.repayT>S.time&&near((ch.hp-1)/ch.st.hpMax,.05);})()`);
+  T('빚이 늘 때는 아무 일도 없다',`(()=>{ch=prep('bran',{b2_settle:20});updateTQ(.01);ch.D=30;updateTQ(.01);return !(ch.repayT>S.time);})()`);
+  T('빚이 많으면 덜 아프다',`(()=>{ch=prep('bran',{b1d_hold:20});ch.D=80;return near(awDr(ch)/100,.12);})()`);
+  T('같은 적을 이어서',`(()=>{ch=prep('bran',{b2p_hand:20});e=foe(40);x=dealt(e,()=>hitMob(e,10,0));for(let i=0;i<9;i++)hitMob(e,10,0);y=dealt(e,()=>hitMob(e,10,0));return near(y/x,1.104);})()`);
+  T('여섯 번 쓰면 다음 스킬',`(()=>{ch=prep('bran',{b1_writ:1,b3p_quick:20});ch.st.Lmax=1e5;ch.L=99999;ch.keys={A:'b1_writ'};foe(40);const v=[];for(let i=0;i<7;i++){ch.cd={};useSkill('A');v.push(ch.castN);}return v.join()==='1,2,3,4,5,6,0'||v.join();})()`);
+  T('맞으면 반격하고 표식',`(()=>{ch=prep('bran',{b2d_back:20});e=foe(40);x=dealt(e,()=>hurt(ch,10));y=dealt(e,()=>hurt(ch,10));return x>0&&e.markT>S.time&&y===0;})()`);
+  T('수호 보호막은 10%까지 쌓이고 가득 차면 터진다',`(()=>{ch=prep('bran',{b2_clear:1,b2b2_sig2:20});e=foe(40);const s=skDef(ch,'b2_clear'),go=()=>dealt(e,()=>SkillElements.scope(SkillElements.spec(ch,s),()=>hitMob(e,1,0)));const v=[];for(let i=0;i<8;i++)v.push(go());return near(ch.shield/ch.st.hpMax,.1)===true&&v[4]>v[1]*3&&v[6]<v[4]/2||v.join()+' '+ch.shield/ch.st.hpMax;})()`);
+  T('모인 번개를 천둥 서명이 쓴다',`(()=>{ch=prep('bran',{b3_sign:1,b3b1_elp:20});ch.st.Lmax=1e4;ch.L=9999;ch.keys={A:'b3_sign'};foe(40);ch.arcQ=10;let amp=0;const _s=SkillElements.scope;SkillElements.scope=(c,f)=>{if(c&&c.sid==='b3_sign')amp=c.amp;return _s(c,f);};try{useSkill('A');}finally{SkillElements.scope=_s;}return near(amp/100,.4)===true&&!(ch.arcQ>=10);})()`);
+  T('옛 렌즈 연마·춘분·결산의 스킬 피해 %는 빠졌다',`(()=>{ch=prep('seon',{s1_hone:20,s2_equinox:20});return tabBonus(ch,SKD('seon','s1_lens'))===0&&tabBonus(ch,SKD('seon','s2_give'))===0;})()`);
+ }else{
+  T('쓰러질 피해를 받으면 한 번 일어선다',`(()=>{ch=prep('seon',{d3d_rise:20});hurt(ch,1e9);x=ch.hp/ch.st.hpMax;const a=!ch.down;S.state='play';return a&&near(x,.3)===true&&ch.riseAt>S.time;})()`);
+  T('날아오는 공격',`(()=>{const go=on=>{ch=prep('seon',on?{d2d_eye:20}:{});ch.hp=ch.st.hpMax=1e6;const m0=Math.random;Math.random=()=>.5;x=ch.hp;try{Elements.projectile({source:null,x:0},1e4);}finally{Math.random=m0;}return x-ch.hp;};return near(go(1)/go(0),.85);})()`);
+  T('타오름이 길고 세지며 보호막',`(()=>{const a=SKILLS.seon.find(s=>AWP[s.id]&&AWP[s.id].up&&s.tab==='aw2');ch=prep('seon',{[a.id]:1,d1p_spark:20,d2d_salt:20});ch.st.Lmax=1e4;ch.L=9999;ch.keys={A:a.id};foe(40);useSkill('A');const u=ch.buf.dawnUp,d=AWP[a.id].up;return near(u.t,d[0]+3)===true&&u.p===d[1]+8&&near(ch.shield/ch.st.hpMax,.18);})()`);
+  T('광을 100 쓰면 HP',`(()=>{const a=SKILLS.seon.find(s=>s.active&&s.tab==='aw3'&&/_ult$/.test(s.id));ch=prep('seon',{[a.id]:20,d3d_warm:20});ch.st.Lmax=1e4;ch.L=9999;ch.keys={A:a.id};ch.hp=1;ch.spent=0;foe(40);useSkill('A');const n=Math.floor((9999-ch.L+ch.spent)/100+.001);return ch.hp>1||'광 '+(9999-ch.L);})()`);
+ }
+ ok(g+'탄 오류 없음',r.errs.length?String(r.errs[0]):true);}
+process.exit(bad?1:0);

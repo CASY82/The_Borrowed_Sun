@@ -152,7 +152,7 @@ function awEffect(ch,sid,l){const s=skDef(ch,sid),M2=b=>skMult(ch,s,b),f=P.face,
     case 'b2_joint':for(const id in C)C[id].buf.joint={t:15,red:10+l*0.5,hp:2+l*0.1};vfx.push({k:'ring',col:'160,200,255',r0:8,r1:40,t:0.4,T:0.4});break;
     case 'b2_forgive':{ch.D=0;ch.stack=0;ch.stackT=0;ch.buf.forgive={t:3};S.flash=0.4;for(const e of screenAll())hitMob(e,M2(950+l*60),0);break;}
     case 'b3_bond':{const hb=front(160,14);P.chainT=0.25;P.chainLen=160;for(const e of live())if(overlap(hb,e)){hitMob(e,M2(650+l*36),0);if(!e.boss&&!e.fboss&&!e.gb)e.x+= (c.x+f*24-e.x)*0.8;}break;}
-    case 'b3_cosign':{const ts=nearest(10,140);for(const e of ts){hitMob(e,M2(300+l*18),0);stunE(e,1);e.cosign=S.time+4;e.cosP=(20+l)/100;}vfx.push({k:'ring',col:'200,220,255',r0:10,r1:140,t:0.5,T:0.5});break;}
+    case 'b3_cosign':{const ts=nearest(10,140);for(const e of ts){hitMob(e,M2(300+l*18),0);bindE(e,4);e.cosign=S.time+4;e.cosP=(20+l)/100;}vfx.push({k:'ring',col:'200,220,255',r0:10,r1:140,t:0.5,T:0.5});break;}
     case 'b3_sign':{const t=nearest(1,90)[0];if(t){hitMob(t,M2(1500+l*80)*(t.fboss||t.gb||t.boss?1.2:1),f*120);vfx.push({k:'stamp',x:t.x+t.w/2,y:t.y,t:0.6,T:0.6});S.shake=5;}break;}
     case 'b3_names':{for(let i=0;i<10;i++)later(i*0.8,()=>{screenAll().slice(0,12).forEach(e=>{hitMob(e,M2(260+l*16),0);vfx.push({k:'line',x:e.x+e.w/2,y:e.y+e.h/2,t:0.25,T:0.25});});});later(8,()=>{S.shake=5;for(const e of screenAll())hitMob(e,M2(1300+l*85),0);});break;}
   }}
