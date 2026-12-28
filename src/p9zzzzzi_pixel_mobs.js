@@ -1,5 +1,5 @@
 /* ===== 몬스터 픽셀아트 통일 =====
-   녹틸·들개·나방 같은 원래 몬스터는 한 칸씩 찍은 도트 그림이다. 뒤에 붙은 동물·정령(BZ_DRAW), 레이드 보스(RAID_DRAW),
+   녹틸·들개·나방 같은 원래 몬스터는 한 칸씩 찍은 도트 그림이다. 뒤에 붙은 동물·정령(BZ_DRAW), 원거리·마법 몬스터(RG_DRAW), 레이드 보스(RAID_DRAW),
    2탄 고임 계열(G2DRAW)은 원·곡선·그라데이션으로 매끈하게 그려서 화면에서 따로 놀았다.
    그 몬스터들만 작은 그림판에 먼저 그린 뒤 도트 규칙으로 다시 찍는다:
      1) 반투명 가장자리 없애기(알파 문턱) 2) 그 몬스터 고유 색 몇 개로 줄이기(녹틸처럼 3~4단 명암 + 눈·포인트 색)
@@ -10,6 +10,7 @@ const PXM={busy:false,cache:new Map(),px:0,LOOP:Math.PI*2,N:48,MAXPX:9e6,on:true
 function pxmVector(e){if(!e||!e.d)return false;
   if(e.rb&&typeof RAID_DRAW!=='undefined'&&RAID_DRAW[e.rb])return true;
   if(e.d.bz&&typeof BZ_DRAW!=='undefined'&&BZ_DRAW[e.d.bz])return true;
+  if(e.d.rg&&typeof RG_DRAW!=='undefined'&&RG_DRAW[e.d.rg])return true;/* 원거리·마법 몬스터(#65) */
   if(/^g_/.test(e.kind||'')&&typeof G2DRAW!=='undefined'&&typeof g2Fam==='function'){if(e.g2f===undefined){e.g2f=g2Fam(e.kind);e.g2v=g2Var(e.kind);}return !!(e.g2f&&G2DRAW[e.g2f]);}
   return false;}
 /* 색 거리(사람 눈 가중) */
@@ -40,7 +41,7 @@ function pxmProcess(src,W,H,OX,OY){const a=src.data,n=W*H,solid=new Uint8Array(n
     const C=pal[jj];o[i]=C[0];o[i+1]=C[1];o[i+2]=C[2];o[i+3]=255;}
   cx.putImageData(out,0,0);return {c,ox:OX-(x0-1),oy:OY-(y0-1),px:PW*PH};}
 function pxmKey(e,fi){const ph=typeof raidRun!=='undefined'&&e.rb?raidRun.phase||1:0;
-  return e.kind+'|'+(e.rb||'')+'|'+e.d.vk+'|'+(e.face<0?-1:1)+'|'+e.state+'|'+(e.flash>0?1:0)+'|'+(Math.abs(e.vx)>5?1:0)+'|'+(e.onGround?1:0)+'|'+ph+'|'+(e.hpMax?Math.ceil(4*e.hp/e.hpMax):0)+'|'+e.w+'x'+e.h+'|'+fi;}
+  return e.kind+'|'+(e.rb||'')+'|'+e.d.vk+'|'+(e.face<0?-1:1)+'|'+e.state+'|'+(e.flash>0?1:0)+'|'+(Math.abs(e.vx)>5?1:0)+'|'+(e.onGround?1:0)+'|'+ph+'|'+(e.hpMax?Math.ceil(4*e.hp/e.hpMax):0)+'|'+e.w+'x'+e.h+'|'+(e.state==='cast'?1+Math.min(3,Math.floor(4*Math.max(0,1-e.t/(e.tele0||1)))):0)+'|'+fi;}
 function pxmFrame(inner,e){const per=PXM.LOOP/PXM.N,tt=(S.time||0)+(e.breath||0),fi=Math.floor((((tt%PXM.LOOP)+PXM.LOOP)%PXM.LOOP)/per)%PXM.N,key=pxmKey(e,fi);
   let it=PXM.cache.get(key);if(it!==undefined)return it;
   const side=Math.max(96,Math.min(480,Math.ceil(Math.max(e.w,e.h)*5+40))),OX=side>>1,OY=Math.round(side*.78);
