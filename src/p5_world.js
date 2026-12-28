@@ -83,7 +83,7 @@ function drawPlayer(cam){const F=frames(P.cur),k=charFrame();const blink=P.inv>0
   if(!blink){if(GameArt.has(P.cur))GameArt.draw(g,P.cur,P.x+P.w/2-cam.x,P.y+P.h-cam.y+1,k,S.time,P.face);else draw(g,img,x,y,P.face<0);}
   if(P.cur==='bran'&&P.atkT>0){const bx=Math.round(P.x+P.w/2+P.face*10-cam.x),by=Math.round(P.y+10-cam.y);g.strokeStyle='#e9c875';g.lineWidth=2;g.beginPath();g.arc(bx,by,9,P.face>0?-1.3:1.8,P.face>0?1.3:4.5);g.stroke();g.strokeStyle='#fff4ba';g.lineWidth=1;}
   if(P.chainT>0){const len=P.chainLen*(1-P.chainT/0.22*0.3),y0=Math.round(P.y+10-cam.y);for(let i=0;i<len;i+=4){const xx=P.face>0?P.x+P.w+i:P.x-i-3;g.fillStyle=i%8?'#8a96a8':'#d0dae4';g.fillRect(Math.round(xx-cam.x),y0+Math.round(Math.sin(i*0.2)*1),3,2);}}
-  if(P.arcT>0){const r=70*(1-P.arcT/0.35*0.6),a=P.arcT/0.35;g.strokeStyle=P.bindT>0?`rgba(200,214,230,${a})`:`rgba(255,226,140,${a})`;g.lineWidth=2;g.beginPath();g.arc(Math.round(P.x+P.w/2-cam.x),Math.round(P.y+P.h/2-cam.y),r,0,7);g.stroke();g.lineWidth=1;}
+  if(P.arcT>0&&P.bindT>0){const r=70*(1-P.arcT/0.35*0.6),a=P.arcT/0.35;g.strokeStyle=P.bindT>0?`rgba(200,214,230,${a})`:`rgba(255,226,140,${a})`;g.lineWidth=2;g.beginPath();g.arc(Math.round(P.x+P.w/2-cam.x),Math.round(P.y+P.h/2-cam.y),r,0,7);g.stroke();g.lineWidth=1;}
   if(S.lvFx>0){const a=Math.min(1,S.lvFx);for(let i=0;i<10;i++){const xx=P.x+P.w/2-cam.x+Math.sin(i*0.63+S.time*4)*14,yy=P.y+P.h-cam.y-(2-S.lvFx)*50-i*5;g.fillStyle=`rgba(255,236,150,${a*(1-i/10)})`;g.fillRect(Math.round(xx),Math.round(yy),2,2);}}}
 function drawNPCs(cam){for(const n of visNPCs()){const F=frames(n.id);const img=F['idle'+(Math.floor(S.time*2+n.c)%4)];
   const x=n.c*TS+8-CGX-cam.x,y=(n.r+1)*TS-CGY-cam.y+1;if(GameArt.has(n.id)){GameArt.draw(g,n.id,n.c*TS+8-cam.x,(n.r+1)*TS-cam.y+1,'idle',S.time,P.x<n.c*TS?-1:1,GameArt.heights[n.id]*(n.sc||1));}else if(n.sc){const sc=n.sc;g.save();g.translate(Math.round(n.c*TS+8-cam.x),Math.round((n.r+1)*TS-cam.y+1));if(P.x<n.c*TS)g.scale(-1,1);g.drawImage(img,-CGX*sc,-CGY*sc,CW*sc,CH*sc);g.restore();}else draw(g,img,x,y,P.x<n.c*TS);
@@ -114,7 +114,7 @@ function drawWorldThings(cam){
   if(M.lamp){const X=M.lamp.c*TS-cam.x,Y=M.lamp.r*TS-cam.y,lit=S.lampLit;if(!SceneryArt.interact(g,'lighthouse',X+8,Y+16,42,52)){g.fillStyle='#4a5262';g.fillRect(X-10,Y+6,36,10);g.fillStyle='#2e3440';g.fillRect(X-6,Y-18,28,24);
     g.fillStyle=lit?'#fff4c0':'#33404c';g.fillRect(X-3,Y-15,22,18);g.fillStyle=lit?'#ffd25a':'#24303a';for(let i=0;i<4;i++)g.fillRect(X-3,Y-13+i*4,22,1);g.fillStyle='#c8343a';g.fillRect(X-8,Y-24,32,6);g.fillRect(X+6,Y-30,4,6);}}
   for(const w of waves){g.fillStyle='#a6bcff';g.fillRect(Math.round(w.x-cam.x),Math.round(w.y-cam.y+4),w.w,6);g.fillStyle='#e8ffff';g.fillRect(Math.round(w.x-cam.x+2),Math.round(w.y-cam.y+2),w.w-4,3);}
-  for(const p of proj){const X=Math.round(p.x-cam.x),Y=Math.round(p.y-cam.y);
+  for(const p of proj){const X=Math.round(p.x-cam.x),Y=Math.round(p.y-cam.y);if(SKPX.proj(p,cam))continue;/* 스킬 투사체는 원소 도트로 (p9zzzzzt2) */
     if(p.kind==='lightArrow'){if(typeof drawArrowG==='function')drawArrowG(X+sign(p.vx)*6,Y,Math.atan2(p.vy||0,p.vx),18,p.col||['#fff8d0','#ffd25a','#7a5a10'],1,true,30);else{g.strokeStyle='#fff4b0';g.lineWidth=2;g.beginPath();g.moveTo(X-sign(p.vx)*12,Y);g.lineTo(X+sign(p.vx)*4,Y);g.stroke();}continue;}
     if(p.kind==='hook'){const sx=P.x+P.w/2-cam.x,sy=P.y+8-cam.y,n=Math.max(1,Math.floor(Math.abs(X-sx)/4));for(let i=0;i<n;i++){g.fillStyle=i%2?'#8a6a44':'#c8a070';g.fillRect(Math.round(sx+(X-sx)*i/n),Math.round(sy+(Y-sy)*i/n),2,2);}
       g.fillStyle='#e0e8f0';g.fillRect(X-2,Y-3,4,2);g.fillRect(X+(p.vx>0?1:-3),Y-3,2,6);g.fillRect(X+(p.vx>0?-2:0),Y+2,4,1);continue;}
@@ -132,9 +132,7 @@ function drawVFX(cam){const cx=P.x+P.w/2-cam.x,cy=P.y+P.h/2-cam.y;
     else if(v.k==='slash'){const X=Math.round(v.x-cam.x),Y=Math.round(v.y-cam.y);g.strokeStyle=`rgba(255,240,200,${a})`;g.lineWidth=2;g.beginPath();
       if(v.f>0)g.arc(X,Y+14,22,v.k2?0.4:-1.2,v.k2?1.4:0.2);else g.arc(X+v.w,Y+14,22,Math.PI-(v.k2?1.4:0.2),Math.PI-(v.k2?0.4:-1.2));g.stroke();g.lineWidth=1;}}
   const ch=A(),t=S.time;
-  if(ch.buf.ward){g.strokeStyle=`rgba(255,230,150,${0.5+Math.sin(t*6)*0.2})`;g.beginPath();g.ellipse(Math.round(cx),Math.round(cy),14,17,0,0,7);g.stroke();}
-  if(ch.buf.guard){g.strokeStyle='rgba(160,200,255,0.7)';g.strokeRect(Math.round(cx-11),Math.round(cy-14),22,28);}
-  if(ch.buf.beacon){for(let i=0;i<6;i++){const an=t*3+i;g.fillStyle='rgba(255,220,130,0.8)';g.fillRect(Math.round(cx+Math.cos(an)*13),Math.round(cy+12-((t*30+i*7)%30)),2,2);}}
+  /* 방패·광막·등대 표시는 p9zzzzzt2_skill_pixfx 의 buffs */
   if(ch.buf.settle){g.fillStyle='rgba(255,230,150,0.8)';g.fillRect(Math.round(cx-1),Math.round(P.y-cam.y-8+Math.sin(t*8)*1),2,3);}}
 function drawParts(cam){for(const p of parts){g.fillStyle=p.col;g.globalAlpha=Math.min(1,p.life*3);g.fillRect(Math.round(p.x-cam.x),Math.round(p.y-cam.y),p.dust?2:2,2);}g.globalAlpha=1;}
 

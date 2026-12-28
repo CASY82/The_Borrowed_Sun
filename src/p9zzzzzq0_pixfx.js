@@ -7,7 +7,9 @@ const PAL={};for(const [k,s] of Object.entries({
  fire:'#4a1008 #c8341a #ff7a1e #ffc04a #fff4c0',frost:'#123058 #3a86cc #7ad4f0 #c4f2ff #ffffff',shock:'#4a3c08 #d09a10 #ffe030 #fff9a0 #ffffff',
  ink:'#0c0818 #32225e #6450ac #a090e8 #e6deff',wind:'#0c443c #2a9a80 #5ad8a8 #b4ffe0 #ffffff',bind:'#1c2028 #5a6470 #98a4b0 #d8e0e8 #ffffff',
  sun:'#5e3206 #e08a18 #ffc838 #ffee98 #ffffff',water:'#0a2250 #2058b8 #3a98ec #90d8ff #f0fcff',
- seal:'#300808 #a01c1c #e83c2c #ff9a80 #ffe8e0',hot:'#2a1010 #8a2418 #ff6a1e #ffc860 #fff8d0',smoke:'#1a1622 #3c364a #645c74 #948ca4 #c8c4d4',steam:'#4a4456 #a898a8 #d0c0c8 #f0e4e4 #ffffff',
+ seal:'#300808 #a01c1c #e83c2c #ff9a80 #ffe8e0',hot:'#2a1010 #8a2418 #ff6a1e #ffc860 #fff8d0',foam:'#0a2250 #90d8ff #c8ecff #f0fcff #ffffff',smoke:'#1a1622 #3c364a #645c74 #948ca4 #c8c4d4',steam:'#4a4456 #a898a8 #d0c0c8 #f0e4e4 #ffffff',
+ shadow:'#14061e #4a1c78 #8a44d0 #c890ff #f6e6ff',guard:'#1c2c50 #5878b8 #98b8f0 #d0e0ff #ffffff',crush:'#2c1c10 #7a5630 #b88c50 #e4c890 #fff4dc',
+ firefly:'#14300c #3c8a20 #86d83c #d0ff80 #faffe0',night:'#080820 #20245c #4c54b0 #98a0f0 #e8ecff',gold:'#4a2c08 #a86c1c #e8b440 #ffe490 #fffbe0',
  paper:'#4a3a20 #b89a60 #e8d4a0 #fbf2d8 #ffffff',leaf:'#12340e #3a8a2a #74c83a #c8f080 #ffffff'}))PAL[k]=s.split(' ').map(hex);
 const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],N=W*H,TAU=6.2832;
 let C=null,cx=null,img=null,buf=null,D=16,O=0,camX=0,camY=0,x0,y0,x1,y1;const sol=new Uint32Array(N),edge=new Uint32Array(N);
@@ -72,5 +74,21 @@ function flush(){if(x1<0||!buf){clean();return;}const a=Math.max(0,x0-1),b=Math.
  for(let k=0;k<n;k+=2)buf[edge[k]]=edge[k+1];
  const w=b-a+1,h=d-c+1;if(cx.putImageData){cx.putImageData(img,0,0,a,c,w,h);const s=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;g.globalAlpha=1;g.drawImage(C,a,c,w,h,a,c,w,h);g.imageSmoothingEnabled=s;}
  if(PIX.tap)PIX.tap(buf);for(let y=c;y<=d;y++){buf.fill(0,y*W+a,y*W+b+1);sol.fill(0,y*W+a,y*W+b+1);}clean();}
-return {PAL,SP,TAU,open,flush,px,keep,line1,rect,disc,ell,ring,line,ray,sprite,glyph,flame,spike,shard,ball,puff,sun,bolt,oval,chain,wave,twister,crescent,splat,tap:null};
+/* 붓으로 그린 그림(반투명 번짐·매끈한 원)을 도트로 옮긴다: fn 이 작은 그림판에 그린 것을 읽어, 색은 names 팔레트에서 가장 가까운 것으로,
+   아주 옅은 번짐은 버리고 중간은 성긴 점으로 찍는다. 시간을 15장으로 끊는 일은 부르는 쪽이 맡는다. 그림판을 읽을 수 없으면(시험용 가짜 화면) 그대로 그린다. */
+let SC=null,G0=null,sx=null,softBad=false;const LUT={};
+function lut(names){const key=names.join();if(LUT[key])return LUT[key];const cs=[];for(const n of names)for(const c of PAL[n])if(!cs.includes(c))cs.push(c);const t=new Uint32Array(32768);
+ for(let i=0;i<32768;i++){const r=(i>>10)*8.23,g1=(i>>5&31)*8.23,b=(i&31)*8.23;let best=0,bd=1e9;for(const c of cs){const R=c&255,G=c>>8&255,B=c>>16&255,d=(R-r)*(R-r)*.35+(G-g1)*(G-g1)*.5+(B-b)*(B-b)*.25;if(d<bd){bd=d;best=c;}}t[i]=best;}
+ return LUT[key]=t;}
+function soft(cam,names,fn){if(!SC){SC=mkC(W,H);sx=SC.getContext('2d',{willReadFrequently:true});}
+ if(softBad){fn();return;}
+ const g0=G0=g;sx.setTransform(1,0,0,1,0,0);sx.globalAlpha=1;sx.globalCompositeOperation='source-over';sx.clearRect(0,0,W,H);g=sx;try{sx.save();fn();}finally{sx.restore();g=g0;G0=null;}
+ const im=sx.getImageData(0,0,W,H);if(!im.data||im.data.length<N*4){softBad=true;fn();return;}
+ open(cam);const d=new Uint32Array(im.data.buffer),t=lut(names),p0=PAL[names[0]][0];
+ for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i++){const c=d[i];const a=c>>>24;if(a<92)continue;/* 옅은 번짐은 버리고, 중간은 네 점에 하나·바둑판으로만 */if(a<185&&((x+camX&1)||(y+camY&1))&&(a<135||(x+camX+y+camY&1)))continue;
+  buf[i]=t[(c&248)<<7|(c>>11&31)<<5|c>>19&31];sol[i]=a>=185?p0:0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+ flush();}
+/* 화면 전체를 물들이는 색은 점으로 바꾸지 않고 판판하게 깐다 */
+function wash(col,a){if(a<=0)return;const t=G0||g;t.save();t.globalCompositeOperation='source-over';t.globalAlpha=1;t.fillStyle='rgba('+col+','+Math.round(a*12)/12+')';t.fillRect(0,0,W,H);t.restore();}
+return {PAL,SP,TAU,soft,wash,open,flush,px,keep,line1,rect,disc,ell,ring,line,ray,sprite,glyph,flame,spike,shard,ball,puff,sun,bolt,oval,chain,wave,twister,crescent,splat,tap:null};
 })();

@@ -13,7 +13,4 @@ const _awCast_pulse=awCast;awCast=function(ch,s,d,l){if(d.f!=='pulse')return _aw
     for(const e of live())if(Math.hypot(e.x+e.w/2-c.x,e.y+e.h/2-c.y)<r){const hp=e.hp;hitMob(e,m,0,el);if(e.hp<hp)applyEl(e,el,m,{});}};
   wave();for(let i=1;i<=n;i++)later(i*d.tick,wave);
   toast(s.name+' · '+dur.toFixed(1).replace('.0','')+'초',1.2);};
-/* 화면: 지속 중에는 캐릭터 발밑에 원소 고리가 남는다 */
-const _drawVFX_pulse=drawVFX;drawVFX=function(cam){_drawVFX_pulse(cam);const ch=A();if(!ch||!ch.buf)return;for(const k in ch.buf){if(!/^pulse_/.test(k)||!(ch.buf[k].t>0))continue;const d=AWP[k.slice(6)];if(!d)continue;
-  const c=pc(),r=(d.r||110)*0.9,ph=(S.time*1.6)%1;g.save();g.strokeStyle='rgba('+awRgb(d.el||'fire')+','+(0.5*(1-ph))+')';g.lineWidth=2;g.beginPath();g.ellipse(c.x-cam.x,c.y-cam.y+8,r*ph,r*ph*0.35,0,0,7);g.stroke();
-  g.strokeStyle='rgba('+awRgb(d.el||'fire')+',0.35)';g.beginPath();g.ellipse(c.x-cam.x,c.y-cam.y+8,r*0.9,r*0.3,0,0,7);g.stroke();g.restore();break;}};
+/* 지속 중 발밑 고리는 p9zzzzzt2_skill_pixfx 의 buffs 가 원소 도트로 그린다 */

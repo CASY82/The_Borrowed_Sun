@@ -46,6 +46,6 @@ ok('연출은 끝나면 사라짐',T("vfx.filter(o=>o.k==='afx2').length")===0);
 T(`{const cam={x:P.x-480,y:P.y-300},left=()=>vfx.filter(o=>o.k==='ring'||o.k==='ray'||o.k==='beam').length;for(const e of enemies)e.gone=true;enemies.length=0;for(let i=0;i<4;i++){const e=mkMob('g_icedrop',Math.round(P.x/TS)+3+i*2,22,null);e.hpMax=e.hp=1e9;e.mak=0;enemies.push(e);}
   globalThis.__h=[];const ch=C.seon;for(const id of ['d1b0_core','d1b0_act','d1b0_act2']){ch.sk[id]=5;ch.keys.A=id;ch.cd[id]=0;ch.L=1e6;vfx.length=0;useSkill('A');const own=skDef(ch,id),a=left();drawVFX(cam);__h.push(a>0&&left()===0?1:id+':'+a+'>'+left());}
   const v=G2_AW_FX.spawn('d2b1_act2');vfx.push({k:'ray',x:P.x+50,y:P.y+P.h,t:.35,T:.35});drawVFX(cam);__h.push(v.hits&&v.hits.length===1&&left()===0?1:'rain');
-  vfx.length=0;vfx.push({k:'ring',col:'1,2,3',r0:1,r1:2,t:.3,T:.3},{k:'ray',x:P.x,y:P.y,t:.3,T:.3});drawVFX(cam);__h.push(left()===2?1:'keep');vfx.length=0;}`);
-ok('1탄 공용 고리·기둥·빛살은 고유 연출 밑에서 빠지고, 비는 떨어진 자리를 모으며, 평소엔 그대로 둠',T('__h.join()')==='1,1,1,1,1',T('__h.join()'));
+  vfx.length=0;vfx.push({k:'ring',col:'1,2,3',r0:1,r1:2,t:.3,T:.3},{k:'ray',x:P.x,y:P.y,t:.3,T:.3});drawVFX(cam);__h.push(left()===0&&vfx.filter(o=>o.k==='spx'&&(o.o==='ring'||o.o==='ray')).length===2?1:'keep');vfx.length=0;}`);
+ok('1탄 공용 고리·기둥·빛살은 고유 연출 밑에서 빠지고, 비는 떨어진 자리를 모으며, 평소엔 원소 도트로 그림',T('__h.join()')==='1,1,1,1,1',T('__h.join()'));
 console.log(out.join('\n'));console.log('test-g2-aw-fx OK');

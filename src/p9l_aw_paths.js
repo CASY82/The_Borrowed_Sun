@@ -222,7 +222,7 @@ function burnTickDown(e,dt){for(const b of e.burns||[]){b.t-=dt;if(b.t<=0&&b.em>
 /* 화염 스킬이 맞은 뒤: 봉랍 녹이기(꽉 찬 화상이 터짐) · 녹는 쇠(쇳물이 튐) */
 function burnFull(e,m,ch){if(e.gone||burnN(e)<BURN.max)return;const x=e.x+e.w/2,y=e.y+e.h/2,near=r=>live().filter(o=>o!==e&&Math.hypot(o.x+o.w/2-x,o.y+o.h/2-y)<r);
   const pop=trait(ch,'burnPop')/100;if(pop&&!(e.burnPopAt>S.time)){e.burnPopAt=S.time+5;let left=0;for(const b of e.burns)left+=b.m*Math.ceil(b.t/0.5);
-    vfx.push({k:'ring',col:EL.fire.rgb,r0:6,r1:70,t:0.35,T:0.35});burst(x,y,'#ff8a3a',16,100);for(const o of near(70))dotHit(o,left*pop/2);dotHit(e,left*pop);}
+    vfx.push({k:'ring',tr:1,col:EL.fire.rgb,r0:6,r1:70,t:0.35,T:0.35});burst(x,y,'#ff8a3a',16,100);for(const o of near(70))dotHit(o,left*pop/2);dotHit(e,left*pop);}
   const sp=trait(ch,'burnSplash')/100;if(sp&&!e.gone){const L=near(70).slice(0,4);burst(x,y,'#ffb060',5,70);if(L.length)for(const o of L)dotHit(o,m*sp);else dotHit(e,m*sp/2);}}
 function applyEl(e,el,m,o){if(e.gone)return;const ch=A(),dur=1+trait(ch,'statT')/100,mas=masOf(ch,el)*2/100+(typeof elB==='function'?elB(ch,el):0);o=o||{};
   if(el==='fire')burnAdd(e,m*BURN.pow*(1+mas+(sigR('s1b_sig')*3)/100+trait(ch,'burnP')/100),(BURN.t+trait(ch,'burnT'))*dur,trait(ch,'ember')/100,ch);
@@ -258,7 +258,7 @@ function freezeE(e,t){if(e.gone||e.state==='bound')return;const ch=A();
   else{t*=(1+trait(ch,'iceT')/100)*(1+trait(ch,'stunP')/100);e.frozenT=S.time+t;stunE(e,t/(1+trait(ch,'stunP')/100));}
   if(e.iceM==null)e.iceM=0;e.iceT=Math.max(e.iceT||0,S.time+t);burst(e.x+e.w/2,e.y+e.h/2,'#c8f0ff',8,60);}
 function dotHit(e,m){if(e.gone)return;const st=e.stun,vx=e.vx;hitMob(e,m,0,'dot');if(!e.gone){e.stun=st;e.vx=vx;}}
-function vfxLine(a,b,rgb){vfx.push({k:'line',x:b.x+b.w/2,y:b.y+b.h/2,t:0.25,T:0.25});burst(b.x+b.w/2,b.y+b.h/2,'rgb('+rgb+')',5,60);}
+function vfxLine(a,b,rgb){vfx.push({k:'line',tr:1,col:rgb,from:midE(a),x:b.x+b.w/2,y:b.y+b.h/2,t:0.25,T:0.25});burst(b.x+b.w/2,b.y+b.h/2,'rgb('+rgb+')',5,60);}
 /* 상태 진행 · 둔화 */
 const _updateMob_el=updateMob;updateMob=function(e,dt){const x0=e.x;_updateMob_el(e,dt);if(e.gone)return;
   if(vuln(e)){if(!e.boss)e.x=x0+(e.x-x0)*(1-VULN.slow);if(e.vulnAct>0)e.cd+=dt*e.vulnAct;if(Math.random()<dt*3)burst(e.x+e.w/2,e.y+4,'#7ac8ff',1,20);}
