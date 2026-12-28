@@ -242,9 +242,12 @@ function hush(){const rainy=vfx.filter(v=>(v.k==='afx2'&&v.f==='rain'||v.k==='uf
   for(const o of vfx){if(o.k==='ray'&&rainy.length){const v=rainy[rainy.length-1];(v.hits=v.hits||[]).push({x:o.x,y:o.y,t:v.T-v.t});o.k='hushed';}
     else if(o.k==='ray'&&multi)o.k='hushed';
     else if((o.k==='ring'||o.k==='beam')&&own.some(v=>o.k==='beam'||o.col===elRgb(v)))o.k='hushed';}}
-function drawOne(v,cam){const el=v.T-v.t;if(v.kind==='shape')SHAPE[v.f](v,el,cam,TH[v.th]);
+/* 도트로 옮길 때 쓰는 색 (PIX.PAL 이름): 빌드마다 자기 원소 색, 방어·동료 줄기는 수호 색 */
+const TH_PAL={d1b0:['fire'],d1b1:['firefly'],d1b2:['water'],d2b0:['sun','gold'],d2b1:['night'],d2b2:['wind'],d3b0:['sun'],d3b1:['bind','gold'],d3b2:['shadow']};
+const palsOf=v=>v.kind==='shape'?TH_PAL[v.th]:v.sid==='d3d_never'?['sun']:v.sid==='dm2_strike'?['ink','paper']:v.sid==='d3d_cross'||v.sid==='dm3_call'?['water','gold']:v.sid==='d2d_board'||v.sid==='dm2_guard'?['guard','paper','gold']:['guard','gold'];
+function drawOne(v,cam,at){const el=at==null?v.T-v.t:at;if(v.kind==='shape')SHAPE[v.f](v,el,cam,TH[v.th]);
   else if(v.kind==='aura'){const a=cl(el/0.3,0,1)*cl((v.T-el)/0.4,0,1);AURA[v.sid](v,el,cam,a);}
   else{const a=cl((v.T-el)/0.3,0,1);DMF[v.sid].f(v,el,cam,a);}g.lineWidth=1;g.globalAlpha=1;g.globalCompositeOperation='source-over';}
-const _dv=drawVFX;drawVFX=function(cam){if(typeof g2On==='function'&&g2On())hush();_dv(cam);for(const v of vfx){if(v.k!=='afx2')continue;g.save();try{drawOne(v,cam);}catch(e){}g.restore();}};
+const _dv=drawVFX;drawVFX=function(cam){if(typeof g2On==='function'&&g2On())hush();_dv(cam);for(const v of vfx){if(v.k!=='afx2')continue;g.save();try{PIX.soft(cam,palsOf(v),()=>drawOne(v,cam,Math.floor((v.T-v.t)*15)/15));}catch(e){}g.restore();}};
 window.G2_AW_FX_IDS=G2_AW_FX_IDS;window.G2_AW_FX={draw:drawOne,plan,spawn};
 })();

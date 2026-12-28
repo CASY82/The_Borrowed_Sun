@@ -9,6 +9,8 @@ const ULT2={d1b0_ult:'ring',d1b1_ult:'firefly',d1b2_ult:'iceSea',d2b0_ult:'lens'
 const DUR={ring:5.3,firefly:2.4,iceSea:2.5,lens:6.4,beforeDawn:2.2,seaWind:2.3,spring:2.6,knot:2.4,dusk:2.2,lamps:6,ropes:8,bloom:10};
 /* 「동료」 줄기 궁극기는 시전 뒤 S.g2 에 남는 실제 지속 시간을 따른다 */
 const LIVE={lamps:'dmLampT',ropes:'dmRopeT',bloom:'dmSpringT'};
+/* 도트로 옮길 때 쓰는 색 (PIX.PAL 이름) */
+const PALS={ring:['fire'],firefly:['firefly'],iceSea:['water'],lens:['sun','gold'],beforeDawn:['night'],seaWind:['wind'],spring:['sun','leaf'],knot:['bind','gold'],dusk:['shadow'],lamps:['sun','guard'],ropes:['gold','guard'],bloom:['sun','leaf']};
 const G2_ULT_FX_IDS=Object.keys(ULT2);
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),R=Math.round;
@@ -24,7 +26,7 @@ const _u=useSkill;useSkill=function(slot){const ch=A(),sid=ch&&ch.keys[slot],bef
 
 /* ---- 그리기 도구 ---- */
 function glow(x,y,r,col,a){if(a<=0||r<=0)return;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${col},${a})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);}
-function tint(col,a){if(a<=0)return;g.fillStyle=`rgba(${col},${a})`;g.fillRect(0,0,VW(),VH());}
+const tint=(col,a)=>PIX.wash(col,a);
 function bolt(x0,y0,x1,y1,n,rnd,col,w,jit){g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);for(let i=1;i<n;i++){const t=i/n;g.lineTo(x0+(x1-x0)*t+(rnd()-.5)*jit,y0+(y1-y0)*t+(rnd()-.5)*jit);}g.lineTo(x1,y1);g.stroke();}
 function tgPos(v,i,cam){const t=v.tg[i];if(!t)return null;const e=t.e;if(e&&!e.gone){t.x=e.x+e.w/2;t.y=e.y+e.h/2;t.gy=e.y+e.h;}return {x:t.x-cam.x,y:t.y-cam.y,gy:t.gy-cam.y};}
 function frontX(v,cam,d){return v.x-cam.x+v.face*d;}
@@ -200,7 +202,7 @@ FX.bloom=(v,el,p,cam)=>{const rnd=rng(v.seed),W=VW(),H=VH(),d=dawnPos(cam),end=v
   g.lineWidth=1;};
 
 const _drawVFXUlt2=drawVFX;
-drawVFX=function(cam){_drawVFXUlt2(cam);for(const v of vfx){if(v.k!=='ufx2')continue;const f=FX[v.fx];if(!f)continue;const el=v.T-v.t,p=cl(el/v.T,0,1);
-  g.save();try{f(v,el,p,cam);}catch(e){}g.restore();}};
+drawVFX=function(cam){_drawVFXUlt2(cam);for(const v of vfx){if(v.k!=='ufx2')continue;const f=FX[v.fx];if(!f)continue;const el=Math.floor((v.T-v.t)*15)/15,p=cl(el/v.T,0,1);
+  g.save();try{PIX.soft(cam,PALS[v.fx],()=>f(v,el,p,cam));}catch(e){}g.restore();}};
 window.G2_ULT_FX_IDS=G2_ULT_FX_IDS;window.G2_ULT_FX=FX;
 })();

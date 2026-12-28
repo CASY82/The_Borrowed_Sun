@@ -8,6 +8,9 @@ const SK2={palm:'palm',push:'push',dayray:'dayray',sunrise:'sunrise',veil:'veil'
   give1:'give',pull:'pull',chaing:'chain',lend:'lend',again:'again',share:'share',lens:'lens',thread:'thread',circle:'circle'};
 const DUR={palm:0.95,push:0.5,dayray:0.75,sunrise:2.8,veil:12,fadeout:1.1,refill:5.4,noshade:10,
   give:0.75,pull:0.65,chain:1.0,lend:0.9,again:10,share:0.85,lens:0.8,thread:1.0,circle:1.15};
+/* 도트로 옮길 때 쓰는 색 (PIX.PAL 이름) */
+const PALS={palm:['sun'],push:['gold'],dayray:['sun'],sunrise:['fire','sun'],veil:['guard','gold'],fadeout:['guard'],refill:['leaf','sun'],noshade:['sun'],
+  give:['gold'],pull:['bind','gold'],chain:['gold'],lend:['gold','fire'],again:['sun'],share:['guard','gold'],lens:['gold','frost'],thread:['bind','gold'],circle:['sun']};
 const G2_SKILL_FX_IDS=Object.keys(SK2);
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),R=Math.round;
@@ -165,7 +168,7 @@ FX.circle=(v,el,p,cam)=>{const d=dawnPos(cam),gy=v.y-cam.y,fade=cl((v.T-el)/0.3,
   g.globalCompositeOperation='source-over';g.lineWidth=1;};
 
 const _drawVFXSk2=drawVFX;
-drawVFX=function(cam){_drawVFXSk2(cam);for(const v of vfx){if(v.k!=='sfx2')continue;const f=FX[v.fx];if(!f)continue;const el=v.T-v.t,p=cl(el/v.T,0,1);
-  g.save();try{f(v,el,p,cam);}catch(e){}g.restore();}};
+drawVFX=function(cam){_drawVFXSk2(cam);for(const v of vfx){if(v.k!=='sfx2')continue;const f=FX[v.fx];if(!f)continue;const el=Math.floor((v.T-v.t)*15)/15,p=cl(el/v.T,0,1);
+  g.save();try{PIX.soft(cam,PALS[v.fx],()=>f(v,el,p,cam));}catch(e){}g.restore();}};
 window.G2_SKILL_FX_IDS=G2_SKILL_FX_IDS;window.G2_SKILL_FX=FX;
 })();
