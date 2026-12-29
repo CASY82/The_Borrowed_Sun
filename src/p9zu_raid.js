@@ -24,6 +24,9 @@ buildMap({id:'raid_circuit',name:'요람섬 · 순환의 홀',cols:64,rows:24,th
   portals:[{c:2,r:20,to:'raid_cradle',label:'나루로 돌아가기'}]});
 addEntry('town',{c:58,r:17,to:'raid_cradle',label:'요람섬 · 레이드',hidden:()=>!chDone('p3c12')});
 let raidRun={seals:[false,false,false],phase:0,pending:false,boss:null,warning:null,clock:0,done:false};
+/* 페이즈를 넘기는 체력 비율: [-, 1→2, 2→3] */
+const RAID_CUT=[0,.66,.33];
+function raidBusy(e){return e.rbShift>0||e.state==='art';}
 function raidLeft(){return raidRun.seals.filter(v=>!v).length;}
 /* ver 2 = 세기를 올린 뒤. 그 전의 최단 기록(1초 안팎)은 견줄 수 없어 비운다 */
 function raidState(){const R=S.raid||(S.raid={clears:0,week:'',best:0,pending:[],ver:2});if(R.ver!==2){R.ver=2;R.best=0;}return R;}
@@ -74,10 +77,12 @@ const _raidHarvest=harvest;harvest=function(e,full){if(!e||e.gone||e.kind!==RAID
 REG_TICKS.push(dt=>{if(M.id!=='raid_circuit'||S.state!=='play')return;
   if(raidRun.pending&&!S.fadeTo&&S.fade<.12){raidSpawn();return;}
   const e=raidRun.boss;if(!e||e.gone)return;raidRun.clock+=dt;
-  const phase=e.hp/e.hpMax<.33?3:e.hp/e.hpMax<.66?2:1;if(phase!==raidRun.phase){raidRun.phase=phase;raidRun.warning=null;S.shake=4;
-    toast(phase===3?'세 번째 고리 · 두 줄이 번갈아 빛난다':phase===2?'두 번째 고리 · 바닥의 빛을 피하세요':'첫 번째 고리',2.3);}
+  if(!raidRun.phase)raidRun.phase=1;
+  /* 페이즈는 한 번에 하나씩만 넘어간다: 체력이 2/3 · 1/3 에 닿으면 거기서 멈추고 전환(raidShift, p9zzzzzu2_raid_phases)이 시작된다 */
+  if(raidRun.phase<3&&e.hp<=e.hpMax*RAID_CUT[raidRun.phase])raidShift(e);
+  const phase=raidRun.phase;if(raidBusy(e)){if(e.rbShift>0)raidRun.warning=null;else if(!raidRun.warning)raidRun.lastWarn+=dt;}
   const hz=raidRun.warning;if(hz){hz.t-=dt;if(hz.t<=0){const center=P.x+P.w/2;if(Math.abs(center-hz.x)<hz.w/2)hurtPlayer(e.d.atk*.7,hz.x,true);raidRun.warning=null;}}
-  if(!raidRun.warning&&raidRun.clock-(raidRun.lastWarn||0)>(phase===3?3.8:phase===2?5:7)){
+  if(!raidBusy(e)&&!raidRun.warning&&raidRun.clock-(raidRun.lastWarn||0)>(phase===3?3.8:phase===2?5:7)){
     raidRun.lastWarn=raidRun.clock;raidRun.warning={x:Math.max(12*TS,Math.min(52*TS,P.x+P.w/2)),w:phase===3?9*TS:7*TS,t:1.25};
     toast('바닥에 빛이 모인다 · 옆으로 피하세요',1.2);}
 });
