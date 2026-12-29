@@ -18,7 +18,7 @@ function g2MidTick(e,dt){const p=e.d.midp;e.g2boss=true;e.hpShow=99;
   const dx=(P.x+P.w/2)-(e.x+e.w/2),D=e.d;
   if(D.fly){const ty=P.y-26-e.h/2,dy=ty-(e.y+e.h/2);if(!(e.daT>0)){e.face=Math.sign(dx)||1;moveX(e,(Math.abs(dx)>24?e.face*(D.spd||60)*0.6:0)*dt);}moveY(e,Math.max(-60,Math.min(60,dy*2))*dt);}
   else{if(!(e.slT>0)&&!(e.daT>0)){e.face=Math.sign(dx)||1;e.vx=Math.abs(dx)>30?e.face*Math.max(18,(D.spd||30)*0.7):0;moveX(e,e.vx*dt);}else e.vx=0;e.vy=Math.min((e.vy||0)+1000*dt,520);moveY(e,e.vy*dt);}
-  if(overlap(P,e))hurtPlayer(D.atk*(e.daT>0?1.3:1),e.x+e.w/2);};}
+  if(overlap(P,e))hurtPlayer(D.atk*(e.daT>0?1.3:1),e.x+e.w/2);elStatusTick(e,dt,e.x);};}
 /* 예고 그리기 · 사냥터 주인 HP 막대 */
 {const _dd=drawDrops;drawDrops=function(cam){_dd(cam);if(!g2On())return;for(const e of enemies){if(e.gone||!e.d||!e.d.midp)continue;
     if(e.slT>0){const cx=e.x+e.w/2-cam.x,cy=e.y+e.h-cam.y,R=Math.max(70,e.w*1.6),a=0.18+0.25*(1-e.slT/0.9);g.save();g.globalAlpha=a;g.fillStyle='#ff5a3a';g.beginPath();g.ellipse(Math.round(cx),Math.round(cy),R,10,0,0,Math.PI*2);g.fill();g.restore();}

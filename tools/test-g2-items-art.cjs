@@ -2,7 +2,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const storage=new Map();
 const mkLS=()=>({getItem:k=>storage.has(k)?storage.get(k):null,setItem:(k,v)=>storage.set(String(k),String(v)),removeItem:k=>storage.delete(String(k)),clear:()=>storage.clear()});
-function load(file){const noop=()=>{};const ctx=new Proxy({measureText:()=>({width:10}),getImageData:()=>({data:new Uint8ClampedArray(4)}),createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>k in o?o[k]:noop,set:(o,k,v)=>(o[k]=v,true)});
+function load(file){const noop=()=>{};const ctx=new Proxy({measureText:()=>({width:10}),getImageData:()=>({data:new Uint8ClampedArray(4)}),createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),createLinearGradient:()=>({addColorStop:noop}),createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>k in o?o[k]:noop,set:(o,k,v)=>(o[k]=v,true)});
   const el=()=>({getContext:()=>ctx,style:{},addEventListener:noop,appendChild:noop,append:noop,setAttribute:noop,remove:noop,click:noop,getBoundingClientRect:()=>({width:960,height:540}),classList:{add:noop,remove:noop,toggle:noop},querySelector:()=>el(),parentNode:{replaceChild:noop},cloneNode(){return el();}});
   const document={getElementById:()=>el(),createElement:()=>el(),addEventListener:noop,querySelector:()=>el(),querySelectorAll:()=>[],body:el()};
   const c={console:{log:noop,warn:noop,error:console.error},document,Image:class{},localStorage:mkLS(),performance:{now:()=>0},requestAnimationFrame:noop,__tq:[],setTimeout:f=>{c.__tq.push(f);return 0;},setInterval:noop,addEventListener:noop,devicePixelRatio:1,innerWidth:1000,innerHeight:800,Uint8Array,Uint8ClampedArray,
@@ -16,7 +16,7 @@ run(`globalThis.__adv=function(){let n=0;while(n++<400){if(S.state==='talk'&&S.t
 globalThis.__tick=function(n){for(let i=0;i<n;i++){while(__tq.length)__tq.shift()();step(1/60);for(const k in pressed)pressed[k]=false;__adv();}};`);
 run('g2NewGame()');run('__adv()');
 const R=JSON.parse(run(`JSON.stringify((()=>{const used=new Set();for(const id in MAPS){if(!/^g/.test(id))continue;for(const s of (MAPS[id].spawns||[]))used.add(s.mob);}
-  const all=Object.keys(MOBS).filter(k=>/^g_/.test(k));const nofam=all.filter(k=>!g2Fam(k));const fams={};for(const k of all)fams[g2Fam(k)]=(fams[g2Fam(k)]||0)+1;
+  const all=Object.keys(MOBS).filter(k=>/^g_/.test(k));const F=k=>MOBS[k].g2b?'boss':g2Fam(k);/* 보스는 한 마리씩 전용 그림(q35) */const nofam=all.filter(k=>!F(k));const fams={};for(const k of all)fams[F(k)]=(fams[F(k)]||0)+1;
   let drawErr=[];for(const k of all){const e=mkMob(k,10,20,null);for(const st of ['walk','tele','bound']){e.state=st;e.flash=st==='tele'?0.1:0;try{drawMob(e,{x:0,y:0});}catch(err){drawErr.push(k+':'+err.message);}}}
   return {used:[...used].filter(k=>MOBS[k]&&/^g_/.test(k)).length,nofam,fams,drawErr};})())`));
 ok(R.nofam.length===0,'2탄 몬스터 '+Object.values(R.fams).reduce((a,b)=>a+b,0)+'종 모두 전용 그림 갈래가 있다 '+JSON.stringify(R.fams));
