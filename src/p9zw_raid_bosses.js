@@ -1,13 +1,13 @@
 /* 요람섬 레이드 · 매듭 넷. 빈 요람 세 자리(처음·녹스·아르타)와 홀 가운데에 걸린 옛 빛이 각자 다른 모습으로 남았다.
    보스 판정·보상·저장은 p9zu_raid 그대로 쓰고, 이 파일은 고르기·외형·고유 패턴만 더한다. */
 const RAID_BOSSES=[
-  {k:'knot',name:'순환의 고임 · 열린 매듭',where:'홀 가운데',
+  {k:'knot',el:'bind',hk:.94,name:'순환의 고임 · 열린 매듭',where:'홀 가운데',
     say:'세 세계를 도는 빛이 한 자리에서 엉켰다. 붙잡은 손이 너무 많아 고리가 닫히지 못한 거다.',hint:'붉게 빛나는 바닥을 피하세요 · 고리가 갈라지면 실이 휘감긴다'},
-  {k:'ledger',name:'처음의 원본 장부 · 빚의 첫 쪽',where:'처음의 자리',
+  {k:'ledger',el:'ink',name:'처음의 원본 장부 · 빚의 첫 쪽',where:'처음의 자리',
     say:'처음 빌려준 자의 장부가 아직 첫 쪽을 펴 두고 있다. 건넨 빛을 빚으로 적은 그 줄이 지워지지 않는다.',hint:'도장 그림자가 진 칸에서 벗어나세요 · 쏟아지는 여백 나방을 정리하세요'},
-  {k:'mask',name:'녹스의 빌린 얼굴 · 막 없는 무대',where:'녹스의 자리',
+  {k:'mask',el:'sun',hk:.93,name:'녹스의 빌린 얼굴 · 막 없는 무대',where:'녹스의 자리',
     say:'녹스의 무대는 막이 내리지 않았다. 빌린 얼굴이 아직 관객을 찾고 있어. 빛 밖에 서 있으면 그림자로 셈해진다.',hint:'무대가 어두워지면 조명 원 안으로 들어가세요'},
-  {k:'gear',name:'셈틀의 심장 · 거꾸로 도는 톱니',where:'아르타의 자리',
+  {k:'gear',el:'shock',hk:.95,name:'셈틀의 심장 · 거꾸로 도는 톱니',where:'아르타의 자리',
     say:'카논의 셈틀에서 떨어져 나온 톱니가 요람에 박혀 거꾸로 돈다. 빚을 세던 소리가 아직 멈추지 않았다.',hint:'바닥을 굴러오는 톱니를 뛰어넘으세요 · 심장이 당기면 반대로 버티세요'}];
 const RAID_BY=Object.fromEntries(RAID_BOSSES.map(b=>[b.k,b]));
 defMob('raid_page',{name:'빚의 여백 나방',lv:100,hp:9000,atk:150,xp:0,coin:[0,0],vk:'paperw',bw:22,bh:16,spd:90,fly:true,drops:[]});
@@ -22,6 +22,8 @@ raidFxReset();
 {const _sp=raidSpawn;raidSpawn=function(){const b=RAID_BY[raidPick()];MOBS[RAID_ID].name=b.name;raidFxReset();_sp();const e=raidRun.boss;if(!e)return;e.rb=b.k;
   /* 졸개도 보스를 따라 자란다 — 같은 레벨 일반 몬스터쯤 */
   for(const [id,hk,ak] of [['raid_page',.004,.45],['raid_shade',.006,.5]]){const m=MOBS[id];m.lv=e.d.lv;m.hp=Math.round(e.hpMax*hk);m.atk=Math.round(e.d.atk*ak);}
+  /* 원소가 저마다 달라 약점 · 내성만큼 처치 시간이 갈린다: hk 로 넷을 다시 약 7분에 맞춘다 */
+  e.hpMax=e.hp=Math.round(e.hpMax*(b.hk||1));e.d=Object.assign({},e.d,{element:b.el,hp:e.hpMax});
   if(b.k==='mask'){e.d=Object.assign({},e.d,{charge:0});}
   if(b.k==='gear'){e.d=Object.assign({},e.d,{spd:26});}
   toast(b.name+' · '+b.hint,3.4);};}
@@ -35,6 +37,7 @@ raidFxReset();
     '이번 주에 가장 세게 울리는 건 '+wk.where+'의 「'+wk.name+'」이다. 하지만 어느 매듭이든 풀면 같은 값을 쳐 주마.',
     '지금 홀에 걸린 매듭: 「'+cur.name+'」 ('+cur.where+'). '+cur.say,
     '돌기둥 셋의 빛을 건드린 뒤 홀로 들어가라. '+cur.hint+'.',
+    '매듭은 세 번 버틴다. 남은 힘이 셋 중 둘, 셋 중 하나가 될 때마다 모습이 바뀌고 새 공격을 꺼낸다. 바뀌는 동안에는 때려도 소용없으니 숨을 골라라.',
     '완료 '+R.clears+'회 · 이번 주 추가 보상 '+(weekly?'수령 완료':'받을 수 있음')+(R.best?' · 최단 '+R.best+'초':'')+' · 다른 매듭으로 바꾸려면 고르세요 (이번 주만 · Esc는 그대로)'],
     others.map(b=>b.k===wk.k?{label:'이번 주 매듭으로 · '+b.name.split(' · ')[0],fn:()=>{R.pick=null;R.pickWeek=null;save();toast('홀에 이번 주 매듭이 다시 걸렸다 · '+b.name,2.6);}}
       :{label:b.name.split(' · ')[0],fn:()=>{R.pick=b.k;R.pickWeek=raidWeek();save();toast('이번 주 홀에 걸린 매듭이 바뀌었다 · '+b.name+' (다음 주엔 다시 돈다)',2.6);}}));};}
@@ -46,14 +49,15 @@ REG_TICKS.push(dt=>{if(M.id!=='raid_circuit'||S.state!=='play')return;const e=ra
   if(k!=='knot'){raidRun.lastWarn=raidRun.clock;/* 바닥 경고는 열린 매듭만 */
     for(const o of toasts)if(/고리 · 바닥의 빛|바닥에 빛이 모인다/.test(o.t))o.t=o.t.replace(/ · 바닥의 빛을 피하세요| · 바닥에 빛이 모인다.*/,'').replace('바닥에 빛이 모인다 · 옆으로 피하세요','');
     for(let i=toasts.length-1;i>=0;i--)if(!toasts[i].t)toasts.splice(i,1);
-    if(F.ph!==ph){F.ph=ph;if(ph>1)toast(RAID_BY[k].hint.split(' · ')[ph===2?1:0],1.8);}}
+    }
+  if(e.rbShift>0)return;
   /* 도장(장부): 그림자 1.1초 뒤에 내려찍는다 */
   for(const s of F.stamps){s.t-=dt;if(s.t<=0&&!s.hit){s.hit=true;s.fall=.25;raidHit(s.x-s.w/2,s.x+s.w/2,atk*.8);S.shake=Math.max(S.shake,3);burst(s.x,RAID_FLOOR-4,'#c8343a',10,60);}if(s.hit)s.fall-=dt;}
   F.stamps=F.stamps.filter(s=>!s.hit||s.fall>0);
   /* 톱니(셈틀): 바닥을 굴러온다 — 뛰어넘기 */
   for(const c of F.cogs){c.x+=c.vx*dt;c.a+=c.vx*dt/9;const hb={x:c.x-9,y:RAID_FLOOR-18,w:18,h:18};if(!c.hit&&overlap(P,hb)){c.hit=true;hurtPlayer(atk*.7,c.x);}}
   F.cogs=F.cogs.filter(c=>c.x>-40&&c.x<M.cols*TS+40);
-  F.next-=dt;F.next2-=dt;
+  if(!raidBusy(e)){F.next-=dt;F.next2-=dt;}/* 특수 · 원소 공격을 쓰는 동안에는 새 패턴을 겹치지 않는다 */
   if(k==='knot'){/* 실 휘감기: 3페이즈부터 보스 쪽으로 끌어당기는 실 */
     if(ph>=2&&F.next2<=0){F.next2=ph===3?7:10;F.lash={t:1.6};toast('고리가 갈라진다 · 실이 당긴다',1.3);}
     if(F.lash){F.lash.t-=dt;const dir=Math.sign(e.x+e.w/2-P.x-P.w/2);if(Math.abs(e.x+e.w/2-P.x-P.w/2)>30)moveX(P,dir*70*dt);if(F.lash.t<=0)F.lash=null;}}
@@ -82,19 +86,21 @@ REG_TICKS.push(dt=>{if(M.id!=='raid_circuit'||S.state!=='play')return;const e=ra
 /* ── 외형 ── */
 function raidPx(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
 function raidDrawKnot(e,cx,by,t,fl){/* 세 갈래 빛실이 엉킨 고리, 가운데 어두운 고임 */
-  const cy=by-34,R=28;g.save();g.lineCap='round';
+  const cy=by-34,R=28,ph=raidRun.phase||1;g.save();g.lineCap='round';
+  if(ph>=2){/* 갈라진 바깥 고리: 2페이즈 두 토막, 3페이즈 네 토막 */const n=ph===3?4:2;g.lineWidth=ph===3?4:3;for(let i=0;i<n;i++){const a=t*(ph===3?-1:1)+i*6.283/n;g.strokeStyle=fl?'#fff':ph===3?'#ff6a5a':'#b8a0e8';g.beginPath();g.arc(cx,cy,R+13,a,a+(ph===3?.9:2.2));g.stroke();}}
   for(let s=0;s<3;s++){const col=fl?'#ffffff':['#ffd88a','#b8a0e8','#8fe0e8'][s];g.strokeStyle=col;g.lineWidth=3;g.beginPath();
     for(let i=0;i<=48;i++){const a=i/48*6.283,r=R+Math.sin(a*3+t*2+s*2.1)*5,x=cx+Math.cos(a+t*.4*(s%2?-1:1))*r,y=cy+Math.sin(a+t*.4*(s%2?-1:1))*r*.82;i?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();}
   /* 끊긴 고리 틈 */
   const gap=t*.9;g.strokeStyle='rgba(20,12,30,0.9)';g.lineWidth=6;g.beginPath();g.arc(cx,cy,R,gap,gap+.45);g.stroke();
-  const gr=g.createRadialGradient(cx,cy,2,cx,cy,18);gr.addColorStop(0,fl?'#fff':'#3a2450');gr.addColorStop(1,'rgba(20,10,30,0.95)');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,17,0,7);g.fill();
+  const gr=g.createRadialGradient(cx,cy,2,cx,cy,18);gr.addColorStop(0,fl?'#fff':ph===3?'#d8303a':'#3a2450');gr.addColorStop(1,'rgba(20,10,30,0.95)');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,17,0,7);g.fill();
   /* 매듭 눈 */
   g.fillStyle='#ffe7a8';g.beginPath();g.ellipse(cx+(e.face>0?3:-3),cy-1,5,3+Math.sin(t*3)*1,0,0,7);g.fill();raidPx(cx+(e.face>0?3:-3)-1,cy-2,2,3,'#3a1a10');
   /* 바닥으로 늘어진 실 */
   for(let i=-2;i<=2;i++){g.strokeStyle=['#ffd88a','#b8a0e8','#8fe0e8'][(i+3)%3];g.lineWidth=1.5;g.beginPath();g.moveTo(cx+i*8,cy+R*.7);g.quadraticCurveTo(cx+i*12+Math.sin(t*2+i)*4,by-8,cx+i*15,by);g.stroke();}
   g.restore();}
 function raidDrawLedger(e,cx,by,t,fl){/* 펼친 거대한 장부, 첫 쪽 붉은 도장, 흩날리는 쪽 */
-  const cy=by-30+Math.sin(t*1.6)*3,W2=34,H2=26;g.save();
+  const ph=raidRun.phase||1,cy=by-30-(ph-1)*5+Math.sin(t*1.6)*3,W2=34,H2=26;g.save();
+  if(ph===3){/* 붉게 타는 테두리 */for(let i=0;i<11;i++){const x=cx-W2-2+i*7,h=9+Math.sin(t*3+i*2.3)*5;g.fillStyle=i%2?'#ff7a3a':'#c8343a';g.beginPath();g.moveTo(x-4,cy-H2/2);g.lineTo(x,cy-H2/2-h);g.lineTo(x+4,cy-H2/2);g.fill();}}
   g.fillStyle='rgba(0,0,0,0.25)';g.beginPath();g.ellipse(cx,by-1,30,3,0,0,7);g.fill();
   /* 표지 */
   raidPx(cx-W2-3,cy-H2/2-3,W2*2+6,H2+8,fl?'#fff':'#4a2a1a');raidPx(cx-W2-3,cy+H2/2+1,W2*2+6,3,'#2a160c');
@@ -106,13 +112,15 @@ function raidDrawLedger(e,cx,by,t,fl){/* 펼친 거대한 장부, 첫 쪽 붉은
   raidPx(cx-W2+4,cy-H2/2+5,W2-8,2,'#c8343a');
   /* 도장 */
   g.fillStyle='rgba(200,52,58,0.85)';g.beginPath();g.arc(cx+W2/2+1,cy+3,7,0,7);g.fill();raidPx(cx+W2/2-3,cy+1,8,1,'#ffd0c0');raidPx(cx+W2/2-1,cy-2,1,9,'#ffd0c0');
+  if(ph>=2){/* 쪽마다 번진 붉은 줄과 도장 */for(let i=0;i<ph;i++)raidPx(cx-W2+4,cy-H2/2+11+i*5,W2-10,2,'#c8343a');g.fillStyle='#c8343a';g.beginPath();g.arc(cx-W2/2,cy+7,5,0,7);g.fill();}
   /* 날리는 쪽 */
-  for(let i=0;i<5;i++){const a=t*1.3+i*1.26,x=cx+Math.cos(a)*(46+i*3),y=cy-8+Math.sin(a*1.4)*20;g.save();g.translate(x,y);g.rotate(Math.sin(a*2)*.6);raidPx(-4,-3,8,6,'#f6eedc');raidPx(-3,-1,6,1,'#a88a6a');g.restore();}
+  for(let i=0;i<3+ph*2;i++){const a=t*1.3+i*1.26,x=cx+Math.cos(a)*(46+i*3),y=cy-8+Math.sin(a*1.4)*20;g.save();g.translate(x,y);g.rotate(Math.sin(a*2)*.6);raidPx(-4,-3,8,6,'#f6eedc');raidPx(-3,-1,6,1,'#a88a6a');g.restore();}
   /* 아래로 흐르는 잉크 */
   for(let i=0;i<4;i++){const x=cx-20+i*13,l=8+((t*20+i*7)%14);raidPx(x,cy+H2/2+4,2,l,'#2a1830');}
   g.restore();}
 function raidDrawMask(e,cx,by,t,fl){/* 하얀 가면 + 검은 망토 + 금 간 자국, 무대 커튼 */
-  const cy=by-46+Math.sin(t*2)*4;g.save();
+  const ph=raidRun.phase||1,cy=by-46+Math.sin(t*2)*4;g.save();
+  if(ph>=2)for(let i=0;i<(ph===3?4:2);i++){/* 뒤에서 맴도는 다른 얼굴 */const a=t+i*6.283/(ph===3?4:2),x=cx+Math.cos(a)*36,y=cy-8+Math.sin(a)*15;g.fillStyle=ph===3?'#c8a0a8':'#cfc8d8';g.beginPath();g.ellipse(x,y,7,9,0,0,7);g.fill();raidPx(x-4,y-3,3,2,'#0a0810');raidPx(x+1,y-3,3,2,'#0a0810');raidPx(x-2,y+3,4,1,'#0a0810');}
   /* 망토 */
   g.fillStyle=fl?'#fff':'#14101c';g.beginPath();g.moveTo(cx-14,cy+6);for(let i=0;i<=8;i++){const x=cx-30+i*7.5,y=by-2+Math.sin(t*4+i)*3;g.lineTo(x,y);}g.lineTo(cx+14,cy+6);g.fill();
   g.strokeStyle='#5a2a3a';g.lineWidth=1;for(let i=0;i<4;i++){g.beginPath();g.moveTo(cx-8+i*5,cy+10);g.lineTo(cx-18+i*12,by-4);g.stroke();}
@@ -126,24 +134,26 @@ function raidDrawMask(e,cx,by,t,fl){/* 하얀 가면 + 검은 망토 + 금 간 �
   g.strokeStyle='#0a0810';g.lineWidth=1.5;g.beginPath();g.arc(cx,cy+1,6,.2,2.9);g.stroke();
   /* 금 간 자국 */
   g.strokeStyle='#c8a050';g.lineWidth=1;g.beginPath();g.moveTo(cx+2,cy-24);g.lineTo(cx-1,cy-14);g.lineTo(cx+3,cy-6);g.lineTo(cx,cy+6);g.stroke();
+  if(ph===3){/* 반이 깨져 나간 가면: 안쪽은 어둠과 붉은 눈 */g.fillStyle='#14101c';g.beginPath();g.moveTo(cx+1,cy-25);g.lineTo(cx-2,cy-12);g.lineTo(cx+4,cy-5);g.lineTo(cx,cy+4);g.lineTo(cx+3,cy+13);g.lineTo(cx+15,cy+4);g.lineTo(cx+15,cy-18);g.fill();raidPx(cx+5,cy-12,5,4,'#ff3a4a');raidPx(cx+6,cy-11,2,2,'#ffe0c0');}
   /* 눈빛 */
   const blink=Math.sin(t*1.7)>.95;if(!blink){raidPx(cx-6,cy-11,2,2,'#ff8a9a');raidPx(cx+4,cy-11,2,2,'#ff8a9a');}
   g.restore();}
 function raidDrawGear(e,cx,by,t,fl){/* 쇠 몸통에 박힌 거꾸로 도는 큰 톱니, 셈 눈금 */
-  const cy=by-30,R=24,a=-t*.9;g.save();
+  const ph=raidRun.phase||1,cy=by-30,R=24,a=-t*(ph===3?3:ph===2?2:1);g.save();
+  if(ph>=2)for(const d of ph===3?[-1,1,0]:[-1,1]){/* 맞물려 도는 작은 톱니 */const x=cx+d*35,y=d?cy-14:cy-40;g.save();g.translate(x,y);g.rotate(-a*2+d);g.fillStyle=ph===3?'#a8452e':'#5a5a68';for(let i=0;i<8;i++){g.save();g.rotate(i/8*6.283);g.fillRect(-2,-13,4,5);g.restore();}g.beginPath();g.arc(0,0,10,0,7);g.fill();g.fillStyle='#e0d8c0';g.beginPath();g.arc(0,0,4,0,7);g.fill();g.restore();}
   g.fillStyle='rgba(0,0,0,0.3)';g.beginPath();g.ellipse(cx,by-1,32,3,0,0,7);g.fill();
   /* 다리 받침 */
   raidPx(cx-30,by-12,14,12,'#3a3a44');raidPx(cx+16,by-12,14,12,'#3a3a44');raidPx(cx-28,by-12,10,2,'#6a6a78');raidPx(cx+18,by-12,10,2,'#6a6a78');
   /* 톱니 */
-  g.save();g.translate(cx,cy);g.rotate(a);g.fillStyle=fl?'#fff':'#5a5a68';
+  g.save();g.translate(cx,cy);g.rotate(a);g.fillStyle=fl?'#fff':ph===3?'#c8482e':'#5a5a68';
   for(let i=0;i<12;i++){g.save();g.rotate(i/12*6.283);g.fillRect(-3.5,-R-6,7,8);g.restore();}
-  g.beginPath();g.arc(0,0,R,0,7);g.fill();g.fillStyle='#8a8a98';g.beginPath();g.arc(0,0,R-4,0,7);g.fill();
+  g.beginPath();g.arc(0,0,R,0,7);g.fill();g.fillStyle=ph===3?'#b87a5a':'#8a8a98';g.beginPath();g.arc(0,0,R-4,0,7);g.fill();
   g.fillStyle='#3a3a46';for(let i=0;i<6;i++){g.save();g.rotate(i/6*6.283);g.fillRect(-2,-R+6,4,8);g.restore();}
   /* 셈 눈금 */
   g.fillStyle='#e0d8c0';for(let i=0;i<24;i++){g.save();g.rotate(i/24*6.283);g.fillRect(-.5,-R+1,1,i%6?2:4);g.restore();}
   g.restore();
   /* 심장: 붉은 빛 */
-  const p=.6+Math.sin(t*5)*.4,gr=g.createRadialGradient(cx,cy,1,cx,cy,10);gr.addColorStop(0,`rgba(255,${120+p*80},90,1)`);gr.addColorStop(1,'rgba(120,30,30,0.9)');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,9,0,7);g.fill();
+  const p=.6+Math.sin(t*5)*.4,gr=g.createRadialGradient(cx,cy,1,cx,cy,10);gr.addColorStop(0,`rgba(255,${120+p*80},90,1)`);gr.addColorStop(1,'rgba(120,30,30,0.9)');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,7+ph*2,0,7);g.fill();
   /* 거꾸로 화살표 */
   g.strokeStyle='#ffd25a';g.lineWidth=1.5;g.beginPath();g.arc(cx,cy,R+10,-1.9-t*.9,-1.1-t*.9);g.stroke();
   g.restore();}
@@ -169,4 +179,4 @@ const RAID_DRAW={knot:raidDrawKnot,ledger:raidDrawLedger,mask:raidDrawMask,gear:
       g.strokeStyle=on?'rgba(255,230,160,0.8)':`rgba(255,230,160,${.3+.3*Math.sin(S.time*10)})`;g.beginPath();g.ellipse(X,y-1,L.r,4,0,0,7);g.stroke();}
     g.restore();}};}
 {const _hud=drawCh4HUD;drawCh4HUD=function(){_hud();if(M.id==='raid_cradle'){const b=RAID_BY[raidPick()];txt('홀에 걸린 매듭 · '+b.name,UW/2,90,12,'#e8d8ff','center','700');}
-  else if(M.id==='raid_circuit'&&raidRun.boss&&raidRun.boss.rb)txt(RAID_BY[raidRun.boss.rb].where+' · '+RAID_BY[raidRun.boss.rb].name,UW/2,90,12,'#e8d8ff','center','700');};}
+  else if(M.id==='raid_circuit'&&raidRun.boss&&raidRun.boss.rb)txt(raidPhaseLabel(raidRun.boss),UW/2,90,12,'#e8d8ff','center','700');};}

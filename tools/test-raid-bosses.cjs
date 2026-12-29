@@ -18,7 +18,7 @@ for(const k of ['knot','ledger','mask','gear']){
   assert.equal(run('raidRun.boss.rb'),k);assert.equal(run('raidRun.boss.d.name'),run(`RAID_BY['${k}'].name`));
   /* 30초 돌리며 패턴 관찰 (플레이어는 무적) */
   const obs=run(`(()=>{const o={stamps:0,cogs:0,lights:0,tp:0,adds:0,pull:0,lash:0,warn:0};let lx=raidRun.boss.x;raidRun.boss.hp=raidRun.boss.hpMax*.5;
-    for(let i=0;i<60*30;i++){P.inv=0;S.state='play';const hp=A().hp;updateTQ(1/60);A().hp=Math.max(A().hp,1e6);
+    for(let i=0;i<60*30;i++){P.inv=0;S.state='play';const hp=A().hp;if(raidRun.boss.rbShift>0)updateMob(raidRun.boss,1/60);updateTQ(1/60);A().hp=Math.max(A().hp,1e6);
       o.stamps=Math.max(o.stamps,raidFx.stamps.length);o.cogs=Math.max(o.cogs,raidFx.cogs.length);if(raidFx.lights)o.lights++;if(raidFx.pull>0)o.pull++;if(raidFx.lash)o.lash++;if(raidRun.warning)o.warn++;
       if(Math.abs(raidRun.boss.x-lx)>100)o.tp++;lx=raidRun.boss.x;}
     o.adds=enemies.filter(e=>e.temp&&!e.gone).length;return JSON.stringify(o);})()`);
@@ -45,7 +45,7 @@ const back=r2("S.talk.choices.findIndex(c=>c.label.startsWith('이번 주 매듭
   assert.ok(b.hp>=prev,'hp grows '+lv);prev=b.hp;const f=JSON.parse(r3(`JSON.stringify(MOBS['hb${Math.floor(lv/10)*10-10}_boss']||null)`));
   if(f&&f.lv===lv){assert.ok(b.hp>f.hp,`Lv${lv} 레이드 ${b.hp} > 필드 보스 ${f.hp}`);assert.ok(b.atk>f.atk,`Lv${lv} 공격`);}
   assert.ok(r3('MOBS.raid_page.hp')>1e4&&r3('MOBS.raid_page.lv')===r3('raidRun.boss.d.lv'));}
- const most=r3(`(()=>{let m=0;raidRun.boss.hp=raidRun.boss.hpMax*.3;for(let i=0;i<60*90;i++){P.inv=1;S.state='play';updateTQ(1/60);m=Math.max(m,enemies.filter(e=>e.kind==='raid_page'&&!e.gone).length);}return m;})()`);assert.ok(most>=2&&most<=4,'나방 상한 '+most);
+ const most=r3(`(()=>{let m=0;for(let i=0;i<60*90;i++){P.inv=1;S.state='play';if(raidRun.phase<3&&!(raidRun.boss.rbShift>0))raidRun.boss.hp=raidRun.boss.hpMax*.3;if(raidRun.boss.rbShift>0)updateMob(raidRun.boss,1/60);updateTQ(1/60);m=Math.max(m,enemies.filter(e=>e.kind==='raid_page'&&!e.gone).length);}return m;})()`);assert.ok(most>=2&&most<=4,'나방 상한 '+most);
  /* 쓰러지면 마을로, 다시 들어가면 새로 시작 */
  r3("S.state='dead';respawn();S.state='play'");assert.equal(r3('M.id'),'town');assert.equal(!!r3('S.bossActive'),false);enter('gear');assert.equal(r3('raidRun.boss.hp'),r3('raidRun.boss.hpMax'));
  r3('S.raid={clears:3,week:"",best:1,pending:[]}');assert.equal(r3('raidState().best'),0);r3('raidState().best=400');assert.equal(r3('raidState().best'),400);assert.equal(r3('raidState().clears'),3);}
