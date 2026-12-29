@@ -100,4 +100,7 @@ const _enName_my=enName;enName=function(x){const it=ITEMS[iid(x)];const n=_enNam
 const _drawIcon_my=drawIcon;drawIcon=function(id,x,y,sc){_drawIcon_my(id,x,y,sc);const it=ITEMS[iid(id)];if(!it)return;
   const col=it.tide?'#58dfa3':it.relic?'#f6b746':it.mythic?'#b04aff':it.legend?'#ff3a3a':it.questItem?'#3ad0b8':null;if(!col)return;const s=16*sc;
   u.save();u.lineWidth=Math.max(2,sc);u.strokeStyle=col;u.shadowColor=col;u.shadowBlur=it.mythic?8:it.legend?5:0;u.strokeRect(x+1,y+1,s-2,s-2);u.restore();};
-const _updateTQ_qx=updateTQ;updateTQ=function(dt){_updateTQ_qx(dt);qxBackfill();};
+const _updateTQ_qx=updateTQ;updateTQ=function(dt){_updateTQ_qx(dt);qxBackfill();axBackfillOnce();};
+/* 불러온 저장마다 한 번: 예전에 얻은 세트·전설 등에 랜덤 옵션을 붙인다 */
+let axDoneFor=null;
+function axBackfillOnce(){if(S.state!=='play'||axDoneFor===S.inv)return;axDoneFor=S.inv;const n=axBackfillAll();if(n){save();toast('가진 세트·전설 장비 '+n+'개에 랜덤 옵션(✦)이 붙었다',4);}}

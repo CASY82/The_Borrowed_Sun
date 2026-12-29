@@ -29,7 +29,7 @@ LEG_SETS.forEach(([set,names,col],i)=>{const T=i+1,L=30*T,ref=sl=>{const c=[...L
   mk('lg'+T+'_boots',{name:names[3],slot:'boots',icon:'boots',base:bo,stats:Object.assign(up(bo.stats,1.35),{amp:3+T,speed:25}),desc:'「'+set+'」 전설 · 하의 (신발 칸)'});
   mk('lg'+T+'_ring',{name:names[4],slot:'ring',icon:'ring',base:ri,stats:Object.assign(up(ri.stats,1.35),{sklv:1,cdr:3+T,critx:3+T}),desc:'「'+set+'」 전설 · 반지'});});
 /* 드랍은 p9q: 필드 보스·지역 보스·장 보스에게서만 */
-Object.assign(ITEM_STAT_NAMES,{sklv:'모든 스킬 레벨',cdr:'재사용 대기 감소',amp:'피해 증폭'});
+Object.assign(ITEM_STAT_NAMES,{sklv:'모든 스킬 레벨',cdr:'재사용 대기 감소',amp:'전체 피해'});
 /* 이름·안내 */
 const _enName_lg=enName;enName=function(x){const it=ITEMS[iid(x)];const n=_enName_lg(x);return it&&it.legend?'【전설】'+n:n;};
 const _addItem_lg=addItem;addItem=function(id,n){const r=_addItem_lg(id,n);const it=ITEMS[id];if(it&&it.legend&&r!==false){toast('【전설】 '+it.name+' · 「'+it.set+'」 세트',4);logMsg('【전설】 '+it.name+'을(를) 얻었다','#ffa040');S.flash=Math.max(S.flash||0,0.3);}return r;};

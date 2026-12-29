@@ -1,6 +1,6 @@
 /* ===== 주문서 (능력 덧바르기) =====
    장비마다 바를 수 있는 횟수: 일반 10번, 전설·신화 20번. 성공·실패와 상관없이 한 번 바르면 한 칸을 쓴다.
-   등급: 100%(조금) · 60%(보통) · 30%(크게). 능력 10가지 — 기본(공격력·방어·HP·힘·민첩) + 특수(재사용 감소·피해 증폭·치명타·스킬 피해·광 회복).
+   등급: 100%(조금) · 60%(보통) · 30%(크게). 능력 10가지 — 기본(공격력·방어·HP·힘·민첩) + 특수(재사용 감소·전체 피해·치명타·스킬 피해·광 회복).
    기본 능력은 바르는 장비의 레벨에 맞춰 오르고, 특수 능력은 고정값.
    장비에 「주문서 성공 / 총 횟수」가 이름과 설명에 붙는다.
    바르기: 인벤토리 「소비」 탭에서 주문서 클릭 → 지금 캐릭터가 착용한 장비 중 하나 선택. */
@@ -11,7 +11,7 @@ const SC_STATS=[
  ['str','힘',L=>[1,2+Math.floor(L/80),4+Math.floor(L/40)]],
  ['dex','민첩',L=>[1,2+Math.floor(L/80),4+Math.floor(L/40)]],
  ['cdr','재사용 감소',()=>[0.3,0.7,1.5],'%'],
- ['amp','피해 증폭',()=>[0.5,1,2.5],'%'],
+ ['amp','전체 피해',()=>[0.5,1,2.5],'%'],
  ['critx','치명타',()=>[0.5,1,2.5],'%'],
  ['skdmg','스킬 피해',()=>[0.5,1.2,3],'%'],
  ['lightRegen','광 회복',()=>[0.05,0.12,0.3],'/초']];
@@ -48,7 +48,7 @@ function scrollApply(t,sid){const x0=enGet(t),sc=ITEMS[sid]&&ITEMS[sid].scroll;i
       if(diff)x.tideScroll={...x.tideScroll,[sc.k]:(x.tideScroll?.[sc.k]||0)+diff};
     }burst(P.x+5,P.y+4,SC_COL[sc.p][1],24,100);toast('주문서 성공 · '+def[1]+' +'+val+(def[3]||'')+' ['+x.scOk+'/'+max+']',2.4);logMsg('주문서 성공 · '+it.name+' '+def[1]+' +'+val,'#a8e0ff');}
   else{toast('주문서가 타 버렸다 · 남은 '+(max-x.scN)+'번',2.4);}
-  const old=enGet(t);if(old&&typeof old==='object'){if(old.r)x.r=old.r;if(old.ax){x.ax=old.ax;x.q=old.q;}}
+  const old=enGet(t);if(old&&typeof old==='object'){if(old.r)x.r=old.r;if(old.ax){x.ax=old.ax;x.q=old.q;}for(const k of ['el','ek','axv'])if(old[k])x[k]=old[k];}
   if(t.bag!=null)S.inv.equip[t.bag]=x;else{C[t.who].eq[t.slot]=x;calc(C[t.who]);}save();}
 /* ---------- 바르는 곳: 인벤토리 「소비」에서 주문서를 클릭 → 지금 캐릭터가 착용한 장비 중 하나를 고른다 ---------- */
 function openScrollPick(sid){S.scPick={sid};}

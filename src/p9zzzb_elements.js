@@ -30,12 +30,15 @@ const Elements=(()=>{
    const el=it.element||theme(it,id),pct=weapon?0:[2,3,4,5][tier],off=weapon||ring;
    gear.set(id,{el,pct,off,weapon,tier,label:name(el)+(off?' 추가 피해 +':' 저항 +')+pct+'%'});
   }
-  const o=gear.get(id);if(!o.weapon)return o;
+  // 굴린 장비는 원소와 세기를 장비마다 따로 갖는다 (p5y rollElement)
+  let o=gear.get(id);const ek=typeof x==='object'&&x.ek||1;
+  if(typeof x==='object'&&(x.el||x.ek)){const pct=Math.round(o.pct*ek*10)/10,el=x.el||o.el;o={...o,el,pct,label:name(el)+(o.off?' 추가 피해 +':' 저항 +')+pct+'%'};}
+  if(!o.weapon)return o;
   const group=it.tide&&TideSets.active(x,ch||A());
   const stats=group?TideSets.effective(x,group):null;
   const attackTier=it.tide?.crown&&group?.count===5?3:o.tier;
   const atk=stats?stats.atk:it.type==='mgear'?refDmg()*it.stats.atk/100:enStats(x).atk;
-  const [min,max]=[[5,9],[9,15],[15,25],[20,30]][attackTier].map(n=>Math.max(1,Math.round((atk||0)*n/100)));
+  const [min,max]=[[5,9],[9,15],[15,25],[20,30]][attackTier].map(n=>Math.max(1,Math.round((atk||0)*n*ek/100)));
   return {...o,min,max,label:name(o.el)+' 피해 +'+min+'~'+max,effect:'평타 20% · 스킬별 상이 · '+effects[o.el]};
  }
  function identity(ch){return ch.id==='seon'&&S.g2?.proto?'dawn':ch.id;}
@@ -43,9 +46,13 @@ const Elements=(()=>{
  function resistance(ch,k){
   let v=innate[identity(ch)]?.includes(k)?10:0;
   for(const o of equipped(ch))if(!o.off&&o.el===k)v+=o.pct;
-  return Math.min(30,v);
+  v+=(ch.st?.rsa||0)+(ch.st?.['rs_'+k]||0);
+  return Math.min(40,Math.round(v*10)/10);
  }
  function status(ch){return keys.map(k=>[name(k),resistance(ch,k)]).filter(a=>a[1]).map(([n,v])=>n+' '+v+'%');}
+ // 랜덤 옵션 「원소 피해 증가」: 그 원소로 준 피해에 곱한다
+ const boost=(ch,k)=>1+(k?(ch.st?.eda||0)+(ch.st?.['ed_'+k]||0):0)/100;
+ function bonusStatus(ch){return keys.map(k=>{const p=Math.round((boost(ch,k)-1)*1000)/10,v=ch.st?.['ef_'+k];return p||v?name(k)+' 피해'+(p?' +'+p+'%':'')+(v?' · 추가 +'+axLow('ef_'+k,v)+'~'+v:''):'';}).filter(Boolean);}
  function label(e){const p=profile(e);return ' · 약점 '+name(p.weak)+' / 내성 '+name(p.res);}
  const isBoss=e=>e.boss||e.fboss||e.gb||e.g2boss||e.rboss||e.d.midp;
  let secondary=false;
@@ -90,10 +97,12 @@ const Elements=(()=>{
   let flat=0,weaponEl=null,reaction=false;
   let pct=rate(el),prime=keys.includes(el)?el:null;
   for(const o of equipped(ch))if(o.off){
-   if(o.weapon){weaponEl=o.el;flat=f.flat*SkillElements.bonus(ch,el,o.el)*(o.min+Math.floor(Math.random()*(o.max-o.min+1)))*rate(o.el)/100;}
+   if(o.weapon){weaponEl=o.el;flat=f.flat*SkillElements.bonus(ch,el,o.el)*(o.min+Math.floor(Math.random()*(o.max-o.min+1)))*rate(o.el)/100*boost(ch,o.el);}
    else pct+=o.pct*rate(o.el)/100;
    if(!prime&&o.weapon)prime=o.el;
   }
+  if(ch.st)for(const k of keys){const hi=ch.st['ef_'+k];if(!hi)continue;const lo=axLow('ef_'+k,hi);
+   flat+=f.flat*SkillElements.bonus(ch,el,k)*(lo+Math.floor(Math.random()*(hi-lo+1)))*rate(k)/100*boost(ch,k);}
   if(prime&&S.time>=(e.reactAt||0)){
    const match=k=>k&&pairs.find(([a,b])=>(a===prime&&b===k)||(b===prime&&a===k));
    const last=e.elementMark;
@@ -103,7 +112,7 @@ const Elements=(()=>{
     floats.push({x:e.x+e.w/2,y:e.y-24,t:pair[2],life:.85,col:'#ffe599'});
    }else e.elementMark={el:prime,until:S.time+3};
   }
-  return Math.max(1,Math.round(OddRelics.adjust(ch,e,(v*Math.min(165,pct)/100+flat)*(e.corrodedUntil>S.time?1.1:1),false,prime,reaction)));
+  return Math.max(1,Math.round(OddRelics.adjust(ch,e,(v*Math.min(165,pct)/100*(keys.includes(el)?boost(ch,el):1)+flat)*(e.corrodedUntil>S.time?1.1:1),false,prime,reaction)));
  }
  // 몬스터 갱신 중 발생하는 타격에만 공격자를 연결한다.
  let source=null,shot=false;
@@ -115,7 +124,7 @@ const Elements=(()=>{
   const old=source,x=e.x;source=e;try{updateMob(e,dt);if(e.rootUntil>S.time&&!e.gone){e.x=x;e.vx=0;}}finally{source=old;}}
  function projectile(p,dmg){const old=source;source=p.source;shot=true;try{hurtPlayer(dmg,p.x);}finally{source=old;shot=false;}}
  function incoming(ch,dmg){return source&&dmg>0?Math.max(1,Math.round(OddRelics.adjust(ch,source,dmg*(1-resistance(ch,profile(source).el)/100),true))):dmg;}
- return {isSecondary:()=>secondary,attacker:()=>source,isShot:()=>shot,profile,option,status,label,damage,proc,tick,projectile,incoming,resistance,pairs};
+ return {isSecondary:()=>secondary,attacker:()=>source,isShot:()=>shot,profile,option,status,bonusStatus,label,damage,proc,tick,projectile,incoming,resistance,pairs};
 })();
 
 /* 스킬 ID와 투자 기록은 유지하고 공격 형태에 따라 무기 기여도를 배분한다. */
