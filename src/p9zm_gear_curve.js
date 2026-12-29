@@ -2,7 +2,7 @@
    문제: 단계별 장비 능력치가 (1+0.28×단계)로 직선이라, Lv55 이후에는 10레벨에 +4~5%밖에 오르지 않았다.
    그런데 떨어지는 장비는 ±15%로 굴려져서, Lv65 장비가 Lv55 장비보다 약하게 나오는 일이 잦았다.
    · 단계 장비: 단계마다 +8% (Lv22~47 구간은 지금과 거의 같고, Lv55 단계에서 +12% 한 번 뛴다)
-   · 굴림 폭: ±15% → -2%~+5% (p5y_rolls) — 다음 단계의 최저치가 이전 단계의 최고치보다 높다
+   · 굴림 폭: ±15% → -2%~+5% 로 좁혔다가, 사용자 요청으로 다시 -12%~+15% (p5y_rolls) — 옛 저장을 옮길 때는 좁은 폭을 쓴다
    · 전설·신화·전용·이벤트 장비도 같은 레벨의 단계 장비가 오른 비율만큼 함께 올린다
    · %·확률·레벨 능력치(재사용 감소, 피해 증폭, 치명, 스킬 피해, 스킬 레벨, 이동 속도 등)는 그대로
    · 이미 가진(굴려진) 장비도 불러올 때 새 곡선·새 굴림 폭으로 옮긴다 */
@@ -22,7 +22,7 @@ GameArt.gearCurve={factor:gcFactor,points:GC_PTS};
 /* 이미 굴려진 장비 옮기기: 옛 기본값 대비 굴림 비율(0.85~1.15)을 새 폭(0.98~1.05)으로 옮겨 새 기본값에 곱한다 */
 function gcMigrateInst(x){if(!x||typeof x!=='object'||typeof x.id!=='string'||!x.r||x.gc>=1)return 0;const it=ITEMS[x.id],old=GC_OLD[x.id];if(!it||!old){x.gc=1;return 0;}
   for(const k in x.r){const nb=it.stats[k],ob=old[k],v=x.r[k];if(typeof v!=='number'||typeof nb!=='number'||typeof ob!=='number'||!ob||GC_FLAT.has(k))continue;
-    const fo=Math.min(1.15,Math.max(0.85,v/ob)),fn=ROLL_LO+(fo-0.85)/0.3*(ROLL_HI-ROLL_LO);x.r[k]=gcRound(nb,fn);}
+    const fo=Math.min(1.15,Math.max(0.85,v/ob)),fn=0.98+(fo-0.85)/0.3*0.07;x.r[k]=gcRound(nb,fn);}
   x.gc=1;return 1;}
 function gcMigrateAll(){let n=0;const seen=new Set();const walk=(o,d)=>{if(!o||typeof o!=='object'||seen.has(o)||d>5)return;seen.add(o);if(typeof o.id==='string'&&o.r){n+=gcMigrateInst(o);return;}
    for(const k in o)walk(o[k],d+1);};walk(S.inv,0);for(const id in C)walk(C[id].eq,0);if(S.stash)walk(S.stash,0);

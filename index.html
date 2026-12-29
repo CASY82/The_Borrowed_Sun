@@ -5560,40 +5560,86 @@ MAPS.p3c12eira.picks=(MAPS.p3c12eira.picks||[]).concat([{c:64,r:16,id:'ledger4',
 const _playRecall_eg=playRecall;playRecall=function(ch){const r=_playRecall_eg(ch);if(ch.id==='p3c12'){const a=S.c4.afterCard;S.c4.afterCard=()=>{const _sc=scene;a&&a();eg().recall12=1;};}return r;};
 for(const k of ['visitDays','lastLine'])if(!XKEYS.includes(k))XKEYS.push(k);
 
-/* 굴림 폭: 기본값의 98%~105% (다음 단계 장비와 겹치지 않게 좁게) */
-const ROLL_LO=0.98,ROLL_HI=1.05;
-/* ===== 장비 가변 능력치 (디아블로식) — 떨어지거나 보상으로 받는 장비는 기본 능력치가 -2%~+5% 굴려지고,
-   일정 확률로 추가 능력치(✦)가 1개(빛 머금은) 또는 2개(빛 서린) 붙는다. 상점에서 산 장비와 예전 장비는 그대로. ===== */
-function affixBounds(k,L){return ({str:[1,2+L*.12],dex:[1,2+L*.12],light:[1,2+L*.12],health:[1,2+L*.12],hp:[Math.max(5,L*2),Math.max(10,L*5)],def:[1,Math.max(2,1+L*.3)],critx:[1,3],skdmg:[1,Math.max(2,Math.round(2+L/40))]})[k]?.map(Math.round);}
-const AFFIX=Object.fromEntries(['str','dex','light','health','hp','def','critx','skdmg'].map(k=>[k,L=>rint(...affixBounds(k,L))]));
-function itemStatRanges(x){
+/* ===== 장비 가변 능력치 (디아블로식) =====
+   떨어지거나 보상으로 받는 장비는 하나하나 다르게 굴려진다 (전설·신화·전용·세트 포함).
+   · 기본 능력치: 기본값의 88%~115% (평균은 예전 98~105% 때와 같다)
+   · 원소: 이름이 정한 원소 대신 여덟 원소 중 하나 (세트처럼 원소가 정해진 장비는 그대로), 세기도 0.75~1.3배로 굴린다
+   · 랜덤 옵션(✦): 부위마다 정해진 후보에서 겹치지 않게 뽑는다. 특수 옵션(전체·스킬·원소 피해 등)이 기본 능력치보다 잘 나온다
+   상점에서 산 장비와 고유 유물은 고정. */
+const ROLL_LO=0.88,ROLL_HI=1.15;
+const AX_EL=['fire','frost','shock','water','wind','sun','ink','bind'];
+/* 원소 추가 피해의 최소/최대 비율: 번개는 들쭉날쭉, 냉기는 고르게 */
+const AX_SPREAD={shock:.1,fire:.6,frost:.8,sun:.7,ink:.5,water:.5,wind:.4,bind:.7};
+const axKey=k=>k==='int'?'light':k==='luk'?'health':k;
+/* 옵션별 값 범위 (L = 장비 필요 레벨). ed_·ef_·rs_ 뒤에는 원소가 붙는다 */
+const AX_RANGE={str:L=>[1+L*.04,2+L*.12],dex:L=>[1+L*.04,2+L*.12],light:L=>[1+L*.04,2+L*.12],health:L=>[1+L*.04,2+L*.12],
+ hp:L=>[Math.max(5,L*2),Math.max(10,L*5)],def:L=>[1+L*.08,Math.max(2,1+L*.3)],critx:()=>[1,3],skdmg:L=>[1,2+L/40],
+ amp:L=>[1,2+L/70],eda:L=>[1,3+L/50],ed_:L=>[2,4+L/25],ef_:L=>[1+(18+2.6*L)*.03,2+(18+2.6*L)*.09],
+ critd:L=>[2,5+L/20],bossdmg:L=>[1,3+L/40],cdr:L=>[1,2+L/100],dr:L=>[1,1+L/100],lightRegen:L=>[.1,.2+L/400],
+ dropP:L=>[2,5+L/25],coinP:L=>[3,6+L/20],rs_:L=>[2,4+L/30],rsa:L=>[1,2+L/80]};
+function affixBounds(k,L){const f=AX_RANGE[k.replace(/_.*/,'_')];if(!f)return;const d=k==='lightRegen'?100:1,[a,b]=f(L).map(v=>Math.round(v*d));return [a/d,Math.max(a+(d>1?5:1),b)/d];}
+/* 부위별 후보: 앞은 특수, 뒤는 기본 */
+const AX_POOL={
+ weapon:[['amp','skdmg','eda','ed_','ef_','critx','critd','bossdmg','cdr'],['str','dex','light']],
+ ring:[['amp','skdmg','eda','ed_','ef_','critx','critd','bossdmg','cdr','dropP','coinP','rs_','rsa','lightRegen'],['str','dex','light','health','hp']],
+ hat:[['skdmg','eda','ed_','critx','cdr','rs_','rsa','lightRegen','bossdmg'],['def','hp','str','light','health']],
+ coat:[['amp','ed_','dr','rs_','rsa','lightRegen','critd'],['def','hp','str','dex','health']],
+ boots:[['ed_','ef_','critd','cdr','dr','rs_','dropP','coinP'],['def','hp','dex','health']]};
+const AX_NAMES={amp:'전체 피해 증가',skdmg:'스킬 피해 증가',eda:'모든 원소 피해 증가',critd:'치명타 피해',critx:'치명타 확률',bossdmg:'보스 피해 증가',cdr:'재사용 대기 감소',dr:'받는 피해 감소',lightRegen:'광 회복/초',dropP:'아이템 드롭률',coinP:'광닢 획득',rsa:'모든 원소 저항'};
+const PCT_STATS=new Set(['critx','skdmg','amp','cdr','speed','dropP','coinP','dr','bossdmg','critd','eda','rsa']);
+const axPct=k=>PCT_STATS.has(k)||/^(ed|rs)_/.test(k);
+function axName(k){k=axKey(k);const m=/^(ed|ef|rs)_(.+)$/.exec(k);return m?EL[m[2]].n+({ed:' 피해 증가',ef:' 추가 피해',rs:' 저항'})[m[1]]:AX_NAMES[k]||ITEM_STAT_NAMES[k]||k;}
+const axLow=(k,v)=>Math.max(1,Math.round(v*AX_SPREAD[k.slice(3)]));
+function axText(k,v,L){const b=affixBounds(axKey(k),L),u=axPct(k)?'%':'',r=b&&b[0]!==b[1]?' ('+b[0]+'~'+b[1]+u+')':'';
+ return '✦ '+axName(k)+' +'+(k.startsWith('ef_')?axLow(k,v)+'~'+v+(b?' (최대 '+b[0]+'~'+b[1]+')':''):v+u+r);}
+/* fn: 능력치 계산(세트는 완성 상태까지 넣은 계산을 넘긴다) */
+function itemStatRanges(x,fn=enStats){
  if(!x||typeof x!=='object'||(!x.r&&!x.ax))return {};
  const it=ITEMS[iid(x)],ends=[0,1].map(i=>{const r={...(x.r||it.stats)},ax={...(x.ax||{})};
-  if(x.r)for(const k in r){const v=it.stats[k];if(typeof v==='number'&&v!==0&&k!=='speed'&&k!=='awlv'&&k!=='sklv'){const n=v*(i?ROLL_HI:ROLL_LO);r[k]=Math.abs(v)>=1?Math.max(1,Math.round(n)):Math.round(n*100)/100;}}
-  for(const k in ax){const b=affixBounds(k==='int'?'light':k==='luk'?'health':k,it.reqLv||1);if(b)ax[k]=b[i];}
-  return enStats({...x,r,ax});
+  if(x.r)for(const k in r){const v=it.stats[k];if(rollable(k,v)){const n=v*(i?ROLL_HI:ROLL_LO);r[k]=Math.abs(v)>=1?Math.max(1,Math.round(n)):Math.round(n*100)/100;}}
+  for(const k in ax){const b=affixBounds(axKey(k),it.reqLv||1);if(b)ax[k]=b[i];}
+  return fn({...x,r,ax});
  });const out={};for(const k in ends[0])if(ends[0][k]!==ends[1][k])out[k]={min:ends[0][k],max:ends[1][k]};return out;
 }
+const rollable=(k,v)=>k!=='speed'&&k!=='awlv'&&k!=='sklv'&&typeof v==='number'&&v!==0;
 function rint(a,b){a=Math.round(a);b=Math.round(b);return a+Math.floor(Math.random()*(b-a+1));}
-const RARITY=[['',0],['빛 머금은 ',1],['빛 서린 ',2]];
-function rollEquip(id,ctx){const it=ITEMS[id];if(it?.relic||it?.tide)return {id};if(!it||!it.stats)return id;const r={};
-  for(const k in it.stats){const v=it.stats[k];if(k==='speed'||k==='awlv'||k==='sklv'||typeof v!=='number'||v===0){r[k]=v;continue;}const f=ROLL_LO+Math.random()*(ROLL_HI-ROLL_LO);r[k]=Math.abs(v)>=1?Math.max(1,Math.round(v*f)):Math.round(v*f*100)/100;}
-  const pm=ctx===2?0.5:ctx===1?0.4:0.22,pr=ctx===2?0.25:ctx===1?0.12:0.05,x=Math.random();const q=x<pr?2:x<pr+pm?1:0;const o={id,r};
-  if(q){const L=it.reqLv||1,pool=Object.keys(AFFIX).filter(k=>!(k in it.stats)||k==='hp'||k==='def');const ax={};for(let i=0;i<q&&pool.length;i++){const k=pool.splice(Math.floor(Math.random()*pool.length),1)[0];ax[k]=AFFIX[k](L);}o.ax=ax;o.q=q;}return o;}
+const RARITY=[['',0],['빛 머금은 ',1],['빛 서린 ',2],['빛 넘치는 ',3],['햇살 깃든 ',4]];
+const axNamed=it=>!!(it.legend||it.mythic||it.tide||it.questItem||it.relic);
+/* 옵션 개수 확률 [0,1,2,3,4개] — 레벨 100부터는 빈 장비가 없다 */
+function axCount(it,ctx){const L=it.reqLv||1;
+ const w=it.mythic?[0,0,20,50,30]:it.legend||it.tide?[0,0,45,40,15]:it.questItem?[0,30,45,25,0]:
+  L>=100?[[0,55,30,12,3],[0,35,38,20,7],[0,15,40,30,15]][ctx]:L>=30?[[60,28,10,2,0],[42,35,17,6,0],[22,40,27,11,0]][ctx]:[[73,22,5,0,0],[48,40,12,0,0],[25,50,25,0,0]][ctx];
+ let x=Math.random()*100;for(let n=0;n<w.length;n++)if((x-=w[n])<0)return n;return w.length-1-[...w].reverse().findIndex(v=>v>0);}
+function rollAffixes(it,n){const [sp,ba]=AX_POOL[it.slot]||AX_POOL.ring,has=k=>k in it.stats&&k!=='hp'&&k!=='def'||k==='light'&&'int' in it.stats||k==='health'&&'luk' in it.stats;
+ const A0=sp.filter(k=>!has(k)),B0=ba.filter(k=>!has(k)),ax={};
+ for(let i=0;i<n;i++){const from=!B0.length||A0.length&&Math.random()<.65?A0:B0;if(!from.length)break;
+  let k=from.splice(Math.floor(Math.random()*from.length),1)[0];const b0=k;if(k.endsWith('_'))k+=AX_EL[Math.floor(Math.random()*AX_EL.length)];
+  const [a,b]=affixBounds(b0,it.reqLv||1);ax[k]=b0==='lightRegen'?rint(a*100,b*100)/100:rint(a,b);}
+ return ax;}
+function rollElement(o,it){if(!it.element)o.el=AX_EL[Math.floor(Math.random()*AX_EL.length)];o.ek=Math.round((.75+Math.random()*.55)*100)/100;}
+function rollEquip(id,ctx){const it=ITEMS[id];if(it?.relic)return {id};if(!it||!it.stats)return id;const r={};
+  for(const k in it.stats){const v=it.stats[k];if(!rollable(k,v)){r[k]=v;continue;}const f=ROLL_LO+Math.random()*(ROLL_HI-ROLL_LO);r[k]=Math.abs(v)>=1?Math.max(1,Math.round(v*f)):Math.round(v*f*100)/100;}
+  const o={id,r};rollElement(o,it);const n=axCount(it,ctx||0);if(n){o.ax=rollAffixes(it,n);o.q=Object.keys(o.ax).length;}return o;}
+/* 예전에 얻은 세트·전설·신화·전용 장비: 능력치는 그대로 두고 랜덤 옵션만 한 번 붙여 준다. 바뀐 장비를 돌려준다 */
+function axBackfill(x){const it=ITEMS[iid(x)];if(!it||it.type!=='equip'||!it.stats||!axNamed(it)||it.relic||x.ax||x.axv)return null;
+  const o=typeof x==='string'?{id:x}:x;o.ax=rollAffixes(it,axCount(it,0));o.q=Object.keys(o.ax).length;o.axv=1;return o;}
+function axBackfillAll(){let n=0;const list=(a,k)=>{const o=a[k]&&axBackfill(a[k]);if(o){a[k]=o;n++;}};
+  for(let i=0;i<S.inv.equip.length;i++)list(S.inv.equip,i);for(const id in C)for(const sl in C[id].eq||{})list(C[id].eq,sl);
+  if(n)for(const id in C)calc(C[id]);return n;}
 /* 굴린 값이 있으면 그것을 바탕으로 강화를 얹고, 추가 능력치는 그 위에 더한다 */
 enStats=function(x){const it=ITEMS[iid(x)];if(!it||!it.stats)return {};const base=(x&&typeof x==='object'&&x.r)||it.stats,en=ien(x),m=enMul(en),lv=it.reqLv||1,o={};
   for(const k in base){const v=base[k];if(!en||k==='speed'||k==='awlv'||k==='sklv'||typeof v!=='number')o[k]=v;else if(k==='atk'&&it.slot==='weapon')o[k]=Math.round(v*(1+m)+en*Math.ceil(lv/20));else o[k]=Math.abs(v)>=5?Math.round(v*(1+m)):Math.round(v*(1+m)*10)/10;}
-  const ax=x&&typeof x==='object'&&x.ax;if(ax)for(const k in ax)o[k]=(o[k]||0)+ax[k];if(o.int){o.light=(o.light||0)+o.int;delete o.int;}if(o.luk){o.health=(o.health||0)+o.luk;delete o.luk;}return o;};
-enName=function(x){const it=ITEMS[iid(x)];if(!it)return '';const q=(x&&typeof x==='object'&&x.q)||0;return RARITY[q][0]+it.name+(ien(x)?' +'+ien(x):'');};
+  const ax=x&&typeof x==='object'&&x.ax;if(ax)for(const k in ax)o[k]=Math.round(((o[k]||0)+ax[k])*100)/100;if(o.int){o.light=(o.light||0)+o.int;delete o.int;}if(o.luk){o.health=(o.health||0)+o.luk;delete o.luk;}return o;};
+enName=function(x){const it=ITEMS[iid(x)];if(!it)return '';const q=(x&&typeof x==='object'&&x.q)||0;return (axNamed(it)?'':RARITY[q][0])+it.name+(ien(x)?' +'+ien(x):'');};
 /* 강화 결과도 굴린 값·추가 능력치를 지킨다 */
-const _enSet_r=enSet;enSet=function(t,v){const old=enGet(t);if(old&&typeof old==='object'&&(old.r||old.ax)){v=typeof v==='string'?{id:v,en:0,fc:0}:v;v.r=old.r;if(old.ax){v.ax=old.ax;v.q=old.q;}}return _enSet_r(t,v);};
+const _enSet_r=enSet;enSet=function(t,v){const old=enGet(t);if(old&&typeof old==='object'&&(old.r||old.ax||old.ek)){v=typeof v==='string'?{id:v,en:0,fc:0}:v;if(old.r)v.r=old.r;for(const k of ['el','ek','axv'])if(old[k])v[k]=old[k];if(old.ax){v.ax=old.ax;v.q=old.q;}}return _enSet_r(t,v);};
 /* 얻을 때 굴린다: 상점 구매는 제외 */
 const _addItem_r=addItem;addItem=function(id,n){const it=ITEMS[id];S._lastRoll=null;if(!it||it.type!=='equip'||S._noRoll){S._rq=0;return _addItem_r(id,n);}n=n||1;
   for(let i=0;i<n;i++){if(S.inv.equip.length>=240){toast('장비 칸이 가득 찼다');S._rq=0;return false;}const o=rollEquip(id,S._rq||0);S.inv.equip.push(o);S._lastRoll=o;}S._rq=0;return true;};
 const _buy_r=buy;buy=function(id){S._noRoll=true;try{_buy_r(id);}finally{S._noRoll=false;}};
 /* 정예·보스 드롭은 더 좋은 확률 */
 const _dropLoot_r=dropLoot;dropLoot=function(e){const n0=drops.length;_dropLoot_r(e);const rq=e.elite?1:(e.boss||e.fboss||e.rboss||(e.gb))?2:0;for(const d of drops.slice(n0))d.rq=rq;};
-/* 판매가: 추가 능력치 1개 +50%, 2개 +100% */
+/* 판매가: 추가 능력치 1개마다 +50% */
 const _sellEquip_r=sellEquip;sellEquip=function(idx){const x=S.inv.equip[idx],q=(x&&x.q)||0;if(!q||ITEMS[iid(x)].starter)return _sellEquip_r(idx);const c0=S.coins;_sellEquip_r(idx);const got=S.coins-c0;S.coins+=Math.round(got*0.5*q);};
 
 /* ===== 새 몸 모양 10종 (기존 도트 방식: 회색 단계로 그리고 RAMPS 색으로 다시 칠함, 흰 눈·검은 테두리는 유지) =====
@@ -5927,8 +5973,10 @@ function panel(x,y,w,h,title){rr(x+3,y+4,w,h,10,'rgba(0,0,0,0.35)');rr(x,y,w,h,1
   hit(x,y,w,h,()=>{}); // Register the panel before its controls: pointer hits are checked in reverse order.
   txt(title,x+12,y+20,14,'#ffffff','left','800');btn(x+w-32,y+3,28,26,'×',()=>{S.win=null;S.keyCap=null;});}
 const ITEM_STAT_NAMES={atk:'공격력',def:'방어',hp:'최대 HP',str:'힘',dex:'민첩',light:'광',lightRegen:'광 회복/초',health:'체력',speed:'이동 속도',critx:'치명타',skdmg:'스킬 피해',awlv:'각성 스킬 레벨'};
-function itemTip(id0,extra=[]){const it=ITEMS[iid(id0)],stats=[],requirements=[],ranges=itemStatRanges(id0);
- if(it.stats){const es=it.tide?TideSets.effective(id0,TideSets.active(id0,A())):enStats(id0);for(const k in es){const unit=k==='critx'||k==='skdmg'||(it.tide&&['amp','cdr','speed'].includes(k))?'%':'',r=ranges[k];stats.push((ITEM_STAT_NAMES[k]||k)+' '+(es[k]>=0?'+':'')+es[k]+unit+(r?' ('+r.min+'~'+r.max+unit+')':''));}
+function itemTip(id0,extra=[]){const it=ITEMS[iid(id0)],stats=[],requirements=[],tideOn=it.tide?TideSets.active(id0,A()):null,calcStats=it.tide?x=>TideSets.effective(x,tideOn):enStats;
+ // 랜덤 옵션은 ✦ 줄로 따로 보여 주고, 위쪽에는 기본 능력치만 적는다
+ const plain=id0?.ax?{...id0,ax:undefined}:id0,ranges=itemStatRanges(plain,calcStats);
+ if(it.stats){const es=calcStats(plain);for(const k in es){const unit=axPct(k)?'%':'',r=ranges[k];stats.push((ITEM_STAT_NAMES[k]||k)+' '+(es[k]>=0?'+':'')+es[k]+unit+(r?' ('+r.min+'~'+r.max+unit+')':''));}
  const elem=Elements.option(id0);if(elem?.weapon)stats.splice(stats.findIndex(t=>t.startsWith('공격력 '))+1,0,elem.label,elem.effect,'스킬과 같은 원소 +15% · 상반 원소 조합 시 반응');else if(elem)stats.push(elem.label);
  const req=gearRequirements(it);requirements.push('필요 레벨 '+req.lv,'필요 힘 '+req.str+' · 민첩 '+req.dex,'기본 + 투자 스탯 기준 (장비 보너스 제외)');
  if(it.who!=='any')requirements.push(it.who==='seon'?'세온 전용':'브란 전용');const why=gearBlocked(A(),it);if(why)requirements.push('착용 불가 · '+why);
@@ -5937,6 +5985,7 @@ function itemTip(id0,extra=[]){const it=ITEMS[iid(id0)],stats=[],requirements=[]
   const compact=[];for(let i=0;i<stats.length;i+=2)compact.push(stats.slice(i,i+2).join(' · '));
   stats.splice(0,stats.length,...compact);extra=[...TideSets.lines(it.tide,A()),...extra];
  }
+ if(id0?.ax)for(const k in id0.ax)stats.push(axText(k,id0.ax[k],it.reqLv||1));
  if(it.relic?.kind?.startsWith('em_')){
    const k=it.relic.kind.slice(3),ch=A(),on=ElementMaster.gear(ch,k);
    const base=k==='sun'?5-Math.min(1,trait(ch,'sunLess')):5+Math.floor(trait(ch,'burnCap'));
@@ -5949,14 +5998,14 @@ function itemTip(id0,extra=[]){const it=ITEMS[iid(id0)],stats=[],requirements=[]
 }
 function drawItemTip(card,position){
  const w=340,inner=w-40,stats=card.stats.flatMap(t=>wrap(t,inner,12)),req=card.requirements.flatMap(t=>wrap(t,inner,11)),notes=[card.description,...card.extra].filter(Boolean).flatMap(t=>wrap(t,w-24,11));
- const step=ITEMS[iid(card.id)]?.tide?Math.min(18,Math.floor((UH-192-req.length*17-notes.length*16)/stats.length)):19;
+ const step=Math.min(ITEMS[iid(card.id)]?.tide?18:19,Math.floor((UH-192-req.length*17-notes.length*16)/stats.length));
  const sh=32+stats.length*step,rh=32+req.length*17,h=70+sh+10+rh+notes.length*16+40;
  const x=position?position.x:clamp(mouse.x+14,4,UW-w-4),y=clamp(position?position.y:mouse.y+14,4,UH-h-4);
  rr(x,y,w,h,9,'rgba(16,20,36,0.98)','#e4ba67');
  txtFit(card.name,x+14,y+31,w-88,16,'#ffe09b','800');
  rr(x+w-62,y+10,48,48,6,'#2b344b','#b39864');drawIcon(card.id,x+w-54,y+18,2);
  let yy=y+66;
- const box=(title,lines,bh,color,size,step)=>{rr(x+10,yy,w-20,bh,6,'#242d41','#4d5b73');txt(title,x+20,yy+20,11,'#aebbd3','left','800');lines.forEach((t,i)=>txt(t,x+20,yy+40+i*step,size,color,'left','600'));yy+=bh+10;};
+ const box=(title,lines,bh,color,size,step)=>{rr(x+10,yy,w-20,bh,6,'#242d41','#4d5b73');txt(title,x+20,yy+20,11,'#aebbd3','left','800');lines.forEach((t,i)=>txt(t,x+20,yy+40+i*step,size,t.startsWith('✦')?'#8fd4ff':color,'left','600'));yy+=bh+10;};
  box('능력치 · 괄호는 가변 범위',stats,sh,'#f4f7ff',Math.min(12,step),step);box('필요 능력치',req,rh,'#f1d39a',11,17);
  notes.forEach(t=>{txt(t,x+12,yy+9,11,t.startsWith('◆')?'#69f3b1':t.startsWith('◇')?'#9aabc4':'#c0cadc');yy+=16;});
  txtFit(card.name,x+14,y+h-13,w-28,11,'#e4ba67','700');
@@ -6061,18 +6110,18 @@ function drawStatExtra(ch,x,y,w){const st=ch.st||{},r1=v=>Math.round((v||0)*10)/
   const cdr=st.cdr||0,items=[
    ['방어',String(Math.round(st.def||0)),'받는 피해에서 방어×0.6 만큼 뺀다'],
    ['치명타 확률',r1(st.crit)+'%'+(st.crit>=70?' (최대)':''),'기본 5% + 스킬 + 장비 · 최대 70%'],
-   ['치명타 피해','150%','치명타가 터지면 피해 1.5배'],
+   ['치명타 피해',r1(150+Math.min(100,st.critd||0))+'%','기본 150% + 장비 · 치명타가 터지면 이만큼 피해를 준다'],
    ['이동 속도','+'+r1(st.speed)+'%','장비 이동 속도 합'],
-   ['피해 증폭','+'+r1(st.amp)+'%','기본 공격·스킬·소환수까지 주는 모든 피해에 곱해진다'],
+   ['전체 피해','+'+r1(st.amp)+'%','기본 공격·스킬·소환수까지 주는 모든 피해에 곱해진다'],
    ['스킬 피해','+'+r1(st.skdmg)+'%','스킬 피해에만 더해진다(시너지·탭 보너스와 같은 묶음)'],
    ['재사용 대기 감소',r1(Math.min(40,cdr))+'%'+(cdr>40?' (최대 40%)':''),'모든 스킬 재사용 시간 감소 · 최대 40%'],
    ['모든 스킬 레벨','+'+(st.sklv||0),'배운 스킬의 레벨을 올려 계산'],
    ['각성 스킬 레벨','+'+(st.awlv||0),'각성 스킬의 레벨을 올려 계산'],
    ['아이템 드롭률','+'+r1(((st.dropMul||1)-1)*100)+'%','몬스터가 아이템을 떨굴 확률'],
-   ['원소 저항','상세 보기',Elements.status(ch).join(' · ')],
+   ['원소 피해·저항','상세 보기',''],
    ['광닢 획득','+'+r1(((st.coinMul||1)-1)*100)+'%','몬스터가 떨구는 광닢']];
   const top=y+326;rr(x+12,top,w-24,22,5,'#e2d6ba');txt('특수 능력치',x+20,top+16,12,'#3a2a10','left','900');txt('장비 · 주문서 · 스킬 포함',x+w-20,top+16,10,'#7a6a50','right','700');
-  const cw=(w-24)/2;items.forEach(([a,b,tip],i)=>{const cx=x+12+(i%2)*cw,cy=top+28+Math.floor(i/2)*15;txt(a,cx+8,cy+10,11,'#7a6a50','left','700');txt(b,cx+cw-10,cy+10,11,'#3a2a10','right','800');hit(cx,cy,cw,15,()=>{},a==='원소 저항'?[a,...Elements.status(ch),'3초 안에 다른 원소로 공격하면 반응',...Elements.pairs.map(([a,b,n,v])=>EL[a].n+' + '+EL[b].n+' → '+n+' +'+v+'%'),'보스 효과 절반 · 대상별 대기 1.5초']:[a+' '+b,tip]);});}
+  const cw=(w-24)/2;items.forEach(([a,b,tip],i)=>{const cx=x+12+(i%2)*cw,cy=top+28+Math.floor(i/2)*15;txt(a,cx+8,cy+10,11,'#7a6a50','left','700');txt(b,cx+cw-10,cy+10,11,'#3a2a10','right','800');hit(cx,cy,cw,15,()=>{},a==='원소 피해·저항'?[a,...Elements.bonusStatus(ch),...Elements.status(ch).map(t=>t.replace(' ',' 저항 ')),'3초 안에 다른 원소로 공격하면 반응',...Elements.pairs.map(([a,b,n,v])=>EL[a].n+' + '+EL[b].n+' → '+n+' +'+v+'%'),'보스 효과 절반 · 대상별 대기 1.5초']:[a+' '+b,tip]);});}
 
 /* Keep skill damage and timing in the combat engine; attach finite sprite animation on accepted casts. */
 const _iconArt=icon;
@@ -7115,7 +7164,7 @@ LEG_SETS.forEach(([set,names,col],i)=>{const T=i+1,L=30*T,ref=sl=>{const c=[...L
   mk('lg'+T+'_boots',{name:names[3],slot:'boots',icon:'boots',base:bo,stats:Object.assign(up(bo.stats,1.35),{amp:3+T,speed:25}),desc:'「'+set+'」 전설 · 하의 (신발 칸)'});
   mk('lg'+T+'_ring',{name:names[4],slot:'ring',icon:'ring',base:ri,stats:Object.assign(up(ri.stats,1.35),{sklv:1,cdr:3+T,critx:3+T}),desc:'「'+set+'」 전설 · 반지'});});
 /* 드랍은 p9q: 필드 보스·지역 보스·장 보스에게서만 */
-Object.assign(ITEM_STAT_NAMES,{sklv:'모든 스킬 레벨',cdr:'재사용 대기 감소',amp:'피해 증폭'});
+Object.assign(ITEM_STAT_NAMES,{sklv:'모든 스킬 레벨',cdr:'재사용 대기 감소',amp:'전체 피해'});
 /* 이름·안내 */
 const _enName_lg=enName;enName=function(x){const it=ITEMS[iid(x)];const n=_enName_lg(x);return it&&it.legend?'【전설】'+n:n;};
 const _addItem_lg=addItem;addItem=function(id,n){const r=_addItem_lg(id,n);const it=ITEMS[id];if(it&&it.legend&&r!==false){toast('【전설】 '+it.name+' · 「'+it.set+'」 세트',4);logMsg('【전설】 '+it.name+'을(를) 얻었다','#ffa040');S.flash=Math.max(S.flash||0,0.3);}return r;};
@@ -7715,7 +7764,10 @@ const _enName_my=enName;enName=function(x){const it=ITEMS[iid(x)];const n=_enNam
 const _drawIcon_my=drawIcon;drawIcon=function(id,x,y,sc){_drawIcon_my(id,x,y,sc);const it=ITEMS[iid(id)];if(!it)return;
   const col=it.tide?'#58dfa3':it.relic?'#f6b746':it.mythic?'#b04aff':it.legend?'#ff3a3a':it.questItem?'#3ad0b8':null;if(!col)return;const s=16*sc;
   u.save();u.lineWidth=Math.max(2,sc);u.strokeStyle=col;u.shadowColor=col;u.shadowBlur=it.mythic?8:it.legend?5:0;u.strokeRect(x+1,y+1,s-2,s-2);u.restore();};
-const _updateTQ_qx=updateTQ;updateTQ=function(dt){_updateTQ_qx(dt);qxBackfill();};
+const _updateTQ_qx=updateTQ;updateTQ=function(dt){_updateTQ_qx(dt);qxBackfill();axBackfillOnce();};
+/* 불러온 저장마다 한 번: 예전에 얻은 세트·전설 등에 랜덤 옵션을 붙인다 */
+let axDoneFor=null;
+function axBackfillOnce(){if(S.state!=='play'||axDoneFor===S.inv)return;axDoneFor=S.inv;const n=axBackfillAll();if(n){save();toast('가진 세트·전설 장비 '+n+'개에 랜덤 옵션(✦)이 붙었다',4);}}
 
 /* Each awakening has its own visual path; authored prerequisites and level gates stay intact. */
 const AW_IDENTITY={
@@ -8220,7 +8272,7 @@ function themeFor(){if(!M)return null;if(VILLAGE_SCORE[M.id]&&M.safe!==false)ret
 
 /* ===== 주문서 (능력 덧바르기) =====
    장비마다 바를 수 있는 횟수: 일반 10번, 전설·신화 20번. 성공·실패와 상관없이 한 번 바르면 한 칸을 쓴다.
-   등급: 100%(조금) · 60%(보통) · 30%(크게). 능력 10가지 — 기본(공격력·방어·HP·힘·민첩) + 특수(재사용 감소·피해 증폭·치명타·스킬 피해·광 회복).
+   등급: 100%(조금) · 60%(보통) · 30%(크게). 능력 10가지 — 기본(공격력·방어·HP·힘·민첩) + 특수(재사용 감소·전체 피해·치명타·스킬 피해·광 회복).
    기본 능력은 바르는 장비의 레벨에 맞춰 오르고, 특수 능력은 고정값.
    장비에 「주문서 성공 / 총 횟수」가 이름과 설명에 붙는다.
    바르기: 인벤토리 「소비」 탭에서 주문서 클릭 → 지금 캐릭터가 착용한 장비 중 하나 선택. */
@@ -8231,7 +8283,7 @@ const SC_STATS=[
  ['str','힘',L=>[1,2+Math.floor(L/80),4+Math.floor(L/40)]],
  ['dex','민첩',L=>[1,2+Math.floor(L/80),4+Math.floor(L/40)]],
  ['cdr','재사용 감소',()=>[0.3,0.7,1.5],'%'],
- ['amp','피해 증폭',()=>[0.5,1,2.5],'%'],
+ ['amp','전체 피해',()=>[0.5,1,2.5],'%'],
  ['critx','치명타',()=>[0.5,1,2.5],'%'],
  ['skdmg','스킬 피해',()=>[0.5,1.2,3],'%'],
  ['lightRegen','광 회복',()=>[0.05,0.12,0.3],'/초']];
@@ -8268,7 +8320,7 @@ function scrollApply(t,sid){const x0=enGet(t),sc=ITEMS[sid]&&ITEMS[sid].scroll;i
       if(diff)x.tideScroll={...x.tideScroll,[sc.k]:(x.tideScroll?.[sc.k]||0)+diff};
     }burst(P.x+5,P.y+4,SC_COL[sc.p][1],24,100);toast('주문서 성공 · '+def[1]+' +'+val+(def[3]||'')+' ['+x.scOk+'/'+max+']',2.4);logMsg('주문서 성공 · '+it.name+' '+def[1]+' +'+val,'#a8e0ff');}
   else{toast('주문서가 타 버렸다 · 남은 '+(max-x.scN)+'번',2.4);}
-  const old=enGet(t);if(old&&typeof old==='object'){if(old.r)x.r=old.r;if(old.ax){x.ax=old.ax;x.q=old.q;}}
+  const old=enGet(t);if(old&&typeof old==='object'){if(old.r)x.r=old.r;if(old.ax){x.ax=old.ax;x.q=old.q;}for(const k of ['el','ek','axv'])if(old[k])x[k]=old[k];}
   if(t.bag!=null)S.inv.equip[t.bag]=x;else{C[t.who].eq[t.slot]=x;calc(C[t.who]);}save();}
 /* ---------- 바르는 곳: 인벤토리 「소비」에서 주문서를 클릭 → 지금 캐릭터가 착용한 장비 중 하나를 고른다 ---------- */
 function openScrollPick(sid){S.scPick={sid};}
@@ -8993,7 +9045,7 @@ drawTitle=function(){u.fillStyle='rgba(8,10,24,0.55)';u.fillRect(0,0,UW,UH);otxt
    문제: 단계별 장비 능력치가 (1+0.28×단계)로 직선이라, Lv55 이후에는 10레벨에 +4~5%밖에 오르지 않았다.
    그런데 떨어지는 장비는 ±15%로 굴려져서, Lv65 장비가 Lv55 장비보다 약하게 나오는 일이 잦았다.
    · 단계 장비: 단계마다 +8% (Lv22~47 구간은 지금과 거의 같고, Lv55 단계에서 +12% 한 번 뛴다)
-   · 굴림 폭: ±15% → -2%~+5% (p5y_rolls) — 다음 단계의 최저치가 이전 단계의 최고치보다 높다
+   · 굴림 폭: ±15% → -2%~+5% 로 좁혔다가, 사용자 요청으로 다시 -12%~+15% (p5y_rolls) — 옛 저장을 옮길 때는 좁은 폭을 쓴다
    · 전설·신화·전용·이벤트 장비도 같은 레벨의 단계 장비가 오른 비율만큼 함께 올린다
    · %·확률·레벨 능력치(재사용 감소, 피해 증폭, 치명, 스킬 피해, 스킬 레벨, 이동 속도 등)는 그대로
    · 이미 가진(굴려진) 장비도 불러올 때 새 곡선·새 굴림 폭으로 옮긴다 */
@@ -9013,7 +9065,7 @@ GameArt.gearCurve={factor:gcFactor,points:GC_PTS};
 /* 이미 굴려진 장비 옮기기: 옛 기본값 대비 굴림 비율(0.85~1.15)을 새 폭(0.98~1.05)으로 옮겨 새 기본값에 곱한다 */
 function gcMigrateInst(x){if(!x||typeof x!=='object'||typeof x.id!=='string'||!x.r||x.gc>=1)return 0;const it=ITEMS[x.id],old=GC_OLD[x.id];if(!it||!old){x.gc=1;return 0;}
   for(const k in x.r){const nb=it.stats[k],ob=old[k],v=x.r[k];if(typeof v!=='number'||typeof nb!=='number'||typeof ob!=='number'||!ob||GC_FLAT.has(k))continue;
-    const fo=Math.min(1.15,Math.max(0.85,v/ob)),fn=ROLL_LO+(fo-0.85)/0.3*(ROLL_HI-ROLL_LO);x.r[k]=gcRound(nb,fn);}
+    const fo=Math.min(1.15,Math.max(0.85,v/ob)),fn=0.98+(fo-0.85)/0.3*0.07;x.r[k]=gcRound(nb,fn);}
   x.gc=1;return 1;}
 function gcMigrateAll(){let n=0;const seen=new Set();const walk=(o,d)=>{if(!o||typeof o!=='object'||seen.has(o)||d>5)return;seen.add(o);if(typeof o.id==='string'&&o.r){n+=gcMigrateInst(o);return;}
    for(const k in o)walk(o[k],d+1);};walk(S.inv,0);for(const id in C)walk(C[id].eq,0);if(S.stash)walk(S.stash,0);
@@ -11116,12 +11168,15 @@ const Elements=(()=>{
    const el=it.element||theme(it,id),pct=weapon?0:[2,3,4,5][tier],off=weapon||ring;
    gear.set(id,{el,pct,off,weapon,tier,label:name(el)+(off?' 추가 피해 +':' 저항 +')+pct+'%'});
   }
-  const o=gear.get(id);if(!o.weapon)return o;
+  // 굴린 장비는 원소와 세기를 장비마다 따로 갖는다 (p5y rollElement)
+  let o=gear.get(id);const ek=typeof x==='object'&&x.ek||1;
+  if(typeof x==='object'&&(x.el||x.ek)){const pct=Math.round(o.pct*ek*10)/10,el=x.el||o.el;o={...o,el,pct,label:name(el)+(o.off?' 추가 피해 +':' 저항 +')+pct+'%'};}
+  if(!o.weapon)return o;
   const group=it.tide&&TideSets.active(x,ch||A());
   const stats=group?TideSets.effective(x,group):null;
   const attackTier=it.tide?.crown&&group?.count===5?3:o.tier;
   const atk=stats?stats.atk:it.type==='mgear'?refDmg()*it.stats.atk/100:enStats(x).atk;
-  const [min,max]=[[5,9],[9,15],[15,25],[20,30]][attackTier].map(n=>Math.max(1,Math.round((atk||0)*n/100)));
+  const [min,max]=[[5,9],[9,15],[15,25],[20,30]][attackTier].map(n=>Math.max(1,Math.round((atk||0)*n*ek/100)));
   return {...o,min,max,label:name(o.el)+' 피해 +'+min+'~'+max,effect:'평타 20% · 스킬별 상이 · '+effects[o.el]};
  }
  function identity(ch){return ch.id==='seon'&&S.g2?.proto?'dawn':ch.id;}
@@ -11129,9 +11184,13 @@ const Elements=(()=>{
  function resistance(ch,k){
   let v=innate[identity(ch)]?.includes(k)?10:0;
   for(const o of equipped(ch))if(!o.off&&o.el===k)v+=o.pct;
-  return Math.min(30,v);
+  v+=(ch.st?.rsa||0)+(ch.st?.['rs_'+k]||0);
+  return Math.min(40,Math.round(v*10)/10);
  }
  function status(ch){return keys.map(k=>[name(k),resistance(ch,k)]).filter(a=>a[1]).map(([n,v])=>n+' '+v+'%');}
+ // 랜덤 옵션 「원소 피해 증가」: 그 원소로 준 피해에 곱한다
+ const boost=(ch,k)=>1+(k?(ch.st?.eda||0)+(ch.st?.['ed_'+k]||0):0)/100;
+ function bonusStatus(ch){return keys.map(k=>{const p=Math.round((boost(ch,k)-1)*1000)/10,v=ch.st?.['ef_'+k];return p||v?name(k)+' 피해'+(p?' +'+p+'%':'')+(v?' · 추가 +'+axLow('ef_'+k,v)+'~'+v:''):'';}).filter(Boolean);}
  function label(e){const p=profile(e);return ' · 약점 '+name(p.weak)+' / 내성 '+name(p.res);}
  const isBoss=e=>e.boss||e.fboss||e.gb||e.g2boss||e.rboss||e.d.midp;
  let secondary=false;
@@ -11176,10 +11235,12 @@ const Elements=(()=>{
   let flat=0,weaponEl=null,reaction=false;
   let pct=rate(el),prime=keys.includes(el)?el:null;
   for(const o of equipped(ch))if(o.off){
-   if(o.weapon){weaponEl=o.el;flat=f.flat*SkillElements.bonus(ch,el,o.el)*(o.min+Math.floor(Math.random()*(o.max-o.min+1)))*rate(o.el)/100;}
+   if(o.weapon){weaponEl=o.el;flat=f.flat*SkillElements.bonus(ch,el,o.el)*(o.min+Math.floor(Math.random()*(o.max-o.min+1)))*rate(o.el)/100*boost(ch,o.el);}
    else pct+=o.pct*rate(o.el)/100;
    if(!prime&&o.weapon)prime=o.el;
   }
+  if(ch.st)for(const k of keys){const hi=ch.st['ef_'+k];if(!hi)continue;const lo=axLow('ef_'+k,hi);
+   flat+=f.flat*SkillElements.bonus(ch,el,k)*(lo+Math.floor(Math.random()*(hi-lo+1)))*rate(k)/100*boost(ch,k);}
   if(prime&&S.time>=(e.reactAt||0)){
    const match=k=>k&&pairs.find(([a,b])=>(a===prime&&b===k)||(b===prime&&a===k));
    const last=e.elementMark;
@@ -11189,7 +11250,7 @@ const Elements=(()=>{
     floats.push({x:e.x+e.w/2,y:e.y-24,t:pair[2],life:.85,col:'#ffe599'});
    }else e.elementMark={el:prime,until:S.time+3};
   }
-  return Math.max(1,Math.round(OddRelics.adjust(ch,e,(v*Math.min(165,pct)/100+flat)*(e.corrodedUntil>S.time?1.1:1),false,prime,reaction)));
+  return Math.max(1,Math.round(OddRelics.adjust(ch,e,(v*Math.min(165,pct)/100*(keys.includes(el)?boost(ch,el):1)+flat)*(e.corrodedUntil>S.time?1.1:1),false,prime,reaction)));
  }
  // 몬스터 갱신 중 발생하는 타격에만 공격자를 연결한다.
  let source=null,shot=false;
@@ -11201,7 +11262,7 @@ const Elements=(()=>{
   const old=source,x=e.x;source=e;try{updateMob(e,dt);if(e.rootUntil>S.time&&!e.gone){e.x=x;e.vx=0;}}finally{source=old;}}
  function projectile(p,dmg){const old=source;source=p.source;shot=true;try{hurtPlayer(dmg,p.x);}finally{source=old;shot=false;}}
  function incoming(ch,dmg){return source&&dmg>0?Math.max(1,Math.round(OddRelics.adjust(ch,source,dmg*(1-resistance(ch,profile(source).el)/100),true))):dmg;}
- return {isSecondary:()=>secondary,attacker:()=>source,isShot:()=>shot,profile,option,status,label,damage,proc,tick,projectile,incoming,resistance,pairs};
+ return {isSecondary:()=>secondary,attacker:()=>source,isShot:()=>shot,profile,option,status,bonusStatus,label,damage,proc,tick,projectile,incoming,resistance,pairs};
 })();
 
 /* 스킬 ID와 투자 기록은 유지하고 공격 형태에 따라 무기 기여도를 배분한다. */
@@ -11454,7 +11515,7 @@ const TideSets=(()=>{
   ['란의 바람길','wind',{speed:6},{cdr:4},{skdmg:6}],
   ['검은 해의 왕관','sun',{critx:5},{amp:8},{sklv:1}]
  ];
- const labels={critx:'치명타',skdmg:'스킬 피해',speed:'이동 속도',cdr:'재사용 감소',lightRegen:'광 회복/초',coinP:'광닢',amp:'피해 증폭',sklv:'스킬 레벨'};
+ const labels={critx:'치명타',skdmg:'스킬 피해',speed:'이동 속도',cdr:'재사용 감소',lightRegen:'광 회복/초',coinP:'광닢',amp:'전체 피해',sklv:'스킬 레벨'};
  const ids=[];
  for(const [i,[name,element,...steps]] of series.entries()){
   const lv=(i+1)*50;
@@ -11494,7 +11555,10 @@ const TideSets=(()=>{
   if(!t||g?.count!==5)return raw;
   const grade=t.crown?30:enCap(t.refID);
   const en=Math.round(ien(x)*grade/enCap(x));
-  const projected=enStats({id:t.crown?iid(x):t.refID,r:t.goal,en,sc:x.sc});
+  // 이 장비가 굴린 비율(88~115%)을 완성 능력치에도 그대로 얹는다. 랜덤 옵션(✦)은 완성 여부와 상관없이 더한다
+  const goalR={...t.goal};if(x.r)for(const k in goalR)if(rollable(k,it.stats[k])&&x.r[k])goalR[k]=goalR[k]*x.r[k]/it.stats[k];
+  if(!t.crown)for(const k in goalR)if(rollable(k,goalR[k]))goalR[k]=Math.round(goalR[k]);
+  const projected=enStats({id:t.crown?iid(x):t.refID,r:goalR,en,sc:x.sc,ax:x.ax});
   // 250의 2~4세트에서 이미 받은 신화 기본 옵션은 한 번만 더한다.
   if(t.crown){projected.amp-=8;projected.critx-=5;projected.sklv-=1;}
   const out={};

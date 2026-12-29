@@ -10,7 +10,7 @@ const TideSets=(()=>{
   ['란의 바람길','wind',{speed:6},{cdr:4},{skdmg:6}],
   ['검은 해의 왕관','sun',{critx:5},{amp:8},{sklv:1}]
  ];
- const labels={critx:'치명타',skdmg:'스킬 피해',speed:'이동 속도',cdr:'재사용 감소',lightRegen:'광 회복/초',coinP:'광닢',amp:'피해 증폭',sklv:'스킬 레벨'};
+ const labels={critx:'치명타',skdmg:'스킬 피해',speed:'이동 속도',cdr:'재사용 감소',lightRegen:'광 회복/초',coinP:'광닢',amp:'전체 피해',sklv:'스킬 레벨'};
  const ids=[];
  for(const [i,[name,element,...steps]] of series.entries()){
   const lv=(i+1)*50;
@@ -50,7 +50,10 @@ const TideSets=(()=>{
   if(!t||g?.count!==5)return raw;
   const grade=t.crown?30:enCap(t.refID);
   const en=Math.round(ien(x)*grade/enCap(x));
-  const projected=enStats({id:t.crown?iid(x):t.refID,r:t.goal,en,sc:x.sc});
+  // 이 장비가 굴린 비율(88~115%)을 완성 능력치에도 그대로 얹는다. 랜덤 옵션(✦)은 완성 여부와 상관없이 더한다
+  const goalR={...t.goal};if(x.r)for(const k in goalR)if(rollable(k,it.stats[k])&&x.r[k])goalR[k]=goalR[k]*x.r[k]/it.stats[k];
+  if(!t.crown)for(const k in goalR)if(rollable(k,goalR[k]))goalR[k]=Math.round(goalR[k]);
+  const projected=enStats({id:t.crown?iid(x):t.refID,r:goalR,en,sc:x.sc,ax:x.ax});
   // 250의 2~4세트에서 이미 받은 신화 기본 옵션은 한 번만 더한다.
   if(t.crown){projected.amp-=8;projected.critx-=5;projected.sklv-=1;}
   const out={};
