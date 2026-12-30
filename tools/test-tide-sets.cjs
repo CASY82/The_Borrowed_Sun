@@ -31,8 +31,12 @@ for(const file of ['index.html','geonnen/index.html']){
  run("wear([...group(50).slice(0,2),...group(100).slice(2)]);");
  assert.ok(run("A().st.speed>=4&&TideSets.groups(A())[50].count===2&&TideSets.groups(A())[100].count===3"));
  assert.ok(run("S.lv=70;calc(A());!TideSets.groups(A())[100]"));
- assert.ok(run("S.lv=250;const setTarget={d:{lv:50,xp:1}};Math.random=()=>.0059;!!TideSets.pick(setTarget)&&!TideSets.pick({...setTarget,noReward:true})"));
- assert.ok(run("Math.random=()=>.006;!TideSets.pick(setTarget)"));
+ run("S.lv=250;const setTarget={d:{lv:50,xp:1}};const tideHit=(r,o)=>{Math.random=()=>r;return !!TideSets.pick({...setTarget,...o})}");
+ // 드롭 확률: 일반 · 짙은 · 보스
+ for(const [o,rate] of [['{}',sequel?.002:.001],['{elite:true}',sequel?.01:.008],['{boss:true}',.05]]){
+  assert.ok(run(\`tideHit(\${rate*.99},\${o})&&!tideHit(\${rate},\${o})\`),o+' '+rate);
+  assert.ok(run(\`!tideHit(0,{...\${o},noReward:true})\`));
+ }
  assert.ok(run("Math.random=()=>0;drops=[];dropLoot({x:0,y:0,w:8,d:{lv:50,xp:1,drops:[],coin:[0,0]}});drops.some(d=>ids.includes(d.id))"));
  assert.ok(run("setTarget.d.lv=S.g2?.proto?190:240;let seq=[0,.999,.999];Math.random=()=>seq.shift();TideSets.pick(setTarget)==='tide_250_ring'"));
  console.log(file,'PASS');
