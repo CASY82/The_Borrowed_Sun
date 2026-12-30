@@ -4,7 +4,7 @@
 let sellAsk=null;
 const sellAskRare=x=>{const it=ITEMS[iid(x)];return it?it.mythic?'신화':it.legend?'전설':'':'';};
 /* 실제로 받는 값: 추가 능력치 하나마다 +50% (p5y_rolls sellEquip 과 같은 셈) */
-function sellAskPrice(x){const v=equipmentSalePrice(x),q=(x&&x.q)||0;return v+Math.round(v*0.5*q);}
+function sellAskPrice(x){return equipmentSalePrice(x);}
 const _sellRow_ask=sellRow;sellRow=function(row,tab,all){
   if(tab==='equip'&&sellAskRare(row.id)&&salePrice(row,tab)>0&&!itemLocked(tab,row)&&S.inv.equip[row.i]===row.id){sellAsk={row:{id:row.id,i:row.i}};return;}
   return _sellRow_ask(row,tab,all);};
