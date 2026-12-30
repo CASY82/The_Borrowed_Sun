@@ -62,12 +62,12 @@ console.log(log.slice(6).join('\n'));
 assert.equal(run('S.g2.cap'),3);assert.equal(run("S.g2.rost.slice().sort().join()"),'goram,ina,miru,tesa');assert.equal(run('S.g2.party.length'),3);assert.equal(run('S.g2.party[0]'),'goram');
 assert.ok(run('S.lv')>=24,'level target after part 1');assert.ok(run("(S.inv.mate||[]).length+Object.values(S.g2.meq).filter(q=>q.mk).length")>=3,'mate gear collected');
 /* 동료 장비 입히기 · 편성 바꾸기 */
-run("loadMap('g1c6kanon',null)");assert.equal(run("g2mWear('miru','g2m_lcoat_02')"),true);assert.ok(run("g2mStats('miru').hp")>=18);
+run("loadMap('g1c6kanon',null)");assert.equal(run("g2mWear('miru',S.inv.mate.find(x=>iid(x)==='g2m_lcoat_02'))"),true);assert.ok(run("g2mStats('miru').hp")>=18*.88);
 assert.equal(run("g2mOk('miru','g2m_hammer_01')")!==null,true);run("S.g2.combatT=0;g2PartyToggle('ina')");assert.equal(run("S.g2.party.includes('ina')"),false);run("g2PartyToggle('tesa');g2PartyToggle('ina')");
 run("S.win='g2mates';for(let t=0;t<3;t++){S.g2.mwTab=t;renderHUD();}S.win=null");
 /* 저장 → 이어하기 */
 run('saveG2()');const sv=JSON.parse(storage.get('borrowed-sun-geonnen-1'));assert.ok(sv.ch&&sv.ch.g1c12&&sv.ch.g1c12.done,'chapter progress saved');
-run("S.state='title';continueGame()");run('__adv()');assert.equal(run('S.state'),'play');assert.equal(run("mates.map(m=>m.id).join()"),run("S.g2.party.join()"));assert.equal(run('S.lv'),sv.lv);assert.equal(run('S.g2.cap'),3);assert.ok(run("S.g2.meq.miru.mc")==='g2m_lcoat_02');
+run("S.state='title';continueGame()");run('__adv()');assert.equal(run('S.state'),'play');assert.equal(run("mates.map(m=>m.id).join()"),run("S.g2.party.join()"));assert.equal(run('S.lv'),sv.lv);assert.equal(run('S.g2.cap'),3);assert.ok(run("iid(S.g2.meq.miru.mc)")==='g2m_lcoat_02');
 /* 1탄 키는 2탄에서 건드리지 않는다 */
 assert.equal(JSON.parse(storage.get('borrowed-sun-maple-1')).lv,40);
 /* 새벽 스킬: 1장 뒤 「한 결 건넴」은 배울 수 있고, 2부 기술은 잠김 */

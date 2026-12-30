@@ -47,7 +47,7 @@ ITEMS.g2m_ex_tesa3={name:'테사의 「건넬 빛」 칸',type:'mgear',who:'mate
 g2mSetDesc([4,5,6]);
 /* 꽃담이 로스터에 있으면 렌즈 날도 판다 (q5 g2MateShop과 같은 말 고르기 가게) */
 function g2MateShop(tier,who){const ks=['orb','ledger','tidebow','hammer'];if((S.g2.rost||[]).includes('kkotdam'))ks.push('lensblade');const L=ks.map(k=>'g2m_'+k+'_0'+tier);L.push('g2m_lcoat_0'+tier,'g2m_hcoat_0'+tier,'g2m_kp_0'+tier);
-  const ch=L.filter(id=>ITEMS[id]).map(id=>({label:ITEMS[id].name+' · '+ITEMS[id].price+' 광닢',fn:()=>{if(S.coins<ITEMS[id].price){toast('광닢이 모자라다',1.4);}else if(addItem(id,1)){S.coins-=ITEMS[id].price;toast(ITEMS[id].name+' · 동료 가방',1.6);save();}g2MateShop(tier,who);}}));
+  const ch=L.filter(id=>ITEMS[id]).map(id=>({label:ITEMS[id].name+' · '+ITEMS[id].price+' 광닢',fn:()=>{if(S.coins<ITEMS[id].price){toast('광닢이 모자라다',1.4);}else if(g2mBuy(id)){S.coins-=ITEMS[id].price;toast(ITEMS[id].name+' · 동료 가방',1.6);save();}g2MateShop(tier,who);}}));
   ch.push({label:'그만두기',fn:()=>{}});talk(who||'','동료 장비',['(가진 광닢 '+S.coins+') 동료 장비는 '+KT.g2Mates+' 동료 관리 창 「장비」 탭에서 입힌다.'],ch);}
 /* ---------- 몹 색 · 배경 ---------- */
 Object.assign(RAMPS,{g_deckdrop:{base:'norm',ramp:['#0a0a1a','#6a5aa0','#e8dcff']},g_portdrop:{base:'norm',ramp:['#3a1a02','#e08a20','#fff0a0']},

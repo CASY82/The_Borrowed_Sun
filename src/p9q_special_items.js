@@ -103,4 +103,4 @@ const _drawIcon_my=drawIcon;drawIcon=function(id,x,y,sc){_drawIcon_my(id,x,y,sc)
 const _updateTQ_qx=updateTQ;updateTQ=function(dt){_updateTQ_qx(dt);qxBackfill();axBackfillOnce();};
 /* 불러온 저장마다 한 번: 예전에 얻은 세트·전설 등에 랜덤 옵션을 붙인다 */
 let axDoneFor=null;
-function axBackfillOnce(){if(S.state!=='play'||axDoneFor===S.inv)return;axDoneFor=S.inv;const n=axBackfillAll();if(n){save();toast('가진 세트·전설 장비 '+n+'개에 랜덤 옵션(✦)이 붙었다',4);}}
+function axBackfillOnce(){if(S.state!=='play'||axDoneFor===S.inv)return;axDoneFor=S.inv;const n=axBackfillAll();if(n){save();toast('가진 세트·전설·유물 등 장비 '+n+'개에 랜덤 옵션(✦)이 붙었다',4);}}

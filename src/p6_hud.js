@@ -126,7 +126,7 @@ function itemTip(id0,extra=[]){const it=ITEMS[iid(id0)],stats=[],requirements=[]
    const effect=k==='sun'?'폭발 준비 '+base+' → '+(base-1)+'겹':k==='fire'?'화상 상한 '+base+' → '+(base+3)+'겹':it.desc;
    extra=[(on?'적용 중 · ':'장착 시 · ')+effect,...extra];
  }
- if(it.relic)extra=[it.relic.options,it.relic.trigger,...extra].filter(Boolean);
+ if(it.relic)extra=[relicText(id0),it.relic.trigger,...extra].filter(Boolean);
  const l=[enName(id0),...stats,...requirements,...(it.stats&&it.desc?[it.desc]:[]),...extra];
  l.itemCard={id:id0,name:enName(id0),stats,requirements,description:it.stats?it.desc:'',extra};return l;
 }
