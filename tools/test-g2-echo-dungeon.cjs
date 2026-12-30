@@ -76,7 +76,7 @@ ok(run("(()=>{const e=enemies.find(e=>e.ecBoss);return isFinite(e.x+e.y)})()"),'
 try{run("renderHUD()");ok(true,'보스 HP 막대 그리기');}catch(e){assert.fail('HUD '+e.message);}
 run("S.inv.etc.g2m_ecshard=0;S.inv.etc.g2m_ectoken=0;S.inv.mate=[];globalThis.__c0=S.coins;harvest(enemies.find(e=>e.ecBoss),true);__tick(80)");
 ok(run("ecRun.won&&(S.inv.etc.g2m_ecshard||0)>=28&&S.inv.etc.g2m_ectoken===2"),'첫 돌파 보상: 조각 '+run("S.inv.etc.g2m_ecshard")+' · 증표 2');
-ok(run("S.inv.mate.some(id=>/_07$/.test(id))"),'첫 돌파: 「가라앉은 이름」 한 벌');
+ok(run("S.inv.mate.some(x=>/_07$/.test(iid(x)))"),'첫 돌파: 「가라앉은 이름」 한 벌');
 ok(run("ecSt().bestT[4]>0&&ecSt().wkDepth[4]===1"),'깊이 기록');
 ok(run("(()=>{const p=M.portals.find(p=>p.label.includes('돌아가기'));return !(p.hidden&&p.hidden());})()"),'보스 뒤: 돌아가는 문 열림');
 const qs=run("JSON.stringify(S.quests.g2w_echo)");ok(/"step":1|"n":1/.test(qs)||run("qStepDone('g2w_echo')"),'주간 의뢰 진행 '+qs);
@@ -86,7 +86,7 @@ ok(run("S.inv.etc.g2m_ecshard>0&&S.inv.etc.g2m_ecshard<28"),'같은 주 두 번�
 /* 교환 · 세트 효과 */
 run("S.inv.etc.g2m_ecshard=1000;S.inv.etc.g2m_ectoken=50;S.inv.mate=[];__go(EC_LOBBY);ecShop(7)");run("__ch(0)");
 ok(run("S.inv.mate.length===1&&S.inv.etc.g2m_ecshard===940"),'교환: 가라앉은 이름 = 조각 60');
-run("S.talk=null;S.state='play';ecShop(8);__ch(3)");ok(run("S.inv.mate.some(id=>/_08$/.test(id))&&S.inv.etc.g2m_ectoken===40"),'교환: 전설 바닥의 빛 = 조각 150 + 증표 10');
+run("S.talk=null;S.state='play';ecShop(8);__ch(3)");ok(run("S.inv.mate.some(x=>/_08$/.test(iid(x)))&&S.inv.etc.g2m_ectoken===40"),'교환: 전설 바닥의 빛 = 조각 150 + 증표 10');
 run("S.lv=240;S.g2.meq.ina={mw:'g2m_tidebow_07',mc:'g2m_lcoat_07',mk:'g2m_kp_07'};S.g2.meq.goram={mw:'g2m_hammer_08',mc:'g2m_hcoat_08',mk:'g2m_kp_08'}");
 ok(run("(()=>{const f=g2mStats('ina');return f.skcd>=8&&f.skup===15})()"),'가라앉은 이름 3셋: 재사용 −8% · 위력 +15%');
 ok(run("(()=>{const f=g2mStats('goram');return f.skcd>=10&&f.grace===6})()"),'바닥의 빛 3셋: 재사용 −10% · 6초 유예');

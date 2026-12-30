@@ -37,21 +37,23 @@ const Elements=(()=>{
   const group=it.tide&&TideSets.active(x,ch||A());
   const stats=group?TideSets.effective(x,group):null;
   const attackTier=it.tide?.crown&&group?.count===5?3:o.tier;
-  const atk=stats?stats.atk:it.type==='mgear'?refDmg()*it.stats.atk/100:enStats(x).atk;
+  const atk=stats?stats.atk:it.type==='mgear'?refDmg()*(x?.r?.atk??it.stats.atk)/100:enStats(x).atk;
   const [min,max]=[[5,9],[9,15],[15,25],[20,30]][attackTier].map(n=>Math.max(1,Math.round((atk||0)*n*ek/100)));
   return {...o,min,max,label:name(o.el)+' 피해 +'+min+'~'+max,effect:'평타 20% · 스킬별 상이 · '+effects[o.el]};
  }
  function identity(ch){return ch.id==='seon'&&S.g2?.proto?'dawn':ch.id;}
  function equipped(ch){return Object.values(ch.eq||S.g2?.meq?.[ch.id]||{}).map(x=>option(x,ch)).filter(Boolean);}
+ // 2탄 동료는 st 가 없고 낀 장비의 합(g2mStats)을 쓴다
+ const stOf=ch=>ch.d&&!ch.d.guest&&typeof g2mStats==='function'?g2mStats(ch.id):ch.st;
  function resistance(ch,k){
   let v=innate[identity(ch)]?.includes(k)?10:0;
   for(const o of equipped(ch))if(!o.off&&o.el===k)v+=o.pct;
-  v+=(ch.st?.rsa||0)+(ch.st?.['rs_'+k]||0);
+  v+=(stOf(ch)?.rsa||0)+(stOf(ch)?.['rs_'+k]||0);
   return Math.min(40,Math.round(v*10)/10);
  }
  function status(ch){return keys.map(k=>[name(k),resistance(ch,k)]).filter(a=>a[1]).map(([n,v])=>n+' '+v+'%');}
  // 랜덤 옵션 「원소 피해 증가」: 그 원소로 준 피해에 곱한다
- const boost=(ch,k)=>1+(k?(ch.st?.eda||0)+(ch.st?.['ed_'+k]||0):0)/100;
+ const boost=(ch,k)=>{const st=k&&stOf(ch);return 1+(st?(st.eda||0)+(st['ed_'+k]||0):0)/100;};
  function bonusStatus(ch){return keys.map(k=>{const p=Math.round((boost(ch,k)-1)*1000)/10,v=ch.st?.['ef_'+k];return p||v?name(k)+' 피해'+(p?' +'+p+'%':'')+(v?' · 추가 +'+axLow('ef_'+k,v)+'~'+v:''):'';}).filter(Boolean);}
  function label(e){const p=profile(e);return ' · 약점 '+name(p.weak)+' / 내성 '+name(p.res);}
  const isBoss=e=>e.boss||e.fboss||e.gb||e.g2boss||e.rboss||e.d.midp;

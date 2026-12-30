@@ -48,7 +48,7 @@ function scrollApply(t,sid){const x0=enGet(t),sc=ITEMS[sid]&&ITEMS[sid].scroll;i
       if(diff)x.tideScroll={...x.tideScroll,[sc.k]:(x.tideScroll?.[sc.k]||0)+diff};
     }burst(P.x+5,P.y+4,SC_COL[sc.p][1],24,100);toast('주문서 성공 · '+def[1]+' +'+val+(def[3]||'')+' ['+x.scOk+'/'+max+']',2.4);logMsg('주문서 성공 · '+it.name+' '+def[1]+' +'+val,'#a8e0ff');}
   else{toast('주문서가 타 버렸다 · 남은 '+(max-x.scN)+'번',2.4);}
-  const old=enGet(t);if(old&&typeof old==='object'){if(old.r)x.r=old.r;if(old.ax){x.ax=old.ax;x.q=old.q;}for(const k of ['el','ek','axv'])if(old[k])x[k]=old[k];}
+  const old=enGet(t);if(old&&typeof old==='object'){if(old.r)x.r=old.r;if(old.ax){x.ax=old.ax;x.q=old.q;}for(const k of ['el','ek','rm','axv'])if(old[k])x[k]=old[k];}
   if(t.bag!=null)S.inv.equip[t.bag]=x;else{C[t.who].eq[t.slot]=x;calc(C[t.who]);}save();}
 /* ---------- 바르는 곳: 인벤토리 「소비」에서 주문서를 클릭 → 지금 캐릭터가 착용한 장비 중 하나를 고른다 ---------- */
 function openScrollPick(sid){S.scPick={sid};}

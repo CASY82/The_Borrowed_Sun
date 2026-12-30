@@ -5,9 +5,9 @@ for(const file of ['index.html','geonnen/index.html']){
  const assert=require('node:assert/strict'),run=s=>vm.runInContext(s,c);
  run(sequel?'g2NewGame()':'reset()');
  run("S.lv=250;S.time=10;A().ap.str=A().ap.dex=500;const ids=OddRelics.ids;const wear=(w,r)=>{A().eq={weapon:w,ring:r};calc(A())};const t={x:P.x,w:P.w,hp:800,hpMax:1000,d:{lv:250,xp:10,element:'ink'}}");
- assert.equal(run("new Set(ids).size"),20);
- assert.equal(run("ids.filter(id=>ITEMS[id].slot==='ring').length"),10);
- assert.ok(run("ids.every(id=>{const it=ITEMS[id],r=it.relic;wear(it.slot==='weapon'?id:'hook0',it.slot==='ring'?id:null);return !gearBlocked(A(),it)&&A().st.relics.length===1&&Object.keys(r.mods).length===3&&itemTip(id).itemCard.extra.includes(r.options)&&enName(id).includes('고유')&&!rollEquip(id,2).ax&&Elements.option(id).el===it.element})"));
+ assert.equal(run("new Set(ids).size"),27);
+ assert.equal(run("ids.filter(id=>ITEMS[id].slot==='ring').length"),17);
+ assert.ok(run("ids.every(id=>{const it=ITEMS[id],r=it.relic;wear(it.slot==='weapon'?id:'hook0',it.slot==='ring'?id:null);return !gearBlocked(A(),it)&&A().st.relics.length===1&&Object.keys(r.mods).length>=2&&itemTip(id).itemCard.extra.includes(r.options)&&enName(id).includes('고유')&&rollEquip(id,2).ax&&Object.keys(r.mods).every(k=>rollEquip(id,2).rm[k]>0)&&Elements.option(id).el===it.element})"));
  assert.ok(run("ids.every(id=>Object.values(MOBS).some(d=>d.xp>0&&OddRelics.pool(d.lv).includes(id)))"));
  assert.ok(run("Math.random=()=>0;!OddRelics.pick({...t,noReward:true})&&!OddRelics.pick({...t,d:{xp:5,lv:49}})"));
  assert.ok(run("wear('odd_50','odd_225');A().hp=1;t.boss=true;OddRelics.trigger(A(),t);A().buf.ward.amt>0"));

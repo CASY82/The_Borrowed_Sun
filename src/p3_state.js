@@ -56,7 +56,7 @@ function calc(ch){const st={str:innate(ch,'str'),dex:innate(ch,'dex'),light:inna
   const groups=Object.values(ch.eq).some(x=>ITEMS[iid(x)]?.tide)?TideSets.bonuses(ch,st):null;
   for(const sl in ch.eq){const it=ITEMS[iid(ch.eq[sl])];if(!it||!it.stats||gearBlocked(ch,it))continue;if(it.relic){
     (st.relics??=[]).push(it.relic);
-    for(const [k,v] of Object.entries(it.relic.mods))st[k]=(st[k]||0)+v;
+    for(const [k,v] of Object.entries(relicMods(ch.eq[sl])))st[k]=(st[k]||0)+v;
   }
   const es=it.tide?TideSets.effective(ch.eq[sl],groups[it.tide.lv]):enStats(ch.eq[sl]);for(const k in es)st[k]=(st[k]||0)+es[k];}
   const seon=ch.id==='seon',R=id=>rank(ch,id);

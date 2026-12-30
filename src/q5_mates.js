@@ -37,23 +37,46 @@ Object.assign(ITEMS,{
   g2m_ex_tesa2:{name:'테사의 금테 단추',type:'mgear',who:'mate',mslot:'mk',kind:'ex',owner:'tesa',tier:3,reqLv:20,stats:{atk:14,hp:12,skcd:10},price:0,desc:'이름 정표 · B02 「금테 창고의 고임」 첫 처치 — 케달이 문에서 떼어 준 단추'},
   g2m_ex_goram1:{name:'고람의 열석',type:'mgear',who:'mate',mslot:'mk',kind:'ex',owner:'goram',tier:3,reqLv:24,stats:{atk:8,hp:20,skcd:8},price:0,desc:'이름 정표 · 1부 12장 — 화로에서 꺼낸 따뜻한 돌'}});
 g2mSetDesc([2,3]);
-function g2mOk(mid,id){const it=ITEMS[id],d=MATES[mid];if(!it||it.type!=='mgear')return '동료 장비가 아니다';if(!d||d.guest)return '손님은 장비 칸이 없다';
+/* ---------- 동료 장비 굴림 (p5y 와 같은 방식) ----------
+   떨어지거나 보상·교환으로 얻은 동료 장비는 {id, r 기본 능력치(88~115%), el·ek 원소, ax 랜덤 옵션, q 개수}. 상점에서 산 것과 처음 들고 온 것은 id 문자열 그대로(고정).
+   옵션은 모두 % 이고, 동료 계산에서 정말 듣는 것만 둔다. */
+const MG_RANGE={atk:L=>[2,4+L/10],hp:L=>[2,4+L/10],def:L=>[1,2+L/40],amp:L=>[1,3+L/50],skup:L=>[2,5+L/15],skcd:L=>[2,4+L/30],bossdmg:L=>[1,4+L/40],eda:L=>[1,3+L/50],ed_:L=>[2,5+L/20],rs_:L=>[2,5+L/30],rsa:L=>[1,2+L/60],pot:L=>[5,10+L/10],recvHp:L=>[1,2+L/60]};
+const MG_NAMES={atk:'공격',hp:'HP',def:'받는 피해 감소',amp:'전체 피해 증가',skup:'고유 기술 피해 증가',skcd:'고유 기술 재사용 감소',pot:'물약 회복량',recvHp:'빛을 받을 때 HP 회복'};
+const MG_POOL={mw:[['amp','skup','skcd','bossdmg','eda','ed_'],['atk','hp']],mc:[['rs_','rsa','pot','recvHp','ed_','skcd'],['hp','def','atk']],mk:[['amp','skup','skcd','bossdmg','eda','ed_','rs_','rsa','pot','recvHp'],['atk','hp','def']]};
+const mgBounds=(k,L)=>MG_RANGE[k.replace(/_.*/,'_')](L).map(Math.round),mgName=k=>MG_NAMES[k]||axName(k);
+function mgAffixes(it){const w=it.legend?[0,0,45,40,15]:it.kind==='ex'?[0,25,45,30,0]:[0,50,34,13,3];let x=Math.random()*100,n=w.findIndex(v=>(x-=v)<0);if(n<0)n=2;
+  const A0=MG_POOL[it.mslot][0].filter(k=>!(k in it.stats)),B0=MG_POOL[it.mslot][1].slice(),ax={};
+  for(let i=0;i<n;i++){const from=!B0.length||A0.length&&Math.random()<.7?A0:B0,b=from.splice(Math.floor(Math.random()*from.length),1)[0];ax[b.endsWith('_')?b+AX_EL[Math.floor(Math.random()*AX_EL.length)]:b]=rint(...mgBounds(b,it.reqLv||1));}
+  return ax;}
+const mgVal=(v,f)=>Math.round(v*f*10)/10;
+function rollMgear(id){const it=ITEMS[id],o={id,r:{}};for(const k in it.stats)o.r[k]=mgVal(it.stats[k],ROLL_LO+Math.random()*(ROLL_HI-ROLL_LO));
+  rollElement(o,it);o.ax=mgAffixes(it);o.q=Object.keys(o.ax).length;return o;}
+/* 상점에서 팔지 않는 이름 정표·메아리 던전 장비(7·8단계)는 예전에 얻은 것에도 옵션을 한 번 붙인다 */
+function mgBackfillAll(){if(!g2On())return 0;let n=0;const fix=(a,k)=>{const it=ITEMS[iid(a[k])];if(!it||it.type!=='mgear'||typeof a[k]!=='string'||!(it.kind==='ex'||it.tier>=7))return;const ax=mgAffixes(it);a[k]={id:a[k],ax,q:Object.keys(ax).length};n++;};
+  const B=S.inv.mate||[];for(let i=0;i<B.length;i++)fix(B,i);for(const m in S.g2.meq||{})for(const s in S.g2.meq[m])fix(S.g2.meq[m],s);
+  if(n)for(const m in G2_MSTORE)mateCalc(G2_MSTORE[m]);return n;}
+const mgStats=x=>x&&x.r||ITEMS[iid(x)].stats,mgRow=x=>Object.entries(mgStats(x)).map(([k,v])=>({atk:'공격 +',hp:'HP +',def:'받는 피해 −',skcd:'재사용 −'}[k]||k)+v+'%').join(' · ');
+{const _it=itemTip;itemTip=function(x,extra=[]){const it=ITEMS[iid(x)];if(!it||it.type!=='mgear')return _it(x,extra);
+  const el=Elements.option(x),st=mgStats(x),stats=Object.entries(st).map(([k,v])=>mgName(k)+' '+v+'%'+(x.r?' ('+mgVal(it.stats[k],ROLL_LO)+'~'+mgVal(it.stats[k],ROLL_HI)+'%)':''));stats.push(el.label);if(el.effect)stats.push(el.effect);
+  if(x.ax)for(const k in x.ax){const b=mgBounds(k,it.reqLv||1);stats.push('✦ '+mgName(k)+' +'+x.ax[k]+'% ('+b[0]+'~'+b[1]+'%)');}
+  const requirements=['필요 레벨 '+(it.reqLv||1),'동료 전용 장비'],l=[enName(x),...stats,...requirements,it.desc,...extra];l.itemCard={id:x,name:enName(x),stats,requirements,description:it.desc,extra};return l;};}
+function g2mOk(mid,x){const id=iid(x),it=ITEMS[id],d=MATES[mid];if(!it||it.type!=='mgear')return '동료 장비가 아니다';if(!d||d.guest)return '손님은 장비 칸이 없다';
   if(it.reqLv>S.lv)return 'Lv '+it.reqLv+' 필요';
   if(it.mslot==='mw'&&G2M_WK[it.kind].who!==mid)return G2M_WK[it.kind].nm+' — 다른 동료의 무기';
   if(it.mslot==='mc'&&it.kind!==d.coat)return (it.kind==='heavy'?'무거운':'가벼운')+' 옷은 못 입는다';
   if(it.kind==='ex'&&it.owner!==mid)return (MATES[it.owner]||{}).name+'의 이름 정표';return null;}
 function g2Meq(mid){S.g2.meq=S.g2.meq||{};return S.g2.meq[mid]=S.g2.meq[mid]||{mw:null,mc:null,mk:null};}
-function g2mStats(mid){const o={atk:0,hp:0,def:0,skcd:0},eq=g2Meq(mid),tiers={};for(const s in eq){const it=ITEMS[eq[s]];if(!it)continue;for(const k in it.stats)o[k]=(o[k]||0)+it.stats[k];tiers[it.tier]=(tiers[it.tier]||0)+1;}
+function g2mStats(mid){const o={atk:0,hp:0,def:0,skcd:0},eq=g2Meq(mid),tiers={};for(const s in eq){const x=eq[s],it=ITEMS[iid(x)];if(!it)continue;for(const src of [mgStats(x),x.ax])for(const k in src)o[k]=Math.round(((o[k]||0)+src[k])*10)/10;tiers[it.tier]=(tiers[it.tier]||0)+1;}
   for(const t in tiers){const X=G2M_SETFX[t];if(X)for(const n in X)if(tiers[t]>=n)for(const k in X[n][0])o[k]=(o[k]||0)+X[n][0][k];}o.sets=tiers;return o;}
-function g2mWear(mid,id){const why=g2mOk(mid,id);if(why){toast(why,1.6);return false;}const i=S.inv.mate.indexOf(id);if(i<0)return false;const it=ITEMS[id],eq=g2Meq(mid);
+function g2mWear(mid,id){const why=g2mOk(mid,id);if(why){toast(why,1.6);return false;}const i=S.inv.mate.indexOf(id);if(i<0)return false;const it=ITEMS[iid(id)],eq=g2Meq(mid);
   S.inv.mate.splice(i,1);if(eq[it.mslot])S.inv.mate.push(eq[it.mslot]);eq[it.mslot]=id;const m=G2_MSTORE[mid];if(m)mateCalc(m);toast(MATES[mid].name+' · '+it.name,1.4);save();return true;}
 function g2mOff(mid,slot){const eq=g2Meq(mid);if(!eq[slot])return;if(S.inv.mate.length>=48){toast('동료 가방이 가득 찼다',1.4);return;}S.inv.mate.push(eq[slot]);eq[slot]=null;const m=G2_MSTORE[mid];if(m)mateCalc(m);save();}
-function g2mGive(mid,id){/* 합류 지급: 칸이 비면 바로 입힌다 */const it=ITEMS[id];if(!it)return;const eq=g2Meq(mid);if(!eq[it.mslot]&&!g2mOk(mid,id)){eq[it.mslot]=id;}else addItem(id,1);}
+function g2mGive(mid,id){/* 합류 지급: 칸이 비면 바로 입힌다 */const it=ITEMS[id];if(!it)return;const eq=g2Meq(mid);if(!eq[it.mslot]&&!g2mOk(mid,id)){eq[it.mslot]=rollMgear(id);}else addItem(id,1);}
 {const _ai=addItem;addItem=function(id,n){const it=ITEMS[id];if(!it||it.type!=='mgear')return _ai(id,n);S.inv.mate=S.inv.mate||[];n=n||1;
-  for(let i=0;i<n;i++){if(S.inv.mate.length>=48){toast('동료 가방이 가득 찼다 (48칸)',1.6);return false;}S.inv.mate.push(id);}
+  for(let i=0;i<n;i++){if(S.inv.mate.length>=48){toast('동료 가방이 가득 찼다 (48칸)',1.6);return false;}S.inv.mate.push(S._noRoll?id:rollMgear(id));}
   if(!S.g2.mgHint){S.g2.mgHint=1;hint('g2mgear','동료 장비를 얻었다 — '+KT.g2Mates+' 동료 관리 창 「장비」 탭에서 입힌다 (동료 가방)');}return true;};}
 {const _mc=mateCalc;mateCalc=function(m){const f=m.d.guest?{hp:0}:g2mStats(m.id);m.hpMul=(m.hpMul0||1)*(1+(f.hp||0)/100);_mc(m);};}
-{const _md=mateDmg;mateDmg=function(m,mult,e){const f=m.d.guest?{atk:0}:g2mStats(m.id);let v=_md(m,mult,e)*(1+(f.atk||0)/100);if(S.g2.beatT>S.time)v*=1.15;if(e&&e.g2mark2>S.time)v*=1.2;return Math.max(1,Math.round(v));};}
+{const _md=mateDmg;mateDmg=function(m,mult,e){const f=m.d.guest?{atk:0}:g2mStats(m.id);let v=_md(m,mult,e)*(1+(f.atk||0)/100);v*=1+(f.amp||0)/100;if(f.bossdmg&&e&&(e.boss||e.gb||e.g2boss||e.fboss||e.rboss))v*=1+f.bossdmg/100;if(S.g2.beatT>S.time)v*=1.15;if(e&&e.g2mark2>S.time)v*=1.2;return Math.max(1,Math.round(v));};}
 {const _hm=hurtMate;hurtMate=function(m,d,fx){const f=m.d.guest?{def:0}:g2mStats(m.id);let dd=d*(1-(f.def||0)/100);const arm=m.armorT>S.time;if(arm)dd*=g2TV('goram','armor',0.6);if(G2_ATK&&G2_ATK.g2weak>S.time)dd*=0.8;
   const vx=m.vx,vy=m.vy,og=m.onGround;_hm(m,dd,fx);if(arm&&!m.down){m.vx=vx;m.vy=vy;m.onGround=og;}};}
 /* 세트 효과가 듣는 자리: 물약 · 버티기(60초에 한 번) · 썩는 시간 · 네 번째 기본 공격 */
@@ -77,9 +100,11 @@ g2MateHold=m=>{const p=m.d.guest?0:g2mStats(m.id).hold;if(!p||m.holdT>S.time)ret
   else if(it.mslot==='mc'){const col=it.kind==='heavy'?'#7a5a3a':'#7a8ab0';px(col,3,3,10,11);px('#00000040',3,3,2,11);px(T,7,3,2,2);px('#ffffff40',9,6,2,6);}
   else{px('#c89a4a',7,1,2,5);px(it.kind==='ex'?'#ff9a7a':'#ffd27a',4,6,8,8);px('#fff2c8',6,8,3,3);px(T,5,13,6,1);}
   return MIC[k]=c;};}
+/* 상점 물건은 굴리지 않는다 */
+function g2mBuy(id){S._noRoll=true;try{return addItem(id,1);}finally{S._noRoll=false;}}
 /* 상점 (8-6 「상점」: 그 단계 일반 무기·옷, 굴림 없음) — 말 걸면 고르는 말로 산다 */
 function g2MateShop(tier,who){const L=[];for(const k of ['orb','ledger','tidebow','hammer'])L.push('g2m_'+k+'_0'+tier);L.push('g2m_lcoat_0'+tier,'g2m_hcoat_0'+tier,'g2m_kp_0'+tier);
-  const ch=L.map(id=>({label:ITEMS[id].name+' · '+ITEMS[id].price+' 광닢',fn:()=>{if(S.coins<ITEMS[id].price){toast('광닢이 모자라다',1.4);}else if(addItem(id,1)){S.coins-=ITEMS[id].price;toast(ITEMS[id].name+' · 동료 가방',1.6);save();}g2MateShop(tier,who);}}));
+  const ch=L.map(id=>({label:ITEMS[id].name+' · '+ITEMS[id].price+' 광닢',fn:()=>{if(S.coins<ITEMS[id].price){toast('광닢이 모자라다',1.4);}else if(g2mBuy(id)){S.coins-=ITEMS[id].price;toast(ITEMS[id].name+' · 동료 가방',1.6);save();}g2MateShop(tier,who);}}));
   ch.push({label:'그만두기',fn:()=>{}});talk(who||'','동료 장비',['(가진 광닢 '+S.coins+') 동료 장비는 '+KT.g2Mates+' 동료 관리 창 「장비」 탭에서 입힌다.'],ch);}
 
 /* ---------- 고유 기술 (3-2): 미루 몸빛 덮개 · 테사 막 −30% · 이나·에코 따라 하기 · 고람 불을 나누자 · 손님 ---------- */
@@ -145,7 +170,7 @@ function g2WinRise(id){const m=mates.find(o=>o.id===id);if(!m||!m.down)return fa
   if(chDone('g1c5')&&!S.g2.ex1){S.g2.ex1=1;}};}
 {const _ng=g2NewGame;g2NewGame=function(){_ng();S.inv.mate=[];S.g2.rost=['miru'];S.g2.cap=1;S.g2.meq={miru:{mw:'g2m_orb_01',mc:null,mk:null}};};}
 /* 1부 5장 끝: 테사 합류(칸 2) · B01 첫 처치 이름 정표 */
-{const c5=g2ChDef('g1c5'),_a=c5.g2after;c5.g2after=function(){_a.call(this);g2Join('tesa',{cap:2});if(!S.inv.mate.includes('g2m_ex_tesa1')&&g2Meq('tesa').mk!=='g2m_ex_tesa1')addItem('g2m_ex_tesa1',1);};}
+{const c5=g2ChDef('g1c5'),_a=c5.g2after;c5.g2after=function(){_a.call(this);g2Join('tesa',{cap:2});if(!S.inv.mate.some(x=>iid(x)==='g2m_ex_tesa1')&&iid(g2Meq('tesa').mk)!=='g2m_ex_tesa1')addItem('g2m_ex_tesa1',1);};}
 
 /* ---------- 동료 관리 창 (H) · 편성 · 장비 · 행동 (10-4 시안 11~13) ---------- */
 G2_KEYS.KeyH='g2Mates';g2BindKeys();(KEY_ACTIONS.find(g=>g[0]==='지휘 (건넨 해)')||KEY_ACTIONS[KEY_ACTIONS.length-1])[1].push(['g2Mates','동료 관리 창']);
@@ -159,7 +184,7 @@ G2_KEYS.KeyH='g2Mates';g2BindKeys();(KEY_ACTIONS.find(g=>g[0]==='지휘 (건넨 
     for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{b.classList.remove('on');release(k);});}
   const kb=document.getElementById('b-keys');if(kb&&kb.parentNode&&!document.getElementById('b-g2mates')){const b=document.createElement('button');b.id='b-g2mates';b.type='button';b.innerHTML='동료 (<span data-key="g2Mates">H</span>)';
     b.addEventListener('click',e=>{if(e&&e.currentTarget&&e.currentTarget.blur)e.currentTarget.blur();if(g2On())toggleWin('g2mates');});kb.parentNode.insertBefore(b,kb);}}catch(_){}})();
-{const _rh=renderHUD;renderHUD=function(){_rh();if(g2On()&&S.win==='g2mates'&&(S.state==='play'||S.state==='pause'))try{drawG2Mates();}catch(e){console.error(e);}};}
+{const _rh=renderHUD;renderHUD=function(){_rh();if(g2On()&&S.win==='g2mates'&&(S.state==='play'||S.state==='pause'))try{tip=null;drawG2Mates();drawTip();}catch(e){console.error(e);}};}
 function g2Rost(){return (S.g2.rost||['miru']).filter(id=>MATES[id]&&!MATES[id].guest);}
 function drawG2Mates(){const x=90,y=34,w=600,h=460,G=S.g2;panel(x,y,w,h,'동료 관리 ('+KT.g2Mates+')');const tabs=['편성','장비','기술','행동 설정'];
   tabs.forEach((t,i)=>btn(x+14+i*96,y+38,90,24,t,()=>{G.mwTab=i;},G.mwTab===i));
@@ -182,18 +207,19 @@ function drawG2Mates(){const x=90,y=34,w=600,h=460,G=S.g2;panel(x,y,w,h,'동료 
     txt('편성에서 빠진 동료도 레벨은 같이 오르고, 장비는 그대로 입고 있다.',x+w/2,y+h-16,11,'#7a6a50','center','500');}
   else if(G.mwTab===1){const id=R[Math.min(G.mwSel,R.length-1)]||'miru',d=MATES[id],eq=g2Meq(id),f=g2mStats(id);
     btn(x+14,y+72,28,24,'◀',()=>{G.mwSel=(G.mwSel+R.length-1)%R.length;});btn(x+214,y+72,28,24,'▶',()=>{G.mwSel=(G.mwSel+1)%R.length;});txt(d.name,x+128,y+90,15,'#3a2a10','center','900');
-    const SL=[['mw','무기'],['mc','옷'],['mk','정표']];SL.forEach(([s,nm],i)=>{const cy=y+106+i*50,it=ITEMS[eq[s]];rr(x+14,cy,228,44,6,'#fff8ea','#c8b48a');
-      if(it){u.drawImage(icon(eq[s]),x+20,cy+6,32,32);}txtFit(it&&s==="mw"?Elements.option(eq[s]).label:nm,x+60,cy+18,130,11,'#7a6a50','700');txtFit(it?it.name:'— 비어 있음',x+60,cy+36,130,12,'#3a2a10','800');
+    const SL=[['mw','무기'],['mc','옷'],['mk','정표']];SL.forEach(([s,nm],i)=>{const cy=y+106+i*50,it=ITEMS[iid(eq[s])];rr(x+14,cy,228,44,6,'#fff8ea','#c8b48a');
+      if(it){u.drawImage(icon(eq[s]),x+20,cy+6,32,32);}txtFit(it&&s==="mw"?Elements.option(eq[s]).label:nm,x+60,cy+18,130,11,'#7a6a50','700');txtFit(it?it.name:'— 비어 있음',x+60,cy+36,130,12,'#3a2a10','800');if(it)hit(x+14,cy,180,44,null,itemTip(eq[s]));
       if(it)btn(x+196,cy+10,40,24,'벗기',()=>g2mOff(id,s));});
     rr(x+14,y+262,228,24,6,'#e8dcc0');txt('두 번째 정표 · 신뢰 5에서 열림',x+128,y+278,11,'#8a7a60','center','700');
-    txt('공격 +'+f.atk+'% · HP +'+f.hp+'% · 받는 피해 −'+f.def+'%'+(f.skcd?' · 기술 재사용 −'+f.skcd+'%':''),x+128,y+306,11,'#3a2a10','center','700');
+    txtFit('공격 +'+Math.round(f.atk)+'% · HP +'+Math.round(f.hp)+'% · 피해 −'+Math.round(f.def)+'%'+(f.skcd?' · 재사용 −'+Math.round(f.skcd)+'%':''),x+16,y+306,226,10,'#3a2a10','700');
+    hit(x+14,y+292,228,20,null,[d.name+' · 장비 능력치 합',...Object.keys(f).filter(k=>f[k]&&(k in MG_NAMES||/^(eda|rsa|bossdmg|ed_|rs_)/.test(k))).map(k=>mgName(k)+' '+f[k]+'%')]);
     /* 낀 세트: 이름과 2셋·3셋 효과(켜진 것은 초록) */
     let sy=y+326;for(const t in G2M_SETNM){const n=f.sets[t]||0;if(!n)continue;txtFit(G2M_SETNM[t]+' '+n+'/3',x+16,sy,224,11,n>=2?'#4a7a2a':'#7a6a50','800');sy+=13;
       for(const k in G2M_SETFX[t]){txtFit((n>=k?'✓ ':'· ')+k+'셋 '+G2M_SETFX[t][k][1],x+22,sy,218,10,n>=k?'#4a7a2a':'#8a7a60',n>=k?'700':'500');sy+=12;}}
     txt(eq.mw?Elements.option(eq.mw).effect:'장비는 건넴을 대신하지 않는다 — 빛 0단이면 기본 공격뿐.',x+128,y+h-16,10,'#8a7a60','center','500');
     /* 동료 가방 */const B=S.inv.mate||[];txt('동료 가방 '+B.length+'/48',x+256,y+90,12,'#3a2a10','left','800');G.mwPage=Math.min(G.mwPage||0,Math.max(0,Math.ceil(B.length/7)-1));
-    B.slice(G.mwPage*7,G.mwPage*7+7).forEach((bid,j)=>{const it=ITEMS[bid],cy=y+100+j*46,why=g2mOk(id,bid);rr(x+256,cy,330,42,6,why?'#ece4d4':'#fffaf0','#c8b48a');u.globalAlpha=why?0.5:1;u.drawImage(icon(bid),x+262,cy+5,32,32);
-      txtFit(Elements.option(bid).label+" · "+it.name,x+300,cy+17,180,12,'#3a2a10','800');txtFit(why||Object.entries(it.stats).map(([k,v])=>({atk:'공격',hp:'HP',def:'받는 피해 −',skcd:'재사용 −'}[k]||k)+(k==='def'||k==='skcd'?'':' +')+v+'%').join(' · '),x+300,cy+34,190,10,why?'#a85a3a':'#5a4a30','600');u.globalAlpha=1;
+    B.slice(G.mwPage*7,G.mwPage*7+7).forEach((bid,j)=>{const it=ITEMS[iid(bid)],cy=y+100+j*46,why=g2mOk(id,bid);rr(x+256,cy,330,42,6,why?'#ece4d4':'#fffaf0','#c8b48a');u.globalAlpha=why?0.5:1;u.drawImage(icon(bid),x+262,cy+5,32,32);
+      txtFit(it.name+(bid.q?' ✦'+bid.q:''),x+300,cy+17,214,12,['#3a2a10','#3a2a10','#2a5a9a','#8a4ab0','#b05a10'][bid.q||0],'800');txtFit(why||mgRow(bid)+' · '+Elements.option(bid).label,x+300,cy+34,214,10,why?'#a85a3a':'#5a4a30','600');u.globalAlpha=1;hit(x+256,cy,262,42,null,itemTip(bid));
       btn(x+520,cy+9,58,24,'입히기',()=>g2mWear(id,bid),false,!!why||fight);});
     if(B.length>7){btn(x+256,y+h-40,40,22,'◀',()=>{G.mwPage=Math.max(0,G.mwPage-1);});btn(x+300,y+h-40,40,22,'▶',()=>{G.mwPage=G.mwPage+1;});}
     if(!B.length)txt('비어 있음 — 사냥터 고임에서 떨어지거나 상점에서 산다',x+420,y+130,11,'#8a7a60','center','600');}
