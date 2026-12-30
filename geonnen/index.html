@@ -10813,7 +10813,8 @@ const TideSets=(()=>{
  function pick(e){
   if(e.noReward||e.summon||e.d.noReward||!(e.d.xp>0)||!(e.d.lv>=50))return;
   const boss=e.boss||e.gb||e.fboss||e.rboss||e.g2boss||e.d.midp||e.kind==='post_raid';
-  const rate=boss?.09:(e.elite||e.d.elite)?.025:.006;
+  // 1탄은 2탄보다 시간당 3~4배 많이 잡으므로 더 낮게 둔다 (2026-12-30: 0.6·2.5·9%에서 낮춤)
+  const elite=e.elite||e.d.elite,rate=boss?.05:S.g2?.proto?(elite?.01:.002):(elite?.008:.001);
   if(Math.random()>=rate*Math.min(1.5,A().st.dropMul||1))return;
   const band=lv=>Math.min(5,Math.floor(lv/50))-1;
   const low=band(e.d.lv),high=e.d.lv>=(S.g2?.proto?185:230)?Math.max(low,band(S.lv)):low;
