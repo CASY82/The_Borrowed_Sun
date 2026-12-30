@@ -60,7 +60,13 @@ function drawG2Ready(){const id=S.g2.readyFor||g2AtStory();const n=g2ChDef(id);i
   if(ok&&pressed.ok){S.win=null;g2GoChapter(id);}}
 {const _dw=drawWin;drawWin=function(){if(S.win==='g2ready'&&g2On())return drawG2Ready();return _dw();};}
 /* 2탄 퀘스트만 보이게(1탄 퀘스트 목록은 2탄 쪽에서 숨김) · 저장 */
-{const _qa=qAvail;qAvail=function(id){if(g2On()&&!/^g2/.test(id))return false;return _qa(id);};}
+{const _qa=qAvail;qAvail=function(id){
+  if(g2On()){
+    if(!/^g2/.test(id))return false;
+    // 현지 기록원 반복 의뢰만 제한한다. 사냥터를 여는 장 준비·게시판 의뢰는 유지한다.
+    if(/^g2[rb]_G/.test(id)&&!g2FieldOpen(QUESTS[id].field))return false;
+  }
+  return _qa(id);};}
 {const _sz=g2Serialize;g2Serialize=function(){const o=_sz();o.q2={};for(const k in S.quests)if(/^g2/.test(k))o.q2[k]=S.quests[k];o.pets=Array.isArray(S.pets)?S.pets.slice():[];o.pet=S.pet||null;o.readyFor=S.g2.readyFor||null;o.fbT=S.g2.fbT||{};return o;};}
 {const _ct=g2Continue;g2Continue=function(o){_ct(o);if(o&&o.q2)Object.assign(S.quests,o.q2);if(o&&Array.isArray(o.pets)){S.pets=o.pets.slice();S.pet=o.pet||null;}S.g2.fbT=(o&&o.fbT)||{};if(typeof petShareSync==='function')petShareSync();};}
 {const _ng=g2NewGame;g2NewGame=function(){_ng();if(typeof petShareSync==='function')petShareSync();};}

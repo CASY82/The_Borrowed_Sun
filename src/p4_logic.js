@@ -290,7 +290,10 @@ function buy(id){const it=ITEMS[id];if(S.coins<it.price){toast('광닢이 모자
 function equipmentSalePrice(id){
   const it=ITEMS[iid(id)];
   if(it.starter)return S.lv>=10?1:0;
-  return it.price===0?0:Math.max(1,Math.round((it.price||100)*0.25*(1+0.1*ien(id))));
+  if(it.price===0)return 0;
+  const base=Math.max(1,Math.round((it.price||100)*0.25*(1+0.1*ien(id))));
+  // 상점 목록, 판매 확인, 지급과 기록에 같은 옵션 할증을 쓴다.
+  return base+Math.round(base*0.5*(id.q||0));
 }
 function sellEquip(idx){const id=S.inv.equip[idx],v=equipmentSalePrice(id);if(!v)return;S.inv.equip.splice(idx,1);S.coins+=v;logMsg(enName(id)+' 판매 · 광닢 +'+v,'#ffe08a');}
 function sellEtc(id){const it=ITEMS[id];const n=S.inv.etc[id];if(!n)return;const v=it.sell*n;delete S.inv.etc[id];S.coins+=v;logMsg(it.name+' '+n+'개 판매 · 광닢 +'+v,'#ffe08a');}

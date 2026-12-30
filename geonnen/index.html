@@ -1041,7 +1041,10 @@ function buy(id){const it=ITEMS[id];if(S.coins<it.price){toast('광닢이 모자
 function equipmentSalePrice(id){
   const it=ITEMS[iid(id)];
   if(it.starter)return S.lv>=10?1:0;
-  return it.price===0?0:Math.max(1,Math.round((it.price||100)*0.25*(1+0.1*ien(id))));
+  if(it.price===0)return 0;
+  const base=Math.max(1,Math.round((it.price||100)*0.25*(1+0.1*ien(id))));
+  // 상점 목록, 판매 확인, 지급과 기록에 같은 옵션 할증을 쓴다.
+  return base+Math.round(base*0.5*(id.q||0));
 }
 function sellEquip(idx){const id=S.inv.equip[idx],v=equipmentSalePrice(id);if(!v)return;S.inv.equip.splice(idx,1);S.coins+=v;logMsg(enName(id)+' 판매 · 광닢 +'+v,'#ffe08a');}
 function sellEtc(id){const it=ITEMS[id];const n=S.inv.etc[id];if(!n)return;const v=it.sell*n;delete S.inv.etc[id];S.coins+=v;logMsg(it.name+' '+n+'개 판매 · 광닢 +'+v,'#ffe08a');}
@@ -5596,8 +5599,6 @@ const _addItem_r=addItem;addItem=function(id,n){const it=ITEMS[id];S._lastRoll=n
 const _buy_r=buy;buy=function(id){S._noRoll=true;try{_buy_r(id);}finally{S._noRoll=false;}};
 /* 정예·보스 드롭은 더 좋은 확률 */
 const _dropLoot_r=dropLoot;dropLoot=function(e){const n0=drops.length;_dropLoot_r(e);const rq=e.elite?1:(e.boss||e.fboss||e.rboss||(e.gb))?2:0;for(const d of drops.slice(n0))d.rq=rq;};
-/* 판매가: 추가 능력치 1개마다 +50% */
-const _sellEquip_r=sellEquip;sellEquip=function(idx){const x=S.inv.equip[idx],q=(x&&x.q)||0;if(!q||ITEMS[iid(x)].starter)return _sellEquip_r(idx);const c0=S.coins;_sellEquip_r(idx);const got=S.coins-c0;S.coins+=Math.round(got*0.5*q);};
 
 /* ===== 새 몸 모양 10종 (기존 도트 방식: 회색 단계로 그리고 RAMPS 색으로 다시 칠함, 흰 눈·검은 테두리는 유지) =====
    정령(wisp) · 골렘(golem) · 태엽 인형(doll) · 가면 그늘(mask) · 새(bird) · 물고기·고래(fish) · 장부(book) · 톱니(gear) · 씨앗(plant) · 등잔귀(lamp) */
@@ -13532,7 +13533,7 @@ if(typeof g2Serialize!=='function')AW45.init(1);
 let sellAsk=null;
 const sellAskRare=x=>{const it=ITEMS[iid(x)];return it?it.mythic?'신화':it.legend?'전설':'':'';};
 /* 실제로 받는 값: 추가 능력치 하나마다 +50% (p5y_rolls sellEquip 과 같은 셈) */
-function sellAskPrice(x){const v=equipmentSalePrice(x),q=(x&&x.q)||0;return v+Math.round(v*0.5*q);}
+function sellAskPrice(x){return equipmentSalePrice(x);}
 const _sellRow_ask=sellRow;sellRow=function(row,tab,all){
   if(tab==='equip'&&sellAskRare(row.id)&&salePrice(row,tab)>0&&!itemLocked(tab,row)&&S.inv.equip[row.i]===row.id){sellAsk={row:{id:row.id,i:row.i}};return;}
   return _sellRow_ask(row,tab,all);};
@@ -18304,7 +18305,13 @@ function drawG2Ready(){const id=S.g2.readyFor||g2AtStory();const n=g2ChDef(id);i
   if(ok&&pressed.ok){S.win=null;g2GoChapter(id);}}
 {const _dw=drawWin;drawWin=function(){if(S.win==='g2ready'&&g2On())return drawG2Ready();return _dw();};}
 /* 2탄 퀘스트만 보이게(1탄 퀘스트 목록은 2탄 쪽에서 숨김) · 저장 */
-{const _qa=qAvail;qAvail=function(id){if(g2On()&&!/^g2/.test(id))return false;return _qa(id);};}
+{const _qa=qAvail;qAvail=function(id){
+  if(g2On()){
+    if(!/^g2/.test(id))return false;
+    // 현지 기록원 반복 의뢰만 제한한다. 사냥터를 여는 장 준비·게시판 의뢰는 유지한다.
+    if(/^g2[rb]_G/.test(id)&&!g2FieldOpen(QUESTS[id].field))return false;
+  }
+  return _qa(id);};}
 {const _sz=g2Serialize;g2Serialize=function(){const o=_sz();o.q2={};for(const k in S.quests)if(/^g2/.test(k))o.q2[k]=S.quests[k];o.pets=Array.isArray(S.pets)?S.pets.slice():[];o.pet=S.pet||null;o.readyFor=S.g2.readyFor||null;o.fbT=S.g2.fbT||{};return o;};}
 {const _ct=g2Continue;g2Continue=function(o){_ct(o);if(o&&o.q2)Object.assign(S.quests,o.q2);if(o&&Array.isArray(o.pets)){S.pets=o.pets.slice();S.pet=o.pet||null;}S.g2.fbT=(o&&o.fbT)||{};if(typeof petShareSync==='function')petShareSync();};}
 {const _ng=g2NewGame;g2NewGame=function(){_ng();if(typeof petShareSync==='function')petShareSync();};}
