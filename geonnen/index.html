@@ -9670,6 +9670,8 @@ function drawStoryCross(){if(!storyCross)return;storyCross.t+=1/60;const a=Math.
 {const _rh=renderHUD;renderHUD=function(){_rh();drawStoryCross();};}
 /* 도착한 페이지의 #from= 표식을 읽고 주소에서 지운다 */
 function takeArrivalHash(){const m=/(?:^#|&)from=(sun1|sun2)/.exec(location.hash||'');if(!m)return null;try{history.replaceState(null,'',location.pathname+location.search);}catch(_){}return m[1];}
+/* 타이틀 아래 「외전」 단추: 쿼터뷰로 걷는 「지은 해」(oejeon/). 저장이 따로이고 잠금이 없다. 1탄은 p9zv, 2탄은 q0 의 타이틀이 부른다 */
+function sideStoryBtn(url){btn(UW/2-150,474,300,30,'외전 · 쿼터뷰 「지은 해」 ▸',()=>crossStory(url));}
 
 /* 동물·원소 정령 몬스터 (1탄·2탄 공용 그림·정의). Lv70~200 사냥터에 지역 성격에 맞춰 섞어 둔다.
    빛빚 세계관: 해가 돌며 빛이 흐르는 곳마다 짐승이 살고, 고이거나 넘친 빛·물·불·바람은 정령이 되어 떠돈다.
@@ -14597,6 +14599,7 @@ drawTitle=function(){u.fillStyle='rgba(6,10,20,0.78)';u.fillRect(0,0,UW,UH);cons
   txt(G2_READY?'1부 「늦은 해」부터 3부까지 · 새벽과 동료들':'지금은 길만 열려 있다 · 이야기는 곧 이어진다',UW/2,436,13,'#c8b48c','center','600');};
 /* 도착: #from=sun1 → 해시를 지우고 이어하기(저장이 있고 준비되었을 때) */
 setTimeout(()=>{const from=takeArrivalHash();refreshLoad();if(from==='sun1'&&S.state==='title'&&g2Unlocked()&&loadG2()&&G2_READY)continueGame();},0);
+{const _dt=drawTitle;drawTitle=function(){_dt();sideStoryBtn('../oejeon/index.html');};}
 
 /* ===== 2탄 M2 · 그림 — 새벽 · 테사 몸, 고임 몹 모양, 2탄 배경 테마 (기획서 v1.5 10-1 · 10-2) =====
    AI 그림 생성 없이 1탄 도트 방식(drawChibi · SHAPES · RAMPS · defTheme)으로 그린다. 2탄 빌드에만 들어간다. */

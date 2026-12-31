@@ -126,13 +126,13 @@ const SELFSWEEP=new Set(['w_smash','w_brand']);/* 제 자국을 스스로 그리
 Object.assign(PFX,{
  /* 팽이 돌기: 날 두 자루가 몸을 싸고 돈다 */
  spin(f,u,X,Y){const R0=f.r*U,b=f.n*2.1+u*2.6,S=L5.steel;for(const k of [0,1]){const a0=b+k*Math.PI;for(let i=0;i<60;i++){const q=i/60,a=a0-2.5+q*2.5,w=1+9*q,sn=Math.sin(a);for(let j=0;j<w;j++)PIX.px(X+Math.cos(a)*(R0-j*.7),Y+2+sn*(R0-j*.7)*.36,S[j<2?4:j<5?3:2]);}const c=Math.cos(a0),n=Math.sin(a0);PIX.line(X+c*8,Y-2+n*3,X+c*R0,Y+2+n*R0*.36,3,S[4]);}for(let i=0;i<3;i++)PIX.ell(X,Y-12-i*9,R0*(.55-i*.1),5-i,L5.wind[3-i%2],1.2);dust(X,Y+12,5,u,R0,L5.earth,f.n%9);},
- sig(f,u,X,Y){const h=G.hero;if(SIGBODY.has(f.id)){X=Math.round(SX(h.x)+OXo);Y=Math.round(SY(0,h.y)+OYo);}SIG[f.id](f,u,X,Y,f.dir||1);},
+ sig(f,u,X,Y){const h=G.hero;if(SIGBODY.has(f.id)){X=Math.round(SX(h.x,h.y)+OXo);Y=Math.round(SY(h.x,h.y)+OYo);}SIG[f.id](f,u,X,Y,f.dir||1);},
  /* 여럿이 함께 쓰는 것들도 모두 도트로 */
  ring(f,u,X,Y){const p=PIX.ramp(f.c),r=f.r*U*(.3+ease(u)*.7);PIX.keep(1-u*.7);for(let i=0;i<=60;i++){const a=Math.PI*(1+i/60);if(i%5===4)continue;PIX.rect(X+Math.cos(a)*r,Y+Math.sin(a)*r,2,2,p[i%2?3:2]);}PIX.ell(X,Y,r,Math.max(2,r*.08),p[2],1);},
  boom(f,u,X,Y){const v=parseInt(f.c.slice(1),16),r=v>>16,b=v&255;PFX.burst(Object.assign(f,{ty:r>b+60?'fire':r<b-20?'cold':'ash'}),u,X,Y-8);},
  fist(f,u,X,Y){const p=L5.paper,q=Math.min(1,u*3),y=Y-34*(1-q);PIX.keep(u<.6?1:(1-u)*2.5);SPR(['.3333333..','3444444433','3433434343','3433434343','3444444443','3444444443','.34444433.','..333333..'],X,y-13,p,{s:3});if(u>.3){PIX.ell(X,Y,14+u*24,4,p[3],2);chips(X,Y-3,6,u,24,p,3);}},
  glyph(f,u,X,Y){PIX.keep(1-u);PIX.glyph(f.v,X,Y-44-u*12,L5.sun[4],2);},
- potlob(f,u){const x=LERP(f.x,f.x2,u),y=LERP(f.y,f.y2,u),px=SX(x)+OXo,py=SY(0,y)+OYo-12-Math.sin(u*Math.PI)*38,p=L5.earth;PIX.ball(px,py,7,PIX.ramp('#b5653f'));PIX.rect(px-3,py-10,7,3,p[3]);PIX.flame(px,py-9,9,FR10()*2,L5.fire);for(let i=1;i<4;i++)PIX.puff(px-Math.sign(f.x2-f.x)*i*8,py+i*2,4-i*.7,L5.smoke);},
+ potlob(f,u){const x=LERP(f.x,f.x2,u),y=LERP(f.y,f.y2,u),px=SX(x,y)+OXo,py=SY(x,y)+OYo-12-Math.sin(u*Math.PI)*38,p=L5.earth;PIX.ball(px,py,7,PIX.ramp('#b5653f'));PIX.rect(px-3,py-10,7,3,p[3]);PIX.flame(px,py-9,9,FR10()*2,L5.fire);for(let i=1;i<4;i++)PIX.puff(px-Math.sign(f.x2-f.x)*i*8,py+i*2,4-i*.7,L5.smoke);},
  potburst(f,u,X,Y){const p=PIX.ramp('#b5653f');PFX.burst(Object.assign(f,{ty:'fire'}),u,X,Y-6);for(let i=0;i<10;i++){const a=-Math.PI*(i+.5)/10,r=(16+f.r*U*ease(u));PIX.rect(X+Math.cos(a)*r-3,Y-4+Math.sin(a)*r+u*u*34,7*(1-u)+1,5*(1-u)+1,p[2+i%2]);}},
  flame(f,u,X,Y){const d=Math.cos(f.a)<0?-1:1;for(let i=0;i<15;i++){const a=f.a+(hash2(i,1,f.x*9|0)-.5)*1.5*f.w,r=f.r*U*CL(.12+(.35+.65*hash2(i,2,3))*(.35+u*.65),0,1),z=2+r*.05;PIX.keep(1-u*.6);PIX.disc(X+Math.cos(a)*r,Y-12+Math.sin(a)*r,z,L5.fire[r<f.r*U*.35?4:r<f.r*U*.6?3:r<f.r*U*.85?2:1]);if(i%4===0)PIX.flame(X+Math.cos(a)*r,Y-10+Math.sin(a)*r,z*3,FR10()+i,L5.fire);}},
  /* 맞은 자리: 갈래마다 다른 작은 자국 */
@@ -140,7 +140,7 @@ Object.assign(PFX,{
 });
 Object.assign(PSHOT,{
  ember(s,X,Y,a){const p=L5.fire;for(let i=1;i<6;i++)PIX.disc(X-Math.cos(a)*i*4,Y-Math.sin(a)*i*4+(i%2),3.4-i*.5,i<3?p[2]:i<5?p[1]:L5.smoke[2]);PIX.ball(X,Y,4.4,p);},
- sunball(s,X,Y){const r=14*Math.sqrt(s.g||1),p=PIX.ramp('#b5653f'),y=Y-4,dr=Math.sign(s.vx)||1;PIX.sun(X,y,r*.8,G.t*30*dr,L5.fire,9);PIX.ball(X,y,r,p);for(let i=0;i<5;i++){let a=G.t*5*dr+i*1.257,x=X,q=y;for(let j=1;j<4;j++){const nx=X+Math.cos(a+(j%2)*.35)*r*j*.31,ny=y+Math.sin(a+(j%2)*.35)*r*j*.31;PIX.line(x,q,nx,ny,1,L5.fire[3+j%2]);x=nx;q=ny;}}for(let i=0;i<4;i++)PIX.puff(X-dr*(r+5+i*7),Y+7-((G.t*20+i*3)%7),4-i*.7,L5.earth);}
+ sunball(s,X,Y){const r=14*Math.sqrt(s.g||1),p=PIX.ramp('#b5653f'),y=Y-4,dr=Math.sign(SX(s.vx,s.vy))||1;PIX.sun(X,y,r*.8,G.t*30*dr,L5.fire,9);PIX.ball(X,y,r,p);for(let i=0;i<5;i++){let a=G.t*5*dr+i*1.257,x=X,q=y;for(let j=1;j<4;j++){const nx=X+Math.cos(a+(j%2)*.35)*r*j*.31,ny=y+Math.sin(a+(j%2)*.35)*r*j*.31;PIX.line(x,q,nx,ny,1,L5.fire[3+j%2]);x=nx;q=ny;}}for(let i=0;i<4;i++)PIX.puff(X-dr*(r+5+i*7),Y+7-((G.t*20+i*3)%7),4-i*.7,L5.earth);}
 });
 /* 화살은 스킬마다 다른 깃과 꼬리를 단다 */
 const ARROWTAIL={
@@ -163,7 +163,7 @@ PZONE.ashwave=(z,X,Y,k)=>{const d=z.sd,p=L5.ash,H=62*k;for(let i=0;i<76;i++){con
 /* 회오리 속 재는 불빛이 아니라 식은 재 빛 */
 PSHOT.vortex=(s,X,Y)=>{const ash=s.glow==='ash',k=Math.min(1,s.t*5,(s.life-s.t)*4);PIX.twister(X,Y+12,56*k,s.r*U*.66,G.t*22,ash?L5.ash:L5.steel,ash?L5.smoke:L5.wind);if(ash){for(let i=0;i<9;i++){const a=G.t*8+i*.7,z=i/9;PIX.rect(X+Math.cos(a)*s.r*U*(.2+z*.5),Y+10-z*52*k,2,2,L5.fire[2+i%2]);}for(const d of [-1,1])PIX.puff(X+d*(14+Math.sin(G.t*9+d)*4),Y+8,6,L5.ash);}else{for(let i=0;i<4;i++){const a=G.t*9+i*1.57;PIX.crescent(X+Math.cos(a)*s.r*U*.6,Y-16-i*6,9,a,-.5,L5.steel);}dust(X,Y+12,5,(G.t*2)%1,s.r*U*.6,L5.earth,3);}};
 /* 몸에 걸려 있는 동안 */
-function pixHero2(h){const X=Math.round(SX(h.x)+OXo),Y=Math.round(SY(0,h.y)+OYo),B=h.bf||{},t=G.t;PIX.keep(1);
+function pixHero2(h){const X=Math.round(SX(h.x,h.y)+OXo),Y=Math.round(SY(h.x,h.y)+OYo),B=h.bf||{},t=G.t;PIX.keep(1);
  if(h.quilt>0){PIX.keep(.9);pQuilt(X-(h.fl?-2:2),Y-25,18,14,t*3);PIX.keep(1);}
  if(B.clay)for(let i=0;i<3;i++)PIX.rect(X-7+i*5,Y-19+i*4,3,2,PIX.ramp('#b5764a')[3]);
  if(B.hot)for(let i=0;i<4;i++){const q=(t*1.1+i/4)%1;PIX.keep(1-q);SPR(i%2?HEART:PIX.SP.sparkS,X-12+i*8,Y-8-q*32,i%2?L5.seal:L5.sun);}

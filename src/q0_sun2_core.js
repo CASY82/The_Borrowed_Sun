@@ -78,3 +78,4 @@ drawTitle=function(){u.fillStyle='rgba(6,10,20,0.78)';u.fillRect(0,0,UW,UH);cons
   txt(G2_READY?'1부 「늦은 해」부터 3부까지 · 새벽과 동료들':'지금은 길만 열려 있다 · 이야기는 곧 이어진다',UW/2,436,13,'#c8b48c','center','600');};
 /* 도착: #from=sun1 → 해시를 지우고 이어하기(저장이 있고 준비되었을 때) */
 setTimeout(()=>{const from=takeArrivalHash();refreshLoad();if(from==='sun1'&&S.state==='title'&&g2Unlocked()&&loadG2()&&G2_READY)continueGame();},0);
+{const _dt=drawTitle;drawTitle=function(){_dt();sideStoryBtn('../oejeon/index.html');};}
