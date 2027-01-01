@@ -76,3 +76,5 @@ body.rift #bossbar{top:calc(max(10px,env(safe-area-inset-top)) + 46px)}
 .rsel{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 0 2px}.rsel div{min-width:104px;text-align:center;font-size:15px}.rsel div b{font-size:34px;line-height:1.1;font-weight:800;color:#d6c6f6;margin-right:3px;font-variant-numeric:tabular-nums}.rc{text-align:center}.rgo{width:100%;min-height:42px;margin-top:10px;font-weight:700;font-size:15px}.rh{margin:0;padding-left:18px}.rh li{margin:4px 0}
 body.rift #track{display:none}body.touch.rift #riftbar{top:80px}body.touch.rift #bossbar{top:122px}
 @media (max-width:620px){#riftbar p{font-size:12px;gap:5px}#riftbar span{font-size:11px}#riftbar em{font-size:16px}#riftbar,body.rift #bossbar{width:min(300px,60vw)}body.touch.rift #riftbar,body.touch.rift #bossbar{left:auto;right:10px;transform:none;width:calc(100vw - 150px)}body.touch.rift #riftbar{top:150px}body.touch.rift #bossbar{top:196px}}
+
+#title .side3{font-size:13.5px;margin:10px 0 0;text-align:center}#title .side3 a{color:#ffd9a0;text-underline-offset:3px}

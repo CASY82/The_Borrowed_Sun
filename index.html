@@ -9990,6 +9990,8 @@ function drawStoryCross(){if(!storyCross)return;storyCross.t+=1/60;const a=Math.
 {const _rh=renderHUD;renderHUD=function(){_rh();drawStoryCross();};}
 /* 도착한 페이지의 #from= 표식을 읽고 주소에서 지운다 */
 function takeArrivalHash(){const m=/(?:^#|&)from=(sun1|sun2)/.exec(location.hash||'');if(!m)return null;try{history.replaceState(null,'',location.pathname+location.search);}catch(_){}return m[1];}
+/* 타이틀 아래 「외전」 단추: 쿼터뷰로 걷는 「지은 해」(oejeon/). 저장이 따로이고 잠금이 없다. 1탄은 p9zv, 2탄은 q0 의 타이틀이 부른다 */
+function sideStoryBtn(url){btn(UW/2-150,474,300,30,'외전 · 쿼터뷰 「지은 해」 ▸',()=>crossStory(url));}
 
 /* ===== 1탄 쪽 「건넨 해」 연결 (1탄 index.html 에만 들어감 · 기획서 v1.5 4-9 · 4-10) =====
    타이틀 「건넨 해」 카드(잠김 · 해금 직후 · 진행 중), 클리어 뒤에만 보이는 메뉴 「다른 이야기로」와 첫 등대 바다 쪽 창,
@@ -9998,7 +10000,7 @@ function crossToSun2(){const has=!!g2SaveSummary();crossStory(G2_URL_FROM_SUN1+(
 function sun2CardState(){if(!g2Unlocked())return 'locked';return g2SaveSummary()?'progress':'open';}
 function sun2LockedLine(){const p=sun1Progress(loadData());if(!p)return '「빌린 태양」을 처음부터';if(!p.cur)return '3부 12장 완료';return '지금 '+chLabel(p.cur)+' · 남은 장 '+p.left;}
 const sun2CardMemo=seqMemo(()=>({st:sun2CardState(),line:sun2LockedLine(),sum:g2SaveSummary()}));
-{const _dt=drawTitle;drawTitle=function(){_dt();
+{const _dt=drawTitle;drawTitle=function(){_dt();sideStoryBtn('oejeon/index.html');
   const cm=sun2CardMemo(),st=cm.st,x=UW/2-190,y=336,w=380,h=60;
   if(st==='locked'){u.save();u.setLineDash([5,4]);rr(x,y,w,h,8,'rgba(14,20,34,0.82)','#7a7f94');u.restore();
     txt('「건넨 해」 · 잠김',x+14,y+24,15,'#c2c8d8','left','800');txt('3부 12장을 끝내면 열린다',x+150,y+24,12,'#9aa2b8','left','600');

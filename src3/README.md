@@ -2,6 +2,8 @@
 
 `./build3.sh` 를 돌리면 `src3/*.js`(파일 이름 순서) + `world.json` + `page.html` + `style.css` 가 `jieun/index.html` 하나로 묶인다. 1·2탄 코드(`src/`, `index.html`, `geonnen/`)와는 아무것도 같이 쓰지 않는다. 2탄 저장은 입장 조건을 보려고 읽기만 한다.
 
+외전(쿼터뷰, `oejeon/`)은 이 폴더 위에 `src3q/` 를 덮어 만든다. 스킬·아이템 표를 고치면 `./build3q.sh` 도 돌린다. 자세한 것은 `src3q/README.md`.
+
 | 파일 | 하는 일 |
 | --- | --- |
 | a0 | 공용 도구, 저장 열쇠, 입장 조건, 1·2탄 저장 보호 |

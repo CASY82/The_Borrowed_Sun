@@ -5,7 +5,7 @@ function crossToSun2(){const has=!!g2SaveSummary();crossStory(G2_URL_FROM_SUN1+(
 function sun2CardState(){if(!g2Unlocked())return 'locked';return g2SaveSummary()?'progress':'open';}
 function sun2LockedLine(){const p=sun1Progress(loadData());if(!p)return '「빌린 태양」을 처음부터';if(!p.cur)return '3부 12장 완료';return '지금 '+chLabel(p.cur)+' · 남은 장 '+p.left;}
 const sun2CardMemo=seqMemo(()=>({st:sun2CardState(),line:sun2LockedLine(),sum:g2SaveSummary()}));
-{const _dt=drawTitle;drawTitle=function(){_dt();
+{const _dt=drawTitle;drawTitle=function(){_dt();sideStoryBtn('oejeon/index.html');
   const cm=sun2CardMemo(),st=cm.st,x=UW/2-190,y=336,w=380,h=60;
   if(st==='locked'){u.save();u.setLineDash([5,4]);rr(x,y,w,h,8,'rgba(14,20,34,0.82)','#7a7f94');u.restore();
     txt('「건넨 해」 · 잠김',x+14,y+24,15,'#c2c8d8','left','800');txt('3부 12장을 끝내면 열린다',x+150,y+24,12,'#9aa2b8','left','600');

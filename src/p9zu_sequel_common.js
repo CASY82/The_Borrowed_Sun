@@ -46,3 +46,5 @@ function drawStoryCross(){if(!storyCross)return;storyCross.t+=1/60;const a=Math.
 {const _rh=renderHUD;renderHUD=function(){_rh();drawStoryCross();};}
 /* 도착한 페이지의 #from= 표식을 읽고 주소에서 지운다 */
 function takeArrivalHash(){const m=/(?:^#|&)from=(sun1|sun2)/.exec(location.hash||'');if(!m)return null;try{history.replaceState(null,'',location.pathname+location.search);}catch(_){}return m[1];}
+/* 타이틀 아래 「외전」 단추: 쿼터뷰로 걷는 「지은 해」(oejeon/). 저장이 따로이고 잠금이 없다. 1탄은 p9zv, 2탄은 q0 의 타이틀이 부른다 */
+function sideStoryBtn(url){btn(UW/2-150,474,300,30,'외전 · 쿼터뷰 「지은 해」 ▸',()=>crossStory(url));}

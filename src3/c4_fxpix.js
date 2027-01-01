@@ -16,7 +16,10 @@ let C=null,cx=null,img=null,buf=null,D=16,O=0,camX=0,camY=0,x0,y0,x1,y1;let sol,
 const clean=()=>{x0=W;y0=H;x1=-1;y1=-1;};clean();
 /* 화면 크기가 바뀌면 칸을 새로 잡는다. (camX, camY) 는 디더 무늬가 땅에 붙어 있게 하는 값 */
 function open(w,h,ox,oy){if(W!==w||H!==h){W=w;H=h;N=W*H;C=mkCanvas(W,H);cx=C.getContext('2d');img=cx.createImageData(W,H);buf=new Uint32Array(img.data.buffer);sol=new Uint32Array(N);edge=new Uint32Array(N);clean();}camX=ox;camY=oy;D=16;O=0;}
-function px(x,y,c){x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W||y>=H||D<16&&BAYER[(x+camX&3)+(y+camY&3)*4]>=D)return;const i=y*W+x;buf[i]=c;sol[i]=D<16?0:O;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+/* 판을 돌리고 누르기: (tx,ty) 를 가운데로 a 만큼 돌리고 세로를 sy 배로. 인자 없이 부르면 되돌린다(쿼터뷰 외전이 쓴다) */
+let tn=false,tx=0,ty=0,tc=1,ts=0,tq=1;function turn(x,y,a,sy){tn=x!=null;if(tn){tx=x;ty=y;tc=Math.cos(a||0);ts=Math.sin(a||0);tq=sy||1;}}
+function px(x,y,c){if(tn){const a=x-tx,b=y-ty;dot(tx+a*tc-b*ts,ty+(a*ts+b*tc)*tq,c);if(ts>.2||ts<-.2)dot(tx+a*tc-b*ts+1,ty+(a*ts+b*tc)*tq,c);}else dot(x,y,c);}
+function dot(x,y,c){x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W||y>=H||D<16&&BAYER[(x+camX&3)+(y+camY&3)*4]>=D)return;const i=y*W+x;buf[i]=c;sol[i]=D<16?0:O;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
 /* 남길 점의 비율 0~1 */
 const keep=v=>{D=Math.max(0,Math.min(16,Math.round(v*16)));},line1=p=>{O=p?p[0]:0;};
 function rect(x,y,w,h,c){for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(x+i,y+j,c);}
@@ -78,5 +81,5 @@ function flush(g){if(x1<0||!buf){clean();return;}const a=Math.max(0,x0-1),b=Math
  for(let k=0;k<n;k+=2)buf[edge[k]]=edge[k+1];
  const w=b-a+1,h=d-c+1;if(cx.putImageData){cx.putImageData(img,0,0,a,c,w,h);g.globalAlpha=1;g.drawImage(C,a,c,w,h,a,c,w,h);}
  for(let y=c;y<=d;y++){buf.fill(0,y*W+a,y*W+b+1);sol.fill(0,y*W+a,y*W+b+1);}clean();}
-return {PAL,SP,TAU,open,flush,px,keep,line1,rect,disc,ell,ring,line,ray,sprite,glyph,flame,spike,shard,ball,puff,sun,bolt,oval,chain,wave,twister,crescent,splat,ramp};
+return {PAL,SP,TAU,open,flush,px,turn,keep,line1,rect,disc,ell,ring,line,ray,sprite,glyph,flame,spike,shard,ball,puff,sun,bolt,oval,chain,wave,twister,crescent,splat,ramp};
 })();
