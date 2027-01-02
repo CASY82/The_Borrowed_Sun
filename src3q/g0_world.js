@@ -22,7 +22,7 @@ function fillDungeon(d,floor,M){const L=dgLv(d),lv=Math.round(L[0]+(L[1]-L[0])*(
   const want=wantMobs(d.id);m.rooms.forEach((r,i)=>{if(i===m.entry)return;const last=floor===d.floors&&i===0;const C={x:r.x+r.w/2,y:r.y+r.h/2};if(last)return;const n=Math.max(1,Math.round(r.w*r.h/75*(M.cnt||1)));for(let k=0;k<n;k++){const x=C.x+R.range(-r.w/3,r.w/3),y=C.y+R.range(-r.h/3,r.h/3);if(hyp(x-m.start.x,y-m.start.y)<7)continue;spawnPack(want.length&&R()<.6?want:ids,lv,x,y,{rank:i===m.eliteRoom&&!k?2:null});}});
   for(const q of G.mobs){if(M.hp){q.mhp*=M.hp;q.hp=q.mhp;}if(M.dmg)q.dmg*=M.dmg;if(M.spd)q.spd*=M.spd;}
   if(floor===d.floors)mkBoss(d.boss,Math.max(BOSS[d.boss].lv,L[1]),m.bossAt.x,m.bossAt.y);}
-function leaveDungeon(){const d=G.dg?DGN[G.dg.id]:G.m.dgn;const e=d.id==='d_door'?{map:'in',x:TOWN.t_lusen.x+2,y:TOWN.t_lusen.y+3}:d.entrance;enterWorld(e.map,e.x+.5,e.y+2.8);}
+function leaveDungeon(){const d=G.dg?DGN[G.dg.id]:G.m.dgn;const e=d.id==='d_door'?{map:TOWN.t_lusen.map,x:TOWN.t_lusen.x+2,y:TOWN.t_lusen.y+3}:d.entrance;enterWorld(e.map,e.x+.5,e.y+2.8);}
 function useStairs(k){if(G.rift&&riftStairs(k))return;if(k==='down')enterDungeon(G.dg.id,G.m.floor+1);else if(G.m.floor>1)enterDungeon(G.dg.id,G.m.floor-1,'down');else leaveDungeon();}
 /* 오가기 */
 function travelTo(id){const p=PLACE[id];if(!p)return;fade(()=>{enterWorld(p.map,p.x+.5,p.y+2.4);if(TOWN[id])S.town=id;saveNow();banner(p.name,p.desc);});snd('boat');}
@@ -105,7 +105,7 @@ function updSpawns(dt){const h=G.hero,m=G.m;G.noSafe=!!(G.boss&&!G.boss.dead&&!h
     else if(F&&d>f.r+34){G.mobs=G.mobs.filter(q=>q.src!==F);G.objs=G.objs.filter(o=>o.F!==F);if(hero().carry===F)hero().carry=null;delete G.fld[f.id];}}
   if(G.windOn>0)G.windOn-=dt;G.dropMul=G.curF&&G.curF.mul||1;G.xpMul=G.curF&&G.curF.xp>0?1.6:1;if(!G.curF||G.curF.ty!=='dark'){G.sightMul=1;G.gloom=0;}
   /* 사냥터 밖의 들판: 드문드문 */
-  const C=20,cx=Math.floor(h.x/C),cy=Math.floor(h.y/C);for(let yy=-2;yy<=2;yy++)for(let xx=-2;xx<=2;xx++){const X=cx+xx,Y=cy+yy,k=X+','+Y;if(G.wild[k])continue;const x=X*C+C/2+R.range(-6,6),y=Y*C+C/2+R.range(-6,6);if(x<3||y<3||x>=m.w-3||y>=m.h-3||hyp(x-h.x,y-h.y)<17)continue;G.wild[k]={t:G.t};if(R()<.34||!walkable(m,x,y))continue;const r=regionAt(m,x,y);if(!r)continue;if(m.safe.some(s=>hyp(s.x-x,s.y-y)<s.r+7)||W.fields.some(f=>(f.map||REG[f.region].map)===m.key&&hyp(f.x-x,f.y-y)<f.r+5))continue;
+  const C=20,cx=Math.floor(h.x/C),cy=Math.floor(h.y/C);for(let yy=-2;yy<=2;yy++)for(let xx=-2;xx<=2;xx++){const X=cx+xx,Y=cy+yy,k=X+','+Y;if(G.wild[k])continue;const x=X*C+C/2+R.range(-6,6),y=Y*C+C/2+R.range(-6,6);if(x<3||y<3||x>=m.w-3||y>=m.h-3||hyp(x-h.x,y-h.y)<17)continue;G.wild[k]={t:G.t};if(R()<.42||!walkable(m,x,y))continue;const r=regionAt(m,x,y);if(!r)continue;if(m.safe.some(s=>hyp(s.x-x,s.y-y)<s.r+(TOWN[s.id]?17:9))||W.fields.some(f=>(f.map||REG[f.region].map)===m.key&&hyp(f.x-x,f.y-y)<f.r+5))continue;
       const fs=W.fields.filter(f=>f.region===r.id);if(!fs.length)continue;const f=fs.sort((a,b)=>hyp(a.x-x,a.y-y)-hyp(b.x-x,b.y-y))[0],L=fLv(f);spawnPack(fMobs(f),L[0],x,y,{src:k});if(R()<.12)chestAt(x+1,y,L[0]);else if(R()<.25)for(let i=0;i<2;i++)addObj({x:x+R.range(-2,2),y:y+R.range(-2,2),kind:'urn',v:i,label:'항아리',use:o=>breakUrn(o,L[0])});}
   for(const k in G.wild){const [X,Y]=k.split(',').map(Number);if(Math.abs(X-cx)>3||Math.abs(Y-cy)>3||G.t-G.wild[k].t>420&&(Math.abs(X-cx)>1||Math.abs(Y-cy)>1)){G.mobs=G.mobs.filter(q=>q.src!==k);delete G.wild[k];}}
   /* 들판의 큰 사윔 · 이야기 우두머리 */
@@ -114,7 +114,7 @@ function updSpawns(dt){const h=G.hero,m=G.m;G.noSafe=!!(G.boss&&!G.boss.dead&&!h
 function breakUrn(o,lv){o.gone=true;snd('pop');spark(o.x,o.y,8,['#b5653f','#8a5a42'],8,2);loot(o.x,o.y,lv,'box');}
 function hintField(F){const f=F.f,L=fLv(f);banner(f.name,'적 Lv '+lvTxt(L)+(F.fin?'':' · '+f.gimmick.text));}
 /* ===== 지금 있는 곳 ===== */
-function areaTick(force){const h=G.hero,m=G.m;let lv=1,nm=m.name,sub='';if(m.kind==='dungeon'){lv=dgLv(m.dgn)[1];G.areaN=nm;}else{const r=regionAt(m,h.x,h.y),s=inSafe(h.x,h.y);if(r){const L=isHalf()&&r.nightLv?r.nightLv:r.lv;lv=G.curF?fLv(G.curF.f)[1]:L[0];nm=r.name;}else lv=G.areaLv;if(s){nm=PLACE[s.id].name;if(!S.naru[s.id]){S.naru[s.id]=1;if(!force)toast('나루가 열렸다: '+nm);snd('quest');}if(TOWN[s.id])S.town=s.id;lv=Math.min(lv,20);}
+function areaTick(force){const h=G.hero,m=G.m;let lv=1,nm=m.name,sub='';if(m.kind==='dungeon'){lv=dgLv(m.dgn)[1];G.areaN=nm;}else{const r=regionAt(m,h.x,h.y),s=inSafe(h.x,h.y);if(r){const L=isHalf()&&r.nightLv?r.nightLv:r.lv;lv=G.curF?fLv(G.curF.f)[1]:L[0];nm=r.name;const sg=m.segs.filter(q=>q.rid===r.id).sort((a,b)=>hyp(a.x-h.x,a.y-h.y)-hyp(b.x-h.x,b.y-h.y))[0];G.areaS=sg?sg.n:'';}else lv=G.areaLv;if(s){nm=PLACE[s.id].name;if(!S.naru[s.id]){S.naru[s.id]=1;if(!force)toast('나루가 열렸다: '+nm);snd('quest');}if(TOWN[s.id])S.town=s.id;lv=Math.min(lv,20);}
     if(nm!==G.areaN){if(!force&&!G.curF)banner(nm,s?(PLACE[s.id].desc||''):r?r.desc:'');G.areaN=nm;playArea();}}
   if(lv!==G.areaLv){G.areaLv=lv;G.dirty=true;}}
 /* 지도 밝히기: 8칸 묶음마다 한 자리 */

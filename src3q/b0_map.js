@@ -1,4 +1,4 @@
-/* ===== 땅 만들기 — 큰 지도 두 장(원 안 · 재의 바다)과 무작위 던전 ===== */
+/* ===== 땅 만들기 — 이어진 땅(a3 의 LANDS)과 무작위 던전 ===== */
 const W=WORLD,byId=a=>Object.fromEntries(a.map(x=>[x.id,x]));
 const REG=byId(W.regions),TOWN=byId(W.towns),POST=byId(W.posts),PLACE=Object.assign({},TOWN,POST),FIELD=byId(W.fields),DGN=byId(W.dungeons),MOB=byId(W.mobs),BOSS=byId(W.bosses);
 const NPC={};for(const p of [...W.towns,...W.posts])for(const n of p.npcs){NPC[n.id]=n;n.place=p.id;n.map=p.map;}
@@ -15,18 +15,20 @@ const VOIDK={in:'seabed',ash:'ash'};
 /* 칸: 0 막힘(밖) 1 땅 2 얕은 물(걷기) 3 깊은 물·낭떠러지(막힘) 4 길 5 마을 바닥 6 바위벽(막힘) */
 const maps={};
 function buildWorld(key){
-  const mt=W.meta.maps[key],w=mt.w,h=mt.h,rng=RNG(key==='in'?9101:5203),S0=key==='in'?11:47;
+  const mt=W.meta.maps[key],LD=LANDS[key],w=mt.w,h=mt.h,IN=LD.side==='in',S0=IN?11:47,rng=RNG(hashStr(key)+9101);
   const t=new Uint8Array(w*h),reg=new Uint8Array(w*h),block=new Uint8Array(w*h),props=[],at=new Map();
-  const regs=W.regions.filter(r=>r.map===key);const regIx=[null,...regs];
-  const m={key,kind:'world',name:mt.name,w,h,t,reg,regIx,block,props,at,lights:[],safe:[],seed:S0};
+  const regs=LD.regs.map(id=>REG[id]);const regIx=[null,...regs],ixOf={};regs.forEach((r,i)=>ixOf[r.ix]=i+1);
+  const m={key,side:LD.side,kind:'world',name:mt.name,w,h,t,reg,regIx,block,props,at,lights:[],safe:[],segs:LD.segs||[],seed:S0};
   const I=(x,y)=>y*w+x;
-  const inside=(x,y)=>key==='in'?(hyp(x-160,y-160)<156||hyp(x-160,y-160)<159&&hyp(x-160,y-160)<156+3*fbm(x*.08,y*.08,3)):(x>4&&y>4&&x<w-5&&y<h-5);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=I(x,y);if(!inside(x,y)){t[i]=key==='in'?0:3;continue;}
-    let best=0,bd=1e9;for(let k=1;k<regIx.length;k++){const r=regIx[k],d0=hyp(x-r.x,y-r.y)/r.r;if(d0>1.42||d0-.28>bd)continue;const d=d0+(fbm(x*.09,y*.09,k*5+S0)-.5)*.55;if(d<bd){bd=d;best=k;}}
-    reg[i]=bd<1.12?best:0;t[i]=1;
-    const k=reg[i]?KIND[regIx[reg[i]].id]:VOIDK[key],n=fbm(x*.075,y*.075,S0+90),n2=fbm(x*.16,y*.16,S0+50);
-    if(!reg[i]){if(n>.66)t[i]=3;else if(n<.3)t[i]=2;}
-    else if(k==='shoal'){if(n2<.42)t[i]=2;if(n<.25)t[i]=3;}
+  /* 땅의 모양은 네 칸마다 재고 그 사이는 잇는다 */
+  const GW=(w>>2)+2,GH=(h>>2)+2,GF=IN&&new Float32Array(GW*GH);if(IN)for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)GF[y*GW+x]=landAt(LD,x*4/LD.k+LD.ox,y*4/LD.k+LD.oy)[1];
+  const thick=(x,y)=>{const a=x>>2,b=y>>2,u=(x&3)/4,v=(y&3)/4,i=b*GW+a;return LERP(LERP(GF[i],GF[i+1],u),LERP(GF[i+GW],GF[i+GW+1],u),v);};
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=I(x,y);if(x<5||y<5||x>w-6||y>h-6){t[i]=3;continue;}
+    let F=9;if(IN){F=thick(x,y)+(vnoise(x*.35,y*.35,S0+3)-.5)*.05;if(F<.46){t[i]=3;continue;}}
+    let best=0,bd=1e9,b2=1e9;for(let k=1;k<regIx.length;k++){const r=regIx[k],d0=hyp(x-r.x,y-r.y)/r.r;if(d0-.4>bd||!IN&&d0>1.8)continue;const d=d0+(fbm(x*.05,y*.05,k*5+S0)-.5)*.45;if(d<bd){b2=bd;bd=d;best=k;}else if(d<b2)b2=d;}
+    reg[i]=IN||bd<1.5?best:0;t[i]=F<.5?2:1;if(F<.5)continue;/* 지역과 지역 사이는 바위 등성이. 길목(passes)으로만 넘는다 */if(reg[i]&&b2-bd<.1){t[i]=6;continue;}if(!reg[i]){t[i]=3;continue;}
+    const k=reg[i]?KIND[regIx[reg[i]].id]:VOIDK[LD.side],n=fbm(x*.055,y*.055,S0+90),n2=fbm(x*.14,y*.14,S0+50);
+    if(k==='shoal'){if(n2<.42)t[i]=2;if(n<.25)t[i]=3;}
     else if(k==='sand'){if(n<.26)t[i]=3;else if(n<.32)t[i]=2;}
     else if(k==='snow'){if(n<.24)t[i]=3;}
     else if(k==='clay'||k==='slab'||k==='stone'){if(n>.72)t[i]=6;}
@@ -42,26 +44,28 @@ function buildWorld(key){
   for(const p of W.discoveries)if(p.map===key)add(p.x,p.y,2.5,'find',p.id);
   for(const p of [...W.towns,...W.posts])if(p.map===key)add(p.x,p.y,p.r+1,'town',p.id);
   for(const b of W.bosses)if(b.at&&b.at.map===key)add(b.at.x,b.at.y,(b.at.r||5)+2,'boss',b.id);
-  const g=mt.gate;add(g.x,g.y,5,'pass','gate');
+  for(const g of mt.gates)add(g.x,g.y,5,'pass',g.id);
   for(const q of [...W.mainQuests,...W.sideQuests])for(const o of q.objectives)if(o.at&&o.at.map===key){add(o.at.x,o.at.y,Math.min(4,o.at.r||2),'q',q.id);for(const p of o.points||[])add(p[0],p[1],1.6,'q',q.id);}
   for(const p of pts)clear(p.x,p.y,p.r,1);
   for(const p of [...W.towns])if(p.map===key)for(let y=Math.floor(p.y-p.r);y<=p.y+p.r;y++)for(let x=Math.floor(p.x-p.r);x<=p.x+p.r;x++){const d=hyp(x-p.x,y-p.y)+(vnoise(x*.6,y*.6,5)-.5)*2;if(d<p.r*.62)t[I(x,y)]=5;}
-  /* 길: 가까운 곳끼리 구불구불 잇는다(최소 신장 + 덤) */
-  const nodes=pts.filter(p=>p.k!=='q'&&p.k!=='find'&&p.k!=='boss');const seen=[0],edges=[];const rest=new Set(nodes.map((_,i)=>i).slice(1));
-  while(rest.size){let b=null,bd=1e9;for(const a of seen)for(const c of rest){const d=hyp(nodes[a].x-nodes[c].x,nodes[a].y-nodes[c].y);if(d<bd){bd=d;b=[a,c];}}edges.push(b);seen.push(b[1]);rest.delete(b[1]);}
-  const tw=nodes.map((n,i)=>[n,i]).filter(x=>x[0].k==='town');for(const [a,i] of tw){const o=tw.filter(z=>z[1]!==i).sort((p,q)=>hyp(p[0].x-a.x,p[0].y-a.y)-hyp(q[0].x-a.x,q[0].y-a.y)).slice(0,2);for(const z of o)edges.push([i,z[1]]);}
+  /* 길: 지역 안에서 가까운 곳끼리 구불구불 잇고, 지역끼리는 길목 하나로 잇는다 */
+  const regNo=p=>{const f=FIELD[p.id],g=mt.gates.find(g=>g.id===p.id),id=f?f.region:g?g.reg:null,k=id?regs.findIndex(r=>r.id===id)+1:0;return k||reg[I(CL(p.x|0,0,w-1),CL(p.y|0,0,h-1))]||1+regs.map((r,i)=>[hyp(r.x-p.x,r.y-p.y)/r.r,i]).sort((a,b)=>a[0]-b[0])[0][1];};
+  const nodes=pts.filter(p=>p.k!=='q'&&p.k!=='find'&&p.k!=='boss');for(const p of pts)p.g=regNo(p);const edges=[];m.passes=[];
+  for(const [a,b] of LD.links){const A=REG[a],B=REG[b],ka=regs.indexOf(A)+1,kb=regs.indexOf(B)+1,L=hyp(B.x-A.x,B.y-A.y),ux=(B.x-A.x)/L,uy=(B.y-A.y)/L;let s0=0,s1=L;for(let s=0;s<L;s++){const k=reg[I((A.x+ux*s)|0,(A.y+uy*s)|0)];if(k===ka)s0=s;if(k===kb){s1=s;break;}}const c=(s0+s1)/2,P=k=>({x:Math.round(A.x+ux*k),y:Math.round(A.y+uy*k)});
+    const pa=Object.assign(P(Math.min(s0,c)-7),{r:3,k:'pass',id:a+'|'+b,g:ka}),pb=Object.assign(P(Math.max(s1,c)+7),{r:3,k:'pass',id:b+'|'+a,g:kb});for(const p of [pa,pb]){pts.push(p);nodes.push(p);clear(p.x,p.y,4,1);}edges.push([nodes.length-2,nodes.length-1,1]);m.passes.push({from:a,to:b,x:pb.x,y:pb.y,sx:pa.x,sy:pa.y},{from:b,to:a,x:pa.x,y:pa.y,sx:pb.x,sy:pb.y});}
+  for(let g=1;g<regIx.length;g++){const own=nodes.map((p,i)=>i).filter(i=>nodes[i].g===g);if(!own.length)continue;const seen=[own[0]],rest=new Set(own.slice(1));while(rest.size){let b=null,bd=1e9;for(const a of seen)for(const c of rest){const d=hyp(nodes[a].x-nodes[c].x,nodes[a].y-nodes[c].y);if(d<bd){bd=d;b=[a,c];}}edges.push(b);seen.push(b[1]);rest.delete(b[1]);}}
   m.roads=[];
   const carve=(a,b,wd,road)=>{const L=hyp(b.x-a.x,b.y-a.y)||1,nx=-(b.y-a.y)/L,ny=(b.x-a.x)/L,sd=Math.floor(rng()*999);for(let s=0;s<=L;s+=.5){const u=s/L,off=(vnoise(s*.09,sd,S0)-.5)*Math.min(14,L*.3)*Math.sin(u*Math.PI);const x=a.x+(b.x-a.x)*u+nx*off,y=a.y+(b.y-a.y)*u+ny*off;
       for(let yy=Math.floor(y-wd);yy<=y+wd;yy++)for(let xx=Math.floor(x-wd);xx<=x+wd;xx++){if(xx<2||yy<2||xx>=w-2||yy>=h-2)continue;const d=hyp(xx-x,yy-y);if(d>wd)continue;const i=I(xx,yy);if(t[i]===5)continue;if(road&&d<wd-.55)t[i]=4;else if(t[i]===0||t[i]===3||t[i]===6)t[i]=1;}}};
-  for(const [a,b] of edges)carve(nodes[a],nodes[b],1.9,true);
-  for(const p of pts)if(p.k==='find'||p.k==='q'||p.k==='boss'){let b=null,bd=1e9;for(const n of nodes){const d=hyp(n.x-p.x,n.y-p.y);if(d<bd){bd=d;b=n;}}carve(p,b,1.5,false);}
+  for(const [a,b,ps] of edges)carve(nodes[a],nodes[b],ps?2.9:1.9,true);
+  for(const p of pts)if(p.k==='find'||p.k==='q'||p.k==='boss'){let b=null,bd=1e9;for(const n of nodes){const d=hyp(n.x-p.x,n.y-p.y)+(n.g===p.g?0:999);if(d<bd){bd=d;b=n;}}carve(p,b,1.5,false);}
   /* 놓이는 것 */
   const keep=(x,y,r)=>{for(const p of pts)if(Math.abs(p.x-x)<p.r+r&&Math.abs(p.y-y)<p.r+r&&hyp(p.x-x,p.y-y)<(p.k==='field'?-1:p.k==='town'?p.r*.96:Math.min(p.r,3))+r)return true;return false;};
   const put=(kind,x,y,o)=>{const p=Object.assign({kind,x,y,v:Math.floor(hash2(x*7,y*13,3)*4)},o);props.push(p);const c=(x>>3)+','+(y>>3);if(!at.has(c))at.set(c,[]);at.get(c).push(p);
     if(p.b){const r=p.b;for(let yy=Math.floor(y-r+.5);yy<=Math.floor(y+r-.5);yy++)for(let xx=Math.floor(x-r+.5);xx<=Math.floor(x+r-.5);xx++)if(xx>=0&&yy>=0&&xx<w&&yy<h)block[I(xx,yy)]=1;}return p;};
   m.put=put;
   const SOFT=new Set(['reed','bush','fern','redreed','wheat','whitebit','potbits','mushroom','drift','ashmound','oar']);
-  for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){const i=I(x,y);if(t[i]!==1&&!(t[i]===2&&hash2(x,y,9)<.3))continue;const k=reg[i]?KIND[regIx[reg[i]].id]:VOIDK[key];const L=SCATTER[k]||SCATTER.sand;
+  for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){const i=I(x,y);if(t[i]!==1&&!(t[i]===2&&hash2(x,y,9)<.3))continue;const k=reg[i]?KIND[regIx[reg[i]].id]:VOIDK[LD.side];const L=SCATTER[k]||SCATTER.sand;
     const dn=fbm(x*.13,y*.13,S0+200),p0=k==='wheat'?.17:k==='moss'||k==='root'?.14:.075;if(hash2(x,y,S0+31)>p0*(dn>.55?1.8:dn<.42?.35:1))continue;
     let tot=0;for(const a of L)tot+=a[1];let q=hash2(x,y,S0+77)*tot,kd=L[0][0];for(const a of L){q-=a[1];if(q<=0){kd=a[0];break;}}
     if(keep(x,y,1.2))continue;const inField=pts.some(p=>p.k==='field'&&hyp(p.x-x,p.y-y)<p.r);if(inField&&!SOFT.has(kd)&&hash2(x,y,5)<.72)continue;
@@ -71,13 +75,20 @@ function buildWorld(key){
   for(const p of W.posts)if(p.map===key){put('fire',p.x+1.6,p.y+1.6,{b:.5,light:4.2});put('tent',p.x-2.6,p.y-2.2,{b:1});put('naru',p.x-.5,p.y+2.6,{act:'naru',place:p.id,b:.5,light:2.5});m.safe.push({x:p.x,y:p.y,r:p.r-.5,id:p.id});}
   for(const d of W.dungeons)if(d.entrance.map===key&&d.id!=='d_door')put('cave',d.entrance.x+.5,d.entrance.y+.5,{act:'dungeon',dgn:d.id,b:1,light:2.2});
   for(const d of W.discoveries)if(d.map===key)put(d.kind==='wall'?'handwall2':d.kind==='chair'?'chair':'shrine',d.x+.5,d.y+.5,{act:'find',find:d,b:.5,light:d.kind==='shrine'?2.4:0});
-  put('gatering',g.x+.5,g.y+.5,{act:'pass',light:5});m.gate=g;
-  if(key==='in'){put('pillarlight',28.5,124.5,{b:1,light:9});put('sunmachine',122.5,103.5,{b:1.5,light:4});put('ladder',182.5,214.5,{b:1});put('kilnsite',188.5,224.5,{show:()=>questDone('m307')&&questDone('m306')});}
-  else {put('bigkiln',43.5,107.5,{b:2,light:4});for(let i=0;i<9;i++){const a=i*.7+.3;put('deadsun',160+Math.cos(a)*(6+i*2.1),50+Math.sin(a*1.3)*(5+i*1.9),{float:1});}
-    for(let i=0;i<22;i++){const a=i/22*TAU;put('standbone',96+Math.cos(a)*(9+(i%4)*2.3)+.5,120+Math.sin(a)*(8+(i%3)*2.4)+.5,{b:.5});}}
+  /* 배는 물가에 댄다: 길 끝에서 바다 쪽으로 부두를 낸다 */
+  for(const g of mt.gates)if(g.sea&&!g.dock){g.dock=1;const r=REG[g.reg];let b=null;for(let i=0;i<32;i++){const a=i/32*TAU,ux=Math.cos(a),uy=Math.sin(a);for(let d=2;d<22;d++){const x=Math.round(g.x+ux*d),y=Math.round(g.y+uy*d);if(x<7||y<7||x>w-8||y>h-8)break;if(t[I(x,y)]===3&&thick(x,y)<.47){if(!b||d<b.d)b={d,ux,uy};break;}if(t[I(x,y)]===6)break;}}
+    if(b){for(let d=0;d<b.d+2;d+=.5)for(const q of [-1,0,1]){const x=Math.round(g.x+b.ux*d-b.uy*q),y=Math.round(g.y+b.uy*d+b.ux*q);t[I(x,y)]=5;block[I(x,y)]=0;}for(const p of props)if(!p.act&&p.b&&hyp(p.x-g.x-b.ux*b.d/2,p.y-g.y-b.uy*b.d/2)<b.d/2+2){p.gone=1;block[I(p.x|0,p.y|0)]=0;}for(let i=props.length-1;i>=0;i--)if(props[i].gone)props.splice(i,1);for(const [c,L] of at)at.set(c,L.filter(p=>!p.gone));g.x=Math.round(g.x+b.ux*(b.d+1));g.y=Math.round(g.y+b.uy*(b.d+1));g.ux=b.ux;g.uy=b.uy;}}
+  for(const g of mt.gates)put(g.rift?'gatering':g.sea?'boat':'way',g.x+.5+(g.ux||0)*1.7,g.y+.5+(g.uy||0)*1.7,{act:'pass',gate:g,light:g.rift?5:3,b:g.rift||g.sea?0:.5});
+  for(const q of m.passes)put('way',q.sx+2.5,q.sy+.5,{act:'sign',to:q.to,b:.5,light:2.4});
+  const mark=(kind,side,x,y,o)=>{const p=oldToNew(side,Math.floor(x),Math.floor(y));if(p.map===key)put(kind,p.x+(x%1),p.y+(y%1),o);};
+  mark('pillarlight','in',28.5,124.5,{b:1,light:9});mark('sunmachine','in',122.5,103.5,{b:1.5,light:4});mark('ladder','in',182.5,214.5,{b:1});mark('kilnsite','in',188.5,224.5,{show:()=>questDone('m307')&&questDone('m306')});
+  mark('bigkiln','ash',43.5,107.5,{b:2,light:4});for(let i=0;i<9;i++){const a=i*.7+.3;mark('deadsun','ash',160+Math.cos(a)*(6+i*2.1),50+Math.sin(a*1.3)*(5+i*1.9),{float:1});}
+  for(let i=0;i<22;i++){const a=i/22*TAU;mark('standbone','ash',96+Math.cos(a)*(9+(i%4)*2.3)+.5,120+Math.sin(a)*(8+(i%3)*2.4)+.5,{b:.5});}
+  /* 마을로 드는 길에는 등이 서 있다 */
+  for(const p of W.towns)if(p.map===key)for(let k=0;k<400;k++){const a=rng()*TAU,d=p.r+2+rng()*26,x=Math.floor(p.x+Math.cos(a)*d),y=Math.floor(p.y+Math.sin(a)*d);if(x<4||y<4||x>w-5||y>h-5||t[I(x,y)]!==1||block[I(x,y)])continue;if(![[1,0],[-1,0],[0,1],[0,-1]].some(([u,v])=>t[I(x+u,y+v)]===4)||props.some(q=>q.kind==='lamp'&&hyp(q.x-x,q.y-y)<8))continue;put('lamp',x+.5,y+.5,{b:.5,light:3.2});}
   /* 갈 수 있는지 확인: 막힌 곳은 뚫는다 */
   for(const p of pts){const i=I(Math.floor(p.x),Math.floor(p.y));if(t[i]!==1&&t[i]!==2&&t[i]!==4&&t[i]!==5)t[i]=1;}
-  const reach=floodFrom(m,Math.floor(W.towns.find(p=>p.map===key).x),Math.floor(W.towns.find(p=>p.map===key).y));m.unreached=[];
+  const st0=[...W.towns,...W.posts].find(p=>p.map===key),st1=nearFree(m,st0.x,st0.y)||st0,reach=floodFrom(m,Math.floor(st1.x),Math.floor(st1.y));m.unreached=[];
   for(const p of pts){let ok=false;for(let yy=-2;yy<=2&&!ok;yy++)for(let xx=-2;xx<=2;xx++)if(reach[I(CL(Math.floor(p.x)+xx,0,w-1),CL(Math.floor(p.y)+yy,0,h-1))]){ok=true;break;}if(!ok)m.unreached.push(p.id);}
   m.spawnMaps=1;return m;
 }
@@ -91,7 +102,7 @@ function buildTown(m,p,put,I,rng){m.safe.push({x:p.x,y:p.y,r:p.r,id:p.id});const
   put('naru',p.x-2.5,p.y+p.r*.6,{act:'naru',place:p.id,b:.5,light:3});put('fire',p.x+.5,p.y-.5,{b:.5,light:5});
   put('board',p.x-3.5,p.y+2.5,{act:'board',place:p.id,b:.5});put('stash',p.x+3.5,p.y+1.5,{act:'stash',b:.5});put('jarstall',p.x+4.5,p.y-3.5,{act:'gamble',b:.5});put('deadsun',p.sv.rift,p.sv.rifty,{act:'rift',b:.5,light:4,float:1});
   for(let k=0;k<10;k++){const a=k/10*TAU+.2,x=p.x+Math.cos(a)*p.r*.55,y=p.y+Math.sin(a)*p.r*.55;if(!near(x,y,1.4)&&!qpts.some(q=>hyp(q[0]-x,q[1]-y)<1.6))put(k%2?'lamp':'crate',Math.floor(x)+.5,Math.floor(y)+.5,{b:.5,light:k%2?3.2:0});}
-  if(p.id==='t_lusen')put('lighthouse',154.5,186.5,{b:2,light:9});}
+  if(p.id==='t_lusen')put('lighthouse',p.x+4.5,p.y-11.5,{b:2,light:9});}
 /* 던전: 방을 나무로 잇고 고리를 하나둘 더한다 */
 function buildDungeon(d,floor,seed){const rng=RNG(hashStr(d.id)+floor*977+seed*31),[w,h]=d.floorSize||[60,60],t=new Uint8Array(w*h),reg=new Uint8Array(w*h),block=new Uint8Array(w*h),I=(x,y)=>y*w+x;
   const m={key:d.id+':'+floor,kind:'dungeon',dgn:d,floor,name:d.name+(d.floors>1?' '+floor+'층':''),w,h,t,reg,regIx:[null],block,props:[],at:new Map(),lights:[],safe:[],rooms:[],seed:hashStr(d.id)&1023,tone:DTONE[d.look||d.id]||DTONE.d_tide};
@@ -147,4 +158,7 @@ function findPath(m,x1,y1,x2,y2,max){const sx=Math.floor(x1),sy=Math.floor(y1);l
 const getMap=k=>maps[k]||(maps[k]=buildWorld(k));
 
 /* 옆모습 판(본편)과 함께 쓰는 코드가 부르는 이름들. 쿼터뷰에는 높이가 없다 */
-const actsOf=m=>m.props.filter(p=>p.act),settle=(m,e)=>e,moveSave=()=>{};
+const actsOf=m=>m.props.filter(p=>p.act),settle=(m,e)=>e;
+/* 땅이 두 장이던 때의 저장: 서 있던 자리·흘린 단추·밝힌 지도를 새 땅으로 옮긴다 */
+function moveSave(d){if(d.qmap>=2)return;d.qmap=2;const OW={in:320,ash:224},mvp=o=>{if(!o||!OW[o.map])return;Object.assign(o,oldToNew(o.map,o.x,o.y));};
+  mvp(d.at);mvp(d.corpse);const old=d.fog||{};d.fog={};for(const k in OW){const s=old[k],w=OW[k]/8;if(typeof s!=='string')continue;for(let i=0;i<s.length;i++)if(s[i]==='1'){const p=oldToNew(k,i%w*8+4,(i/w|0)*8+4),M=W.meta.maps[p.map],fw=Math.ceil(M.w/8),fh=Math.ceil(M.h/8),a=d.fog[p.map]=d.fog[p.map]||Array(fw*fh).fill('0');for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++){const X=(p.x>>3)+x,Y=(p.y>>3)+y;if(X>=0&&Y>=0&&X<fw&&Y<fh&&x*x+y*y<7)a[Y*fw+X]='1';}}}for(const k in d.fog)d.fog[k]=d.fog[k].join('');}
