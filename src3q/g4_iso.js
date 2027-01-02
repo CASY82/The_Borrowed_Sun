@@ -7,7 +7,7 @@ function placeDawn(m){const t=dawnTown(m);if(!t)return null;const s=dawnSpot(m,t
 function dawnTown(m){if(m.kind!=='world')return null;const h=G.hero,L=W.towns.filter(t=>t.map===m.key);if(!L.length)return null;return h?L.sort((a,b)=>hyp(a.x-h.x,a.y-h.y)-hyp(b.x-h.x,b.y-h.y))[0]:L.find(t=>t.id===S.town)||L[0];}
 function refreshDawn(){const t=dawnTown(G.m),k=G.m.key+(t?t.id:'');if(G.dawnM!==G.m||G.dawnK!==k){G.dawnM=G.m;G.dawnK=k;G.dawnAt=placeDawn(G.m);}G.dawn=dawnAway()?null:G.dawnAt;}
 function updDawn(dt){if((G.dawnT=(G.dawnT||0)-dt)<=0){G.dawnT=1;refreshDawn();}const d=G.dawn;if(!d)return;d.af=(d.af+dt*.4)%1;if(dist(G.hero,d)<6)d.a=ang(d,G.hero);}
-function drawDawn(){const d=G.dawn;if(!d)return;shadow(d.x,d.y,.34);d.box=blit(humanSprite(d.look,D8(d.a),d.an,d.af),d.x,d.y);}
+function drawDawn(){const d=G.dawn;if(!d)return;shadow(d.x,d.y,.34);d.box=blit(humanSprite(d.look,D16(d.a),d.an,d.af),d.x,d.y);d.box[1]=Math.round(SY(d.x,d.y)+OYo-44);}
 /* 악몽의 바닥 */
 const riftGate=t=>({map:t.map,x:t.sv.rift-.5,y:t.sv.rifty-1});
 DGN.d_rift.entrance=riftGate(TOWN.t_lusen);

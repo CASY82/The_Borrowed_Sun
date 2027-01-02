@@ -41,7 +41,7 @@ function sigFx(id,dir,an){if(!SIG[id])return;const s=scrA(an||0),d=Math.cos(s)<-
 PFX.sig=(f,u,X,Y)=>{const h=G.hero;if(SIGBODY.has(f.id)){X=Math.round(SX(h.x,h.y)+OXo);Y=Math.round(SY(h.x,h.y)+OYo);}const k=SIGTURN[f.id];if(k&&Math.abs(f.rot)>.05)PIX.turn(X,Y-(k===1?16:0),f.rot);SIG[f.id](f,u,X,Y,f.dir);PIX.turn();};
 /* 놓여 있는 것. 이불·발자국·고랑·고리 지킴은 처음부터 쿼터뷰로 그린 것(h0 drawZone)이 있어 그것을 쓴다 */
 for(const k of ['furrow','foot','quilt','ringwatch'])delete PZONE[k];
-const fireBed=(z,X,Y,k,h,n)=>{const r=z.r*U*.92;PIX.keep(.5*k);PIX.ell(X,Y,r,r*.5,L5.fire[0],0);PIX.keep(1);for(const [x,y,d,i] of bedAt(X,Y,r,n,z.x)){PIX.rect(x-4,y-1,8,2,L5.fire[1+((G.t*6+i|0)%2)]);PIX.flame(x,y+1,(h+hash2(i,z.x*9|0,2)*h)*(1.1-d*.35)*k,FR10()+i*1.7+z.x,L5.fire);}};
+const fireBed=(z,X,Y,k,h,n)=>{const r=z.r*U*.92;PIX.keep(1);scorch(X,Y,r,k);for(const [x,y,d,i] of bedAt(X,Y,r,n,z.x)){PIX.rect(x-4,y-1,8,2,L5.fire[1+((G.t*6+i|0)%2)]);PIX.flame(x,y+1,(h+hash2(i,z.x*9|0,2)*h)*(1.1-d*.35)*k,FR10()+i*1.7+z.x,L5.fire);}};
 Object.assign(PZONE,{
  firefloor(z,X,Y,k){fireBed(z,X,Y,k,z.big?13:9,Math.round(3+z.r*z.r*(z.big?1.5:2.4)));},
  ember0(z,X,Y,k){fireBed(z,X,Y,k,8,Math.round(3+z.r*z.r*2.6));},
@@ -53,9 +53,7 @@ Object.assign(PZONE,{
 });
 function pixLayer(front){PIX.open(VW,VH,((-OXo%4)+4)%4,((-OYo%4)+4)%4);PIX.turn();const h=G.hero,PX=q=>Math.round(SX(q.x,q.y)+OXo),PY=q=>Math.round(SY(q.x,q.y)+OYo-(q.z||0)),on=(q,m)=>{const x=PX(q),y=PY(q);m=m||240;return x>-m&&x<VW+m&&y>-m&&y<VH+m;},zk=z=>CL(Math.min(z.t*5,(z.T-z.t)*3),0,1);
  h.fl=Math.cos(scrA(h.a||0))<-.01;h.face=h.fl?-1:1;
- if(!front){for(const z of G.zones.slice().sort((a,b)=>a.x+a.y-b.x-b.y)){const D=PZONE[z.k];if(D&&z.k!=='mysmoke'&&on(z,460)){PIX.keep(1);D(z,PX(z),PY(z),zk(z));}}}
- else{for(const m of G.mobs)if(m.st&&on(m)){PIX.keep(1);pixMob(m);}pixHero(h);pixHero2(h);for(const s of G.shots){const D=PSHOT[s.k];if(D&&on(s)){PIX.keep(1);D(s,PX(s),PY(s),Math.atan2(SY(s.vx,s.vy),SX(s.vx,s.vy)));}}for(const z of G.zones)if(z.k==='mysmoke'&&on(z))PZONE.mysmoke(z,PX(z),PY(z),zk(z));}
+ if(!front){for(const z of G.zones.slice().sort((a,b)=>a.x+a.y-b.x-b.y)){const D=PZONE[z.k];if(D&&z.k!=='mysmoke'&&z.k!=='smoke'&&on(z,460)){PIX.keep(1);D(z,PX(z),PY(z),zk(z));}}}
+ else{for(const m of G.mobs)if(m.st&&on(m)){PIX.keep(1);pixMob(m);}pixHero(h);pixHero2(h);for(const s of G.shots){const D=PSHOT[s.k];if(D&&on(s)){PIX.keep(1);D(s,PX(s),PY(s),Math.atan2(SY(s.vx,s.vy),SX(s.vx,s.vy)));}}for(const z of G.zones)if((z.k==='mysmoke'||z.k==='smoke')&&on(z))PZONE[z.k](z,PX(z),PY(z),zk(z));}
  for(const f of G.fx){const D=PFX[f.k];if(!D||!!BACKFX[f.k]===front)continue;if(!on(f)&&!BACKFX[f.k]&&f.k!=='bigbeam')continue;PIX.keep(1);D(f,Math.min(.999,f.t/f.T),PX(f),PY(f));PIX.turn();}
  PIX.keep(1);PIX.flush(CX);}
-/* 떨어지는 것의 그림자는 납작한 타원으로 */
-{const base=PFX.bigfall;PFX.bigfall=(f,u,X,Y)=>{const r=f.r*U*.6*u+6;PIX.keep(.35+u*.4);PIX.ell(X,Y+1,r,r*.5,PIX.PAL.ink[0],0);PIX.keep(1);base(Object.assign({},f,{r:0}),u,X,Y);};}

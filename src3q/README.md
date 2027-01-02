@@ -21,3 +21,10 @@
 | h0 · h1c | 화면 그리기, 스킬 연출을 쿼터뷰로 눕히고 돌리는 곳(`SIGTURN`) |
 
 검사: `node tools/test-oejeon.cjs`. 자동 플레이: `tools/oejeon-bot.cjs`, 악몽의 바닥: `tools/oejeon-rift.cjs`.
+
+## 그림: 입체 모형을 도트로 굽는다
+- `c0_pix.js` 그리는 엔진(깊이·겉면 방향을 재고 빛·그림자·윤곽을 한 번에). 색 앞글자가 재질: `m` 쇠, `g` 얼음, `e` 빛남, `c` 천.
+- `c1_people.js` 사람(16방향, 무기마다 자세), `c2_mobs.js` 몬스터 54, `c2b_bosses.js` 우두머리 24와 숨은 해 셋.
+- `c4_fxpix.js` 스킬 연출 그림판. 본편 것과 부르는 법은 같고 조각(불꽃·연기·얼음·고리·칼자국)이 덩어리로 찍힌다. 본편 것을 고쳐도 여기로 옮겨지지 않는다.
+- `h1d_fx3d.js` 망치·모루·방패·이불 같은 물건 모형과, 그것을 쓰는 연출.
+- 한눈에 보기: `node tools/oejeon-sheet.cjs hero|npc|mob|boss|fx:war|fx:arc:0-10|fx:mag:m_sun,m_wave 나올파일.png 배율`
