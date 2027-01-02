@@ -8,7 +8,14 @@ python3 - <<'PY'
 import json,base64,pathlib
 src={p.name:p for d in ('src3','src3q') for p in sorted(pathlib.Path(d).iterdir())}
 art={p.stem:base64.b64encode(p.read_bytes()).decode() for p in sorted(pathlib.Path('jieun/art').glob('*.webp'))}
-rd=lambda n:src[n].read_text(encoding='utf-8')
+def rd(n):
+    text=src[n].read_text(encoding='utf-8')
+    # 본편과 공유하는 UI에서 직접 출력하는 외전용 문구
+    if n=='i2_rift_ui.js':
+        text=text.replace("'적의 생기'","'적의 생명력'")
+    if n=='e1_forge.js':
+        text=text.replace(' · 불심 ',' · 주문력 ').replace(' · 손힘 ',' · 필요 힘 ').replace("'방어 '","'방어력 '")
+    return text
 w=json.dumps(json.loads(rd('world.json')),ensure_ascii=False,separators=(',',':'))
 js="'use strict';\nconst WORLD="+w+';\nconst JIEUN_ART='+json.dumps(art)+';\n'+'\n'.join(rd(f) for f in sorted(src) if f.endswith('.js'))
 open('/tmp/oejeon_all.js','w',encoding='utf-8').write(js)
