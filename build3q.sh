@@ -6,9 +6,7 @@ cd "$(dirname "$0")"
 mkdir -p oejeon
 python3 - <<'PY'
 import json,base64,pathlib
-# 옆으로 긴 지도 전용이라 쿼터뷰에서는 쓰지 않는 파일
-SKIP={'a1_oldmaps.js','a2_oldworld.js'}
-src={p.name:p for d in ('src3','src3q') for p in sorted(pathlib.Path(d).iterdir()) if p.name not in SKIP}
+src={p.name:p for d in ('src3','src3q') for p in sorted(pathlib.Path(d).iterdir())}
 art={p.stem:base64.b64encode(p.read_bytes()).decode() for p in sorted(pathlib.Path('jieun/art').glob('*.webp'))}
 rd=lambda n:src[n].read_text(encoding='utf-8')
 w=json.dumps(json.loads(rd('world.json')),ensure_ascii=False,separators=(',',':'))
